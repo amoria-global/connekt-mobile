@@ -187,7 +187,8 @@ function Clip({ url, onEnd, replayKey }: { url: string; onEnd: () => void; repla
 const abs = { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 } as const;
 
 const useStyles = makeStyles((c) => ({
-  page: { ...abs, zIndex: 20 },
+  // Opaque: the aurora behind the glass is translucent, so without a solid base the feed shows through the item page.
+  page: { ...abs, zIndex: 50, elevation: 50, backgroundColor: c.background },
   stage: { width: '100%', backgroundColor: c.surfaceMuted },
   fill: { flex: 1, width: '100%' },
   topRow: { position: 'absolute', left: spacing.lg, right: spacing.lg, top: spacing.md, flexDirection: 'row', justifyContent: 'space-between' },
