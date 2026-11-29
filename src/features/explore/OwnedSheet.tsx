@@ -117,7 +117,7 @@ export function OwnedSheet({ onClose, initialCode = '', onUnlocked }: { onClose:
     ) : undefined;
 
   return (
-    <Sheet title={library && fresh ? t('explore_paidTitle') : t('explore_alreadyBought')} onClose={onClose} busy={busy || !!progress} footer={footer}>
+    <Sheet title={library && fresh ? (library.items.length > 1 ? t('explore_itemsYours').replace('{n}', String(library.items.length)) : t('explore_paidTitle')) : t('explore_alreadyBought')} onClose={onClose} busy={busy || !!progress} footer={footer}>
       {!library && (
         <View style={styles.stack}>
           <Text style={styles.hint}>{t('explore_codeHint')}</Text>
@@ -133,7 +133,7 @@ export function OwnedSheet({ onClose, initialCode = '', onUnlocked }: { onClose:
           {fresh && (
             <View style={styles.hero}>
               <View style={styles.tick}><Ionicons name="checkmark" size={30} color={colors.success} /></View>
-              <Text style={styles.heroSub}>{t('explore_paidSub')}</Text>
+              <Text style={styles.heroSub}>{library.items.length > 1 ? t('explore_oneCheckout') : t('explore_paidSub')}</Text>
             </View>
           )}
           {left !== null && (
