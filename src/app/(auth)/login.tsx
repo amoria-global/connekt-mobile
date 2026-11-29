@@ -252,8 +252,9 @@ export default function LoginScreen() {
 
   // Guest paths sit on the photo itself, so they are visible on arrival
   // instead of below the fold under the sign-in form.
-  const cardW = guestRowW > 0 ? Math.round((guestRowW - spacing.sm) / 2.25) : 140;
-  // Two rows of cards plus the form must fit one screen, so shorter phones get shorter cards.
+  // Three equal cards on one line, side by side, so the form below gets the room.
+  const cardW = guestRowW > 0 ? Math.floor((guestRowW - spacing.sm * 2) / 3) : 104;
+  // The cards plus the form must fit one screen, so shorter phones get shorter cards.
   const cardH = windowH < 740 ? 92 : 108;
   const guestPaths = (
     <View
@@ -572,8 +573,8 @@ const useStyles = makeStyles((c) => ({
   pressed: { opacity: 0.75 },
 
   // ── Guest paths, on the photo ─────────────────────────────────────────
-  // Blocks: two cards a row, the rest wrap below. Cards keep their size, the block grows upward.
-  guestRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  // Three equal cards on one line, parallel, nothing to scroll sideways.
+  guestRow: { flexDirection: "row", flexWrap: "nowrap", gap: spacing.sm },
   guestCard: {
     height: 136,
     borderRadius: radii.lg,
@@ -591,15 +592,15 @@ const useStyles = makeStyles((c) => ({
   guestLabel: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.sm,
-    paddingHorizontal: spacing.sm,
+    gap: 6,
+    paddingHorizontal: 6,
     paddingVertical: spacing.sm - 2,
     // Android fallback: no blur there, so a plain smoked strip.
     backgroundColor: "rgba(5,10,24,0.62)",
   },
   guestIcon: {
-    width: 26,
-    height: 26,
+    width: 24,
+    height: 24,
     borderRadius: radii.full,
     alignItems: "center",
     justifyContent: "center",
@@ -607,7 +608,7 @@ const useStyles = makeStyles((c) => ({
   guestIconAccent: { backgroundColor: "rgba(242,12,143,0.9)" },
   guestIconLive: { backgroundColor: "rgba(220,38,38,0.9)" },
   guestTitle: {
-    fontSize: 13,
+    fontSize: 12,
     fontFamily: fonts.bold,
     fontWeight: fontWeight.bold,
     color: c.textOnPrimary,
