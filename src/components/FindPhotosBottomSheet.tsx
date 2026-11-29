@@ -39,7 +39,7 @@ export function FindPhotosBottomSheet({ visible, onClose, getPhotosRoute }: Prop
         <GlassSheetHost style={[styles.bottomSheet, { paddingBottom: Math.max(insets.bottom, 16) + 16 }]}>
           <SheetCornerClose onPress={onClose} label={tr('Close')} />
           <View style={styles.sheetHandle} />
-          <Text style={styles.sheetHeaderTitle}>{tr('What would you like to do?')}</Text>
+          <Text style={styles.sheetHeaderTitle}>{tr('Discover Your Next Favorite Moment')}</Text>
           
           {/* Get Your Photos Option */}
           <Pressable 
@@ -53,8 +53,8 @@ export function FindPhotosBottomSheet({ visible, onClose, getPhotosRoute }: Prop
               <Ionicons name="scan-outline" size={28} color={colors.primary} />
             </View>
             <View style={styles.sheetTextWrap}>
-              <Text style={styles.sheetTitle}>{tr('Get Your Photos')}</Text>
-              <Text style={styles.sheetSub}>{tr('AI face scan from your events')}</Text>
+              <Text style={styles.sheetTitle}>{tr('Find My Memories')}</Text>
+              <Text style={styles.sheetSub}>{tr('Relive your favorite events. Find your photos using AI face search and purchase short video highlights.')}</Text>
             </View>
           </Pressable>
 
@@ -73,8 +73,8 @@ export function FindPhotosBottomSheet({ visible, onClose, getPhotosRoute }: Prop
                   <Ionicons name="apps" size={28} color={colors.accent} />
                 </View>
                 <View style={styles.sheetTextWrap}>
-                  <Text style={styles.sheetTitle}>{tr('Explore')}</Text>
-                  <Text style={styles.sheetSub}>{tr('Photos and short clips from creators')}</Text>
+                  <Text style={styles.sheetTitle}>{tr('Explore Creative Content')}</Text>
+                  <Text style={styles.sheetSub}>{tr('Discover and purchase stunning photos, short videos and drone footage from talented creators.')}</Text>
                 </View>
               </Pressable>
             </>

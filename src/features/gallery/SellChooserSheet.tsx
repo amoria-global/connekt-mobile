@@ -1,6 +1,6 @@
 /**
  * "What do you want to sell?": the bottom sheet every "Sell photos" entry opens BEFORE any form.
- * Event photos goes to the standalone PAID album (Find my photos); Stock & content goes to the content album form.
+ * Event Memories goes to the standalone PAID album (Find my photos); Stock & Creative Content goes to the content album form.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
