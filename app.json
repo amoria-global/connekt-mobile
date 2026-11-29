@@ -238,6 +238,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-11-29-login-cards",
+            "date": "2026-11-29",
+            "title": "Tidier sign-in",
+            "items": [
+              {
+                "icon": "grid-outline",
+                "title": "Three paths in one row",
+                "body": "Find My Photos, Explore Events and Explore Photos and Clips now sit side by side at the top of the sign-in screen."
+              }
+            ]
+          },
+          {
             "id": "2026-11-29-clips-highlights",
             "date": "2026-11-29",
             "title": "Clips that move",
