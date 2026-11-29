@@ -238,6 +238,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-11-29-cart-saved",
+            "date": "2026-11-29",
+            "title": "Add as you scroll",
+            "items": [
+              {
+                "icon": "bag-add-outline",
+                "title": "Quick add and one cart",
+                "body": "Tap the plus on any photo or clip to add it. A cart button appears at the bottom right, and one checkout pays for everything."
+              },
+              {
+                "icon": "heart-outline",
+                "title": "Saved items to cart",
+                "body": "In Saved, move items to your cart one by one or all at once. Items you already own are skipped."
+              }
+            ]
+          },
+          {
             "id": "2026-11-29-login-cards",
             "date": "2026-11-29",
             "title": "Tidier sign-in",

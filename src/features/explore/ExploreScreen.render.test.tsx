@@ -10,6 +10,7 @@ import { Text } from 'react-native';
 import '@/test/autoUnmount';
 import Screen from './ExploreScreen';
 import { useSaves } from './saves';
+import { useCart } from './cart';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -183,5 +184,29 @@ describe('Explore screen as rendered', () => {
     mockFeed.mockResolvedValue({ items: [item('p1'), item('p2')], nextCursor: null });
     const text = flat((await mount(false)).root);
     expect(text).not.toContain('Clips & highlights');
+  });
+
+  it('a web build puts a + on every tile and shows the floating cart only after the first add', async () => {
+    useCart.getState().clear();
+    mockFeed.mockResolvedValue({ items: [item('p1'), item('p2')], nextCursor: null });
+    const r = await mount(true);
+    const addBtns = () => r.root.findAll(n => typeof n.props.accessibilityLabel === 'string' && /^Add to cart: /.test(n.props.accessibilityLabel) && typeof n.props.onPress === 'function');
+    expect(addBtns().length).toBe(2);
+    expect(r.root.findAll(n => n.props.accessibilityLabel === 'Cart 1').length).toBe(0);
+    await act(async () => { useCart.getState().add(item('p1') as never); });
+    expect(r.root.findAll(n => typeof n.props.accessibilityLabel === 'string' && /^Cart 1$/.test(n.props.accessibilityLabel)).length).toBeGreaterThan(0);
+    expect(flat(r.root)).toContain('Added to cart');
+    expect(flat(r.root)).toContain('Undo');
+    useCart.getState().clear();
+  });
+
+  it('a store build has no +, no floating cart and no cart at all', async () => {
+    useCart.getState().clear();
+    mockFeed.mockResolvedValue({ items: [item('p1'), item('p2')], nextCursor: null });
+    const r = await mount(false);
+    expect(r.root.findAll(n => typeof n.props.accessibilityLabel === 'string' && /Add to cart|^Cart /.test(n.props.accessibilityLabel)).length).toBe(0);
+    await act(async () => { useCart.getState().add(item('p1') as never); });
+    expect(flat(r.root)).not.toMatch(/Added to cart|Undo/);
+    useCart.getState().clear();
   });
 });

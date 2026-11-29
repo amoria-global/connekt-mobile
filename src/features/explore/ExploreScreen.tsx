@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { FlatList, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type ViewToken } from 'react-native';
+import { FlatList, Platform, Pressable, Share, RefreshControl, ScrollView, Text, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type ViewToken } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
@@ -25,7 +25,7 @@ import { useCurrency } from '@/store/currency';
 import { useLanguage } from '@/store/language';
 import { fonts, fontSize, makeStyles, onMedia, radii, spacing, useReducedMotion, useTheme } from '@/theme';
 import { formatPrice } from '@/utils/format';
-import { fetchFacets, fetchFeed, fetchItem, type ExploreItem, type Facets, type FeedQuery } from './api';
+import { fetchFacets, fetchFeed, fetchItem, fetchOwned, type ExploreItem, type Facets, type FeedQuery } from './api';
 import { capabilities, chunk, clock, distribute } from './layout';
 import { useSaves } from './saves';
 import { ItemSheet } from './ItemSheet';
@@ -34,7 +34,8 @@ import { clockPair, pickPlaying } from './clipPlayback';
 import { OwnedSheet } from './OwnedSheet';
 import { CartSheet } from './CartSheet';
 import { FiltersSheet, matches, NO_FILTERS, type Filters } from './FiltersSheet';
-import { useCart } from './cart';
+import { useCart, useOwned } from './cart';
+import { FloatingCart } from './FloatingCart';
 
 const BLOCK = 8;
 const GAP = 12;
@@ -80,6 +81,8 @@ export default function ExploreScreen() {
   const [savedOnly, setSavedOnly] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [activeClip, setActiveClip] = useState<string | null>(null);
+  const [menu, setMenu] = useState<ExploreItem | null>(null);
+  const ownedIds = useOwned(o => o.ids);
   // The highlights rail: its most visible clip, and whether the screen may play video at all right now.
   const [railActive, setRailActive] = useState<string | null>(null);
   const [railOnScreen, setRailOnScreen] = useState(true);
@@ -127,6 +130,15 @@ export default function ExploreScreen() {
   useEffect(() => { void (savedOnly ? loadSaved() : load(true)); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [type, category, sort, q, savedOnly]);
   useEffect(() => { fetchFacets().then(setFacets).catch(() => setFacets(null)); }, []);
   useEffect(() => { void saves.load(signedIn); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [signedIn]);
+  // Items this account already bought show "Owned" instead of "+", and never reach the cart.
+  const checkedOwned = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!signedIn || !caps.canBuy) return;
+    const ids = items.map(i => i.id).filter(id => !checkedOwned.current.has(id)).slice(0, 100);
+    if (ids.length === 0) return;
+    ids.forEach(id => checkedOwned.current.add(id));
+    fetchOwned(ids).then(o => { if (o.length) useOwned.getState().merge(o); }).catch(() => { ids.forEach(id => checkedOwned.current.delete(id)); });
+  }, [items, signedIn, caps.canBuy]);
   // Nothing moves while the app is in the background or another tab is showing.
   useEffect(() => {
     const sub = AppState.addEventListener('change', st => setScreenOn(st === 'active'));
@@ -145,6 +157,14 @@ export default function ExploreScreen() {
   );
   // What each card says: its own title, else its album and place in it ("KCC · 3/8"); never the same words twice.
   const titles = useMemo(() => cardTitles(visible, it => (it.mediaType === 'VIDEO' ? t('explore_clip') : t('explore_photo'))), [visible, t]);
+
+  // Saved items that could still go to the cart (not in it, not owned), for the Saved banner.
+  const savedFresh = useMemo(() => (savedOnly ? visible.filter(i => !cart.has(i.id) && !ownedIds.includes(i.id)) : []), [savedOnly, visible, cart.items, ownedIds]); // eslint-disable-line react-hooks/exhaustive-deps
+  const savedTotal = useMemo(() => {
+    const cur = new Set(savedFresh.map(i => i.priceCurrency));
+    if (savedFresh.length === 0 || cur.size !== 1) return '';
+    return formatPrice(savedFresh.reduce((a, i) => a + (i.priceAmount ?? 0), 0), savedFresh[0].priceCurrency);
+  }, [savedFresh]);
 
   // Featured creators come from what is loaded: the ones with the most items first, three pictures each.
   const creators = useMemo(() => {
@@ -189,7 +209,9 @@ export default function ExploreScreen() {
           <View key={ci} style={{ width: colWidth, gap: GAP }}>
             {col.map(it => (
               <Card key={it.id} item={it} title={titles.get(it.id) ?? it.title} width={colWidth} playing={!reduced && screenOn && !(railOnScreen && railActive) && activeClip === it.id} showPrice={caps.showPrices}
-                saved={saves.ids.includes(it.id)} onSave={() => void saves.toggle(it.id, signedIn)} onOpen={() => setOpen(it)} />
+                saved={saves.ids.includes(it.id)} onSave={() => void saves.toggle(it.id, signedIn)} onOpen={() => setOpen(it)}
+                canBuy={caps.canBuy} inCart={cart.has(it.id)} owned={ownedIds.includes(it.id)} savedMode={savedOnly}
+                onAdd={from => cart.toggle(it, from)} onLong={() => setMenu(it)} />
             ))}
           </View>
         ))}
@@ -290,6 +312,17 @@ export default function ExploreScreen() {
         </View>
       )}
 
+      {savedOnly && caps.canBuy && savedFresh.length > 0 && (
+        <View style={styles.banner} accessibilityRole="summary">
+          <View style={{ flex: 1 }}>
+            <Text style={styles.bannerTitle}>{t('explore_savedNotInCart').replace('{n}', String(savedFresh.length))}</Text>
+            <Text style={styles.bannerSub}>{t('explore_savedBannerSub').replace('{total}', savedTotal)}</Text>
+          </View>
+          <Pressable onPress={() => { cart.addMany(savedFresh); }} accessibilityRole="button" style={styles.bannerBtn}>
+            <Text style={styles.bannerBtnText}>{t('explore_addAllToCart')}</Text>
+          </Pressable>
+        </View>
+      )}
       <View style={styles.sectionHead}>
         <Text style={styles.sectionTitle}>{savedOnly ? t('explore_savedTitle') : t('explore_latest')}</Text>
         <Pressable onPress={() => setSortOpen(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`${t('explore_sort')}: ${sortLabel}`} style={styles.sortBtn}>
@@ -374,6 +407,25 @@ export default function ExploreScreen() {
           {chipRow}
         </View>
       )}
+      {caps.canBuy && !open && <FloatingCart bottom={insets.bottom + spacing.lg} onOpen={() => setCartOpen(true)} />}
+      {menu && (
+        <Sheet title={titles.get(menu.id) ?? menu.title} onClose={() => setMenu(null)}>
+          <Pressable onPress={() => { void saves.toggle(menu.id, signedIn); setMenu(null); }} accessibilityRole="button" style={styles.sortRow}>
+            <Text style={styles.sortRowText}>{saves.ids.includes(menu.id) ? t('explore_saved') : t('explore_save')}</Text>
+            <Ionicons name={saves.ids.includes(menu.id) ? 'heart' : 'heart-outline'} size={18} color={colors.text} />
+          </Pressable>
+          {caps.canBuy && !ownedIds.includes(menu.id) && (
+            <Pressable onPress={() => { cart.toggle(menu); setMenu(null); }} accessibilityRole="button" style={styles.sortRow}>
+              <Text style={styles.sortRowText}>{cart.has(menu.id) ? t('explore_removeFromCart') : t('explore_addToCart')}</Text>
+              <Ionicons name={cart.has(menu.id) ? 'bag-check' : 'bag-add-outline'} size={18} color={colors.text} />
+            </Pressable>
+          )}
+          <Pressable onPress={() => { void Share.share({ message: `${menu.title || 'Connekyt'} https://connekyt.com/explore?item=${menu.id}` }); setMenu(null); }} accessibilityRole="button" style={styles.sortRow}>
+            <Text style={styles.sortRowText}>{t('explore_share')}</Text>
+            <Ionicons name="share-outline" size={18} color={colors.text} />
+          </Pressable>
+        </Sheet>
+      )}
       {open && <ItemSheet item={open} title={titles.get(open.id)} onClose={() => setOpen(null)} saved={saves.ids.includes(open.id)} onSave={() => void saves.toggle(open.id, signedIn)}
         more={moreLike(items, open)} onOpenOther={setOpen} />}
       {owned && <OwnedSheet onClose={() => setOwned(false)} />}
@@ -400,16 +452,22 @@ function moreLike(items: ExploreItem[], it: ExploreItem): ExploreItem[] {
   return [...mates, ...rest].slice(0, 6);
 }
 
-function Card({ item, title, width, playing, showPrice, saved, onSave, onOpen }: {
+function Card({ item, title, width, playing, showPrice, saved, onSave, onOpen, canBuy, inCart, owned, savedMode, onAdd, onLong }: {
   item: ExploreItem; title: string; width: number; playing: boolean; showPrice: boolean; saved: boolean; onSave: () => void; onOpen: () => void;
+  canBuy: boolean; inCart: boolean; owned: boolean; savedMode: boolean; onAdd: (from?: { x: number; y: number }) => void; onLong: () => void;
 }) {
   const styles = useStyles();
   const { t } = useLanguage();
   const video = item.mediaType === 'VIDEO';
   const height = Math.round(width / item.aspectRatio);
+  const cardRef = useRef<View>(null);
+  const add = () => {
+    cardRef.current?.measureInWindow((x, y) => onAdd({ x: x + width - 64, y: y + height - 64 }));
+    if (!cardRef.current) onAdd();
+  };
   return (
     <View>
-      <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${title}, ${item.creatorName}`} style={[styles.card, { height }]}>
+      <Pressable ref={cardRef} onPress={onOpen} onLongPress={onLong} delayLongPress={350} accessibilityRole="button" accessibilityLabel={`${title}, ${item.creatorName}`} style={[styles.card, { height }]}>
         {item.thumbnailUrl && <Image source={{ uri: item.thumbnailUrl }} style={styles.fill} contentFit="cover" transition={160} recyclingKey={item.id} />}
         {video && playing && item.previewVideoUrl && <ClipPreview url={item.previewVideoUrl} seconds={item.previewSeconds ?? 10} />}
         {video && (
@@ -422,6 +480,16 @@ function Card({ item, title, width, playing, showPrice, saved, onSave, onOpen }:
           accessibilityLabel={saved ? t('explore_saved') : t('explore_save')} style={[styles.heart, saved && styles.heartOn]}>
           <Ionicons name={saved ? 'heart' : 'heart-outline'} size={16} color={styles.badgeText.color} />
         </Pressable>
+        {canBuy && (owned ? (
+          <View style={styles.ownedTag} accessibilityLabel={t('explore_owned')}><Ionicons name="download-outline" size={12} color={styles.badgeText.color} /><Text style={styles.badgeText}>{t('explore_owned')}</Text></View>
+        ) : (
+          <Pressable onPress={add} hitSlop={8} accessibilityRole="button" accessibilityState={{ selected: inCart }}
+            accessibilityLabel={`${inCart ? t('explore_removeFromCart') : t('explore_addToCart')}: ${title}`}
+            style={[savedMode ? styles.moveBtn : styles.addBtn, inCart && styles.addOn]}>
+            <Ionicons name={inCart ? 'checkmark' : 'add'} size={savedMode ? 14 : 20} color={styles.badgeText.color} />
+            {savedMode && <Text style={styles.badgeText}>{inCart ? t('explore_inCart') : t('explore_moveToCart')}</Text>}
+          </Pressable>
+        ))}
       </Pressable>
       <View style={styles.caption}>
         <Text style={styles.capTitle} numberOfLines={1}>{title}</Text>
@@ -527,6 +595,15 @@ const useStyles = makeStyles((c) => ({
   eq: { position: 'absolute', left: 8, top: 8, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radii.full, backgroundColor: onMedia.smoke },
   eqText: { color: onMedia.text, fontFamily: fonts.semibold, fontSize: fontSize.xs },
   prog: { position: 'absolute', left: 0, bottom: 0, height: 3, backgroundColor: c.accent },
+  addBtn: { position: 'absolute', right: 8, bottom: 8, width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: onMedia.smoke, borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)' },
+  moveBtn: { position: 'absolute', right: 8, bottom: 8, minHeight: 32, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radii.full, backgroundColor: onMedia.smoke, borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)' },
+  addOn: { backgroundColor: c.success, borderColor: c.success },
+  ownedTag: { position: 'absolute', right: 8, bottom: 8, minHeight: 28, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radii.full, backgroundColor: onMedia.smoke },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, marginTop: spacing.md, borderRadius: radii.lg, backgroundColor: c.tint, borderWidth: 1, borderColor: c.borderSoft },
+  bannerTitle: { color: c.text, fontFamily: fonts.semibold, fontSize: fontSize.sm },
+  bannerSub: { color: c.textMuted, fontFamily: fonts.regular, fontSize: fontSize.xs, marginTop: 2 },
+  bannerBtn: { minHeight: 40, paddingHorizontal: 14, borderRadius: radii.full, justifyContent: 'center', backgroundColor: c.primary },
+  bannerBtnText: { color: c.textOnPrimary, fontFamily: fonts.semibold, fontSize: fontSize.sm },
   fill: { ...({ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 } as const) },
   badge: { position: 'absolute', left: 8, top: 8, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radii.full, backgroundColor: onMedia.smoke },
   badgeText: { color: onMedia.text, fontFamily: fonts.semibold, fontSize: fontSize.xs },

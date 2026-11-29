@@ -214,3 +214,10 @@ export async function fetchQuote(items: string[], currency: string): Promise<Quo
     unavailable: (d.unavailable ?? []).map(String),
   };
 }
+
+/** Which of these items the signed-in account already bought (a read only check), so the cart can drop them. */
+export async function fetchOwned(ids: string[]): Promise<string[]> {
+  if (ids.length === 0) return [];
+  const res = await api.post<ApiEnvelope<{ owned: string[] }>>('/explore/owned', { ids: ids.slice(0, 100) });
+  return (res?.data?.owned ?? []).map(String);
+}
