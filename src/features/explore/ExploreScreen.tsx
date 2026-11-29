@@ -27,6 +27,7 @@ import { fetchFacets, fetchFeed, fetchItem, type ExploreItem, type Facets, type 
 import { capabilities, chunk, clock, distribute } from './layout';
 import { useSaves } from './saves';
 import { ItemSheet } from './ItemSheet';
+import { cardTitles } from './titles';
 import { OwnedSheet } from './OwnedSheet';
 import { CartSheet } from './CartSheet';
 import { FiltersSheet, matches, NO_FILTERS, type Filters } from './FiltersSheet';
@@ -125,6 +126,8 @@ export default function ExploreScreen() {
     [items, filters, facets, creator],
   );
   const blocks = useMemo(() => chunk(visible, BLOCK), [visible]);
+  // What each card says: its own title, else its album and place in it ("KCC · 3/8"); never the same words twice.
+  const titles = useMemo(() => cardTitles(visible, it => (it.mediaType === 'VIDEO' ? t('explore_clip') : t('explore_photo'))), [visible, t]);
 
   // Featured creators come from what is loaded: the ones with the most items first, three pictures each.
   const creators = useMemo(() => {
@@ -164,7 +167,7 @@ export default function ExploreScreen() {
         {cols.map((col, ci) => (
           <View key={ci} style={{ width: colWidth, gap: GAP }}>
             {col.map(it => (
-              <Card key={it.id} item={it} width={colWidth} playing={!reduced && activeClip === it.id} showPrice={caps.showPrices}
+              <Card key={it.id} item={it} title={titles.get(it.id) ?? it.title} width={colWidth} playing={!reduced && activeClip === it.id} showPrice={caps.showPrices}
                 saved={saves.ids.includes(it.id)} onSave={() => void saves.toggle(it.id, signedIn)} onOpen={() => setOpen(it)} />
             ))}
           </View>
@@ -326,8 +329,8 @@ export default function ExploreScreen() {
           {chipRow}
         </View>
       )}
-      {open && <ItemSheet item={open} onClose={() => setOpen(null)} saved={saves.ids.includes(open.id)} onSave={() => void saves.toggle(open.id, signedIn)}
-        more={items.filter(i => i.id !== open.id && (i.creatorId === open.creatorId || i.categoryLabel === open.categoryLabel)).slice(0, 6)} onOpenOther={setOpen} />}
+      {open && <ItemSheet item={open} title={titles.get(open.id)} onClose={() => setOpen(null)} saved={saves.ids.includes(open.id)} onSave={() => void saves.toggle(open.id, signedIn)}
+        more={moreLike(items, open)} onOpenOther={setOpen} />}
       {owned && <OwnedSheet onClose={() => setOwned(false)} />}
       {cartOpen && <CartSheet onClose={() => setCartOpen(false)} />}
       {filtersOpen && <FiltersSheet initial={filters} items={items} facets={facets} showPrices={caps.showPrices} currency={displayCurrency} onApply={setFilters} onClose={() => setFiltersOpen(false)} />}
@@ -345,14 +348,20 @@ export default function ExploreScreen() {
   );
 }
 
-function Card({ item, width, playing, showPrice, saved, onSave, onOpen }: {
-  item: ExploreItem; width: number; playing: boolean; showPrice: boolean; saved: boolean; onSave: () => void; onOpen: () => void;
+/** Up to six more to look at: the rest of the same album first, in order, then the same creator or category. */
+function moreLike(items: ExploreItem[], it: ExploreItem): ExploreItem[] {
+  const mates = items.filter(i => i.id !== it.id && it.album && i.album?.id === it.album.id).sort((x, y) => (x.album?.position ?? 0) - (y.album?.position ?? 0));
+  const rest = items.filter(i => i.id !== it.id && !mates.includes(i) && (i.creatorId === it.creatorId || i.categoryLabel === it.categoryLabel));
+  return [...mates, ...rest].slice(0, 6);
+}
+
+function Card({ item, title, width, playing, showPrice, saved, onSave, onOpen }: {
+  item: ExploreItem; title: string; width: number; playing: boolean; showPrice: boolean; saved: boolean; onSave: () => void; onOpen: () => void;
 }) {
   const styles = useStyles();
   const { t } = useLanguage();
   const video = item.mediaType === 'VIDEO';
   const height = Math.round(width / item.aspectRatio);
-  const title = item.title || (video ? t('explore_clip') : t('explore_photo'));
   return (
     <View>
       <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${title}, ${item.creatorName}`} style={[styles.card, { height }]}>

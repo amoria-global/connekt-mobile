@@ -17,6 +17,14 @@ jest.mock('expo-file-system/legacy', () => ({ cacheDirectory: 'file:///cache/', 
 jest.mock('@/components/ui/GlassCard', () => ({ GlassScene: ({ children }: { children?: React.ReactNode }) => children ?? null }));
 jest.mock('@/components/ui/GlassCard', () => ({ ...jest.requireActual('@/components/ui/GlassCard'), GlassScene: ({ children }: { children?: React.ReactNode }) => children ?? null }));
 jest.mock('@/features/photos/PhotoCheckoutSheet', () => ({ PhotoCheckoutSheet: () => null }));
+jest.mock('./saveToPhotos', () => ({ saveLinkToPhotos: async () => 'saved' }));
+jest.mock('./api', () => ({
+  ...jest.requireActual('./api'),
+  unlockByCode: async () => ({
+    refid: 'R', zipUrl: 'https://e.test/zip', maxDownloads: 5, viewExpiresAt: Date.now() + 23 * 3600e3, downloadExpiresAt: Date.now() + 7 * 86400e3,
+    items: [{ id: 'p1', mediaType: 'PHOTO', title: 'Kigali dusk', thumbnailUrl: null, viewUrl: 'https://e.test/p1', downloadUrl: null }],
+  }),
+}));
 jest.mock('@/utils/gallerySaver', () => ({ savePhotoToGallery: async () => ({ success: true }) }));
 
 const photo = {
@@ -65,5 +73,24 @@ describe('Explore sheets as rendered', () => {
     expect(text).toMatch(/unlock code/i);
     expect(text).toMatch(/Send me a link/);
     expect(text).not.toMatch(/\$|price|Buy now|checkout|cart/i);
+  });
+
+  it('the paid screen opens by itself with the code, shows the time left and the code, and saves to Photos', async () => {
+    mockDigital = true;
+    const r = await render(<OwnedSheet onClose={() => {}} initialCode="ABCD1234" />);
+    const text = flat(r.root);
+    expect(text).toMatch(/Your purchase is ready/);
+    expect(text).toMatch(/Links expire in 22h|Links expire in 23h/);
+    expect(text).toMatch(/Save all to Photos/);
+    expect(text).toMatch(/ABCD1234/);
+    expect(text).toMatch(/Kigali dusk/);
+  });
+
+  it('the item page shows the album and the place in it', async () => {
+    mockDigital = false;
+    const withAlbum = { ...photo, album: { id: 'al', title: 'Kigali Convention Centre (KCC)', position: 3, count: 8 } };
+    const text = flat((await render(<ItemSheet item={withAlbum} saved={false} onSave={() => {}} onClose={() => {}} />)).root);
+    expect(text).toContain('KCC');
+    expect(text).toContain('3 / 8');
   });
 });
