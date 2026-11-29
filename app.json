@@ -238,6 +238,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-11-29-item-page-fix",
+            "date": "2026-11-29",
+            "title": "A cleaner item page",
+            "items": [
+              {
+                "icon": "layers-outline",
+                "title": "No more overlapping text",
+                "body": "The page for a photo or clip now has its own solid background, so the Explore list no longer shows through behind its details."
+              }
+            ]
+          },
+          {
             "id": "2026-11-28-explore-design",
             "date": "2026-11-28",
             "title": "A calmer Explore",
