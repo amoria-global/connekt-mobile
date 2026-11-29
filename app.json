@@ -238,6 +238,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-11-30-sell-moments",
+            "date": "2026-11-30",
+            "title": "Clearer wording for selling and discovering",
+            "items": [
+              {
+                "icon": "pricetag-outline",
+                "title": "Sell Moments",
+                "body": "The sell button is now Sell Moments, and the choices read Event Memories and Stock and Creative Content, with clearer descriptions."
+              },
+              {
+                "icon": "sparkles-outline",
+                "title": "Discover Moments",
+                "body": "Clients get Discover Moments: Find My Memories for your event photos and clips, and Explore Creative Content for photos, short videos and drone footage."
+              }
+            ]
+          },
+          {
             "id": "2026-11-29-cart-saved",
             "date": "2026-11-29",
             "title": "Add as you scroll",

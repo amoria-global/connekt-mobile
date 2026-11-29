@@ -377,7 +377,7 @@ export function ClientHome() {
         </View>
         <View style={styles.row}>
           <ActionButton label="My albums" icon="images-outline" onPress={() => open('/gallery')} style={styles.flex} />
-          <ActionButton label="Find my photos" icon="scan-outline" onPress={() => setFindPhotosOpen(true)} style={styles.flex} />
+          <ActionButton label="Discover Moments" icon="scan-outline" onPress={() => setFindPhotosOpen(true)} style={styles.flex} />
         </View>
         <View style={styles.stack}>
           <ActionButton

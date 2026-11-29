@@ -62,6 +62,11 @@ export const SHARED_STRINGS: Record<string, { fr: string; es: string }> = {
   'What would you like to do?': { fr: 'Que souhaitez-vous faire ?', es: '¿Qué te gustaría hacer?' },
   'Get Your Photos': { fr: 'Obtenir vos photos', es: 'Obtener tus fotos' },
   'AI face scan from your events': { fr: 'Scan facial IA de vos événements', es: 'Escaneo facial IA de tus eventos' },
+  'Discover Your Next Favorite Moment': { fr: 'Découvrez votre prochain moment préféré', es: 'Descubre tu próximo momento favorito' },
+  'Find My Memories': { fr: 'Retrouver mes souvenirs', es: 'Encontrar mis recuerdos' },
+  'Relive your favorite events. Find your photos using AI face search and purchase short video highlights.': { fr: 'Revivez vos événements préférés. Retrouvez vos photos grâce à la recherche faciale IA et achetez de courts extraits vidéo.', es: 'Revive tus eventos favoritos. Encuentra tus fotos con la búsqueda facial con IA y compra breves momentos destacados en video.' },
+  'Explore Creative Content': { fr: 'Explorer les contenus créatifs', es: 'Explorar contenido creativo' },
+  'Discover and purchase stunning photos, short videos and drone footage from talented creators.': { fr: 'Découvrez et achetez de superbes photos, vidéos courtes et images de drone de créateurs talentueux.', es: 'Descubre y compra fotos impresionantes, videos cortos e imágenes de dron de creadores con talento.' },
   'Browse Photos': { fr: 'Parcourir les photos', es: 'Explorar fotos' },
   'Stock photos by category, paid per photo': { fr: 'Photos par catégorie, payées à l’unité', es: 'Fotos por categoría, pago por foto' },
 
