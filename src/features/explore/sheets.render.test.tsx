@@ -12,7 +12,11 @@ import { OwnedSheet } from './OwnedSheet';
 let mockDigital = false;
 jest.mock('@/features/payments/policy', () => ({ get digitalPurchasesEnabled() { return mockDigital; }, giftsEnabled: true }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
-jest.mock('expo-video', () => ({ useVideoPlayer: () => ({ addListener: () => ({ remove: () => {} }), play: () => {}, muted: true }), VideoView: () => null }));
+const mockListeners: Record<string, (e?: unknown) => void> = {};
+jest.mock('expo-video', () => ({
+  useVideoPlayer: () => ({ addListener: (name: string, cb: (e?: unknown) => void) => { mockListeners[name] = cb; return { remove: () => {} }; }, play: () => {}, pause: () => {}, muted: true }),
+  VideoView: () => null,
+}));
 jest.mock('expo-file-system/legacy', () => ({ cacheDirectory: 'file:///cache/', downloadAsync: async () => ({ status: 200, uri: 'file:///cache/x.mp4' }) }));
 jest.mock('@/components/ui/GlassCard', () => ({ GlassScene: ({ children }: { children?: React.ReactNode }) => children ?? null }));
 jest.mock('@/components/ui/GlassCard', () => ({ ...jest.requireActual('@/components/ui/GlassCard'), GlassScene: ({ children }: { children?: React.ReactNode }) => children ?? null }));
@@ -32,7 +36,7 @@ const photo = {
   thumbnailUrl: 'https://e.test/t.jpg', previewUrl: 'https://e.test/v.jpg', previewVideoUrl: null, durationSeconds: null, aspectRatio: 1.4,
   priceAmount: 5, priceCurrency: 'USD', tags: ['sunset'],
 };
-const clip = { ...photo, id: 'c1', mediaType: 'VIDEO' as const, previewVideoUrl: 'https://e.test/c.m3u8', durationSeconds: 100 };
+const clip = { ...photo, id: 'c1', mediaType: 'VIDEO' as const, previewVideoUrl: 'https://e.test/c.m3u8', durationSeconds: 102, previewSeconds: 10, fullDurationSeconds: 102 };
 
 const flat = (node: ReactTestInstance): string =>
   node.findAllByType(Text).map((t) => (Array.isArray(t.props.children) ? t.props.children.join('') : String(t.props.children ?? ''))).join(' | ');
@@ -92,5 +96,38 @@ describe('Explore sheets as rendered', () => {
     const text = flat((await render(<ItemSheet item={withAlbum} saved={false} onSave={() => {}} onClose={() => {}} />)).root);
     expect(text).toContain('KCC');
     expect(text).toContain('3 / 8');
+  });
+
+  it('a clip shows its 10 second preview with the locked rest of the clip on the timeline', async () => {
+    mockDigital = true;
+    const text = flat((await render(<ItemSheet item={clip} saved={false} onSave={() => {}} onClose={() => {}} />)).root);
+    expect(text).toContain('Preview · first 10 s');
+    expect(text).toContain('0:00 / 0:10 preview');
+    expect(text).toContain('1:42 after purchase');
+  });
+
+  it('when the preview ends a web build offers Buy, Add to cart, Unlock full clip and Replay', async () => {
+    mockDigital = true;
+    const r = await render(<ItemSheet item={clip} saved={false} onSave={() => {}} onClose={() => {}} />);
+    await act(async () => { mockListeners.playToEnd?.(); });
+    const text = flat(r.root);
+    expect(text).toContain('Preview ended');
+    expect(text).toContain('You watched the first 0:10 of 1:42');
+    expect(text).toMatch(/Buy full clip · /);
+    expect(text).toContain('Add to cart');
+    expect(text).toContain('Already bought it?');
+    expect(text).toContain('Unlock full clip');
+    expect(text).toContain('Replay preview');
+  });
+
+  it('when the preview ends a store build shows only Unlock full clip and Replay, no price, Buy or cart', async () => {
+    mockDigital = false;
+    const r = await render(<ItemSheet item={clip} saved={false} onSave={() => {}} onClose={() => {}} />);
+    await act(async () => { mockListeners.playToEnd?.(); });
+    const text = flat(r.root);
+    expect(text).toContain('Preview ended');
+    expect(text).toContain('Unlock full clip');
+    expect(text).toContain('Replay preview');
+    expect(text).not.toMatch(/\$|USD|price|Buy|cart|purchase|licen/i);
   });
 });

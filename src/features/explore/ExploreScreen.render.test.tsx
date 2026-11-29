@@ -27,7 +27,7 @@ jest.mock('./api', () => ({
   putSave: async () => undefined,
   deleteSave: async () => undefined,
 }));
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn() }), Redirect: () => null }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn() }), Redirect: () => null, useFocusEffect: (cb: () => void | (() => void)) => { require('react').useEffect(() => cb(), []); } }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('expo-video', () => ({ useVideoPlayer: () => ({ addListener: () => ({ remove: () => {} }), play: () => {}, muted: true }), VideoView: () => null }));
 jest.mock('@/features/photos/PhotoCheckoutSheet', () => ({ PhotoCheckoutSheet: () => null }));
@@ -168,5 +168,20 @@ describe('Explore screen as rendered', () => {
     await openSaved(r);
     expect(flat(r.root)).toMatch(/Tap the heart/);
     expect(flat(r.root)).toMatch(/See all/);
+  });
+
+  it('shows a Clips & highlights rail with the clip, and a store build keeps it free of price and Buy', async () => {
+    mockFeed.mockResolvedValue({ items: [item('p1'), item('c1', { mediaType: 'VIDEO', durationSeconds: 102, fullDurationSeconds: 102, previewSeconds: 10, previewVideoUrl: 'https://e.test/c1.m3u8' })], nextCursor: null });
+    const r = await mount(false);
+    const text = flat(r.root);
+    expect(text).toContain('Clips & highlights');
+    expect(text).toContain('1:42');
+    expect(text).not.toMatch(/\$|USD|5\.00|price|Buy|cart/i);
+  });
+
+  it('shows no rail when the feed has no clip', async () => {
+    mockFeed.mockResolvedValue({ items: [item('p1'), item('p2')], nextCursor: null });
+    const text = flat((await mount(false)).root);
+    expect(text).not.toContain('Clips & highlights');
   });
 });
