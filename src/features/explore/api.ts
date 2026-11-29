@@ -6,6 +6,7 @@
 import { api } from '@/api/client';
 import { env } from '@/config/env';
 import type { ApiEnvelope } from '@/types';
+import { niceName } from './titles';
 
 export type MediaType = 'PHOTO' | 'VIDEO';
 
@@ -30,6 +31,12 @@ export type ExploreItem = {
   priceAmount: number | null;
   priceCurrency: string;
   tags: string[];
+  /** The album this item belongs to, with its place in it ("3 of 8"). */
+  album?: { id: string; title: string; position: number; count: number } | null;
+  /** False when `title` is only the album's name repeated, so the card should show the album and position instead. */
+  titleIsOwn?: boolean;
+  /** The ORIGINAL file the buyer receives, as measured by the server (not the preview's size). */
+  original?: { width: number; height: number; megapixels: number; format: string | null } | null;
 };
 
 export type Facets = {
@@ -60,10 +67,15 @@ export type UnlockedItem = {
   /** The full clip, as a signed download. */
   downloadUrl: string | null;
 };
-export type Unlocked = { refid: string; items: UnlockedItem[]; zipUrl: string };
+export type Unlocked = {
+  refid: string; items: UnlockedItem[]; zipUrl: string;
+  /** When the photo viewing links and the clip/ZIP download links stop working (epoch ms; null from an older server). */
+  viewExpiresAt: number | null; downloadExpiresAt: number | null; maxDownloads: number | null;
+};
 
 type Raw = Record<string, any>;
 const str = (v: unknown) => (typeof v === 'string' && v ? v : null);
+const instant = (v: unknown) => { const t = typeof v === 'string' ? Date.parse(v) : NaN; return Number.isFinite(t) ? t : null; };
 const publicBase = () => env.apiBaseUrl.replace(/\/api\/remote$/, '');
 
 export function mapItem(r: Raw): ExploreItem {
@@ -77,7 +89,7 @@ export function mapItem(r: Raw): ExploreItem {
     title: String(r.title ?? ''),
     categoryLabel: str(r.categoryLabel),
     creatorId: String(r.creator?.id ?? r.creator?.name ?? ''),
-    creatorName: String(r.creator?.name ?? ''),
+    creatorName: niceName(String(r.creator?.name ?? '')),
     creatorLogo: str(r.creator?.logo),
     thumbnailUrl: str(r.thumbnailUrl),
     previewUrl: str(r.previewUrl),
@@ -90,6 +102,13 @@ export function mapItem(r: Raw): ExploreItem {
     priceAmount: typeof r.price?.amount === 'number' ? r.price.amount : null,
     priceCurrency: String(r.price?.currency ?? 'USD'),
     tags: Array.isArray(r.tags) ? r.tags.map(String) : [],
+    album: r.album && Number(r.album.count) > 0
+      ? { id: String(r.album.id ?? ''), title: String(r.album.title ?? ''), position: Number(r.album.position) || 1, count: Number(r.album.count) }
+      : null,
+    titleIsOwn: r.titleIsOwn === false ? false : true,
+    original: r.original && Number(r.original.width) > 0 && Number(r.original.height) > 0
+      ? { width: Number(r.original.width), height: Number(r.original.height), megapixels: Number(r.original.megapixels) || 0, format: str(r.original.format) }
+      : null,
   };
 }
 
@@ -133,6 +152,9 @@ export async function unlockByCode(code: string): Promise<Unlocked> {
   return {
     refid: String(d.refid ?? ''),
     zipUrl: String(d.zipUrl ?? ''),
+    viewExpiresAt: instant(d.viewExpiresAt),
+    downloadExpiresAt: instant(d.downloadExpiresAt),
+    maxDownloads: typeof d.maxDownloads === 'number' ? d.maxDownloads : null,
     items: (d.items ?? []).map((i: Raw) => ({
       id: String(i.id),
       mediaType: i.mediaType === 'VIDEO' ? 'VIDEO' : 'PHOTO',

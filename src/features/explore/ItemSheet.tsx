@@ -23,9 +23,10 @@ import { fetchQuote, type ExploreItem, type Quote } from './api';
 import { useCart } from './cart';
 import { capabilities, clock } from './layout';
 import { OwnedSheet } from './OwnedSheet';
+import { originalSpec, shortAlbum } from './titles';
 
-export function ItemSheet({ item, saved, onSave, onClose, more = [], onOpenOther }: {
-  item: ExploreItem; saved: boolean; onSave: () => void; onClose: () => void; more?: ExploreItem[]; onOpenOther?: (i: ExploreItem) => void;
+export function ItemSheet({ item, title: given, saved, onSave, onClose, more = [], onOpenOther }: {
+  item: ExploreItem; title?: string; saved: boolean; onSave: () => void; onClose: () => void; more?: ExploreItem[]; onOpenOther?: (i: ExploreItem) => void;
 }) {
   const { t } = useLanguage();
   const { colors } = useTheme();
@@ -49,13 +50,17 @@ export function ItemSheet({ item, saved, onSave, onClose, more = [], onOpenOther
   };
   const share = () => { void Share.share({ message: `${item.title || 'Connekyt'} https://connekyt.com/explore?item=${item.id}` }); };
 
-  const title = item.title || (video ? t('explore_clip') : t('explore_photo'));
+  const title = given || item.title || (video ? t('explore_clip') : t('explore_photo'));
+  const album = item.album && item.album.count > 1 ? item.album : null;
   const price = item.priceAmount != null ? formatPrice(item.priceAmount, item.priceCurrency) : '';
   const rwf = item.priceAmount != null && item.priceCurrency !== 'RWF' ? convertAndFormat(item.priceAmount, item.priceCurrency, 'RWF', currencies) : null;
+  // The ORIGINAL file's size when the server measured it, so a buyer sees what they will receive, not the preview's.
+  const spec = originalSpec(item);
   const w = item.width ?? 0;
   const h = item.height ?? 0;
   const specs = [
-    ...(w > 0 && h > 0 ? [`${w} × ${h} px`, `${Math.max(1, Math.round((w * h) / 1e6))} MP`] : []),
+    ...(spec ? [spec.dims, spec.mp, ...(spec.format ? [spec.format] : [])]
+      : w > 0 && h > 0 ? [`${w} × ${h} px`, `${Math.max(1, Math.round((w * h) / 1e6))} MP`] : []),
     ...(video && item.durationSeconds ? [clock(item.durationSeconds)] : []),
     ...(caps.showLicence ? [t('explore_licenceName')] : []),
   ];
@@ -114,6 +119,13 @@ export function ItemSheet({ item, saved, onSave, onClose, more = [], onOpenOther
               </View>
             </View>
             <Text style={styles.title} accessibilityRole="header">{title}</Text>
+            {album && (
+              <View style={styles.albumRow} accessibilityLabel={t('explore_albumLine').replace('{name}', album.title).replace('{pos}', String(album.position)).replace('{count}', String(album.count))}>
+                <Ionicons name="albums-outline" size={15} color={colors.textMuted} />
+                <Text style={styles.albumName} numberOfLines={1}>{shortAlbum(album.title)}</Text>
+                <View style={styles.albumPos}><Text style={styles.albumPosText}>{`${album.position} / ${album.count}`}</Text></View>
+              </View>
+            )}
             {specs.length > 0 && (
               <View style={styles.chips}>{specs.map(s => <View key={s} style={styles.chip}><Text style={styles.chipText}>{s}</Text></View>)}</View>
             )}
@@ -210,6 +222,10 @@ const useStyles = makeStyles((c) => ({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: { minHeight: 32, paddingHorizontal: 12, borderRadius: radii.full, justifyContent: 'center', backgroundColor: c.tint, borderWidth: 1, borderColor: c.borderSoft },
   chipText: { color: c.text, fontFamily: fonts.medium, fontSize: fontSize.xs },
+  albumRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  albumName: { flexShrink: 1, color: c.textMuted, fontFamily: fonts.medium, fontSize: fontSize.sm },
+  albumPos: { minHeight: 24, paddingHorizontal: 10, borderRadius: radii.full, justifyContent: 'center', backgroundColor: c.tint, borderWidth: 1, borderColor: c.borderSoft },
+  albumPosText: { color: c.text, fontFamily: fonts.semibold, fontSize: fontSize.xs },
   tags: { color: c.link, fontFamily: fonts.medium, fontSize: fontSize.sm },
   priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
   price: { color: c.text, fontFamily: fonts.display, fontSize: 30 },

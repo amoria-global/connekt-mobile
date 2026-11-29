@@ -238,6 +238,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-11-29-paid-screen",
+            "date": "2026-11-29",
+            "title": "Your purchase, ready to keep",
+            "items": [
+              {
+                "icon": "download-outline",
+                "title": "Save everything to Photos",
+                "body": "After a purchase, one tap saves every original photo and clip to your phone, with the time left on your links and your unlock code to keep."
+              },
+              {
+                "icon": "albums-outline",
+                "title": "See where each photo sits in its album",
+                "body": "Cards and the photo page now show the album and the place in it, like KCC 3/8, and the true size of the original file."
+              }
+            ]
+          },
+          {
             "id": "2026-11-29-item-page-fix",
             "date": "2026-11-29",
             "title": "A cleaner item page",
