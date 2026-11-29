@@ -1,15 +1,15 @@
 /**
  * One item as a full page: the watermarked preview edge to edge with Back, Share and Save, the creator, the title, the
  * original file's specs, the price with its RWF equivalent, "More like this", and a fixed Cart + Buy bar. A clip plays
- * its 15 second watermarked preview inline and ends on a card with Buy full clip, Add to cart and Replay.
+ * its 10 second watermarked preview inline (with the locked rest on its timeline) and ends on a card with Buy full clip,
+ * Add to cart, Unlock full clip (an existing unlock code) and Replay. Once unlocked, the same player plays the full clip.
  *
  * Store builds show no price, no Buy and no cart (see layout.capabilities); web builds buy through the shared checkout.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassScene } from '@/components/ui/GlassCard';
 import { PrimaryButton } from '@/components/ui/Button';
@@ -19,11 +19,13 @@ import { useLanguage } from '@/store/language';
 import { convertAndFormat, useCurrency } from '@/store/currency';
 import { fonts, fontSize, makeStyles, onMedia, radii, spacing, useTheme } from '@/theme';
 import { formatPrice } from '@/utils/format';
-import { fetchQuote, type ExploreItem, type Quote } from './api';
+import { fetchQuote, type ExploreItem, type Quote, type Unlocked, type UnlockedItem } from './api';
+import { ClipPlayer } from './ClipPlayer';
+import { saveLinkToPhotos } from './saveToPhotos';
 import { useCart } from './cart';
 import { capabilities, clock } from './layout';
 import { OwnedSheet } from './OwnedSheet';
-import { originalSpec, shortAlbum } from './titles';
+import { originalSpec, shortAlbum, timeLeft } from './titles';
 
 export function ItemSheet({ item, title: given, saved, onSave, onClose, more = [], onOpenOther }: {
   item: ExploreItem; title?: string; saved: boolean; onSave: () => void; onClose: () => void; more?: ExploreItem[]; onOpenOther?: (i: ExploreItem) => void;
@@ -42,8 +44,18 @@ export function ItemSheet({ item, title: given, saved, onSave, onClose, more = [
   const [busy, setBusy] = useState(false);
   const [unlockCode, setUnlockCode] = useState<string | null>(null);
   const [full, setFull] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [lib, setLib] = useState<{ item: UnlockedItem; all: Unlocked } | null>(null);
+  const [saveNote, setSaveNote] = useState('');
+  const owned = lib?.item.playUrl ? lib : null;
   const inCart = cart.has(item.id);
+  const pv = item.previewSeconds ?? 10;
 
+  // An unlock (from a purchase or a code) that includes this clip switches the page to the full clip.
+  const pick = (all: Unlocked) => {
+    const mine = all.items.find(i => i.id === item.id && i.playUrl);
+    if (mine) { setLib({ item: mine, all }); setEnded(false); setAsking(false); }
+  };
   const buy = async () => {
     setBusy(true);
     try { setQuote(await fetchQuote([item.id], item.priceCurrency)); } finally { setBusy(false); }
@@ -64,25 +76,40 @@ export function ItemSheet({ item, title: given, saved, onSave, onClose, more = [
     ...(video && item.durationSeconds ? [clock(item.durationSeconds)] : []),
     ...(caps.showLicence ? [t('explore_licenceName')] : []),
   ];
+  const saveOriginal = async () => {
+    if (!owned?.item.downloadUrl) return;
+    setSaveNote(t('explore_saving'));
+    const r = await saveLinkToPhotos(owned.item.downloadUrl, `connekyt-${item.id}.mp4`);
+    setSaveNote(r === 'saved' ? t('explore_savedItem') : r === 'denied' ? t('explore_needPhotosAccess') : t('explore_linksExpired'));
+  };
   const buyLabel = (video ? t('explore_buyFullPrice') : t('explore_buyPrice')).replace('{p}', price);
-  const bar = caps.canBuy ? 76 + insets.bottom : 0;
+  const bar = caps.canBuy || owned ? 76 + insets.bottom : 0;
 
   return (
     <View style={styles.page}>
       <GlassScene>
         <ScrollView contentContainerStyle={{ paddingBottom: bar + spacing.xl }} showsVerticalScrollIndicator={false}>
-          <View style={[styles.stage, { aspectRatio: video ? 16 / 9 : Math.max(0.75, Math.min(1.5, item.aspectRatio)) }]}>
-            {video ? <Clip url={item.previewVideoUrl as string} onEnd={() => setEnded(true)} replayKey={replay} />
-              : item.previewUrl ? <Image source={{ uri: item.previewUrl }} style={styles.fill} contentFit="cover" transition={160} accessibilityLabel={title} /> : null}
-            {video && ended && (
+          <View style={[styles.stage, { aspectRatio: video ? Math.max(0.75, Math.min(1.78, item.aspectRatio)) : Math.max(0.75, Math.min(1.5, item.aspectRatio)) }]}>
+            {video ? (
+              <ClipPlayer key={owned ? 'full' : 'preview'} url={(owned?.item.playUrl ?? item.previewVideoUrl) as string} previewSeconds={pv}
+                fullSeconds={owned?.item.fullDurationSeconds ?? item.fullDurationSeconds ?? item.durationSeconds ?? pv} owned={!!owned} canBuy={caps.canBuy}
+                replayKey={replay} onEnd={() => setEnded(true)} />
+            ) : item.previewUrl ? <Image source={{ uri: item.previewUrl }} style={styles.fill} contentFit="cover" transition={160} accessibilityLabel={title} /> : null}
+            {video && ended && !owned && (
               <View style={styles.end} accessibilityRole="alert">
+                <Ionicons name="lock-closed" size={22} color={onMedia.text} />
                 <Text style={styles.endTitle}>{t('explore_previewEnded')}</Text>
+                <Text style={styles.endSub}>{t('explore_watchedOf').replace('{a}', clock(pv)).replace('{b}', clock(item.fullDurationSeconds ?? item.durationSeconds ?? pv))}</Text>
                 {caps.canBuy && <PrimaryButton title={buyLabel} loading={busy} onPress={() => void buy()} />}
                 {caps.canBuy && (
                   <Pressable onPress={() => cart.toggle(item)} accessibilityRole="button" hitSlop={8} style={styles.endLink}>
                     <Text style={styles.endLinkText}>{inCart ? t('explore_removeFromCart') : t('explore_addToCart')}</Text>
                   </Pressable>
                 )}
+                {caps.canBuy && <Text style={styles.endSub}>{t('explore_alreadyBoughtQ')}</Text>}
+                <Pressable onPress={() => setAsking(true)} accessibilityRole="button" hitSlop={8} style={styles.endLink}>
+                  <Text style={styles.endLinkText}>{t('explore_unlockFull')}</Text>
+                </Pressable>
                 <Pressable onPress={() => { setEnded(false); setReplay(n => n + 1); }} accessibilityRole="button" hitSlop={8} style={styles.endLink}>
                   <Text style={styles.endLinkText}>{t('explore_replay')}</Text>
                 </Pressable>
@@ -152,7 +179,15 @@ export function ItemSheet({ item, title: given, saved, onSave, onClose, more = [
           </View>
         </ScrollView>
 
-        {caps.canBuy && (
+        {owned && (
+          <View style={[styles.bar, styles.barCol, { paddingBottom: insets.bottom + spacing.md }]}>
+            <PrimaryButton title={t('explore_downloadOriginal')} onPress={() => void saveOriginal()} />
+            <Text style={styles.muted}>
+              {saveNote || (owned.all.downloadExpiresAt ? t('explore_linkValid').replace('{d}', timeLeft(owned.all.downloadExpiresAt - Date.now())).replace('{n}', String(owned.all.maxDownloads ?? 5)) : '')}
+            </Text>
+          </View>
+        )}
+        {!owned && caps.canBuy && (
           <View style={[styles.bar, { paddingBottom: insets.bottom + spacing.md }]}>
             <Pressable onPress={() => cart.toggle(item)} accessibilityRole="button" accessibilityState={{ selected: inCart }}
               accessibilityLabel={inCart ? t('explore_removeFromCart') : t('explore_addToCart')} style={[styles.cartBtn, inCart && styles.cartBtnOn]}>
@@ -180,20 +215,10 @@ export function ItemSheet({ item, title: given, saved, onSave, onClose, more = [
           currencySym={`${quote.currency} `} total={quote.total}
           onSuccess={(_refid, code) => { setQuote(null); if (code) setUnlockCode(code); }} />
       )}
-      {unlockCode && <OwnedSheet initialCode={unlockCode} onClose={() => setUnlockCode(null)} />}
+      {unlockCode && <OwnedSheet initialCode={unlockCode} onClose={() => setUnlockCode(null)} onUnlocked={pick} />}
+      {asking && <OwnedSheet onClose={() => setAsking(false)} onUnlocked={pick} />}
     </View>
   );
-}
-
-function Clip({ url, onEnd, replayKey }: { url: string; onEnd: () => void; replayKey: number }) {
-  const styles = useStyles();
-  const player = useVideoPlayer(url, p => { p.muted = true; p.play(); });
-  useEffect(() => {
-    const sub = player.addListener('playToEnd', onEnd);
-    return () => sub.remove();
-  }, [player, onEnd]);
-  useEffect(() => { if (replayKey > 0) { player.currentTime = 0; player.play(); } }, [replayKey, player]);
-  return <VideoView player={player} style={styles.fill} contentFit="cover" nativeControls />;
 }
 
 const abs = { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 } as const;
@@ -210,6 +235,8 @@ const useStyles = makeStyles((c) => ({
   fullBtn: { position: 'absolute', right: spacing.lg, bottom: spacing.lg },
   end: { ...abs, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, padding: spacing.xl, backgroundColor: onMedia.ground },
   endTitle: { color: onMedia.text, fontFamily: fonts.bold, fontSize: fontSize.lg, textAlign: 'center' },
+  endSub: { color: onMedia.soft, fontFamily: fonts.regular, fontSize: fontSize.sm, textAlign: 'center' },
+  barCol: { flexDirection: 'column', alignItems: 'stretch', gap: spacing.xs },
   endLink: { minHeight: 44, justifyContent: 'center' },
   endLinkText: { color: onMedia.text, fontFamily: fonts.semibold, fontSize: fontSize.sm },
   body: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, gap: spacing.md },

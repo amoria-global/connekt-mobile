@@ -21,9 +21,12 @@ export type ExploreItem = {
   creatorLogo: string | null;
   thumbnailUrl: string | null;
   previewUrl: string | null;
-  /** Public 15 second watermarked preview of a clip (HLS). Never the full clip. */
+  /** Public watermarked preview of a clip (HLS, 10 seconds). Never the full clip. */
   previewVideoUrl: string | null;
   durationSeconds: number | null;
+  /** How many seconds anyone may watch before buying, and the full clip's length. */
+  previewSeconds?: number;
+  fullDurationSeconds?: number | null;
   aspectRatio: number;
   /** The original file's size in pixels (0 when unknown). */
   width?: number;
@@ -66,6 +69,9 @@ export type UnlockedItem = {
   viewUrl: string | null;
   /** The full clip, as a signed download. */
   downloadUrl: string | null;
+  /** A signed link to stream the FULL clip (HLS), only in the reply to a valid unlock code. */
+  playUrl: string | null;
+  fullDurationSeconds: number | null;
 };
 export type Unlocked = {
   refid: string; items: UnlockedItem[]; zipUrl: string;
@@ -95,6 +101,8 @@ export function mapItem(r: Raw): ExploreItem {
     previewUrl: str(r.previewUrl),
     previewVideoUrl: str(r.previewVideoUrl),
     durationSeconds: typeof r.durationSeconds === 'number' ? r.durationSeconds : null,
+    previewSeconds: Number(r.previewSeconds) > 0 ? Number(r.previewSeconds) : Number(r.previewClipSeconds) > 0 ? Number(r.previewClipSeconds) : 10,
+    fullDurationSeconds: typeof r.fullDurationSeconds === 'number' ? r.fullDurationSeconds : typeof r.durationSeconds === 'number' ? r.durationSeconds : null,
     width: w,
     height: h,
     // Keep a sane range so one very tall or wide picture cannot break the columns.
@@ -162,6 +170,8 @@ export async function unlockByCode(code: string): Promise<Unlocked> {
       thumbnailUrl: str(i.thumbnailUrl),
       viewUrl: str(i.viewUrl),
       downloadUrl: str(i.downloadUrl),
+      playUrl: str(i.playUrl),
+      fullDurationSeconds: typeof i.fullDurationSeconds === 'number' ? i.fullDurationSeconds : null,
     })),
   };
 }

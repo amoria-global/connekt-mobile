@@ -7,6 +7,8 @@
  * layout.capabilities, and everything price- or purchase-shaped in this folder reads it.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { FlatList, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type ViewToken } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -28,6 +30,7 @@ import { capabilities, chunk, clock, distribute } from './layout';
 import { useSaves } from './saves';
 import { ItemSheet } from './ItemSheet';
 import { cardTitles } from './titles';
+import { clockPair, pickPlaying } from './clipPlayback';
 import { OwnedSheet } from './OwnedSheet';
 import { CartSheet } from './CartSheet';
 import { FiltersSheet, matches, NO_FILTERS, type Filters } from './FiltersSheet';
@@ -77,6 +80,10 @@ export default function ExploreScreen() {
   const [savedOnly, setSavedOnly] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [activeClip, setActiveClip] = useState<string | null>(null);
+  // The highlights rail: its most visible clip, and whether the screen may play video at all right now.
+  const [railActive, setRailActive] = useState<string | null>(null);
+  const [railOnScreen, setRailOnScreen] = useState(true);
+  const [screenOn, setScreenOn] = useState(true);
   const seq = useRef(0);
   // On web the page is pre-rendered at another width, so draw the grid only after the first client render: no hydration mismatch.
   const [ready, setReady] = useState(Platform.OS !== 'web');
@@ -120,12 +127,22 @@ export default function ExploreScreen() {
   useEffect(() => { void (savedOnly ? loadSaved() : load(true)); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [type, category, sort, q, savedOnly]);
   useEffect(() => { fetchFacets().then(setFacets).catch(() => setFacets(null)); }, []);
   useEffect(() => { void saves.load(signedIn); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [signedIn]);
+  // Nothing moves while the app is in the background or another tab is showing.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', st => setScreenOn(st === 'active'));
+    return () => sub.remove();
+  }, []);
+  useFocusEffect(useCallback(() => { setScreenOn(true); return () => setScreenOn(false); }, []));
 
   const visible = useMemo(
     () => items.filter(i => matches(i, filters, facets) && (!creator || i.creatorId === creator)),
     [items, filters, facets, creator],
   );
   const blocks = useMemo(() => chunk(visible, BLOCK), [visible]);
+  const railClips = useMemo(
+    () => (type === '' && !savedOnly && !creator && !q ? visible.filter(i => i.mediaType === 'VIDEO' && i.previewVideoUrl).slice(0, 10) : []),
+    [visible, type, savedOnly, creator, q],
+  );
   // What each card says: its own title, else its album and place in it ("KCC · 3/8"); never the same words twice.
   const titles = useMemo(() => cardTitles(visible, it => (it.mediaType === 'VIDEO' ? t('explore_clip') : t('explore_photo'))), [visible, t]);
 
@@ -144,6 +161,10 @@ export default function ExploreScreen() {
     setActiveClip(block?.find(i => i.mediaType === 'VIDEO' && i.previewVideoUrl)?.id ?? null);
   }).current;
 
+  // The rail's playing card: the one showing at least 60% of itself, and only one.
+  const onRailViewable = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
+    setRailActive(pickPlaying(viewableItems.filter(v => v.isViewable).map(v => ({ id: (v.item as ExploreItem).id, visible: 1 }))));
+  }).current;
   const resetAll = () => { setFilters(NO_FILTERS); setSavedOnly(false); setCreator(null); };
   const chips = [
     { key: 'all', label: t('explore_all'), on: type === '' && filters.cats.length === 0 && !savedOnly, press: resetAll },
@@ -167,7 +188,7 @@ export default function ExploreScreen() {
         {cols.map((col, ci) => (
           <View key={ci} style={{ width: colWidth, gap: GAP }}>
             {col.map(it => (
-              <Card key={it.id} item={it} title={titles.get(it.id) ?? it.title} width={colWidth} playing={!reduced && activeClip === it.id} showPrice={caps.showPrices}
+              <Card key={it.id} item={it} title={titles.get(it.id) ?? it.title} width={colWidth} playing={!reduced && screenOn && !(railOnScreen && railActive) && activeClip === it.id} showPrice={caps.showPrices}
                 saved={saves.ids.includes(it.id)} onSave={() => void saves.toggle(it.id, signedIn)} onOpen={() => setOpen(it)} />
             ))}
           </View>
@@ -215,6 +236,28 @@ export default function ExploreScreen() {
         {searchRow}
         {chipRow}
       </View>
+
+      {railClips.length > 0 && (
+        <View style={styles.section}>
+          <View style={styles.sectionHead}>
+            <Text style={styles.sectionTitle} accessibilityRole="header">{t('explore_clipsHighlights')}</Text>
+            <Pressable onPress={() => setFilters({ ...filters, type: 'VIDEO' })} hitSlop={10} accessibilityRole="button"><Text style={styles.link}>{t('explore_seeAll')}</Text></Pressable>
+          </View>
+          <FlatList
+            horizontal
+            data={railClips}
+            keyExtractor={i => i.id}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.railRow}
+            onViewableItemsChanged={onRailViewable}
+            viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
+            renderItem={({ item: it }) => (
+              <RailCard item={it} title={titles.get(it.id) ?? it.title} showPrice={caps.showPrices}
+                playing={!reduced && screenOn && railOnScreen && railActive === it.id} onOpen={() => setOpen(it)} />
+            )}
+          />
+        </View>
+      )}
 
       {!savedOnly && !q && creators.length > 1 && (
         <View style={styles.section}>
@@ -292,6 +335,8 @@ export default function ExploreScreen() {
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const next = e.nativeEvent.contentOffset.y > barBottom.current;
     if (next !== stuck) setStuck(next);
+    const on = e.nativeEvent.contentOffset.y < barBottom.current + 380;
+    if (on !== railOnScreen) setRailOnScreen(on);
   };
 
   return (
@@ -366,7 +411,7 @@ function Card({ item, title, width, playing, showPrice, saved, onSave, onOpen }:
     <View>
       <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${title}, ${item.creatorName}`} style={[styles.card, { height }]}>
         {item.thumbnailUrl && <Image source={{ uri: item.thumbnailUrl }} style={styles.fill} contentFit="cover" transition={160} recyclingKey={item.id} />}
-        {video && playing && item.previewVideoUrl && <ClipPreview url={item.previewVideoUrl} />}
+        {video && playing && item.previewVideoUrl && <ClipPreview url={item.previewVideoUrl} seconds={item.previewSeconds ?? 10} />}
         {video && (
           <View style={styles.badge}>
             <Ionicons name="play" size={11} color={styles.badgeText.color} />
@@ -389,11 +434,47 @@ function Card({ item, title, width, playing, showPrice, saved, onSave, onOpen }:
   );
 }
 
-/** The muted, looping 15 second preview. Mounted for one card at a time. */
-function ClipPreview({ url }: { url: string }) {
+/** The muted, looping 10 second preview, with the equalizer pill ("0:06 / 0:10") and a thin progress line. One at a time. */
+function ClipPreview({ url, seconds }: { url: string; seconds: number }) {
   const styles = useStyles();
-  const player = useVideoPlayer(url, p => { p.muted = true; p.loop = true; p.play(); });
-  return <VideoView player={player} style={styles.fill} contentFit="cover" nativeControls={false} />;
+  const [now, setNow] = useState(0);
+  const player = useVideoPlayer(url, p => { p.muted = true; p.loop = true; p.timeUpdateEventInterval = 0.5; p.play(); });
+  useEffect(() => {
+    const sub = player.addListener('timeUpdate', e => setNow(e.currentTime));
+    return () => sub.remove();
+  }, [player]);
+  return (
+    <>
+      <VideoView player={player} style={styles.fill} contentFit="cover" nativeControls={false} />
+      <View style={styles.eq}><Ionicons name="pulse" size={11} color={onMedia.text} /><Text style={styles.eqText}>{clockPair(Math.min(now, seconds), seconds)}</Text></View>
+      <View style={[styles.prog, { width: `${Math.min(100, (now / Math.max(1, seconds)) * 100)}%` }]} />
+    </>
+  );
+}
+
+/** A tall 9:16 card of the "Clips & highlights" rail. Idle it shows the poster and the clip's length; playing, the preview. */
+function RailCard({ item, title, playing, showPrice, onOpen }: { item: ExploreItem; title: string; playing: boolean; showPrice: boolean; onOpen: () => void }) {
+  const styles = useStyles();
+  const { t } = useLanguage();
+  return (
+    <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${title}, ${item.creatorName}`} style={styles.railCard}>
+      {item.thumbnailUrl && <Image source={{ uri: item.thumbnailUrl }} style={styles.fill} contentFit="cover" transition={160} recyclingKey={item.id} />}
+      {playing && item.previewVideoUrl && <ClipPreview url={item.previewVideoUrl} seconds={item.previewSeconds ?? 10} />}
+      {!playing && (
+        <View style={styles.badge}>
+          <Ionicons name="play" size={11} color={styles.badgeText.color} />
+          <Text style={styles.badgeText}>{clock(item.fullDurationSeconds ?? item.durationSeconds) || t('explore_clip')}</Text>
+        </View>
+      )}
+      <View style={styles.railCaption}>
+        <Text style={styles.railTitle} numberOfLines={1}>{title}</Text>
+        <View style={styles.capRow}>
+          <Text style={styles.railCreator} numberOfLines={1}>{item.creatorName}</Text>
+          {showPrice && item.priceAmount != null && <Text style={styles.railPrice}>{formatPrice(item.priceAmount, item.priceCurrency)}</Text>}
+        </View>
+      </View>
+    </Pressable>
+  );
 }
 
 const useStyles = makeStyles((c) => ({
@@ -437,6 +518,15 @@ const useStyles = makeStyles((c) => ({
   fillAll: { flex: 1 },
   ownedChip: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6 },
   card: { borderRadius: radii.lg, overflow: 'hidden', backgroundColor: c.surfaceMuted, borderWidth: 1, borderColor: c.borderSoft },
+  railRow: { gap: GAP, paddingRight: spacing.lg },
+  railCard: { width: 150, aspectRatio: 9 / 16, borderRadius: radii.lg, overflow: 'hidden', backgroundColor: c.surfaceMuted, borderWidth: 1, borderColor: c.borderSoft },
+  railCaption: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 10, paddingTop: 22, paddingBottom: 10, backgroundColor: onMedia.smoke },
+  railTitle: { color: onMedia.text, fontFamily: fonts.semibold, fontSize: fontSize.sm },
+  railCreator: { flex: 1, color: onMedia.soft, fontFamily: fonts.regular, fontSize: fontSize.xs },
+  railPrice: { color: onMedia.text, fontFamily: fonts.bold, fontSize: fontSize.xs },
+  eq: { position: 'absolute', left: 8, top: 8, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radii.full, backgroundColor: onMedia.smoke },
+  eqText: { color: onMedia.text, fontFamily: fonts.semibold, fontSize: fontSize.xs },
+  prog: { position: 'absolute', left: 0, bottom: 0, height: 3, backgroundColor: c.accent },
   fill: { ...({ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 } as const) },
   badge: { position: 'absolute', left: 8, top: 8, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radii.full, backgroundColor: onMedia.smoke },
   badgeText: { color: onMedia.text, fontFamily: fonts.semibold, fontSize: fontSize.xs },

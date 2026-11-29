@@ -25,7 +25,7 @@ import { timeLeft } from './titles';
 const linkOf = (it: UnlockedItem) => (it.mediaType === 'PHOTO' ? it.viewUrl : it.downloadUrl);
 const fileOf = (it: UnlockedItem) => `connekyt-${it.id}.${it.mediaType === 'PHOTO' ? 'jpg' : 'mp4'}`;
 
-export function OwnedSheet({ onClose, initialCode = '' }: { onClose: () => void; initialCode?: string }) {
+export function OwnedSheet({ onClose, initialCode = '', onUnlocked }: { onClose: () => void; initialCode?: string; onUnlocked?: (lib: Unlocked) => void }) {
   const { t } = useLanguage();
   const { colors } = useTheme();
   const styles = useStyles();
@@ -44,7 +44,7 @@ export function OwnedSheet({ onClose, initialCode = '' }: { onClose: () => void;
 
   const open = async () => {
     setBusy(true); setError('');
-    try { setLibrary(await unlockByCode(code)); setNow(Date.now()); }
+    try { const lib = await unlockByCode(code); setLibrary(lib); setNow(Date.now()); onUnlocked?.(lib); }
     catch (e) { setError((e as { status?: number }).status === 429 ? t('explore_tooMany') : t('explore_codeInvalid')); }
     finally { setBusy(false); }
   };

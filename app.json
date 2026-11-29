@@ -238,6 +238,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-11-29-clips-highlights",
+            "date": "2026-11-29",
+            "title": "Clips that move",
+            "items": [
+              {
+                "icon": "play-circle-outline",
+                "title": "Clips and highlights",
+                "body": "A new Clips and highlights row at the top of Explore plays a short muted preview of the clip in view. Tap one to watch the first 10 seconds."
+              },
+              {
+                "icon": "lock-open-outline",
+                "title": "Unlock the full clip",
+                "body": "When the preview ends you can open the full clip with the code from your receipt, and save the original to your phone."
+              }
+            ]
+          },
+          {
             "id": "2026-11-29-paid-screen",
             "date": "2026-11-29",
             "title": "Your purchase, ready to keep",
