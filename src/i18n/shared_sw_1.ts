@@ -110,6 +110,8 @@ export const SHARED_SW_PART1: Record<string, string> = {
   'CLIENT SPECIAL INSTRUCTIONS': 'MAELEKEZO MAALUM YA MTEJA',
   'Where are you based?': 'Unafanyia kazi wapi?',
   'Your city': 'Jiji lako',
+  'Clients who use Post My Event are matched with photographers automatically. Your public Instagram profile is one of the things that helps us get to know your work.': 'Wateja wanaotumia Post My Event hulinganishwa na wapiga picha kiotomatiki. Wasifu wako wa umma wa Instagram ni mojawapo ya vitu vinavyotusaidia kujua kazi yako.',
+  'We only look at public profile information. We never post, message or ask for your password.': 'Tunaangalia tu taarifa za umma za wasifu. Hatuchapishi, kutuma ujumbe wala kuomba nenosiri lako kamwe.',
   'Matching profile': 'Wasifu wa kulinganisha',
   'Used to send you Post My Event opportunities': 'Hutumika kukutumia fursa za matukio yaliyochapishwa',
   'Get matched with more events': 'Oanishwa na matukio zaidi',
