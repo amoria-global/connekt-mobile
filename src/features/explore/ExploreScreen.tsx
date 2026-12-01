@@ -71,6 +71,7 @@ export default function ExploreScreen() {
   const [q, setQ] = useState('');
   const [creator, setCreator] = useState<string | null>(null);
   const [stuck, setStuck] = useState(false);
+  const [stickyH, setStickyH] = useState(0);
   const barBottom = useRef(9999);
   const type = filters.type;
   // One category goes to the server; several are narrowed on the phone (see FiltersSheet.matches).
@@ -404,11 +405,15 @@ export default function ExploreScreen() {
         removeClippedSubviews
       />
       {stuck && (
-        <View style={styles.sticky} pointerEvents="box-none">
-          {searchRow}
-          {chipRow}
-          <LinearGradient pointerEvents="none" colors={[colors.glassSolid, /^#[0-9a-f]{6}$/i.test(colors.glassSolid) ? alpha(colors.glassSolid, 0) : 'transparent']} style={styles.fade} />
-        </View>
+        <>
+          <View style={styles.sticky} pointerEvents="box-none" onLayout={e => setStickyH(e.nativeEvent.layout.height)}>
+            {searchRow}
+            {chipRow}
+          </View>
+          {stickyH > 0 && (
+            <LinearGradient pointerEvents="none" colors={[colors.glassSolid, /^#[0-9a-f]{6}$/i.test(colors.glassSolid) ? alpha(colors.glassSolid, 0) : 'transparent']} style={[styles.fade, { top: stickyH }]} />
+          )}
+        </>
       )}
       {caps.canBuy && !open && <FloatingCart bottom={insets.bottom + spacing.lg} onOpen={() => setCartOpen(true)} />}
       {menu && (
@@ -589,7 +594,7 @@ const useStyles = makeStyles((c) => ({
   fillAll: { flex: 1 },
   ownedChip: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6 },
   endNote: { color: c.textMuted, fontFamily: fonts.regular, fontSize: fontSize.sm, textAlign: 'center', paddingVertical: spacing.sm },
-  fade: { position: 'absolute', left: 0, right: 0, top: '100%', height: 18 },
+  fade: { position: 'absolute', left: 0, right: 0, height: 24 },
   card: { borderRadius: radii.lg, overflow: 'hidden', backgroundColor: c.surfaceMuted, borderWidth: 1, borderColor: c.borderSoft },
   railRow: { gap: GAP, paddingRight: spacing.lg },
   railCard: { width: 150, aspectRatio: 9 / 16, borderRadius: radii.lg, overflow: 'hidden', backgroundColor: c.surfaceMuted, borderWidth: 1, borderColor: c.borderSoft },
