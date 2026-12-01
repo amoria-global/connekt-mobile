@@ -1,6 +1,6 @@
 import React from 'react';
 import TestRenderer, { act, type ReactTestInstance } from 'react-test-renderer';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 /**
  * RENDERED Explore screen (react-test-renderer under jest-expo, not a device) over a faked feed. It proves the screen
@@ -208,5 +208,25 @@ describe('Explore screen as rendered', () => {
     await act(async () => { useCart.getState().add(item('p1') as never); });
     expect(flat(r.root)).not.toMatch(/Added to cart|Undo/);
     useCart.getState().clear();
+  });
+
+  it('a card shows title and price on one line and the creator on its own, and the list ends with a closing line', async () => {
+    mockFeed.mockResolvedValue({ items: [item('p1', { creatorName: 'Sky Edition Visual Arts' }), item('p2')], nextCursor: null });
+    const r = await mount(true);
+    const text = flat(r.root);
+    expect(text).toContain('Sky Edition Visual Arts');
+    expect(text).toContain('You have seen everything for now.');
+    const titleNode = r.root.findAll(n => n.type === Text && /Item p1/.test(String(n.props.children)))[0];
+    expect(titleNode.props.numberOfLines).toBe(1);
+  });
+
+  it('the save heart and the add button share one size', async () => {
+    mockFeed.mockResolvedValue({ items: [item('p1')], nextCursor: null });
+    const r = await mount(true);
+    const flatten = (n: ReactTestInstance) => StyleSheet.flatten(n.props.style) as { width?: number; height?: number };
+    const heart = r.root.findAll(n => n.props.accessibilityLabel === 'Save' && typeof n.props.onPress === 'function')[0];
+    const add = r.root.findAll(n => typeof n.props.accessibilityLabel === 'string' && /^Add to cart: /.test(n.props.accessibilityLabel) && typeof n.props.onPress === 'function')[0];
+    expect(flatten(heart).width).toBe(flatten(add).width);
+    expect(flatten(heart).height).toBe(flatten(add).height);
   });
 });

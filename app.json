@@ -238,6 +238,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-01-explore-polish",
+            "date": "2026-12-01",
+            "title": "Explore, tidied up",
+            "items": [
+              {
+                "icon": "sparkles-outline",
+                "title": "Cleaner photo cards",
+                "body": "Save and add buttons now match, the creator name shows in full under the title and price, and the list ends with a closing line."
+              },
+              {
+                "icon": "chevron-back-outline",
+                "title": "Clearer back button",
+                "body": "The button in the top left of Explore now says Back."
+              }
+            ]
+          },
+          {
             "id": "2026-12-01-matching-card",
             "date": "2026-12-01",
             "title": "Simpler matching card",
