@@ -399,7 +399,7 @@ export default function ExploreScreen() {
         onViewableItemsChanged={onViewable}
         viewabilityConfig={{ itemVisiblePercentThreshold: 40 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void (savedOnly ? loadSaved() : load(true)); }} tintColor={colors.link} />}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 96, paddingHorizontal: spacing.lg }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + (cart.items.length > 0 && caps.canBuy ? 96 : spacing.lg), paddingHorizontal: spacing.lg }}
         showsVerticalScrollIndicator={false}
         windowSize={7}
         removeClippedSubviews
