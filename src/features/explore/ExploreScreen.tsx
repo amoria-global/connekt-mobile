@@ -12,6 +12,7 @@ import { useFocusEffect } from 'expo-router';
 import { FlatList, Platform, Pressable, Share, RefreshControl, ScrollView, Text, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type ViewToken } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassScene } from '@/components/ui/GlassCard';
@@ -23,7 +24,7 @@ import { digitalPurchasesEnabled } from '@/features/payments/policy';
 import { useAuth } from '@/store/auth';
 import { useCurrency } from '@/store/currency';
 import { useLanguage } from '@/store/language';
-import { fonts, fontSize, makeStyles, onMedia, radii, spacing, useReducedMotion, useTheme } from '@/theme';
+import { alpha, fonts, fontSize, makeStyles, onMedia, radii, spacing, useReducedMotion, useTheme } from '@/theme';
 import { formatPrice } from '@/utils/format';
 import { fetchFacets, fetchFeed, fetchItem, fetchOwned, type ExploreItem, type Facets, type FeedQuery } from './api';
 import { capabilities, chunk, clock, distribute } from './layout';
@@ -383,6 +384,7 @@ export default function ExploreScreen() {
         ListFooterComponent={(
           <View style={styles.footer}>
             {more ? <Skeleton height={60} radius={radii.lg} /> : error && items.length > 0 ? <GhostButton title={t('explore_retry')} onPress={() => void load(false)} /> : null}
+            {!more && !cursor && !error && items.length > 0 && !savedOnly ? <Text style={styles.endNote}>{t('explore_endOfList')}</Text> : null}
             <Pressable onPress={() => setOwned(true)} hitSlop={10} accessibilityRole="button" style={styles.ownedChip}>
               <Ionicons name="lock-open-outline" size={14} color={colors.link} />
               <Text style={styles.link}>{t('explore_alreadyBought')}</Text>
@@ -405,6 +407,7 @@ export default function ExploreScreen() {
         <View style={styles.sticky} pointerEvents="box-none">
           {searchRow}
           {chipRow}
+          <LinearGradient pointerEvents="none" colors={[colors.glassSolid, /^#[0-9a-f]{6}$/i.test(colors.glassSolid) ? alpha(colors.glassSolid, 0) : 'transparent']} style={styles.fade} />
         </View>
       )}
       {caps.canBuy && !open && <FloatingCart bottom={insets.bottom + spacing.lg} onOpen={() => setCartOpen(true)} />}
@@ -492,11 +495,11 @@ function Card({ item, title, width, playing, showPrice, saved, onSave, onOpen, c
         ))}
       </Pressable>
       <View style={styles.caption}>
-        <Text style={styles.capTitle} numberOfLines={1}>{title}</Text>
         <View style={styles.capRow}>
-          <Text style={styles.capCreator} numberOfLines={1}>{item.creatorName}</Text>
+          <Text style={styles.capTitle} numberOfLines={1}>{title}</Text>
           {showPrice && item.priceAmount != null && <Text style={styles.capPrice}>{formatPrice(item.priceAmount, item.priceCurrency)}</Text>}
         </View>
+        <Text style={styles.capCreator} numberOfLines={1}>{item.creatorName}</Text>
       </View>
     </View>
   );
@@ -585,6 +588,8 @@ const useStyles = makeStyles((c) => ({
   creatorCount: { color: c.textMuted, fontFamily: fonts.regular, fontSize: fontSize.xs },
   fillAll: { flex: 1 },
   ownedChip: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  endNote: { color: c.textMuted, fontFamily: fonts.regular, fontSize: fontSize.sm, textAlign: 'center', paddingVertical: spacing.sm },
+  fade: { position: 'absolute', left: 0, right: 0, top: '100%', height: 18 },
   card: { borderRadius: radii.lg, overflow: 'hidden', backgroundColor: c.surfaceMuted, borderWidth: 1, borderColor: c.borderSoft },
   railRow: { gap: GAP, paddingRight: spacing.lg },
   railCard: { width: 150, aspectRatio: 9 / 16, borderRadius: radii.lg, overflow: 'hidden', backgroundColor: c.surfaceMuted, borderWidth: 1, borderColor: c.borderSoft },
@@ -607,11 +612,11 @@ const useStyles = makeStyles((c) => ({
   fill: { ...({ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 } as const) },
   badge: { position: 'absolute', left: 8, top: 8, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radii.full, backgroundColor: onMedia.smoke },
   badgeText: { color: onMedia.text, fontFamily: fonts.semibold, fontSize: fontSize.xs },
-  heart: { position: 'absolute', right: 8, top: 8, width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: onMedia.smoke },
-  heartOn: { backgroundColor: c.accent },
+  heart: { position: 'absolute', right: 8, top: 8, width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: onMedia.smoke, borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)' },
+  heartOn: { backgroundColor: c.accent, borderColor: c.accent },
   caption: { height: CAPTION, paddingTop: 6, paddingHorizontal: 2 },
-  capTitle: { color: c.text, fontFamily: fonts.semibold, fontSize: fontSize.sm },
+  capTitle: { flex: 1, color: c.text, fontFamily: fonts.semibold, fontSize: fontSize.sm },
   capRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  capCreator: { flex: 1, color: c.textMuted, fontFamily: fonts.regular, fontSize: fontSize.xs },
-  capPrice: { color: c.link, fontFamily: fonts.bold, fontSize: fontSize.xs },
+  capCreator: { color: c.textMuted, fontFamily: fonts.regular, fontSize: fontSize.xs },
+  capPrice: { flexShrink: 0, color: c.link, fontFamily: fonts.bold, fontSize: fontSize.xs },
 }));
