@@ -238,6 +238,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-01-matching-card",
+            "date": "2026-12-01",
+            "title": "Simpler matching card",
+            "items": [
+              {
+                "icon": "shield-checkmark-outline",
+                "title": "Clearer, shorter wording",
+                "body": "The Matching profile card now explains your Instagram step more simply. It is still optional, and we never post, message or ask for your password."
+              }
+            ]
+          },
+          {
             "id": "2026-11-30-sell-moments",
             "date": "2026-11-30",
             "title": "Clearer wording for selling and discovering",

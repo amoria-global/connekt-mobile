@@ -138,6 +138,8 @@ export const SHARED_STRINGS: Record<string, { fr: string; es: string }> = {
   'CLIENT SPECIAL INSTRUCTIONS': { fr: 'INSTRUCTIONS SPÉCIALES DU CLIENT', es: 'INSTRUCCIONES ESPECIALES DEL CLIENTE' },
   'Where are you based?': { fr: 'Où êtes-vous basé ?', es: '¿Dónde estás ubicado?' },
   'Your city': { fr: 'Votre ville', es: 'Tu ciudad' },
+  'Clients who use Post My Event are matched with photographers automatically. Your public Instagram profile is one of the things that helps us get to know your work.': { fr: 'Les clients qui utilisent Post My Event sont mis en relation automatiquement avec des photographes. Votre profil Instagram public est l’un des éléments qui nous aident à connaître votre travail.', es: 'Los clientes que usan Post My Event se emparejan automáticamente con fotógrafos. Tu perfil público de Instagram es una de las cosas que nos ayudan a conocer tu trabajo.' },
+  'We only look at public profile information. We never post, message or ask for your password.': { fr: 'Nous ne consultons que les informations publiques du profil. Nous ne publions jamais, n’envoyons jamais de message et ne demandons jamais votre mot de passe.', es: 'Solo miramos la información pública del perfil. Nunca publicamos, enviamos mensajes ni pedimos tu contraseña.' },
   'Matching profile': { fr: 'Profil de jumelage', es: 'Perfil de emparejamiento' },
   'Used to send you Post My Event opportunities': { fr: 'Utilisé pour vous envoyer des opportunités d’événements', es: 'Usado para enviarte oportunidades de eventos' },
   'Get matched with more events': { fr: 'Soyez jumelé à plus d’événements', es: 'Conecta con más eventos' },
