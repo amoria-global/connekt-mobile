@@ -14,6 +14,28 @@
     } ]
   }, {
     "method" : "GET",
+    "path" : "/admin/2fa/json/setup",
+    "controller" : "AdminSessionJsonController#setup"
+  }, {
+    "method" : "POST",
+    "path" : "/admin/2fa/json/setup",
+    "controller" : "AdminSessionJsonController#enable",
+    "body" : {
+      "type" : "Map"
+    }
+  }, {
+    "method" : "GET",
+    "path" : "/admin/2fa/json/status",
+    "controller" : "AdminSessionJsonController#status"
+  }, {
+    "method" : "POST",
+    "path" : "/admin/2fa/json/verify",
+    "controller" : "AdminSessionJsonController#verify",
+    "body" : {
+      "type" : "Map"
+    }
+  }, {
+    "method" : "GET",
     "path" : "/admin/2fa/setup",
     "controller" : "TwoFactorController#setup"
   }, {
@@ -223,12 +245,12 @@
     "path" : "/admin/contact-messages",
     "controller" : "AdminContactMessageController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/contact-messages/delete/{id}",
     "controller" : "AdminContactMessageController#delete",
     "pathVariables" : [ "id" ]
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/contact-messages/mark-read/{id}",
     "controller" : "AdminContactMessageController#markRead",
     "pathVariables" : [ "id" ]
@@ -448,6 +470,10 @@
     "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
+    "path" : "/admin/instagram-messages",
+    "controller" : "AdminInstagramPageController#inbox"
+  }, {
+    "method" : "GET",
     "path" : "/admin/kyc",
     "controller" : "AdminKycPageController#index"
   }, {
@@ -571,7 +597,7 @@
     "path" : "/admin/reviews",
     "controller" : "AdminReviewController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/reviews/delete/{id}",
     "controller" : "AdminReviewController#delete",
     "pathVariables" : [ "id" ]
@@ -592,7 +618,7 @@
     "path" : "/admin/settings/currencies",
     "controller" : "AdminCurrencyController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/currencies/delete/{id}",
     "controller" : "AdminCurrencyController#delete",
     "pathVariables" : [ "id" ]
@@ -609,7 +635,7 @@
     "path" : "/admin/settings/event-categories",
     "controller" : "AdminEventCategoryController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/event-categories/delete/{id}",
     "controller" : "AdminEventCategoryController#delete",
     "pathVariables" : [ "id" ]
@@ -626,7 +652,7 @@
     "path" : "/admin/settings/faqs",
     "controller" : "AdminFAQController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/faqs/delete/{id}",
     "controller" : "AdminFAQController#delete",
     "pathVariables" : [ "id" ]
@@ -643,7 +669,7 @@
     "path" : "/admin/settings/footer-content",
     "controller" : "AdminFooterContentController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/footer-content/delete/{id}",
     "controller" : "AdminFooterContentController#delete",
     "pathVariables" : [ "id" ]
@@ -661,10 +687,18 @@
     "controller" : "AdminGatewayController#index"
   }, {
     "method" : "GET",
+    "path" : "/admin/settings/instagram",
+    "controller" : "AdminInstagramPageController#settings"
+  }, {
+    "method" : "GET",
+    "path" : "/admin/settings/instagram/index",
+    "controller" : "AdminInstagramPageController#settings"
+  }, {
+    "method" : "GET",
     "path" : "/admin/settings/newsletter",
     "controller" : "AdminNewsletterController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/newsletter/delete/{id}",
     "controller" : "AdminNewsletterController#delete",
     "pathVariables" : [ "id" ]
@@ -682,7 +716,7 @@
     "path" : "/admin/settings/photographer-categories",
     "controller" : "AdminPhotographerCategoryController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/photographer-categories/delete/{id}",
     "controller" : "AdminPhotographerCategoryController#delete",
     "pathVariables" : [ "id" ]
@@ -706,7 +740,7 @@
       "required" : true
     } ]
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/roles/delete/{id}",
     "controller" : "RoleController#destroyRole",
     "pathVariables" : [ "id" ]
@@ -752,7 +786,7 @@
       "required" : true
     } ]
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/users/delete/{id}",
     "controller" : "UserController#delete",
     "pathVariables" : [ "id" ]
@@ -819,7 +853,7 @@
     "path" : "/admin/settings/withdrawal-methods",
     "controller" : "AdminWithdrawalMethodController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/withdrawal-methods/delete/{id}",
     "controller" : "AdminWithdrawalMethodController#delete",
     "pathVariables" : [ "id" ]
@@ -1645,7 +1679,11 @@
   }, {
     "method" : "GET",
     "path" : "/api/admin/customers/photographers",
-    "controller" : "CustomerAdminApiController#getPhotographers"
+    "controller" : "CustomerAdminApiController#getPhotographers",
+    "params" : [ {
+      "name" : "scope",
+      "required" : false
+    } ]
   }, {
     "method" : "POST",
     "path" : "/api/admin/customers/review/{id}",
@@ -1684,6 +1722,10 @@
     "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
+    "path" : "/api/admin/dashboard/stats",
+    "controller" : "AdminDashboardApiController#stats"
+  }, {
+    "method" : "GET",
     "path" : "/api/admin/donations/all",
     "controller" : "AdminDonationApiController#getDonations"
   }, {
@@ -1703,10 +1745,6 @@
       "name" : "liveStream",
       "required" : false
     } ]
-  }, {
-    "method" : "GET",
-    "path" : "/api/admin/events/test",
-    "controller" : "AdminEventApiController#test"
   }, {
     "method" : "PUT",
     "path" : "/api/admin/events/{eventId}/attendance-mode",
@@ -1852,9 +1890,31 @@
     "path" : "/api/admin/facial-recognition/stats",
     "controller" : "AdminFaceRecognitionApiController#getStats"
   }, {
+    "method" : "POST",
+    "path" : "/api/admin/faqs",
+    "controller" : "AdminSettingsWriteApiController#createFaq",
+    "body" : {
+      "type" : "FaqBody",
+      "properties" : [ "answer", "category", "priority", "question" ]
+    }
+  }, {
     "method" : "GET",
     "path" : "/api/admin/faqs/all",
     "controller" : "AdminFAQApiController#getFAQs"
+  }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/faqs/{id}",
+    "controller" : "AdminSettingsWriteApiController#deleteFaq",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/admin/faqs/{id}",
+    "controller" : "AdminSettingsWriteApiController#updateFaq",
+    "body" : {
+      "type" : "FaqBody",
+      "properties" : [ "answer", "category", "priority", "question" ]
+    },
+    "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
     "path" : "/api/admin/footer-content/all",
@@ -1939,6 +1999,54 @@
       "name" : "enabled",
       "required" : true
     } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/instagram/conversations",
+    "controller" : "AdminInstagramApiController#conversations"
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/instagram/conversations/{igsid}",
+    "controller" : "AdminInstagramApiController#thread",
+    "pathVariables" : [ "igsid" ]
+  }, {
+    "method" : "PATCH",
+    "path" : "/api/admin/instagram/conversations/{igsid}/read",
+    "controller" : "AdminInstagramApiController#markAsRead",
+    "pathVariables" : [ "igsid" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/instagram/reply",
+    "controller" : "AdminInstagramApiController#reply",
+    "body" : {
+      "type" : "Map"
+    }
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/instagram/settings",
+    "controller" : "AdminInstagramApiController#getSettings"
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/instagram/settings",
+    "controller" : "AdminInstagramApiController#saveSettings",
+    "body" : {
+      "type" : "Map"
+    }
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/instagram/settings/check",
+    "controller" : "AdminInstagramApiController#checkConnection"
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/instagram/settings/regenerate-token",
+    "controller" : "AdminInstagramApiController#regenerateVerifyToken"
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/instagram/settings/subscribe",
+    "controller" : "AdminInstagramApiController#subscribe"
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/instagram/unread-count",
+    "controller" : "AdminInstagramApiController#unreadCount"
   }, {
     "method" : "GET",
     "path" : "/api/admin/kyc",
@@ -2273,17 +2381,83 @@
     "controller" : "AdminSecurityApiController#invalidateSession",
     "pathVariables" : [ "sessionId" ]
   }, {
+    "method" : "POST",
+    "path" : "/api/admin/settings/currencies",
+    "controller" : "AdminSettingsWriteApiController#createCurrency",
+    "body" : {
+      "type" : "CurrencyBody",
+      "properties" : [ "abbreviation", "exchangeRateToUsd", "name", "symbol" ]
+    }
+  }, {
     "method" : "GET",
     "path" : "/api/admin/settings/currencies/all",
     "controller" : "AdminCurrencyApiController#getCurrencies"
+  }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/settings/currencies/{id}",
+    "controller" : "AdminSettingsWriteApiController#deleteCurrency",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/admin/settings/currencies/{id}",
+    "controller" : "AdminSettingsWriteApiController#updateCurrency",
+    "body" : {
+      "type" : "CurrencyBody",
+      "properties" : [ "abbreviation", "exchangeRateToUsd", "name", "symbol" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/settings/event-categories",
+    "controller" : "AdminSettingsWriteApiController#createEventCategory",
+    "body" : {
+      "type" : "NameBody",
+      "properties" : [ "description", "name" ]
+    }
   }, {
     "method" : "GET",
     "path" : "/api/admin/settings/event-categories/all",
     "controller" : "AdminEventCategoryApiController#getCategories"
   }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/settings/event-categories/{id}",
+    "controller" : "AdminSettingsWriteApiController#deleteEventCategory",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/admin/settings/event-categories/{id}",
+    "controller" : "AdminSettingsWriteApiController#updateEventCategory",
+    "body" : {
+      "type" : "NameBody",
+      "properties" : [ "description", "name" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/settings/photographer-categories",
+    "controller" : "AdminSettingsWriteApiController#createPhotographerCategory",
+    "body" : {
+      "type" : "NameBody",
+      "properties" : [ "description", "name" ]
+    }
+  }, {
     "method" : "GET",
     "path" : "/api/admin/settings/photographer-categories/all",
     "controller" : "AdminPhotographerCategoryApiController#getCategories"
+  }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/settings/photographer-categories/{id}",
+    "controller" : "AdminSettingsWriteApiController#deletePhotographerCategory",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/admin/settings/photographer-categories/{id}",
+    "controller" : "AdminSettingsWriteApiController#updatePhotographerCategory",
+    "body" : {
+      "type" : "NameBody",
+      "properties" : [ "description", "name" ]
+    },
+    "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
     "path" : "/api/admin/settings/sys/parameter/list",
@@ -2506,6 +2680,14 @@
     "path" : "/api/admin/whatsapp/conversations/{phone}/read",
     "controller" : "AdminWhatsAppApiController#markAsRead",
     "pathVariables" : [ "phone" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/whatsapp/customer",
+    "controller" : "AdminWhatsAppApiController#customer",
+    "params" : [ {
+      "name" : "phone",
+      "required" : true
+    } ]
   }, {
     "method" : "GET",
     "path" : "/api/admin/whatsapp/recent",
@@ -5834,14 +6016,6 @@
       "required" : false
     } ]
   }, {
-    "method" : "POST",
-    "path" : "/api/remote/explore/owned",
-    "controller" : "ExploreAccountController#owned",
-    "body" : {
-      "type" : "OwnedRequest",
-      "properties" : [ "ids" ]
-    }
-  }, {
     "method" : "GET",
     "path" : "/api/remote/explore/purchases",
     "controller" : "ExploreAccountController#purchases"
@@ -6800,6 +6974,11 @@
     "method" : "POST",
     "path" : "/api/remote/photographer/events/{eventId}/stream/pause",
     "controller" : "PhotographerRemoteController#pauseStreaming",
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/remote/photographer/events/{eventId}/stream/republish",
+    "controller" : "PhotographerRemoteController#republishStream",
     "pathVariables" : [ "eventId" ]
   }, {
     "method" : "POST",
@@ -8954,6 +9133,31 @@
     },
     "params" : [ {
       "name" : "authorization",
+      "required" : false
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/webhooks/instagram",
+    "controller" : "InstagramWebhookController#verify",
+    "params" : [ {
+      "name" : "hub.mode",
+      "required" : false
+    }, {
+      "name" : "hub.verify_token",
+      "required" : false
+    }, {
+      "name" : "hub.challenge",
+      "required" : false
+    } ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/webhooks/instagram",
+    "controller" : "InstagramWebhookController#receive",
+    "body" : {
+      "type" : "String"
+    },
+    "params" : [ {
+      "name" : "signature",
       "required" : false
     } ]
   }, {
