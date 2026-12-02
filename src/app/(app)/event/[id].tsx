@@ -356,7 +356,7 @@ export default function EventDetailScreen() {
    * publish it themselves — that's the event creator's call — so say so.
    */
   const requirePublished = (action: string): boolean => {
-    if (ev?.published) return true;
+    if (ev?.published || ev?.streamStatus === 'stopped') return true;
     Alert.alert(
       tr('b3_evdet_not_published_title'),
       `${action} is only available for published events. Ask the event creator to publish "${ev?.title ?? 'this event'}" first.`,

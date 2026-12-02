@@ -11,6 +11,8 @@
  *   POST /events/{id}/stream/pause   → data.connectionStatus = 'paused'
  *   POST /events/{id}/stream/stop    → data.connectionStatus = 'ended'
  *   POST /events/{id}/stream/reset   → { whipUrl, whepUrl } (rotate URL)
+ *   POST /events/{id}/stream/republish → data.isPublished = true (Publish again, after the
+ *        25 minute no-video check stopped and unpublished the stream; connectionStatus is 'stopped')
  *   GET  /events/{id}/stream/config  → full snapshot (whipUrl, whepUrl,
  *        connectionStatus, viewerCount, peakViewers, streamHealth,
  *        uploadSpeed, inviteToken) — PhotographerDashboardController.
@@ -32,7 +34,7 @@ function num(v: unknown): number | undefined {
 }
 
 /** Mirrors the web's StreamConfig connectionStatus union. */
-export type StreamConnectionStatus = 'disconnected' | 'connected' | 'paused' | 'ended' | 'idle';
+export type StreamConnectionStatus = 'disconnected' | 'connected' | 'paused' | 'ended' | 'idle' | 'stopped';
 
 export type StreamCredentials = {
   whipUrl?: string;
@@ -45,6 +47,8 @@ export type StreamConfig = {
   whipUrl?: string;
   whepUrl?: string;
   connectionStatus: StreamConnectionStatus;
+  /** False while viewers cannot see the event, e.g. after the no-video check stopped the stream. */
+  isPublished?: boolean;
   viewerCount: number;
   peakViewers: number;
   streamHealth?: string;
@@ -112,6 +116,16 @@ export async function pausePhotographerStream(eventId: string): Promise<void> {
   }
 }
 
+/** Publish again a stream the no-video check stopped. Start livestream is resumePhotographerStream. */
+export async function republishPhotographerStream(eventId: string): Promise<void> {
+  const res = await api.post<ApiEnvelope<Raw>>(
+    `/photographer/events/${encodeURIComponent(eventId)}/stream/republish`,
+  );
+  if (res?.action !== 1) {
+    throw { status: 400, message: res?.message || 'Could not publish the stream again.' };
+  }
+}
+
 /** End permanently (backend endpoint is /stream/stop). */
 export async function stopPhotographerStream(eventId: string): Promise<void> {
   const res = await api.post<ApiEnvelope<Raw>>(
@@ -133,6 +147,7 @@ export async function getPhotographerStreamConfig(eventId: string): Promise<Stre
     whipUrl: str(d.whipUrl),
     whepUrl: str(d.whepUrl),
     connectionStatus: cs,
+    isPublished: typeof d.isPublished === 'boolean' ? d.isPublished : undefined,
     viewerCount: num(d.viewerCount) ?? 0,
     peakViewers: num(d.peakViewers) ?? 0,
     streamHealth: str(d.streamHealth),

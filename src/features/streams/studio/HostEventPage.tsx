@@ -170,10 +170,16 @@ export function HostEventPage({ cameraRef, ...p }: StreamerLiveScreenProps & { e
       </LivePlayer>
 
       <View style={s.controls}>
+        {vm.isStopped ? (
+          <SectionCard>
+            <Text style={s.errTitle}>Your stream was stopped</Text>
+            <Text style={s.errBody}>No video reached it for 25 minutes, so it was stopped and unpublished. Nothing is lost. Start the livestream and publish it again whenever you are ready.</Text>
+          </SectionCard>
+        ) : null}
         {onAir ? (
           <PillButton label="End live" icon="stop-circle-outline" onPress={() => setConfirmEnd(true)} busy={p.busy === 'end'} />
         ) : (
-          <PillButton label="Go live" icon="radio-outline" tone="primary" onPress={p.onGoLive} busy={p.busy === 'golive'} disabled={!p.whipUrl && phone} />
+          <PillButton label={vm.isStopped ? 'Start livestream' : 'Go live'} icon="radio-outline" tone="primary" onPress={p.onGoLive} busy={p.busy === 'golive'} disabled={!p.whipUrl && phone} />
         )}
         {onAir ? (
           vm.isPaused ? (
@@ -181,6 +187,9 @@ export function HostEventPage({ cameraRef, ...p }: StreamerLiveScreenProps & { e
           ) : (
             <PillButton label="Pause" icon="pause" onPress={p.onPause} busy={p.busy === 'pause'} />
           )
+        ) : null}
+        {p.isPublished === false && p.onPublishAgain ? (
+          <PillButton label="Publish again" icon="cloud-upload-outline" onPress={p.onPublishAgain} busy={p.busy === 'publish'} />
         ) : null}
         <View style={s.iconRow}>
           {phone ? (
