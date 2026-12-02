@@ -238,6 +238,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-02-stream-auto-stop",
+            "date": "2026-12-02",
+            "title": "Livestreams stop on their own",
+            "items": [
+              {
+                "icon": "videocam-outline",
+                "title": "Stopped after 25 minutes with no video",
+                "body": "If no video reaches your livestream for 25 minutes, it stops and unpublishes itself. Nothing is lost: open it and tap Start livestream, then Publish again."
+              },
+              {
+                "icon": "stop-circle-outline",
+                "title": "Only End live is final",
+                "body": "A livestream ends for good only when you end it yourself."
+              }
+            ]
+          },
+          {
             "id": "2026-12-01-explore-polish",
             "date": "2026-12-01",
             "title": "Explore, tidied up",

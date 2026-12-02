@@ -64,3 +64,25 @@ describe('createStreamerLiveViewModel with an unconfirmed encoder', () => {
     expect(vm.connection).toBe('good');
   });
 });
+
+/**
+ * The no-video check stops and unpublishes a stream after 25 minutes. That is not an end: the studio shows the
+ * pre-live screen again, with Start livestream and Publish again, and never the post-live summary.
+ */
+describe('a stream stopped by the no-video check', () => {
+  it('is kept as stopped, even for a host who was on air', () => {
+    expect(resolveStudioStatus('stopped', true)).toBe('stopped');
+    expect(resolveStudioStatus('stopped', false)).toBe('stopped');
+  });
+
+  it('clears the on-air latch, so the host can go live again', () => {
+    expect(nextOnAirLatch('stopped', true)).toBe(false);
+  });
+
+  it('is pre-live and not ended', () => {
+    const vm = createStreamerLiveViewModel({ status: 'stopped', mode: 'browser', publishStatus: 'idle', networkError: false });
+    expect(vm.isStopped).toBe(true);
+    expect(vm.isEnded).toBe(false);
+    expect(vm.isPreLive).toBe(true);
+  });
+});
