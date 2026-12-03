@@ -218,12 +218,12 @@ export default function NewContentAlbumScreen() {
   const canCreate = priceOk(priceText, currencyCode, limit);
 
   const addCover = async () => {
-    const img = await pickFromLibrary();
+    const img = await pickFromLibrary({ policy: 'delivery' });
     if (img) setCover(img);
   };
 
   const addPhotos = async () => {
-    const arr = await pickMultipleFromLibrary(30);
+    const arr = await pickMultipleFromLibrary(30, { policy: 'delivery' });
     if (arr.length) {
       setImages((prev) => [...prev, ...arr]);
       setImagesError(null);

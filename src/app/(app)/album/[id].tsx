@@ -151,7 +151,7 @@ export default function AlbumDetailScreen() {
   const openPhoto = useCallback((photoId: string) => setViewerIndex(images.findIndex((img) => img.id === photoId)), [images]);
 
   const onAddPhotos = async () => {
-    const imgs = await pickMultipleFromLibrary(40);
+    const imgs = await pickMultipleFromLibrary(40, { policy: 'delivery' });
     if (!imgs.length) return;
     setBusy('add');
     try {
