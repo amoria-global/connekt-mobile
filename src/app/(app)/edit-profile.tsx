@@ -139,7 +139,7 @@ export default function EditProfileScreen() {
   );
 
   const onPickAvatar = async () => {
-    const img = await pickFromLibrary();
+    const img = await pickFromLibrary({ policy: 'profile' });
     if (!img) return;
     setError(null);
     setAvatarOverride(img.uri);
@@ -157,7 +157,7 @@ export default function EditProfileScreen() {
   };
 
   const onPickCover = async () => {
-    const img = await pickFromLibrary();
+    const img = await pickFromLibrary({ policy: 'cover' });
     if (!img) return;
     setError(null);
     setCoverOverride(img.uri);

@@ -125,7 +125,7 @@ export default function HostEventScreen() {
   }, [paid, price]);
 
   const pickCover = async () => {
-    const img = await pickFromLibrary();
+    const img = await pickFromLibrary({ policy: 'cover' });
     if (img) {
       setCover(img);
       setErrors((e) => ({ ...e, cover: undefined }));

@@ -179,7 +179,7 @@ export default function ProfileScreen() {
 
   const onChangeCover = async () => {
     if (coverUploading) return;
-    const img = await pickFromLibrary();
+    const img = await pickFromLibrary({ policy: 'cover' });
     if (!img) return;
     const previous = user?.coverPicture;
     updateUser({ coverPicture: img.uri });
@@ -200,7 +200,7 @@ export default function ProfileScreen() {
 
   const onChangeAvatar = async () => {
     if (avatarUploading) return;
-    const img = await pickFromLibrary();
+    const img = await pickFromLibrary({ policy: 'profile' });
     if (!img) return;
     const previous = user?.profilePicture;
     updateUser({ profilePicture: img.uri });

@@ -5,6 +5,10 @@
 import { Linking, Platform } from 'react-native';
 import { Alert } from '@/components/ui/dialog';
 import * as ImagePicker from 'expo-image-picker';
+import { floorLabel, qualityMessage, screenAssets, type QualityPolicy } from './imageQuality';
+
+/** Pass a policy to refuse low-resolution photos on the device, before anything is uploaded. */
+export type PickOptions = { policy?: QualityPolicy };
 
 export type PickedImage = { uri: string; name: string; type: string };
 
@@ -56,7 +60,7 @@ function promptOpenSettings(scope: 'camera' | 'photos') {
   );
 }
 
-export async function pickFromLibrary(): Promise<PickedImage | null> {
+export async function pickFromLibrary(opts: PickOptions = {}): Promise<PickedImage | null> {
   const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) {
     if (perm.canAskAgain === false) promptOpenSettings('photos');
@@ -67,11 +71,19 @@ export async function pickFromLibrary(): Promise<PickedImage | null> {
     mediaTypes: ['images'],
   });
   if (res.canceled || !res.assets?.length) return null;
+  if (opts.policy) {
+    const { ok, rejected } = screenAssets(res.assets, opts.policy);
+    if (rejected.length) {
+      Alert.alert('Photo not added', qualityMessage(rejected, opts.policy));
+      return null;
+    }
+    return toPicked(ok[0]);
+  }
   return toPicked(res.assets[0]);
 }
 
 /** Pick several photos at once (for album uploads). */
-export async function pickMultipleFromLibrary(limit = 30): Promise<PickedImage[]> {
+export async function pickMultipleFromLibrary(limit = 30, opts: PickOptions = {}): Promise<PickedImage[]> {
   const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) {
     if (perm.canAskAgain === false) promptOpenSettings('photos');
@@ -84,6 +96,11 @@ export async function pickMultipleFromLibrary(limit = 30): Promise<PickedImage[]
     selectionLimit: limit,
   });
   if (res.canceled || !res.assets?.length) return [];
+  if (opts.policy) {
+    const { ok, rejected } = screenAssets(res.assets, opts.policy);
+    if (rejected.length) Alert.alert('Some photos not added', qualityMessage(rejected, opts.policy));
+    return ok.map(toPicked);
+  }
   return res.assets.map(toPicked);
 }
 
@@ -115,7 +132,7 @@ const ORIGINAL_TYPES: Record<string, { type: string; ext: string }> = {
  * real type is kept. Types the server refuses (HEIC, for one) and files over
  * the upload limit come back in `skipped` instead of failing mid-upload.
  */
-export async function pickOriginalPhotos(limit = 50): Promise<OriginalPick> {
+export async function pickOriginalPhotos(limit = 50, opts: PickOptions = { policy: 'delivery' }): Promise<OriginalPick> {
   const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) {
     if (perm.canAskAgain === false) promptOpenSettings('photos');
@@ -141,6 +158,10 @@ export async function pickOriginalPhotos(limit = 50): Promise<OriginalPick> {
     }
     if (asset.fileSize && asset.fileSize > MAX_UPLOAD_BYTES) {
       out.skipped.push({ name, reason: 'Larger than 20 MB' });
+      continue;
+    }
+    if (opts.policy && screenAssets([asset], opts.policy).rejected.length) {
+      out.skipped.push({ name, reason: `Resolution too low (${asset.width}x${asset.height}), at least ${floorLabel(opts.policy)} needed` });
       continue;
     }
     const base = name.replace(/\.[^./]+$/, '');

@@ -238,6 +238,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-03-photo-quality-check",
+            "date": "2026-12-03",
+            "title": "Photo quality, checked first",
+            "items": [
+              {
+                "icon": "image-outline",
+                "title": "Low-resolution photos are caught before upload",
+                "body": "When you add photos to an album, a cover or your profile, the app now checks their size on your phone and tells you which ones are too small, so nothing is sent and then refused."
+              }
+            ]
+          },
+          {
             "id": "2026-12-02-stream-auto-stop",
             "date": "2026-12-02",
             "title": "Livestreams stop on their own",
