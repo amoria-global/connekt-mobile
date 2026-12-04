@@ -238,6 +238,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-06-wish-card-photo",
+            "date": "2026-12-06",
+            "title": "Your own photo on a wish card",
+            "items": [
+              {
+                "icon": "image-outline",
+                "title": "Choose the photo on your card",
+                "body": "When you preview your wish card, tap Use my own photo to show a good quality photo of you with your loved one on the left, instead of the event photo."
+              }
+            ]
+          },
+          {
             "id": "2026-12-05-video-wishes-prepared",
             "date": "2026-12-05",
             "title": "Video wishes work on every phone",

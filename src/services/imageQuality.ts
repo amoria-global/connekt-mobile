@@ -3,10 +3,10 @@
  * uploaded. Same numbers and wording as the server's ImageQualityService (megapixels, so a portrait
  * is not refused for being narrow); the server still checks as a backstop.
  */
-export type QualityPolicy = 'delivery' | 'cover' | 'profile';
+export type QualityPolicy = 'delivery' | 'cover' | 'profile' | 'cardPhoto';
 
-export const MIN_MEGAPIXELS: Record<QualityPolicy, number> = { delivery: 2, cover: 0.5, profile: 0.1 };
-const EXAMPLE: Record<QualityPolicy, string> = { delivery: '1920x1080 (Full HD)', cover: '1280x400 banner', profile: '320x320' };
+export const MIN_MEGAPIXELS: Record<QualityPolicy, number> = { delivery: 2, cover: 0.5, profile: 0.1, cardPhoto: 0.5 };
+const EXAMPLE: Record<QualityPolicy, string> = { delivery: '1920x1080 (Full HD)', cover: '1280x400 banner', profile: '320x320', cardPhoto: '800x640' };
 
 export type Rejected = { name: string; width: number; height: number };
 

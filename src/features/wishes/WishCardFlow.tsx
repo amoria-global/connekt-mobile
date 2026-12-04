@@ -13,7 +13,8 @@ import { GhostButton, PrimaryButton } from '@/components/ui/Button';
 import { api } from '@/api/client';
 import type { ApiEnvelope } from '@/types';
 import { env } from '@/config/env';
-import { sendEventWish } from '@/features/streams/api';
+import { sendEventWish, uploadWishCardPhoto } from '@/features/streams/api';
+import { pickFromLibrary } from '@/services/imagePicker';
 import { isApiError } from '@/store/auth';
 import { fontSize, fontWeight, makeStyles, onFill, radii, spacing, useTheme } from '@/theme';
 import type { WishVisibility } from './types';
@@ -23,8 +24,8 @@ type Catalogue = { caption: string; defaultTemplate: string; tabs: { key: string
 
 const eventPath = (eventId: string) => `${env.apiBaseUrl}/public/events/${encodeURIComponent(eventId)}/wish-cards`;
 export const cardSampleUrl = (eventId: string, template: string, w = 420) => `${eventPath(eventId)}/sample?template=${encodeURIComponent(template)}&w=${w}`;
-export const cardPreviewUrl = (eventId: string, template: string, name: string, message: string, w = 900) =>
-  `${eventPath(eventId)}/preview?template=${encodeURIComponent(template)}&name=${encodeURIComponent(name)}&message=${encodeURIComponent(message)}&w=${w}`;
+export const cardPreviewUrl = (eventId: string, template: string, name: string, message: string, w = 900, photo?: string | null) =>
+  `${eventPath(eventId)}/preview?template=${encodeURIComponent(template)}&name=${encodeURIComponent(name)}&message=${encodeURIComponent(message)}&w=${w}${photo ? `&photo=${encodeURIComponent(photo)}` : ''}`;
 
 /** What to tell the guest for a failed send; the wording the plain wish form used. */
 export function cardErrorText(msg: string): string {
@@ -60,6 +61,32 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
   const [ready, setReady] = useState(false);
   const [vis, setVis] = useState<WishVisibility>(visibility);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // the guest's own photo for the left of the card, instead of the event's photo
+  const [photo, setPhoto] = useState<{ id: string; url: string } | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+
+  /** Picks a photo (the on-device quality check runs in the picker), uploads it, and refreshes the preview. */
+  const addPhoto = async () => {
+    setPhotoError(null);
+    try {
+      const picked = await pickFromLibrary({ policy: 'cardPhoto', quality: 0.9 });
+      if (!picked) return;
+      setPhotoBusy(true);
+      const up = await uploadWishCardPhoto(eventId, picked);
+      setPhoto({ id: up.photo, url: up.url });
+      setReady(false);
+    } catch (e) {
+      setPhotoError(isApiError(e) ? e.message : 'We could not add that photo. Please try another one.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+  const useEventPhoto = () => {
+    setPhoto(null);
+    setPhotoError(null);
+    setReady(false);
+  };
 
   const load = useCallback(async () => {
     setLoadError(null);
@@ -89,7 +116,7 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
     setBusy(true);
     setError(null);
     try {
-      await sendEventWish(eventId, { name, message, visibility: vis, template: pick, ...(via ? { via } : {}) });
+      await sendEventWish(eventId, { name, message, visibility: vis, template: pick, ...(photo ? { photo: photo.id } : {}), ...(via ? { via } : {}) });
       setStep('sent');
       onSent?.();
     } catch (e) {
@@ -142,7 +169,7 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
         <View style={styles.stack}>
           <View style={styles.preview}>
             <Image
-              source={{ uri: cardPreviewUrl(eventId, pick, name, message) }}
+              source={{ uri: cardPreviewUrl(eventId, pick, name, message, 900, photo?.id) }}
               style={StyleSheet.absoluteFill}
               contentFit="cover"
               transition={200}
@@ -155,6 +182,22 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
           <Pressable onPress={() => setStep('choose')} accessibilityRole="button" hitSlop={8} style={styles.change}>
             <Text style={styles.changeText}>Change design</Text>
           </Pressable>
+          <View style={styles.photoBox}>
+            <View style={styles.photoRow}>
+              {photo ? <Image source={{ uri: photo.url }} style={styles.photoThumb} contentFit="cover" accessibilityLabel="Your photo on the card" /> : null}
+              <View style={{ flex: 1 }}>
+                <Text style={styles.visTitle}>Photo on your card</Text>
+                <Text style={styles.photoNote}>
+                  {photo ? 'Your own photo is shown on the left.' : 'The event photo is shown on the left. Add a clear, good quality photo of your own with your loved one to use instead (at least 800 x 640).'}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.photoActions}>
+              <GhostButton title={photoBusy ? 'Adding…' : photo ? 'Change my photo' : 'Use my own photo'} onPress={addPhoto} disabled={photoBusy || busy} />
+              {photo ? <GhostButton title="Use the event photo" onPress={useEventPhoto} disabled={busy} /> : null}
+            </View>
+            {photoError ? <Text style={styles.error} accessibilityLiveRegion="polite">{photoError}</Text> : null}
+          </View>
           {chooseVisibility ? (
             <View style={styles.visRow}>
               <View style={{ flex: 1 }}>
@@ -201,6 +244,11 @@ const useStyles = makeStyles((c) =>
     preview: { width: '100%', aspectRatio: 1500 / 960, borderRadius: radii.md, overflow: 'hidden', backgroundColor: c.well },
     change: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
     changeText: { color: c.accent, fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
+    photoBox: { gap: spacing.sm, borderWidth: 1, borderColor: c.stroke, borderRadius: radii.md, padding: spacing.md },
+    photoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+    photoThumb: { width: 64, height: 64, borderRadius: radii.sm },
+    photoNote: { color: c.textMuted, fontSize: fontSize.xs },
+    photoActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     visRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
     visTitle: { color: c.text, fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
     note: { color: c.textMuted, fontSize: fontSize.xs, textAlign: 'center' },
