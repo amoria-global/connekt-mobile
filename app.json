@@ -238,6 +238,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-05-video-wishes",
+            "date": "2026-12-05",
+            "title": "Video wishes play properly",
+            "items": [
+              {
+                "icon": "videocam-outline",
+                "title": "Watch video wishes in the app",
+                "body": "Video wishes now load and play for hosts and guests, with a loading indicator. If a video cannot be played in the app you can open it in your browser."
+              }
+            ]
+          },
+          {
             "id": "2026-12-05-wish-card-lines",
             "date": "2026-12-05",
             "title": "Ready-made lines for wish cards",
