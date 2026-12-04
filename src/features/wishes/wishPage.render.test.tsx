@@ -111,3 +111,29 @@ describe('the wish page', () => {
     expect(text).not.toContain('Bible Revival');
   });
 });
+
+describe('the card message is never lost', () => {
+  it('labels the box as the card text', async () => {
+    mockEvent = { ...upcoming, allowWishInvites: true };
+    const text = flat((await mount()).root);
+    expect(text).toContain('Message on your card');
+    expect(text).toContain('This is the text printed on your card');
+  });
+
+  it('closing the card steps before sending keeps the message, and Send Another Wish clears it', async () => {
+    mockEvent = { ...upcoming, allowWishInvites: true };
+    mockFlow.mockClear();
+    const r = await mount();
+    const field = () => r.root.findAll((n) => typeof n.props?.onChangeText === 'function' && /message/i.test(String(n.props.placeholder ?? '')))[0];
+    await act(async () => r.root.findAll((n) => typeof n.props?.onChangeText === 'function' && /name/i.test(String(n.props.placeholder ?? '')))[0].props.onChangeText('Grace'));
+    await act(async () => field().props.onChangeText('Congratulations on your day'));
+    await act(async () => r.root.findAll((n) => n.props?.title === 'Create a Wish Card ✨' && typeof n.props?.onPress === 'function')[0].props.onPress());
+    const props = () => mockFlow.mock.calls[mockFlow.mock.calls.length - 1][0] as { onClose: () => void; onAnother: () => void };
+    await act(async () => props().onClose());
+    expect(field().props.value).toBe('Congratulations on your day');
+    await act(async () => r.root.findAll((n) => n.props?.title === 'Create a Wish Card ✨' && typeof n.props?.onPress === 'function')[0].props.onPress());
+    await act(async () => props().onAnother());
+    expect(field().props.value).toBe('');
+  });
+});
+

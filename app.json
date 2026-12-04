@@ -238,6 +238,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-05-wish-card-message",
+            "date": "2026-12-05",
+            "title": "Wish cards: your message is kept",
+            "items": [
+              {
+                "icon": "create-outline",
+                "title": "Clear message box, and nothing is lost",
+                "body": "The box is now labelled Message on your card. If you close the preview to change a word, your text is still there, and an unfinished message is kept for the event."
+              }
+            ]
+          },
+          {
             "id": "2026-12-05-wish-cards",
             "date": "2026-12-05",
             "title": "Send a wish as a card",
