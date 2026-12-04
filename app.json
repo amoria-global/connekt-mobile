@@ -238,6 +238,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-05-wish-card-lines",
+            "date": "2026-12-05",
+            "title": "Ready-made lines for wish cards",
+            "items": [
+              {
+                "icon": "chatbubble-ellipses-outline",
+                "title": "Tap a line to use it",
+                "body": "Under the message box you will find short lines that fit the event. Tap one to use it, or add your own words next to it."
+              }
+            ]
+          },
+          {
             "id": "2026-12-05-wish-card-message",
             "date": "2026-12-05",
             "title": "Wish cards: your message is kept",
