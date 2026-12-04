@@ -196,6 +196,8 @@ export default function EventDetailScreen() {
     setQrOpen(true);
   };
 
+  const openWishes = () => router.push(`/event/wishes?id=${encodeURIComponent(id)}&title=${encodeURIComponent(data?.title ?? '')}` as never);
+
   const onShare = async () => {
     try {
       await Share.share({
@@ -656,6 +658,7 @@ ${SHARE_BASE.replace('view-event?id=', 'live-stream?eventId=')}${id}&token=${enc
             {ev?.published ? (
               <PrimaryBtn icon="share-social" label={tr('b3_evdet_share')} variant="outline" onPress={onShare} />
             ) : null}
+            <PrimaryBtn icon="heart-outline" label="Wishes" variant="outline" onPress={openWishes} />
             {ev?.published ? (
               <PrimaryBtn icon="qr-code-outline" label={tr('b3_evdet_qr_code')} variant="outline" onPress={openQr} />
             ) : null}
@@ -815,6 +818,7 @@ ${SHARE_BASE.replace('view-event?id=', 'live-stream?eventId=')}${id}&token=${enc
               {ev?.published ? (
                 <PrimaryBtn icon="share-social-outline" label={tr('b3_evdet_share')} variant="outline" onPress={onShare} />
               ) : null}
+              <PrimaryBtn icon="heart-outline" label="Wishes" variant="outline" onPress={openWishes} />
               {ev?.streamInviteToken ? (
                 <PrimaryBtn icon="key-outline" label={`Share access code ${ev.streamInviteToken}`} variant="outline" onPress={onShareAccessCode} />
               ) : null}

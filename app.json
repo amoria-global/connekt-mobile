@@ -238,6 +238,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-04-event-wishes",
+            "date": "2026-12-04",
+            "title": "See the wishes sent for your event",
+            "items": [
+              {
+                "icon": "heart-outline",
+                "title": "A Wishes page on every event",
+                "body": "Open your event and tap Wishes to read what guests sent, approve or hide each one, and share the wish link. It works before the event and while it is live."
+              }
+            ]
+          },
+          {
             "id": "2026-12-04-access-code-and-photos",
             "date": "2026-12-04",
             "title": "Access codes and album photos",
