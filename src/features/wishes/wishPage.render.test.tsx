@@ -19,6 +19,8 @@ jest.mock('@/components/ui/Screen', () => ({ Screen: ({ children }: { children: 
 jest.mock('@/services/storage', () => ({ storage: { get: jest.fn(async () => null), set: jest.fn(async () => {}), remove: jest.fn(async () => {}) } }));
 jest.mock('@/features/streams/pickShortVideo', () => ({ pickShortVideo: jest.fn() }));
 const mockSend = jest.fn();
+const mockFlow = jest.fn();
+jest.mock('@/features/wishes/WishCardFlow', () => ({ WishCardFlow: (p: unknown) => { mockFlow(p); return null; } }));
 jest.mock('@/features/streams/api', () => ({ sendEventWish: (...a: unknown[]) => mockSend(...a), sendEventVideoWish: jest.fn() }));
 jest.mock('@/features/events/api', () => ({
   getPublicEventDetailed: jest.fn(async () => {
@@ -54,7 +56,7 @@ describe('the wish page and Wish invites', () => {
     expect(text).toContain('Bible Revival Conference');
     expect(text).toContain('The host has turned off wish invites for this event');
     expect(text).toContain('View event →');
-    expect(text).not.toContain('Send wish');
+    expect(text).not.toContain('Create a Wish Card');
     expect(text).not.toContain('Invite someone else');
   });
 
@@ -68,9 +70,11 @@ describe('the wish page and Wish invites', () => {
     };
     await set(/name/i, 'Grace');
     await set(/message/i, 'Congratulations');
-    const send = r.root.findAll((n) => n.props?.title === 'Send wish' && typeof n.props?.onPress === 'function')[0];
+    const send = r.root.findAll((n) => n.props?.title === 'Create a Wish Card ✨' && typeof n.props?.onPress === 'function')[0];
     await act(async () => send.props.onPress());
-    expect(mockSend).toHaveBeenCalledWith('e1', expect.objectContaining({ via: 'invite', message: 'Congratulations' }));
+    // the plain send is gone: the card steps open with the guest's words, and the card carries the invite marker
+    expect(mockSend).not.toHaveBeenCalled();
+    expect(mockFlow).toHaveBeenCalledWith(expect.objectContaining({ eventId: 'e1', via: 'invite', message: 'Congratulations', name: 'Grace', visibility: 'public' }));
   });
 });
 
@@ -79,7 +83,7 @@ describe('the wish page', () => {
     const text = flat((await mount()).root);
     expect(text).toContain('Bible Revival Conference');
     expect(text).toContain('WED, 27 NOV 2999 · 4:11 PM');
-    expect(text).toContain('Send wish');
+    expect(text).toContain('Create a Wish Card');
     expect(text).toContain('View event →');
     expect(text).not.toContain('invited you');
   });
@@ -96,7 +100,7 @@ describe('the wish page', () => {
     const text = flat((await mount()).root);
     expect(text).toContain('Bible Revival Conference');
     expect(text).toContain('Wishes for this event are closed');
-    expect(text).not.toContain('Send wish');
+    expect(text).not.toContain('Create a Wish Card');
     expect(text).toContain('View event →');
   });
 

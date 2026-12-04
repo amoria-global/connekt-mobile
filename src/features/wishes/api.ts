@@ -25,6 +25,7 @@ export function mapWish(r: Raw): Wish {
     message: typeof r.message === 'string' ? r.message : '',
     videoUrl: text(r.videoUrl),
     thumbnailUrl: text(r.thumbnailUrl),
+    cardUrl: text(r.cardUrl),
     durationSeconds: Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds) : undefined,
     visibility: String(r.visibility ?? '').toLowerCase() === 'public' ? 'public' : 'private',
     status: status === 'approved' || status === 'hidden' ? (status as WishStatus) : 'pending',

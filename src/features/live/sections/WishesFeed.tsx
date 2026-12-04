@@ -32,7 +32,9 @@ function WishCard({ wish, onPlay, onMenu }: { wish: Wish; onPlay: (w: Wish) => v
         <Text style={s.name} numberOfLines={1}>
           {wish.authorName}
         </Text>
-        {wish.message && wish.message !== '[Video Wish]' ? (
+        {wish.cardUrl ? (
+          <Image source={{ uri: wish.cardUrl }} style={s.wishCard} resizeMode="cover" accessibilityLabel={`Wish card from ${wish.authorName}: ${wish.message}`} />
+        ) : wish.message && wish.message !== '[Video Wish]' ? (
           <Text style={s.message} numberOfLines={wish.type === 'video' ? 2 : 4}>
             {wish.message}
           </Text>
@@ -118,6 +120,7 @@ const s = StyleSheet.create({
   body: { flex: 1, gap: 2 },
   name: { fontFamily: fonts.bold, fontSize: 14, color: V.text },
   message: { fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 19, color: V.textSoft },
+  wishCard: { width: '100%', aspectRatio: 1500 / 960, borderRadius: 12, marginTop: 4, backgroundColor: V.surface },
   menu: { width: V.hit, height: V.hit, alignItems: 'center', justifyContent: 'center' },
   skel: { gap: 12 },
   skelRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },

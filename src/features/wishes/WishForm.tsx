@@ -10,7 +10,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { accountIdentity, loadGuestIdentity, saveGuestName } from '@/features/events/guestIdentity';
-import { sendEventVideoWish, sendEventWish } from '@/features/streams/api';
+import { sendEventVideoWish } from '@/features/streams/api';
+import { WishCardFlow } from './WishCardFlow';
 import { pickShortVideo } from '@/features/streams/pickShortVideo';
 import { isApiError, useAuth } from '@/store/auth';
 import { useLanguage } from '@/store/language';
@@ -27,6 +28,7 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
   const [wishVideoBusy, setWishVideoBusy] = useState(false);
   const [wishError, setWishError] = useState<string | null>(null);
   const [wishSuccess, setWishSuccess] = useState<string | null>(null);
+  const [cardOpen, setCardOpen] = useState(false);
   const account = accountIdentity(currentUser);
   useEffect(() => {
     if (account) return;
@@ -44,26 +46,17 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
     }
     return { name };
   };
-  const onSendWish = async () => {
+  // The plain "Send wish" is replaced by a designed card: write, choose a design, preview, send (WishCardFlow).
+  const onSendWish = () => {
     const who = wishIdentity();
     if (!who) return;
     if (!wishMessage.trim()) {
       setWishError('Please write your message.');
       return;
     }
-    setWishBusy(true);
     setWishError(null);
     setWishSuccess(null);
-    try {
-      await sendEventWish(eventId, { ...who, message: wishMessage.trim(), ...(variant === 'page' ? { via: 'invite' as const } : {}) });
-      setWishSuccess(t('b4_wishSentSuccess'));
-      setWishMessage('');
-      if (!account) void saveGuestName(who.name);
-    } catch (e) {
-      setWishError(isApiError(e) ? e.message : t('b4_wishSendError'));
-    } finally {
-      setWishBusy(false);
-    }
+    setCardOpen(true);
   };
   const onSendVideoWish = async () => {
     const who = wishIdentity();
@@ -88,11 +81,10 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
   const page = variant === 'page';
   const send = (
     <Button
-      title={wishBusy ? t('b4_sending') : t('b4_sendWishBtn')}
+      title="Create a Wish Card ✨"
       variant={page ? 'primary' : 'outline'}
       raised={page}
       onPress={onSendWish}
-      loading={wishBusy}
       style={page ? undefined : styles.flex}
     />
   );
@@ -168,6 +160,27 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
         </View>
       )}
       <Text style={styles.note}>{page ? 'With a video, your message becomes its caption. Videos can be up to 1 minute.' : 'With a video, your message becomes its caption.'}</Text>
+      {cardOpen ? (
+        <WishCardFlow
+          eventId={eventId}
+          name={(account?.name ?? wishName).trim()}
+          message={wishMessage.trim()}
+          visibility="public"
+          chooseVisibility
+          via={page ? 'invite' : undefined}
+          onSent={() => {
+            if (!account) void saveGuestName((wishName).trim());
+          }}
+          onClose={() => {
+            setCardOpen(false);
+            setWishMessage('');
+          }}
+          onAnother={() => {
+            setCardOpen(false);
+            setWishMessage('');
+          }}
+        />
+      ) : null}
     </View>
   );
 }

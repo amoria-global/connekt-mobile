@@ -1053,7 +1053,7 @@ export function wishErrorMessage(raw: string | undefined, kind: 'text' | 'video'
  */
 export async function sendEventWish(
   eventId: string,
-  data: { name: string; message: string; visibility?: 'public' | 'private'; via?: 'invite' },
+  data: { name: string; message: string; visibility?: 'public' | 'private'; via?: 'invite'; template?: string },
 ): Promise<void> {
   const res = await api.post<ApiEnvelope<Raw>>(
     `/public/events/${encodeURIComponent(eventId)}/wishes`,
@@ -1061,6 +1061,7 @@ export async function sendEventWish(
       name: data.name,
       message: data.message,
       visibility: data.visibility ?? 'private',
+      ...(data.template ? { template: data.template } : {}),
       ...(data.via ? { via: data.via } : {}),
       deviceFingerprint: await getDeviceId(),
     },
