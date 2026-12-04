@@ -84,6 +84,8 @@ export type EventItem = {
   bookingId?: string;
   /** Whether this event carries a live stream (drives the Stream pill + CTA). */
   hasLiveStream?: boolean;
+  /** Viewer access code of a free stream; only the owner and the photographer get it, once a stream has been started. */
+  streamInviteToken?: string;
   /** The photographer created this event to stream it themselves; they are its host. */
   hostedByPhotographer?: boolean;
   coverImage?: string;

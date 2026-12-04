@@ -238,6 +238,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-04-access-code-and-photos",
+            "date": "2026-12-04",
+            "title": "Access codes and album photos",
+            "items": [
+              {
+                "icon": "key-outline",
+                "title": "Share your stream's access code",
+                "body": "On your event, once the stream has started, tap Share access code to send guests the code and a link that opens the stream."
+              },
+              {
+                "icon": "trash-outline",
+                "title": "Remove a photo from an album",
+                "body": "Press and hold a photo in your album to remove it, the same as on the web."
+              }
+            ]
+          },
+          {
             "id": "2026-12-03-photo-quality-check",
             "date": "2026-12-03",
             "title": "Photo quality, checked first",

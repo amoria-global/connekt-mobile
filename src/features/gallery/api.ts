@@ -488,6 +488,14 @@ export async function deleteAlbum(id: string): Promise<void> {
   }
 }
 
+/** Removes one photo from an album the photographer owns (the web's remove photo, `DELETE /photographer/albums/{id}/images/{imageId}`). */
+export async function deleteAlbumImage(albumId: string, imageId: string): Promise<void> {
+  const res = await api.delete<ApiEnvelope<Raw>>(`/photographer/albums/${encodeURIComponent(albumId)}/images/${encodeURIComponent(imageId)}`);
+  if (res?.action !== 1) {
+    throw { status: 400, message: res?.message || 'Could not remove the photo.' } satisfies ApiError;
+  }
+}
+
 // ────── Album lifecycle (Send / Publish / Submit) ───────────────────────
 //
 // Mirrors PhotographerAlbumController:
