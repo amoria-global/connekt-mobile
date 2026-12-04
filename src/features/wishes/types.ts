@@ -13,6 +13,8 @@ export type Wish = {
   message: string;
   videoUrl?: string;
   thumbnailUrl?: string;
+  /** The designed wish card (a picture that already carries the words), when the wish is one. */
+  cardUrl?: string;
   /** Whole seconds, when the backend knows it. */
   durationSeconds?: number;
   visibility: WishVisibility;

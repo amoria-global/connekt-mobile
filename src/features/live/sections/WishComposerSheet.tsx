@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/Input';
 import { fontSize, fontWeight, makeStyles, radii, spacing, useTheme } from '@/theme';
 import { isApiError, useAuth } from '@/store/auth';
 import { accountIdentity, loadGuestIdentity, saveGuestName } from '@/features/events/guestIdentity';
-import { sendEventVideoWish, sendEventWish } from '@/features/streams/api';
+import { sendEventVideoWish } from '@/features/streams/api';
+import { WishCardFlow } from '@/features/wishes/WishCardFlow';
 import { pickShortVideo, type PickedVideo } from '@/features/streams/pickShortVideo';
 import { canSend, formatClock, remainingChars, sentNotice, validateDraft, type ComposerDraft } from '@/features/wishes/composer';
 import { MAX_WISH_TEXT, MAX_WISH_VIDEO_SECONDS, type WishVisibility } from '@/features/wishes/types';
@@ -72,6 +73,7 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
+  const [cardOpen, setCardOpen] = useState(false);
 
   useEffect(() => {
     if (account) return;
@@ -104,11 +106,15 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
     setTried(true);
     if (!ready || !visibility) return;
     const who = { name: (account?.name ?? name).trim() };
+    // A text wish is now a designed card: choose a design, preview, send (WishCardFlow)
+    if (kind === 'text') {
+      setCardOpen(true);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      if (kind === 'text') await sendEventWish(eventId, { ...who, message: message.trim(), visibility });
-      else await sendEventVideoWish(eventId, { ...who, message, visibility, durationSeconds: clip?.durationSeconds, video: clip! });
+      await sendEventVideoWish(eventId, { ...who, message, visibility, durationSeconds: clip?.durationSeconds, video: clip! });
       if (!account) void saveGuestName(who.name);
       setSent(sentNotice(visibility));
       onSent?.();
@@ -120,6 +126,28 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
   };
 
   const shown = (k: keyof typeof errors) => (tried ? errors[k] : undefined);
+
+  if (cardOpen && visibility) {
+    return (
+      <WishCardFlow
+        eventId={eventId}
+        name={(account?.name ?? name).trim()}
+        message={message.trim()}
+        visibility={visibility}
+        onSent={() => {
+          if (!account) void saveGuestName(name.trim());
+          onSent?.();
+        }}
+        onClose={onClose}
+        onAnother={() => {
+          setCardOpen(false);
+          setMessage('');
+          setTried(false);
+          setError(null);
+        }}
+      />
+    );
+  }
 
   if (sent) {
     return (
@@ -133,11 +161,11 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
 
   return (
     <Sheet
-      title={kind === 'video' ? 'Video wish' : 'Text wish'}
+      title={kind === 'video' ? 'Video wish' : 'Wish card'}
       subtitle={kind === 'video' ? `Record or upload up to ${MAX_WISH_VIDEO_SECONDS} seconds` : undefined}
       onClose={onClose}
       busy={busy}
-      footer={<PrimaryButton title="Send wish" onPress={send} loading={busy} disabled={tried && !ready} />}
+      footer={<PrimaryButton title={kind === 'text' ? 'Create a Wish Card ✨' : 'Send wish'} onPress={send} loading={busy} disabled={tried && !ready} />}
     >
       {kind === 'video' ? (
         <View style={styles.group}>

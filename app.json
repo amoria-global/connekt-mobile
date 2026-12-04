@@ -238,6 +238,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-05-wish-cards",
+            "date": "2026-12-05",
+            "title": "Send a wish as a card",
+            "items": [
+              {
+                "icon": "card-outline",
+                "title": "Wish cards",
+                "body": "Write your wish, tap Create a Wish Card, pick a design made for the event, preview it and send. Hosts see it as a card and approve it as before."
+              },
+              {
+                "icon": "add-circle-outline",
+                "title": "Send another wish",
+                "body": "After a card is sent, tap Send Another Wish to write the next one."
+              }
+            ]
+          },
+          {
             "id": "2026-12-04-event-wishes",
             "date": "2026-12-04",
             "title": "See the wishes sent for your event",
