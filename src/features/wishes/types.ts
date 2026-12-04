@@ -13,6 +13,8 @@ export type Wish = {
   message: string;
   videoUrl?: string;
   thumbnailUrl?: string;
+  /** PROCESSING while the video is being converted to MP4, READY once it is, FAILED if it could not be. */
+  videoStatus?: 'PROCESSING' | 'READY' | 'FAILED';
   /** The designed wish card (a picture that already carries the words), when the wish is one. */
   cardUrl?: string;
   /** Whole seconds, when the backend knows it. */

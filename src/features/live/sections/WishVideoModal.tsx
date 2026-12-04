@@ -8,7 +8,7 @@ import { wishVideoSource } from '@/features/wishes/wishVideo';
 import { useAuth } from '@/store/auth';
 import { fonts, onMedia } from '@/theme';
 
-function Clip({ url }: { url: string }) {
+function Clip({ url, preparing }: { url: string; preparing?: boolean }) {
   const token = useAuth((st) => st.session?.token);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const player = useVideoPlayer(wishVideoSource(url, token), (p) => {
@@ -27,7 +27,7 @@ function Clip({ url }: { url: string }) {
     return (
       <View style={s.fallback} accessibilityLiveRegion="polite">
         <Ionicons name="videocam-off-outline" size={36} color={onMedia.text} />
-        <Text style={s.fallbackText}>This video can’t be played in the app.</Text>
+        <Text style={s.fallbackText}>{preparing ? 'This video is still being prepared. Try again in a minute.' : 'This video can’t be played in the app.'}</Text>
         <Pressable onPress={() => Linking.openURL(url).catch(() => undefined)} accessibilityRole="button" accessibilityLabel="Open the video in your browser" style={s.open}>
           <Text style={s.openText}>Open in browser</Text>
         </Pressable>
@@ -48,7 +48,7 @@ export const WishVideoModal = memo(function WishVideoModal({ wish, onClose }: { 
   return (
     <Modal visible={!!wish} transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={onClose} statusBarTranslucent>
       <View style={s.player}>
-        {wish?.videoUrl ? <Clip key={wish.videoUrl} url={wish.videoUrl} /> : null}
+        {wish?.videoUrl ? <Clip key={wish.videoUrl} url={wish.videoUrl} preparing={wish.videoStatus === 'PROCESSING'} /> : null}
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close video" style={s.close}>
           <Ionicons name="close" size={24} color={onMedia.text} />
         </Pressable>

@@ -22,7 +22,7 @@ jest.mock('@/store/auth', () => ({ useAuth: (sel: (s: unknown) => unknown) => se
 import { WishVideoModal } from './WishVideoModal';
 import type { Wish } from '@/features/wishes/types';
 
-const wish = (videoUrl: string): Wish => ({ id: 'w1', type: 'video', authorName: 'Aline', message: '', videoUrl, visibility: 'public', status: 'approved', mine: false });
+const wish = (videoUrl: string, videoStatus?: Wish['videoStatus']): Wish => ({ id: 'w1', type: 'video', authorName: 'Aline', message: '', videoUrl, videoStatus, visibility: 'public', status: 'approved', mine: false });
 const flat = (r: TestRenderer.ReactTestRenderer) => r.root.findAllByType(Text).map((t) => String(t.props.children)).join(' ');
 
 describe('WishVideoModal', () => {
@@ -50,5 +50,12 @@ describe('WishVideoModal', () => {
     expect(flat(r)).toContain('This video can’t be played in the app.');
     await act(async () => r.root.findAll((n) => n.props?.accessibilityLabel === 'Open the video in your browser' && typeof n.props?.onPress === 'function')[0].props.onPress());
     expect(open).toHaveBeenCalledWith('https://b.test/uploads/wish/videos/e-a.webm');
+  });
+
+  it('says the video is still being prepared when it cannot play while Cloudflare converts it', async () => {
+    let r!: TestRenderer.ReactTestRenderer;
+    await act(async () => { r = TestRenderer.create(<WishVideoModal wish={wish('https://b.test/uploads/wish/videos/e-a.webm', 'PROCESSING')} onClose={() => undefined} />); });
+    await act(async () => statusCb!({ status: 'error' }));
+    expect(flat(r)).toContain('still being prepared');
   });
 });

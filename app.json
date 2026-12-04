@@ -238,6 +238,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-05-video-wishes-prepared",
+            "date": "2026-12-05",
+            "title": "Video wishes work on every phone",
+            "items": [
+              {
+                "icon": "film-outline",
+                "title": "Converted so any device can watch",
+                "body": "New video wishes are prepared automatically, so they play on every phone and browser. A video that was only just sent may say it is still being prepared for a minute."
+              }
+            ]
+          },
+          {
             "id": "2026-12-05-video-wishes",
             "date": "2026-12-05",
             "title": "Video wishes play properly",
