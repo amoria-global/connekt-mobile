@@ -22,3 +22,13 @@ describe('image quality (on device)', () => {
     expect(qualityMessage(r.rejected, 'delivery')).not.toMatch(/[\u2013\u2014]/);
   });
 });
+
+describe('card photo floor', () => {
+  it('needs half a megapixel, what the card frame shows', () => {
+    expect(isBelowFloor(800, 640, 'cardPhoto')).toBe(false);
+    expect(isBelowFloor(1200, 900, 'cardPhoto')).toBe(false);
+    expect(isBelowFloor(640, 480, 'cardPhoto')).toBe(true);
+    expect(qualityMessage([{ name: 'a.jpg', width: 640, height: 480 }], 'cardPhoto')).toContain('0.5 MP (about 800x640)');
+  });
+});
+

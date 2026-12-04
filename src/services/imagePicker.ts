@@ -8,7 +8,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { floorLabel, qualityMessage, screenAssets, type QualityPolicy } from './imageQuality';
 
 /** Pass a policy to refuse low-resolution photos on the device, before anything is uploaded. */
-export type PickOptions = { policy?: QualityPolicy };
+export type PickOptions = { policy?: QualityPolicy; /** JPEG quality 0 to 1 for the picked copy; the default 0.5 suits avatars, a card photo asks for more. */ quality?: number };
 
 export type PickedImage = { uri: string; name: string; type: string };
 
@@ -67,7 +67,7 @@ export async function pickFromLibrary(opts: PickOptions = {}): Promise<PickedIma
     return null;
   }
   const res = await ImagePicker.launchImageLibraryAsync({
-    quality: 0.5,
+    quality: opts.quality ?? 0.5,
     mediaTypes: ['images'],
   });
   if (res.canceled || !res.assets?.length) return null;

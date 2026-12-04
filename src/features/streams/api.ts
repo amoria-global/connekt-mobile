@@ -1053,7 +1053,7 @@ export function wishErrorMessage(raw: string | undefined, kind: 'text' | 'video'
  */
 export async function sendEventWish(
   eventId: string,
-  data: { name: string; message: string; visibility?: 'public' | 'private'; via?: 'invite'; template?: string },
+  data: { name: string; message: string; visibility?: 'public' | 'private'; via?: 'invite'; template?: string; photo?: string },
 ): Promise<void> {
   const res = await api.post<ApiEnvelope<Raw>>(
     `/public/events/${encodeURIComponent(eventId)}/wishes`,
@@ -1062,6 +1062,7 @@ export async function sendEventWish(
       message: data.message,
       visibility: data.visibility ?? 'private',
       ...(data.template ? { template: data.template } : {}),
+      ...(data.photo ? { photo: data.photo } : {}),
       ...(data.via ? { via: data.via } : {}),
       deviceFingerprint: await getDeviceId(),
     },
@@ -1110,6 +1111,24 @@ export async function sendEventVideoWish(
   if (res?.action !== 1) {
     throw { status: 400, message: wishErrorMessage(res?.message, 'video') };
   }
+}
+
+/**
+ * A guest's own photo for their wish card (shown on the left instead of the event photo). The server checks its type,
+ * size and quality, turns it upright and re-saves it; the returned id goes with the preview and the wish.
+ */
+export async function uploadWishCardPhoto(
+  eventId: string,
+  image: { uri: string; name?: string; type?: string },
+): Promise<{ photo: string; url: string }> {
+  const form = new FormData();
+  await appendFile(form, 'photo', { uri: image.uri, name: image.name ?? `card-photo-${Date.now()}.jpg`, type: image.type ?? 'image/jpeg' });
+  const res = await api.post<ApiEnvelope<Raw>>(`/public/events/${encodeURIComponent(eventId)}/wish-cards/photo`, form, { skipAuth: true });
+  const d = (res?.data ?? {}) as Raw;
+  if (res?.action !== 1 || typeof d.photo !== 'string') {
+    throw { status: 400, message: typeof res?.message === 'string' && res.message ? res.message : 'We could not add that photo. Please try another one.' };
+  }
+  return { photo: d.photo, url: String(d.url ?? '') };
 }
 
 /**
