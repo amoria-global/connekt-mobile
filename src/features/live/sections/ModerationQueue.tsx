@@ -66,6 +66,7 @@ export const ModerationQueue = memo(function ModerationQueue({
               )}
               <View style={s.actions}>
                 {w.type === 'video' ? <PillButton label="Watch" icon="play" onPress={() => onPlay(w)} /> : null}
+                {w.type === 'video' && w.videoStatus === 'PROCESSING' ? <Text style={s.status}>Preparing the video for every device…</Text> : null}
                 {w.visibility === 'public' && w.status !== 'approved' ? (
                   <PillButton label="Approve" icon="checkmark" tone="primary" onPress={() => onApprove(w)} busy={busyId === w.id} />
                 ) : null}
