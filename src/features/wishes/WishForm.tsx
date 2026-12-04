@@ -12,6 +12,8 @@ import { Input } from '@/components/ui/Input';
 import { accountIdentity, loadGuestIdentity, saveGuestName } from '@/features/events/guestIdentity';
 import { sendEventVideoWish } from '@/features/streams/api';
 import { WishCardFlow } from './WishCardFlow';
+import { WishSuggestions, useWishSuggestions } from './WishSuggestions';
+import { applySuggestion } from './suggestions';
 import { storage } from '@/services/storage';
 import { pickShortVideo } from '@/features/streams/pickShortVideo';
 import { isApiError, useAuth } from '@/store/auth';
@@ -31,6 +33,7 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
   const [wishSuccess, setWishSuccess] = useState<string | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
   const cardSent = useRef(false);
+  const suggestions = useWishSuggestions(eventId);
   const draftKey = `wishDraft:${eventId}`;
 
   // An unfinished message is kept for this event, so closing the card steps (or the screen) never loses it.
@@ -158,6 +161,7 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
         multiline
         style={styles.textarea}
       />
+      <WishSuggestions lines={suggestions} onPick={(line) => editMessage(applySuggestion(wishMessage, line, suggestions))} />
       <Text style={styles.note}>{`This is the text printed on your card. You will see a preview before you send, and can come back to edit it. ${wishMessage.length}/500`}</Text>
       {wishError ? (
         <Text style={styles.error} accessibilityLiveRegion="polite">

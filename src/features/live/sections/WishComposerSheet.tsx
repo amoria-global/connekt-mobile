@@ -10,6 +10,8 @@ import { isApiError, useAuth } from '@/store/auth';
 import { accountIdentity, loadGuestIdentity, saveGuestName } from '@/features/events/guestIdentity';
 import { sendEventVideoWish } from '@/features/streams/api';
 import { WishCardFlow } from '@/features/wishes/WishCardFlow';
+import { WishSuggestions, useWishSuggestions } from '@/features/wishes/WishSuggestions';
+import { applySuggestion } from '@/features/wishes/suggestions';
 import { pickShortVideo, type PickedVideo } from '@/features/streams/pickShortVideo';
 import { canSend, formatClock, remainingChars, sentNotice, validateDraft, type ComposerDraft } from '@/features/wishes/composer';
 import { MAX_WISH_TEXT, MAX_WISH_VIDEO_SECONDS, type WishVisibility } from '@/features/wishes/types';
@@ -75,6 +77,7 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
   const [sent, setSent] = useState<string | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
   const cardSent = useRef(false);
+  const suggestions = useWishSuggestions(kind === 'text' ? eventId : '');
 
   useEffect(() => {
     if (account) return;
@@ -212,6 +215,7 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
           {remainingChars(message)} left
         </Text>
         {kind === 'text' ? <Text style={styles.meta}>This is the text printed on your card. You will see a preview before you send.</Text> : null}
+        {kind === 'text' ? <WishSuggestions lines={suggestions} onPick={(line) => setMessage(applySuggestion(message, line, suggestions))} /> : null}
       </View>
 
       <VisibilityChoice value={visibility} onChange={setVisibility} error={shown('visibility')} />

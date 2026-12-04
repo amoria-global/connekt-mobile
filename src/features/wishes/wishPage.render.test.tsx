@@ -20,6 +20,9 @@ jest.mock('@/services/storage', () => ({ storage: { get: jest.fn(async () => nul
 jest.mock('@/features/streams/pickShortVideo', () => ({ pickShortVideo: jest.fn() }));
 const mockSend = jest.fn();
 const mockFlow = jest.fn();
+const LINES = ['Congratulations on your wedding day!', 'Wishing you a lifetime of love and happiness.'];
+const mockGet = jest.fn(async () => ({ action: 1, data: { suggestions: LINES } }));
+jest.mock('@/api/client', () => ({ api: { get: (...a: unknown[]) => (mockGet as unknown as (...x: unknown[]) => unknown)(...a) } }));
 jest.mock('@/features/wishes/WishCardFlow', () => ({ WishCardFlow: (p: unknown) => { mockFlow(p); return null; } }));
 jest.mock('@/features/streams/api', () => ({ sendEventWish: (...a: unknown[]) => mockSend(...a), sendEventVideoWish: jest.fn() }));
 jest.mock('@/features/events/api', () => ({
@@ -134,6 +137,38 @@ describe('the card message is never lost', () => {
     await act(async () => r.root.findAll((n) => n.props?.title === 'Create a Wish Card ✨' && typeof n.props?.onPress === 'function')[0].props.onPress());
     await act(async () => props().onAnother());
     expect(field().props.value).toBe('');
+  });
+});
+
+describe('ready-made lines for the card message', () => {
+  const box = (r: { root: { findAll: (f: (n: { props?: Record<string, unknown> }) => boolean) => { props: Record<string, any> }[] } }) =>
+    r.root.findAll((n) => typeof n.props?.onChangeText === 'function' && /message/i.test(String(n.props.placeholder ?? '')))[0];
+  const chip = (r: { root: { findAll: (f: (n: { props?: Record<string, unknown> }) => boolean) => { props: Record<string, any> }[] } }, line: string) =>
+    r.root.findAll((n) => n.props?.accessibilityLabel === `Use: ${line}` && typeof n.props?.onPress === 'function')[0];
+
+  it('shows the lines the server picked and fills the box on a tap, replacing another suggestion', async () => {
+    mockEvent = { ...upcoming, allowWishInvites: true };
+    const r = await mount();
+    expect(flat(r.root)).toContain('Need ideas? Tap a line to use it.');
+    await act(async () => chip(r, LINES[0]).props.onPress());
+    expect(box(r).props.value).toBe(LINES[0]);
+    await act(async () => chip(r, LINES[1]).props.onPress());
+    expect(box(r).props.value).toBe(LINES[1]);
+  });
+
+  it('adds after the words the guest typed', async () => {
+    mockEvent = { ...upcoming, allowWishInvites: true };
+    const r = await mount();
+    await act(async () => box(r).props.onChangeText('Grace and Paul, we love you.'));
+    await act(async () => chip(r, LINES[0]).props.onPress());
+    expect(box(r).props.value).toBe('Grace and Paul, we love you. Congratulations on your wedding day!');
+  });
+
+  it('shows no lines when they cannot load', async () => {
+    mockEvent = { ...upcoming, allowWishInvites: true };
+    mockGet.mockRejectedValueOnce(new Error('offline'));
+    const r = await mount();
+    expect(flat(r.root)).not.toContain('Need ideas?');
   });
 });
 
