@@ -717,14 +717,18 @@ export default function PublicLiveStreamScreen() {
   const {
     id,
     viewerId: urlViewerId,
-    token: urlToken,
+    token: tokenParam,
+    inviteToken: inviteTokenParam,
     fromPayment,
   } = useLocalSearchParams<{
     id: string;
     viewerId?: string;
     token?: string;
+    inviteToken?: string;
     fromPayment?: string;
   }>();
+  // The web writes the code as ?inviteToken=, the app as ?token=; either opens the stream.
+  const urlToken = tokenParam ?? inviteTokenParam;
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();

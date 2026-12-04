@@ -43,6 +43,7 @@ import { HandoffCheckoutSheet } from '@/features/payments/HandoffCheckoutSheet';
 import {
   addAlbumImages,
   deleteAlbum,
+  deleteAlbumImage,
   getAlbum,
   getAlbumFaceStatus,
   publishAlbumToFaceSearch,
@@ -298,6 +299,27 @@ export default function AlbumDetailScreen() {
       url: photo.url,
     }).catch(() => {});
   };
+
+  const onRemovePhoto = useCallback((imageId: string) => {
+    Alert.alert('Remove this photo?', 'It is taken out of the album for everyone. This cannot be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Remove',
+        style: 'destructive',
+        onPress: async () => {
+          setBusy('add');
+          try {
+            await deleteAlbumImage(id, imageId);
+            await refresh();
+          } catch (err) {
+            Alert.alert('Could not remove the photo', isApiError(err) ? err.message : 'Please try again.');
+          } finally {
+            setBusy(null);
+          }
+        },
+      },
+    ]);
+  }, [id, refresh]);
 
   const onLongPressPhoto = useCallback((imageId: string) => {
     Alert.alert('Photo options', undefined, [
@@ -759,7 +781,7 @@ export default function AlbumDetailScreen() {
           </View>
         }
         renderItem={({ item, index }) => (
-          <PhotoCell photo={item} size={cell} position={index + 1} total={images.length} onOpen={openPhoto} onHold={isPhotographer ? undefined : onLongPressPhoto} />
+          <PhotoCell photo={item} size={cell} position={index + 1} total={images.length} onOpen={openPhoto} onHold={isPhotographer ? onRemovePhoto : onLongPressPhoto} />
         )}
         ListEmptyComponent={
           locked ? null : (

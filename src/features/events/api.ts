@@ -151,6 +151,7 @@ export function mapEvent(r: RawEvent): EventItem {
     packageName: str(r.packageName),
     bookingId: str(r.bookingId),
     hasLiveStream: r.hasLiveStream === true || r.hasLiveStream === 'true' || r.hasLiveStream === 1,
+    streamInviteToken: str(r.streamInviteToken),
     // Set by servers that support photographer-hosted events; absent on older ones.
     hostedByPhotographer: r.hostedByPhotographer === true,
     // Backend returns the event hero as `eventPhoto` on every events
