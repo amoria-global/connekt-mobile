@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useVideoPlayer, VideoView } from 'expo-video';
@@ -74,6 +74,7 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
+  const cardSent = useRef(false);
 
   useEffect(() => {
     if (account) return;
@@ -108,6 +109,7 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
     const who = { name: (account?.name ?? name).trim() };
     // A text wish is now a designed card: choose a design, preview, send (WishCardFlow)
     if (kind === 'text') {
+      cardSent.current = false;
       setCardOpen(true);
       return;
     }
@@ -135,10 +137,15 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
         message={message.trim()}
         visibility={visibility}
         onSent={() => {
+          cardSent.current = true;
           if (!account) void saveGuestName(name.trim());
           onSent?.();
         }}
-        onClose={onClose}
+        // before sending, closing the steps returns to the message so it can be edited; after sending it closes
+        onClose={() => {
+          setCardOpen(false);
+          if (cardSent.current) onClose();
+        }}
         onAnother={() => {
           setCardOpen(false);
           setMessage('');
@@ -192,7 +199,7 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
 
       <View style={styles.group}>
         <Input
-          label={kind === 'video' ? 'Caption (optional)' : 'Your wish'}
+          label={kind === 'video' ? 'Caption (optional)' : 'Message on your card'}
           value={message}
           onChangeText={(t) => setMessage(t.slice(0, MAX_WISH_TEXT))}
           multiline
@@ -204,6 +211,7 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
         <Text style={styles.meta} accessibilityLabel={`${remainingChars(message)} characters left`}>
           {remainingChars(message)} left
         </Text>
+        {kind === 'text' ? <Text style={styles.meta}>This is the text printed on your card. You will see a preview before you send.</Text> : null}
       </View>
 
       <VisibilityChoice value={visibility} onChange={setVisibility} error={shown('visibility')} />

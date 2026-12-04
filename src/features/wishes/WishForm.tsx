@@ -4,7 +4,7 @@
  * is the compact form inside the Wishes & memories card (Send wish is a secondary button); `variant="page"` is the shared
  * wish page, where Send wish is the one raised action.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/ui/Button';
@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/Input';
 import { accountIdentity, loadGuestIdentity, saveGuestName } from '@/features/events/guestIdentity';
 import { sendEventVideoWish } from '@/features/streams/api';
 import { WishCardFlow } from './WishCardFlow';
+import { storage } from '@/services/storage';
 import { pickShortVideo } from '@/features/streams/pickShortVideo';
 import { isApiError, useAuth } from '@/store/auth';
 import { useLanguage } from '@/store/language';
@@ -29,6 +30,26 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
   const [wishError, setWishError] = useState<string | null>(null);
   const [wishSuccess, setWishSuccess] = useState<string | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
+  const cardSent = useRef(false);
+  const draftKey = `wishDraft:${eventId}`;
+
+  // An unfinished message is kept for this event, so closing the card steps (or the screen) never loses it.
+  useEffect(() => {
+    let live = true;
+    storage.get(draftKey).then((d) => {
+      if (live && d) setWishMessage((m) => m || d);
+    }).catch(() => undefined);
+    return () => { live = false; };
+  }, [draftKey]);
+  const editMessage = (v: string) => {
+    setWishMessage(v);
+    setWishError(null);
+    (v ? storage.set(draftKey, v) : storage.remove(draftKey)).catch(() => undefined);
+  };
+  const clearMessage = () => {
+    setWishMessage('');
+    storage.remove(draftKey).catch(() => undefined);
+  };
   const account = accountIdentity(currentUser);
   useEffect(() => {
     if (account) return;
@@ -56,6 +77,7 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
     }
     setWishError(null);
     setWishSuccess(null);
+    cardSent.current = false;
     setCardOpen(true);
   };
   const onSendVideoWish = async () => {
@@ -125,18 +147,18 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
           </View>
         </View>
       )}
+      <Text style={styles.fieldLabel}>Message on your card</Text>
       <TextInput
         value={wishMessage}
-        onChangeText={(v) => {
-          setWishMessage(v);
-          setWishError(null);
-        }}
+        onChangeText={editMessage}
+        maxLength={500}
         placeholder={t('b4_writeMessagePlaceholder')}
         placeholderTextColor={colors.textMuted}
         accessibilityLabel="Your message"
         multiline
         style={styles.textarea}
       />
+      <Text style={styles.note}>{`This is the text printed on your card. You will see a preview before you send, and can come back to edit it. ${wishMessage.length}/500`}</Text>
       {wishError ? (
         <Text style={styles.error} accessibilityLiveRegion="polite">
           {wishError}
@@ -169,15 +191,18 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
           chooseVisibility
           via={page ? 'invite' : undefined}
           onSent={() => {
+            cardSent.current = true;
+            clearMessage();
             if (!account) void saveGuestName((wishName).trim());
           }}
+          // closing the steps before sending keeps the message so it can be edited; after sending it starts fresh
           onClose={() => {
             setCardOpen(false);
-            setWishMessage('');
+            if (cardSent.current) clearMessage();
           }}
           onAnother={() => {
             setCardOpen(false);
-            setWishMessage('');
+            clearMessage();
           }}
         />
       ) : null}
@@ -216,6 +241,7 @@ const useStyles = makeStyles((c) =>
     },
     videoText: { color: c.accent, fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
     note: { fontSize: fontSize.xs, color: c.textMuted },
+    fieldLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: c.text },
     error: { color: c.error, fontSize: 12, fontWeight: fontWeight.semibold },
     success: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     successText: { color: c.success, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, flex: 1 },
