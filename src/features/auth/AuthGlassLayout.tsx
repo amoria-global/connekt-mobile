@@ -62,6 +62,12 @@ type Props = {
   centered?: boolean;
   /** Smaller title and tighter spacing in the sheet, so the photo band can keep 40% of the height. */
   compact?: boolean;
+  /**
+   * Give the photo band all the height the sheet does not need, instead of stretching the sheet to the bottom. The sheet
+   * keeps its natural height (a sign-in form), and the photo band, with the cards on it, gets the rest, never less than
+   * `bandRatio`.
+   */
+  fillBand?: boolean;
   /** Closes the sheet, pushed to its bottom edge (login's "Create an account"). */
   footer?: ReactNode;
   scrollRef?: Ref<ScrollView>;
@@ -77,6 +83,7 @@ export function AuthGlassLayout({
   eyebrow,
   centered = false,
   compact = false,
+  fillBand = false,
   footer,
   scrollRef,
 }: Props) {
@@ -105,6 +112,7 @@ export function AuthGlassLayout({
             <View
               style={[
                 styles.band,
+                fillBand && styles.bandFill,
                 { minHeight: Math.round(height * bandRatio), paddingTop: insets.top + spacing.sm },
               ]}
             >
@@ -140,6 +148,7 @@ export function AuthGlassLayout({
               style={[
                 styles.sheet,
                 compact && styles.sheetCompact,
+                fillBand && styles.sheetFit,
                 glassEdge,
                 { paddingBottom: insets.bottom + (compact ? spacing.md : spacing.lg) },
               ]}
@@ -225,6 +234,7 @@ const useStyles = makeStyles((c) => ({
   pressed: { opacity: 0.7 },
 
   band: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, justifyContent: 'space-between' },
+  bandFill: { flexGrow: 1 },
   bandBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   bandFooter: { marginTop: spacing.lg },
   logo: { width: 40, height: 40 },
@@ -264,6 +274,8 @@ const useStyles = makeStyles((c) => ({
     paddingTop: spacing.xl + spacing.xs,
     gap: spacing.lg,
   },
+  // The sheet keeps its natural height; the photo band takes the spare room.
+  sheetFit: { flexGrow: 0 },
   // Tighter sheet for screens that must leave the photo band at least 40% of the height.
   sheetCompact: { paddingTop: spacing.md, gap: spacing.sm },
   titleCompact: { fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },

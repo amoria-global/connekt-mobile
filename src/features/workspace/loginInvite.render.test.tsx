@@ -15,6 +15,7 @@ import '@/test/autoUnmount';
 const mockParams: Record<string, string | undefined> = {};
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: (...a: unknown[]) => mockPush(...a), replace: (...a: unknown[]) => mockReplace(...a), back: jest.fn(), canGoBack: () => false }),
   useLocalSearchParams: () => mockParams,
