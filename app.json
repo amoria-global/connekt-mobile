@@ -238,6 +238,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-06-sign-in-layout",
+            "date": "2026-12-06",
+            "title": "A clearer sign-in screen",
+            "items": [
+              {
+                "icon": "phone-portrait-outline",
+                "title": "Bigger cards, a tidier form",
+                "body": "The sign-in form now takes about half the screen, and the Find My Photos, Explore Events and Explore Photos and Clips cards above it are much larger and easier to see."
+              }
+            ]
+          },
+          {
             "id": "2026-12-06-wish-card-photo",
             "date": "2026-12-06",
             "title": "Your own photo on a wish card",
