@@ -238,6 +238,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-07-find-photos-event",
+            "date": "2026-12-07",
+            "title": "Find Photos looks in that event",
+            "items": [
+              {
+                "icon": "search-outline",
+                "title": "Find Photos on an event searches that event only",
+                "body": "Tap Find Photos on an ended event and the search looks only in that event's photos. You can switch to all events from the banner at the top."
+              }
+            ]
+          },
+          {
             "id": "2026-12-06-sign-in-layout",
             "date": "2026-12-06",
             "title": "A clearer sign-in screen",

@@ -1979,7 +1979,7 @@ export default function PublicLiveStreamScreen() {
                   cancelled={status.isCancelled}
                   message={tr('b4_attendedInPersonFindPhotos')}
                   onDetails={() => (id ? router.push(`/(public)/event/${id}` as never) : router.back())}
-                  onFindPhotos={() => router.push('/find-photos' as never)}
+                  onFindPhotos={() => router.push((id ? { pathname: '/find-photos', params: { eventId: id, eventTitle: String(event.data?.title ?? '') } } : '/find-photos') as never)}
                 />
               ) : (
                 <View style={[styles.playerStage, styles.playerStageRatio]}>{offlineStageContent}</View>
