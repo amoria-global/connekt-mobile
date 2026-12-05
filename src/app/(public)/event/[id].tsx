@@ -732,7 +732,7 @@ export default function PublicEventDetailScreen() {
 
               <Pressable
                 style={({ pressed }) => [styles.endedFindPhotosBtn, pressed && { opacity: 0.88 }]}
-                onPress={() => router.push('/find-photos' as never)}
+                onPress={() => router.push({ pathname: '/find-photos', params: { eventId: String(id), eventTitle: data.title } } as never)}
                 accessibilityRole="button"
                 accessibilityLabel={t('b4_findMyPhotos')}
               >

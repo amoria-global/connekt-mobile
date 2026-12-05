@@ -62,6 +62,8 @@ export async function faceSearch(
   // Web parity: re-running a search after a purchase passes the buyer
   // context so already-bought photos come back flagged isPurchased.
   purchase?: { buyerId?: string | null; refid?: string | null },
+  // The Find Photos button on an event: search only that event's photos, not every event.
+  eventId?: string | null,
 ): Promise<FoundPhoto[]> {
   const form = new FormData();
   // Cross-platform: on web this must be a real Blob, not the RN
@@ -73,6 +75,8 @@ export async function faceSearch(
   const qs = new URLSearchParams();
   if (purchase?.buyerId) qs.set('buyerId', purchase.buyerId);
   if (purchase?.refid) qs.set('refid', purchase.refid);
+  // A code already says which event (or album) to search; the event is only for a search without one.
+  if (eventId && !(code && code.trim())) qs.set('eventId', eventId);
   const suffix = qs.toString() ? `?${qs.toString()}` : '';
 
   const res = await api.post<ApiEnvelope<Raw[]>>(`/public/face-search${suffix}`, form, {
