@@ -237,6 +237,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-08-photo-upload-fix",
+            "date": "2026-12-08",
+            "title": "Photo uploads are more reliable",
+            "items": [
+              {
+                "icon": "image-outline",
+                "title": "Some photos that failed to upload now go through",
+                "body": "Picking certain photos could stop with an error saying something is not a function. Those photos now upload normally."
+              }
+            ]
+          },
+          {
             "id": "2026-11-27-explore-saved",
             "date": "2026-11-27",
             "title": "Your saved photos and clips",
