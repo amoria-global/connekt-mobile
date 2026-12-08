@@ -238,6 +238,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-08-wish-own-photo",
+            "date": "2026-12-08",
+            "title": "Your own photo on a wish card works",
+            "items": [
+              {
+                "icon": "image-outline",
+                "title": "Adding your own photo to a wish card works again",
+                "body": "Tap Use my own photo on a wish card and your picture now uploads and shows on the card, instead of an error saying something is not a function."
+              }
+            ]
+          },
+          {
             "id": "2026-12-07-find-photos-event",
             "date": "2026-12-07",
             "title": "Find Photos looks in that event",
