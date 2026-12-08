@@ -32,18 +32,18 @@ beforeEach(() => {
 describe('event reminder client', () => {
   it('signed in: customer route, member token, no email', async () => {
     await setReminder(ID, { signedIn: true });
-    expect(mockPost).toHaveBeenCalledWith(`/api/remote/customer/events/${ID}/reminder`, undefined, { skipAuth: false });
+    expect(mockPost).toHaveBeenCalledWith(`/customer/events/${ID}/reminder`, undefined, { skipAuth: false });
     await clearReminder(ID, { signedIn: true });
-    expect(mockDelete).toHaveBeenCalledWith(`/api/remote/customer/events/${ID}/reminder`, { skipAuth: false });
+    expect(mockDelete).toHaveBeenCalledWith(`/customer/events/${ID}/reminder`, { skipAuth: false });
     expect(await getReminder(ID, { signedIn: true })).toBe(true);
-    expect(mockGet).toHaveBeenCalledWith(`/api/remote/customer/events/${ID}/reminder`, { skipAuth: false });
+    expect(mockGet).toHaveBeenCalledWith(`/customer/events/${ID}/reminder`, { skipAuth: false });
   });
 
   it('guest: public route, email lower-cased, no token', async () => {
     await setReminder(ID, { signedIn: false, email: '  Jo@Example.COM ' });
-    expect(mockPost).toHaveBeenCalledWith(`/api/remote/public/events/${ID}/reminder`, { email: 'jo@example.com' }, { skipAuth: true });
+    expect(mockPost).toHaveBeenCalledWith(`/public/events/${ID}/reminder`, { email: 'jo@example.com' }, { skipAuth: true });
     await clearReminder(ID, { signedIn: false, email: 'a+b@x.co' });
-    expect(mockDelete).toHaveBeenCalledWith(`/api/remote/public/events/${ID}/reminder?email=a%2Bb%40x.co`, { skipAuth: true });
+    expect(mockDelete).toHaveBeenCalledWith(`/public/events/${ID}/reminder?email=a%2Bb%40x.co`, { skipAuth: true });
   });
 
   it('a guest with no or a bad email is refused before any request', async () => {
@@ -64,5 +64,13 @@ describe('event reminder client', () => {
     expect(isValidReminderEmail('a@b.co')).toBe(true);
     expect(isValidReminderEmail('a@b')).toBe(false);
     expect(isValidReminderEmail('')).toBe(false);
+  });
+
+  it('never prefixes a path with /api/remote: the api client base already ends in it, and a doubled prefix is refused as "Authentication required"', async () => {
+    await setReminder(ID, { signedIn: false, email: 'jo@example.com' });
+    await setReminder(ID, { signedIn: true });
+    for (const call of [...mockPost.mock.calls, ...mockDelete.mock.calls, ...mockGet.mock.calls]) {
+      expect(String(call[0])).not.toMatch(/^\/api\/remote/);
+    }
   });
 });
