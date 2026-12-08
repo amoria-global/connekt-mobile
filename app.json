@@ -238,6 +238,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-09-get-notified-works",
+            "date": "2026-12-09",
+            "title": "Get notified now works",
+            "items": [
+              {
+                "icon": "notifications-outline",
+                "title": "Get notified no longer says Authentication required",
+                "body": "Tap Get notified on an upcoming event and enter your email, or tap it while signed in, and your reminder is now saved. Before, it was refused with an error message."
+              }
+            ]
+          },
+          {
             "id": "2026-12-08-event-page-parity",
             "date": "2026-12-08",
             "title": "The event page matches the website",
