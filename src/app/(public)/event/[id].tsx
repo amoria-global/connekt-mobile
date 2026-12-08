@@ -614,6 +614,24 @@ export default function PublicEventDetailScreen() {
 
           <View style={styles.topBarActions}>
             <HeaderHelpButton />
+            {baseCta?.action === 'reminder' ? (
+              <Pressable
+                style={({ pressed }) => [styles.topBarActionBtn, pressed && { opacity: 0.7 }]}
+                onPress={onReminderPress}
+                disabled={reminderBusy}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityState={{ selected: reminderOn, busy: reminderBusy }}
+                accessibilityLabel={reminderOn ? 'Turn off notification for this event' : t('b4_ctaGetNotified')}
+                testID="topbar-get-notified"
+              >
+                <Ionicons
+                  name={reminderOn ? 'notifications' : 'notifications-outline'}
+                  size={19}
+                  color={reminderOn ? colors.pending : colors.text}
+                />
+              </Pressable>
+            ) : null}
             <Pressable
               style={({ pressed }) => [styles.topBarActionBtn, pressed && { opacity: 0.7 }]}
               onPress={onShare}
@@ -806,6 +824,7 @@ export default function PublicEventDetailScreen() {
                   {price.label ? `${price.label} ` : ''}
                   {price.amount}
                 </Text>
+                {!status.isPaid ? <Text style={styles.feeNote}>No purchase required</Text> : null}
               </View>
               {status.isLive ? (
                 <LivePill label={t('b4_ctaWatchLive')} size="sm" sparkle style={{ alignSelf: 'center' }} />
@@ -815,6 +834,33 @@ export default function PublicEventDetailScreen() {
                   <Text style={styles.feeBadgeText}>{t('b4_liveStreamBadge')}</Text>
                 </View>
               )}
+            </View>
+          ) : null}
+
+          {/* Replay and trust notes, the same as the web ticket card */}
+          {!status.isCompleted && !status.isCancelled ? (
+            <View style={styles.replayRow} testID="replay-note">
+              <Ionicons name="refresh-circle-outline" size={20} color={colors.primary} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.replayTitle}>48-hour replay</Text>
+                <Text style={styles.replayBody}>Re-watch the full event for two days after it ends, no extra charge.</Text>
+              </View>
+            </View>
+          ) : null}
+          {!status.isCompleted && !status.isCancelled ? (
+            <View style={styles.trustRow} testID="trust-row">
+              <View style={styles.trustItem}>
+                <Ionicons name="shield-checkmark-outline" size={14} color={colors.success} />
+                <Text style={styles.trustText}>Secure</Text>
+              </View>
+              <View style={styles.trustItem}>
+                <Ionicons name="refresh-outline" size={14} color={colors.success} />
+                <Text style={styles.trustText}>Refundable</Text>
+              </View>
+              <View style={styles.trustItem}>
+                <Ionicons name="headset-outline" size={14} color={colors.success} />
+                <Text style={styles.trustText}>24/7 support</Text>
+              </View>
             </View>
           ) : null}
 
@@ -1266,6 +1312,23 @@ const useStyles = makeStyles((c, e) => ({
     fontWeight: fontWeight.extrabold,
     marginTop: 2,
   },
+  feeNote: { color: c.textMuted, fontSize: fontSize.xs, fontWeight: fontWeight.semibold, letterSpacing: 0.5, marginTop: 2 },
+  replayRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    backgroundColor: c.surface,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: c.borderSoft,
+    padding: spacing.md,
+    marginTop: spacing.md,
+  },
+  replayTitle: { color: c.text, fontSize: fontSize.sm, fontWeight: fontWeight.bold },
+  replayBody: { color: c.textMuted, fontSize: fontSize.xs, marginTop: 2 },
+  trustRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.lg, marginTop: spacing.md },
+  trustItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  trustText: { color: c.textMuted, fontSize: fontSize.xs, fontWeight: fontWeight.medium },
   feeBadge: {
     flexDirection: 'row',
     alignItems: 'center',

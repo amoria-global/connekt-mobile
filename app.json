@@ -238,6 +238,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-08-event-page-parity",
+            "date": "2026-12-08",
+            "title": "The event page matches the website",
+            "items": [
+              {
+                "icon": "notifications-outline",
+                "title": "Get notified is now in the top bar too",
+                "body": "On an upcoming free event, tap the bell at the top of the event page to be reminded when it starts, without scrolling to the bottom."
+              },
+              {
+                "icon": "information-circle-outline",
+                "title": "Free events say nothing needs buying",
+                "body": "A free event now shows No purchase required, the 48-hour replay note and the Secure, Refundable and 24/7 support line, the same as on the website."
+              }
+            ]
+          },
+          {
             "id": "2026-12-08-wish-own-photo",
             "date": "2026-12-08",
             "title": "Your own photo on a wish card works",
