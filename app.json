@@ -39,7 +39,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#FFFFFF"
+        "backgroundColor": "#EEF3FD"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.amoria.connekyt.app",
