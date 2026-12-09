@@ -1,5 +1,6 @@
 import { onFill, onMedia } from '@/theme';
 import { FindPhotosBottomSheet } from "@/components/FindPhotosBottomSheet";
+import { fetchFeed } from '@/features/explore/api';
 import { ExploreChoiceSheet } from '@/features/hybrid/ExploreChoiceSheet';
 import { MODE_META } from '@/features/hybrid/hybridUi';
 import { pendingPostEvent } from '@/features/hybrid/postEventIntent';
@@ -43,6 +44,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
@@ -99,6 +101,17 @@ export default function LoginScreen() {
   const [roleSheetVisible, setRoleSheetVisible] = useState(false);
   const [findPhotosModalVisible, setFindPhotosModalVisible] = useState(false);
   const [exploreChoiceOpen, setExploreChoiceOpen] = useState(false);
+  const { height: windowH } = useWindowDimensions();
+  const [guestRowW, setGuestRowW] = useState(0);
+  // Cover for the Explore card: a live, approved item's watermarked preview. The gradient shows until it arrives.
+  const [exploreCover, setExploreCover] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetchFeed({ size: 6, type: 'PHOTO' })
+      .then((r) => { if (live) setExploreCover(r.items.find((i) => i.previewUrl)?.previewUrl ?? null); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, []);
   // A guest chose "Post my event": they are already on the sign-in screen, so
   // say so here and put them in the email field. The home screen opens the
   // wizard once they are signed in (see postEventIntent).
@@ -239,11 +252,19 @@ export default function LoginScreen() {
 
   // Guest paths sit on the photo itself, so they are visible on arrival
   // instead of below the fold under the sign-in form.
+  // Three equal cards on one line, side by side, so the form below gets the room.
+  const cardW = guestRowW > 0 ? Math.floor((guestRowW - spacing.sm * 2) / 3) : 104;
+  // The cards plus the form must fit one screen, so shorter phones get shorter cards.
+  const cardH = windowH < 740 ? 92 : 108;
   const guestPaths = (
-    <View style={styles.guestRow}>
+    <View
+      style={styles.guestRow}
+      onLayout={(e) => setGuestRowW(e.nativeEvent.layout.width)}
+      accessibilityLabel={t('explore_cardsList')}
+    >
       <Pressable
         onPress={() => router.push("/find-photos")}
-        style={({ pressed }) => [styles.guestCard, pressed && styles.guestCardPressed]}
+        style={({ pressed }) => [styles.guestCard, { width: cardW, height: cardH }, pressed && styles.guestCardPressed]}
         accessibilityRole="button"
         accessibilityLabel={`${t('findMyPhotos')}. ${t('selfiePhotoLookup')}`}
       >
@@ -257,22 +278,8 @@ export default function LoginScreen() {
         />
       </Pressable>
       <Pressable
-        onPress={() => router.push("/explore")}
-        style={({ pressed }) => [styles.guestCard, pressed && styles.guestCardPressed]}
-        accessibilityRole="button"
-        accessibilityLabel={`${t('explore_title')}. ${t('explore_photos')}, ${t('explore_clips')}`}
-      >
-        <LinearGradient colors={[colors.primary, colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.cover} />
-        <GuestCardLabel
-          icon="images-outline"
-          iconStyle={styles.guestIconAccent}
-          title={t('explore_title')}
-          subtitle={`${t('explore_photos')} · ${t('explore_clips')}`}
-        />
-      </Pressable>
-      <Pressable
         onPress={() => setExploreChoiceOpen(true)}
-        style={({ pressed }) => [styles.guestCard, pressed && styles.guestCardPressed]}
+        style={({ pressed }) => [styles.guestCard, { width: cardW, height: cardH }, pressed && styles.guestCardPressed]}
         accessibilityRole="button"
         accessibilityLabel={`${t('exploreEvents')}. ${t('liveStreamsEvents')}`}
       >
@@ -284,6 +291,24 @@ export default function LoginScreen() {
           subtitle={t('liveAndEvents')}
         />
       </Pressable>
+      <Pressable
+        onPress={() => router.push("/explore")}
+        style={({ pressed }) => [styles.guestCard, { width: cardW, height: cardH }, pressed && styles.guestCardPressed]}
+        accessibilityRole="button"
+        accessibilityLabel={`${t('explore_cardTitle')}. ${t('explore_cardSub')}`}
+      >
+        {exploreCover ? (
+          <Image source={{ uri: exploreCover }} style={styles.cover} resizeMode="cover" />
+        ) : (
+          <LinearGradient colors={[colors.primary, colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.cover} />
+        )}
+        <GuestCardLabel
+          icon="images-outline"
+          iconStyle={styles.guestIconAccent}
+          title={t('explore_cardTitle')}
+          subtitle={t('explore_cardSub')}
+        />
+      </Pressable>
     </View>
   );
 
@@ -291,8 +316,7 @@ export default function LoginScreen() {
     <>
       <AuthGlassLayout
         title={t('welcomeBack')}
-        subtitle={t('signInToAccount')}
-        bandRatio={0.4}
+        bandRatio={0.3}
         compact
         bandFooter={guestPaths}
         scrollRef={scrollRef}
@@ -537,7 +561,7 @@ function GuestCardLabel({
         <Ionicons name={icon} size={14} color={onFill} />
       </View>
       <View style={styles.flex}>
-        <Text style={styles.guestTitle} numberOfLines={1}>{title}</Text>
+        <Text style={styles.guestTitle} numberOfLines={2}>{title}</Text>
         <Text style={styles.guestSub} numberOfLines={1}>{subtitle}</Text>
       </View>
     </GlassOnMedia>
@@ -549,9 +573,9 @@ const useStyles = makeStyles((c) => ({
   pressed: { opacity: 0.75 },
 
   // ── Guest paths, on the photo ─────────────────────────────────────────
-  guestRow: { flexDirection: "row", gap: spacing.sm },
+  // Three equal cards on one line, parallel, nothing to scroll sideways.
+  guestRow: { flexDirection: "row", flexWrap: "nowrap", gap: spacing.sm },
   guestCard: {
-    flex: 1,
     height: 136,
     borderRadius: radii.lg,
     overflow: "hidden",
@@ -568,15 +592,15 @@ const useStyles = makeStyles((c) => ({
   guestLabel: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.sm,
-    paddingHorizontal: spacing.sm,
+    gap: 6,
+    paddingHorizontal: 6,
     paddingVertical: spacing.sm - 2,
     // Android fallback: no blur there, so a plain smoked strip.
     backgroundColor: "rgba(5,10,24,0.62)",
   },
   guestIcon: {
-    width: 26,
-    height: 26,
+    width: 24,
+    height: 24,
     borderRadius: radii.full,
     alignItems: "center",
     justifyContent: "center",
@@ -584,7 +608,7 @@ const useStyles = makeStyles((c) => ({
   guestIconAccent: { backgroundColor: "rgba(242,12,143,0.9)" },
   guestIconLive: { backgroundColor: "rgba(220,38,38,0.9)" },
   guestTitle: {
-    fontSize: 13,
+    fontSize: 12,
     fontFamily: fonts.bold,
     fontWeight: fontWeight.bold,
     color: c.textOnPrimary,

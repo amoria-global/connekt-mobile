@@ -85,13 +85,13 @@ describe('the chooser', () => {
     const t = flat(r.root);
     expect(t).toContain(SELL_CHOOSER_TITLE);
     expect(SELL_CHOOSER_TITLE).toBe('What do you want to sell?');
-    expect(t).toContain('Event photos');
-    expect(t).toContain('People at an event find and buy their photos with face search on Find my photos.');
-    expect(t).toContain('Stock & content');
-    expect(t).toContain('Nature, portraits and other work to sell or showcase. Reviewed before going live.');
+    expect(t).toContain('Event Memories');
+    expect(t).toContain('Let attendees discover and buy your event photos and short video highlights, with facial search for easy discovery.');
+    expect(t).toContain('Stock & Creative Content');
+    expect(t).toContain('Sell your photos, videos, drone footage and other creative work. Reviewed before going live.');
   });
 
-  it('Event photos opens the standalone PAID album form and Stock & content opens the content album form', () => {
+  it('Event Memories opens the standalone PAID album form and Stock & Creative Content opens the content album form', () => {
     expect(SELL_CHOICES.find((c) => c.key === 'event')?.href).toBe(SELL_PHOTOS_HREF);
     expect(SELL_PHOTOS_HREF).toBe('/album/new?sell=1');
     expect(SELL_CHOICES.find((c) => c.key === 'content')?.href).toBe(SELL_CONTENT_HREF);

@@ -502,7 +502,7 @@ export function PhotographerHome() {
           {/* Create event here was the Go live flow under another name, so this is the photographer's own one-tap sale:
               the album form preset to a PAID album that lands on Find my photos. */}
           <PrimaryButton
-            title="Sell photos"
+            title="Sell Moments"
             onPress={sell.open}
             icon={<Ionicons name="pricetag" size={19} color={colors.textOnPrimary} />}
           />

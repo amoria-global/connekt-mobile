@@ -64,7 +64,7 @@ type StreamerLiveUIState = {
   cleanView: boolean;
 };
 
-type Busy = null | 'golive' | 'pause' | 'resume' | 'end' | 'reset';
+type Busy = null | 'golive' | 'pause' | 'resume' | 'end' | 'reset' | 'publish';
 
 export type StreamerLiveScreenProps = {
   vm: StreamerLiveViewModel;
@@ -99,6 +99,9 @@ export type StreamerLiveScreenProps = {
   /** Resolves when the existing stop handler has finished (success or failure). */
   onEnd: () => Promise<void>;
   onReset: () => void;
+  /** False while viewers cannot see the event; Publish again is offered then. */
+  isPublished?: boolean;
+  onPublishAgain?: () => void;
   onExit: () => void;
 
   // Sharing

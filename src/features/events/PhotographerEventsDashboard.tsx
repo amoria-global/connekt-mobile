@@ -232,7 +232,8 @@ export function PhotographerEventsDashboard({ topInset = 0, reopenGetStarted }: 
    * published. The photographer can't publish it themselves, so say so.
    */
   const requirePublished = (e: EventItem, action: string): boolean => {
-    if (e.published) return true;
+    // A stream the no-video check stopped is unpublished; its host must still reach the controls to restart it.
+    if (e.published || e.streamStatus === 'stopped') return true;
     Alert.alert('Event not published yet', `${action} is only available for published events. Ask the event creator to publish "${e.title}" first.`);
     return false;
   };

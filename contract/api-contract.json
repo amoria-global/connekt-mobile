@@ -14,6 +14,28 @@
     } ]
   }, {
     "method" : "GET",
+    "path" : "/admin/2fa/json/setup",
+    "controller" : "AdminSessionJsonController#setup"
+  }, {
+    "method" : "POST",
+    "path" : "/admin/2fa/json/setup",
+    "controller" : "AdminSessionJsonController#enable",
+    "body" : {
+      "type" : "Map"
+    }
+  }, {
+    "method" : "GET",
+    "path" : "/admin/2fa/json/status",
+    "controller" : "AdminSessionJsonController#status"
+  }, {
+    "method" : "POST",
+    "path" : "/admin/2fa/json/verify",
+    "controller" : "AdminSessionJsonController#verify",
+    "body" : {
+      "type" : "Map"
+    }
+  }, {
+    "method" : "GET",
     "path" : "/admin/2fa/setup",
     "controller" : "TwoFactorController#setup"
   }, {
@@ -223,12 +245,12 @@
     "path" : "/admin/contact-messages",
     "controller" : "AdminContactMessageController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/contact-messages/delete/{id}",
     "controller" : "AdminContactMessageController#delete",
     "pathVariables" : [ "id" ]
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/contact-messages/mark-read/{id}",
     "controller" : "AdminContactMessageController#markRead",
     "pathVariables" : [ "id" ]
@@ -448,6 +470,10 @@
     "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
+    "path" : "/admin/instagram-messages",
+    "controller" : "AdminInstagramPageController#inbox"
+  }, {
+    "method" : "GET",
     "path" : "/admin/kyc",
     "controller" : "AdminKycPageController#index"
   }, {
@@ -571,7 +597,7 @@
     "path" : "/admin/reviews",
     "controller" : "AdminReviewController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/reviews/delete/{id}",
     "controller" : "AdminReviewController#delete",
     "pathVariables" : [ "id" ]
@@ -592,7 +618,7 @@
     "path" : "/admin/settings/currencies",
     "controller" : "AdminCurrencyController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/currencies/delete/{id}",
     "controller" : "AdminCurrencyController#delete",
     "pathVariables" : [ "id" ]
@@ -609,7 +635,7 @@
     "path" : "/admin/settings/event-categories",
     "controller" : "AdminEventCategoryController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/event-categories/delete/{id}",
     "controller" : "AdminEventCategoryController#delete",
     "pathVariables" : [ "id" ]
@@ -626,7 +652,7 @@
     "path" : "/admin/settings/faqs",
     "controller" : "AdminFAQController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/faqs/delete/{id}",
     "controller" : "AdminFAQController#delete",
     "pathVariables" : [ "id" ]
@@ -643,7 +669,7 @@
     "path" : "/admin/settings/footer-content",
     "controller" : "AdminFooterContentController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/footer-content/delete/{id}",
     "controller" : "AdminFooterContentController#delete",
     "pathVariables" : [ "id" ]
@@ -661,10 +687,18 @@
     "controller" : "AdminGatewayController#index"
   }, {
     "method" : "GET",
+    "path" : "/admin/settings/instagram",
+    "controller" : "AdminInstagramPageController#settings"
+  }, {
+    "method" : "GET",
+    "path" : "/admin/settings/instagram/index",
+    "controller" : "AdminInstagramPageController#settings"
+  }, {
+    "method" : "GET",
     "path" : "/admin/settings/newsletter",
     "controller" : "AdminNewsletterController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/newsletter/delete/{id}",
     "controller" : "AdminNewsletterController#delete",
     "pathVariables" : [ "id" ]
@@ -682,7 +716,7 @@
     "path" : "/admin/settings/photographer-categories",
     "controller" : "AdminPhotographerCategoryController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/photographer-categories/delete/{id}",
     "controller" : "AdminPhotographerCategoryController#delete",
     "pathVariables" : [ "id" ]
@@ -706,7 +740,7 @@
       "required" : true
     } ]
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/roles/delete/{id}",
     "controller" : "RoleController#destroyRole",
     "pathVariables" : [ "id" ]
@@ -752,7 +786,7 @@
       "required" : true
     } ]
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/users/delete/{id}",
     "controller" : "UserController#delete",
     "pathVariables" : [ "id" ]
@@ -819,7 +853,7 @@
     "path" : "/admin/settings/withdrawal-methods",
     "controller" : "AdminWithdrawalMethodController#index"
   }, {
-    "method" : "GET",
+    "method" : "POST",
     "path" : "/admin/settings/withdrawal-methods/delete/{id}",
     "controller" : "AdminWithdrawalMethodController#delete",
     "pathVariables" : [ "id" ]
@@ -1645,7 +1679,11 @@
   }, {
     "method" : "GET",
     "path" : "/api/admin/customers/photographers",
-    "controller" : "CustomerAdminApiController#getPhotographers"
+    "controller" : "CustomerAdminApiController#getPhotographers",
+    "params" : [ {
+      "name" : "scope",
+      "required" : false
+    } ]
   }, {
     "method" : "POST",
     "path" : "/api/admin/customers/review/{id}",
@@ -1684,6 +1722,10 @@
     "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
+    "path" : "/api/admin/dashboard/stats",
+    "controller" : "AdminDashboardApiController#stats"
+  }, {
+    "method" : "GET",
     "path" : "/api/admin/donations/all",
     "controller" : "AdminDonationApiController#getDonations"
   }, {
@@ -1703,10 +1745,6 @@
       "name" : "liveStream",
       "required" : false
     } ]
-  }, {
-    "method" : "GET",
-    "path" : "/api/admin/events/test",
-    "controller" : "AdminEventApiController#test"
   }, {
     "method" : "PUT",
     "path" : "/api/admin/events/{eventId}/attendance-mode",
@@ -1831,12 +1869,52 @@
     "pathVariables" : [ "eventId" ]
   }, {
     "method" : "GET",
+    "path" : "/api/admin/explore/queue",
+    "controller" : "AdminExploreApiController#queue"
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/explore/{id}/approve",
+    "controller" : "AdminExploreApiController#approve",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/explore/{id}/reject",
+    "controller" : "AdminExploreApiController#reject",
+    "body" : {
+      "type" : "Decision",
+      "properties" : [ "reason" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "GET",
     "path" : "/api/admin/facial-recognition/stats",
     "controller" : "AdminFaceRecognitionApiController#getStats"
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/faqs",
+    "controller" : "AdminSettingsWriteApiController#createFaq",
+    "body" : {
+      "type" : "FaqBody",
+      "properties" : [ "answer", "category", "priority", "question" ]
+    }
   }, {
     "method" : "GET",
     "path" : "/api/admin/faqs/all",
     "controller" : "AdminFAQApiController#getFAQs"
+  }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/faqs/{id}",
+    "controller" : "AdminSettingsWriteApiController#deleteFaq",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/admin/faqs/{id}",
+    "controller" : "AdminSettingsWriteApiController#updateFaq",
+    "body" : {
+      "type" : "FaqBody",
+      "properties" : [ "answer", "category", "priority", "question" ]
+    },
+    "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
     "path" : "/api/admin/footer-content/all",
@@ -1921,6 +1999,54 @@
       "name" : "enabled",
       "required" : true
     } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/instagram/conversations",
+    "controller" : "AdminInstagramApiController#conversations"
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/instagram/conversations/{igsid}",
+    "controller" : "AdminInstagramApiController#thread",
+    "pathVariables" : [ "igsid" ]
+  }, {
+    "method" : "PATCH",
+    "path" : "/api/admin/instagram/conversations/{igsid}/read",
+    "controller" : "AdminInstagramApiController#markAsRead",
+    "pathVariables" : [ "igsid" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/instagram/reply",
+    "controller" : "AdminInstagramApiController#reply",
+    "body" : {
+      "type" : "Map"
+    }
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/instagram/settings",
+    "controller" : "AdminInstagramApiController#getSettings"
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/instagram/settings",
+    "controller" : "AdminInstagramApiController#saveSettings",
+    "body" : {
+      "type" : "Map"
+    }
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/instagram/settings/check",
+    "controller" : "AdminInstagramApiController#checkConnection"
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/instagram/settings/regenerate-token",
+    "controller" : "AdminInstagramApiController#regenerateVerifyToken"
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/instagram/settings/subscribe",
+    "controller" : "AdminInstagramApiController#subscribe"
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/instagram/unread-count",
+    "controller" : "AdminInstagramApiController#unreadCount"
   }, {
     "method" : "GET",
     "path" : "/api/admin/kyc",
@@ -2255,17 +2381,83 @@
     "controller" : "AdminSecurityApiController#invalidateSession",
     "pathVariables" : [ "sessionId" ]
   }, {
+    "method" : "POST",
+    "path" : "/api/admin/settings/currencies",
+    "controller" : "AdminSettingsWriteApiController#createCurrency",
+    "body" : {
+      "type" : "CurrencyBody",
+      "properties" : [ "abbreviation", "exchangeRateToUsd", "name", "symbol" ]
+    }
+  }, {
     "method" : "GET",
     "path" : "/api/admin/settings/currencies/all",
     "controller" : "AdminCurrencyApiController#getCurrencies"
+  }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/settings/currencies/{id}",
+    "controller" : "AdminSettingsWriteApiController#deleteCurrency",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/admin/settings/currencies/{id}",
+    "controller" : "AdminSettingsWriteApiController#updateCurrency",
+    "body" : {
+      "type" : "CurrencyBody",
+      "properties" : [ "abbreviation", "exchangeRateToUsd", "name", "symbol" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/settings/event-categories",
+    "controller" : "AdminSettingsWriteApiController#createEventCategory",
+    "body" : {
+      "type" : "NameBody",
+      "properties" : [ "description", "name" ]
+    }
   }, {
     "method" : "GET",
     "path" : "/api/admin/settings/event-categories/all",
     "controller" : "AdminEventCategoryApiController#getCategories"
   }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/settings/event-categories/{id}",
+    "controller" : "AdminSettingsWriteApiController#deleteEventCategory",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/admin/settings/event-categories/{id}",
+    "controller" : "AdminSettingsWriteApiController#updateEventCategory",
+    "body" : {
+      "type" : "NameBody",
+      "properties" : [ "description", "name" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/settings/photographer-categories",
+    "controller" : "AdminSettingsWriteApiController#createPhotographerCategory",
+    "body" : {
+      "type" : "NameBody",
+      "properties" : [ "description", "name" ]
+    }
+  }, {
     "method" : "GET",
     "path" : "/api/admin/settings/photographer-categories/all",
     "controller" : "AdminPhotographerCategoryApiController#getCategories"
+  }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/settings/photographer-categories/{id}",
+    "controller" : "AdminSettingsWriteApiController#deletePhotographerCategory",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/admin/settings/photographer-categories/{id}",
+    "controller" : "AdminSettingsWriteApiController#updatePhotographerCategory",
+    "body" : {
+      "type" : "NameBody",
+      "properties" : [ "description", "name" ]
+    },
+    "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
     "path" : "/api/admin/settings/sys/parameter/list",
@@ -2490,6 +2682,14 @@
     "pathVariables" : [ "phone" ]
   }, {
     "method" : "GET",
+    "path" : "/api/admin/whatsapp/customer",
+    "controller" : "AdminWhatsAppApiController#customer",
+    "params" : [ {
+      "name" : "phone",
+      "required" : true
+    } ]
+  }, {
+    "method" : "GET",
     "path" : "/api/admin/whatsapp/recent",
     "controller" : "AdminWhatsAppApiController#recentInbound"
   }, {
@@ -2543,6 +2743,10 @@
     "method" : "GET",
     "path" : "/api/admin/whatsapp/templates",
     "controller" : "AdminWhatsAppApiController#listTemplates"
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/whatsapp/templates/create-defaults",
+    "controller" : "AdminWhatsAppApiController#createDefaultTemplates"
   }, {
     "method" : "GET",
     "path" : "/api/admin/whatsapp/unread-count",
@@ -2737,6 +2941,29 @@
     "controller" : "ContentBrowseController#liveCategories"
   }, {
     "method" : "GET",
+    "path" : "/api/public/content/download/{token}",
+    "controller" : "ContentBrowseController#downloadWithToken",
+    "pathVariables" : [ "token" ],
+    "params" : [ {
+      "name" : "accept",
+      "required" : false
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/public/content/download/{token}/clip/{itemId}",
+    "controller" : "ContentBrowseController#downloadClip",
+    "pathVariables" : [ "token", "itemId" ],
+    "params" : [ {
+      "name" : "accept",
+      "required" : false
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/public/content/own/{token}/photo/{itemId}",
+    "controller" : "ContentBrowseController#ownPhoto",
+    "pathVariables" : [ "token", "itemId" ]
+  }, {
+    "method" : "GET",
     "path" : "/api/public/content/photographers",
     "controller" : "ContentBrowseController#livePhotographers"
   }, {
@@ -2747,8 +2974,12 @@
   }, {
     "method" : "GET",
     "path" : "/api/public/content/purchase/{refid}/download",
-    "controller" : "ContentBrowseController#downloadZip",
-    "pathVariables" : [ "refid" ]
+    "controller" : "ContentBrowseController#downloadZipOldLink",
+    "pathVariables" : [ "refid" ],
+    "params" : [ {
+      "name" : "accept",
+      "required" : false
+    } ]
   }, {
     "method" : "POST",
     "path" : "/api/public/content/recover",
@@ -2757,6 +2988,81 @@
       "type" : "RecoverRequest",
       "properties" : [ "email" ]
     }
+  }, {
+    "method" : "POST",
+    "path" : "/api/public/content/unlock",
+    "controller" : "ContentBrowseController#unlock",
+    "body" : {
+      "type" : "UnlockRequest",
+      "properties" : [ "code" ]
+    }
+  }, {
+    "method" : "POST",
+    "path" : "/api/public/explore/cart/quote",
+    "controller" : "ExploreController#quote",
+    "body" : {
+      "type" : "CartQuoteRequest",
+      "properties" : [ "currency", "items" ]
+    }
+  }, {
+    "method" : "GET",
+    "path" : "/api/public/explore/facets",
+    "controller" : "ExploreController#facets",
+    "params" : [ {
+      "name" : "currency",
+      "required" : false
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/public/explore/feed",
+    "controller" : "ExploreController#feed",
+    "params" : [ {
+      "name" : "q",
+      "required" : false
+    }, {
+      "name" : "category",
+      "required" : false
+    }, {
+      "name" : "type",
+      "required" : false
+    }, {
+      "name" : "creator",
+      "required" : false
+    }, {
+      "name" : "minPrice",
+      "required" : false
+    }, {
+      "name" : "maxPrice",
+      "required" : false
+    }, {
+      "name" : "currency",
+      "required" : false
+    }, {
+      "name" : "tag",
+      "required" : false
+    }, {
+      "name" : "sort",
+      "required" : false
+    }, {
+      "name" : "cursor",
+      "required" : false
+    }, {
+      "name" : "size",
+      "required" : false
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/public/explore/items/{id}",
+    "controller" : "ExploreController#item",
+    "pathVariables" : [ "id" ],
+    "params" : [ {
+      "name" : "currency",
+      "required" : false
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/public/explore/license",
+    "controller" : "ExploreController#licence"
   }, {
     "method" : "POST",
     "path" : "/api/public/schedule-deposit/create",
@@ -3707,6 +4013,14 @@
     "pathVariables" : [ "photobookId" ]
   }, {
     "method" : "POST",
+    "path" : "/api/remote/coordinator/photobook/{photobookId}/request-changes",
+    "controller" : "CoordinatorController#requestPhotobookChanges",
+    "body" : {
+      "type" : "Map"
+    },
+    "pathVariables" : [ "photobookId" ]
+  }, {
+    "method" : "POST",
     "path" : "/api/remote/coordinator/photobook/{photobookId}/send",
     "controller" : "CoordinatorController#sendPhotobookToPhotographer",
     "pathVariables" : [ "photobookId" ]
@@ -4228,6 +4542,30 @@
       "properties" : [ "coverImage", "description", "eventId", "layout", "mediaIds", "name" ]
     }
   }, {
+    "method" : "GET",
+    "path" : "/api/remote/customer/events/photobook/pricing",
+    "controller" : "EventRemoteController#photobookPricing",
+    "params" : [ {
+      "name" : "eventId",
+      "required" : true
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/customer/events/photobook/sources",
+    "controller" : "EventRemoteController#photobookSources"
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/customer/events/photobook/sources/{galleryId}/photos",
+    "controller" : "EventRemoteController#photobookSourcePhotos",
+    "pathVariables" : [ "galleryId" ],
+    "params" : [ {
+      "name" : "page",
+      "required" : false
+    }, {
+      "name" : "size",
+      "required" : false
+    } ]
+  }, {
     "method" : "DELETE",
     "path" : "/api/remote/customer/events/photobook/{photobookId}",
     "controller" : "EventRemoteController#deletePhotobook",
@@ -4242,11 +4580,24 @@
     },
     "pathVariables" : [ "photobookId" ]
   }, {
+    "method" : "POST",
+    "path" : "/api/remote/customer/events/photobook/{photobookId}/accept",
+    "controller" : "EventRemoteController#acceptPhotobook",
+    "pathVariables" : [ "photobookId" ]
+  }, {
     "method" : "DELETE",
     "path" : "/api/remote/customer/events/photobook/{photobookId}/images",
     "controller" : "EventRemoteController#bulkDeletePhotobookImages",
     "body" : {
       "type" : "List"
+    },
+    "pathVariables" : [ "photobookId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/remote/customer/events/photobook/{photobookId}/request-changes",
+    "controller" : "EventRemoteController#requestPhotobookChanges",
+    "body" : {
+      "type" : "Map"
     },
     "pathVariables" : [ "photobookId" ]
   }, {
@@ -5346,6 +5697,30 @@
       "properties" : [ "coverImage", "description", "eventId", "layout", "mediaIds", "name" ]
     }
   }, {
+    "method" : "GET",
+    "path" : "/api/remote/events/photobook/pricing",
+    "controller" : "EventRemoteController#photobookPricing",
+    "params" : [ {
+      "name" : "eventId",
+      "required" : true
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/events/photobook/sources",
+    "controller" : "EventRemoteController#photobookSources"
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/events/photobook/sources/{galleryId}/photos",
+    "controller" : "EventRemoteController#photobookSourcePhotos",
+    "pathVariables" : [ "galleryId" ],
+    "params" : [ {
+      "name" : "page",
+      "required" : false
+    }, {
+      "name" : "size",
+      "required" : false
+    } ]
+  }, {
     "method" : "DELETE",
     "path" : "/api/remote/events/photobook/{photobookId}",
     "controller" : "EventRemoteController#deletePhotobook",
@@ -5360,11 +5735,24 @@
     },
     "pathVariables" : [ "photobookId" ]
   }, {
+    "method" : "POST",
+    "path" : "/api/remote/events/photobook/{photobookId}/accept",
+    "controller" : "EventRemoteController#acceptPhotobook",
+    "pathVariables" : [ "photobookId" ]
+  }, {
     "method" : "DELETE",
     "path" : "/api/remote/events/photobook/{photobookId}/images",
     "controller" : "EventRemoteController#bulkDeletePhotobookImages",
     "body" : {
       "type" : "List"
+    },
+    "pathVariables" : [ "photobookId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/remote/events/photobook/{photobookId}/request-changes",
+    "controller" : "EventRemoteController#requestPhotobookChanges",
+    "body" : {
+      "type" : "Map"
     },
     "pathVariables" : [ "photobookId" ]
   }, {
@@ -5627,6 +6015,28 @@
       "name" : "eventId",
       "required" : false
     } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/explore/purchases",
+    "controller" : "ExploreAccountController#purchases"
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/explore/saves",
+    "controller" : "ExploreAccountController#saves",
+    "params" : [ {
+      "name" : "currency",
+      "required" : false
+    } ]
+  }, {
+    "method" : "DELETE",
+    "path" : "/api/remote/explore/saves/{itemId}",
+    "controller" : "ExploreAccountController#unsave",
+    "pathVariables" : [ "itemId" ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/remote/explore/saves/{itemId}",
+    "controller" : "ExploreAccountController#save",
+    "pathVariables" : [ "itemId" ]
   }, {
     "method" : "GET",
     "path" : "/api/remote/geo/payment-status",
@@ -6567,6 +6977,11 @@
     "pathVariables" : [ "eventId" ]
   }, {
     "method" : "POST",
+    "path" : "/api/remote/photographer/events/{eventId}/stream/republish",
+    "controller" : "PhotographerRemoteController#republishStream",
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
     "path" : "/api/remote/photographer/events/{eventId}/stream/reset",
     "controller" : "PhotographerRemoteController#resetStream",
     "pathVariables" : [ "eventId" ]
@@ -6598,6 +7013,28 @@
       "type" : "Map"
     },
     "pathVariables" : [ "eventId", "wishId" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/photographer/explore/albums/{albumId}/items",
+    "controller" : "ExploreCreatorController#items",
+    "pathVariables" : [ "albumId" ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/remote/photographer/explore/items/{itemId}",
+    "controller" : "ExploreCreatorController#update",
+    "body" : {
+      "type" : "ItemUpdate",
+      "properties" : [ "clearPrice", "price", "published", "tags", "title" ]
+    },
+    "pathVariables" : [ "itemId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/remote/photographer/explore/videos/upload",
+    "controller" : "ExploreCreatorController#startUpload",
+    "body" : {
+      "type" : "UploadRequest",
+      "properties" : [ "albumId", "fileName", "sizeBytes", "title" ]
+    }
   }, {
     "method" : "GET",
     "path" : "/api/remote/photographer/favorite-clients",
@@ -8700,6 +9137,31 @@
     } ]
   }, {
     "method" : "GET",
+    "path" : "/api/webhooks/instagram",
+    "controller" : "InstagramWebhookController#verify",
+    "params" : [ {
+      "name" : "hub.mode",
+      "required" : false
+    }, {
+      "name" : "hub.verify_token",
+      "required" : false
+    }, {
+      "name" : "hub.challenge",
+      "required" : false
+    } ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/webhooks/instagram",
+    "controller" : "InstagramWebhookController#receive",
+    "body" : {
+      "type" : "String"
+    },
+    "params" : [ {
+      "name" : "signature",
+      "required" : false
+    } ]
+  }, {
+    "method" : "GET",
     "path" : "/api/webhooks/meta/whatsapp",
     "controller" : "MetaWhatsAppWebhookController#verifyWebhook",
     "params" : [ {
@@ -8725,8 +9187,7 @@
     }, {
       "name" : "authorization",
       "required" : false
-    } ],
-    "consumes" : [ "application/json" ]
+    } ]
   }, {
     "method" : "GET",
     "path" : "/api/webhooks/whatsapp",
@@ -8754,8 +9215,7 @@
     }, {
       "name" : "authorization",
       "required" : false
-    } ],
-    "consumes" : [ "application/json" ]
+    } ]
   }, {
     "method" : "POST",
     "path" : "/internal/qa/accounts",

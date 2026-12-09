@@ -25,7 +25,7 @@ export default function PublicLayout() {
     >
       <Ionicons name="chevron-back" size={22} color={tintColor || colors.primary} />
       <Text style={{ color: tintColor || colors.primary, fontSize: 14, fontWeight: '700', marginLeft: -2 }}>
-        {status === 'authenticated' ? t('navBack') : t('signInBtn')}
+        {t('navBack')}
       </Text>
     </Pressable>
   );
