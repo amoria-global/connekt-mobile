@@ -2,7 +2,7 @@
   "expo": {
     "name": "Connekyt",
     "slug": "connekt-mobile",
-    "version": "2.4.1",
+    "version": "2.5.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "connekt",
@@ -226,7 +226,20 @@
       "expo-web-browser",
       "expo-screen-orientation",
       "expo-audio",
-      "./plugins/withIncomingCall"
+      "./plugins/withIncomingCall",
+      [
+        "expo-alternate-app-icons",
+        [
+          {
+            "name": "classic-icon",
+            "ios": "./assets/images/icons/classic-icon.png",
+            "android": {
+              "foregroundImage": "./assets/images/icons/classic-adaptive-icon.png",
+              "backgroundColor": "#FFFFFF"
+            }
+          }
+        ]
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
@@ -237,6 +250,18 @@
       "router": {},
       "releaseNotes": {
         "releases": [
+          {
+            "id": "2026-12-09-christmas-icon",
+            "date": "2026-12-09",
+            "title": "A festive Connekyt icon",
+            "items": [
+              {
+                "icon": "gift-outline",
+                "title": "Christmas icon until 5 January",
+                "body": "Connekyt wears a Santa hat for the holidays. After 5 January 2027 the app switches back to the normal icon the next time you open it."
+              }
+            ]
+          },
           {
             "id": "2026-12-09-server-errors-friendly",
             "date": "2026-12-09",

@@ -49,6 +49,7 @@ import { useTheme, ThemeProvider, navigationThemeFor } from '@/theme';
 import { AppPreloader } from '@/components/ui/AppPreloader';
 import { GlobalHelpButton } from '@/components/help/GlobalHelpButton';
 import { ErrorHost } from '@/components/ui/ErrorHost';
+import { restoreClassicIconWhenFestiveEnds } from '@/utils/seasonalIcon';
 
 // Keep native splash screen visible while fonts and auth bootstrap resolve
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -179,6 +180,9 @@ function useProtectedRoute() {
   // fonts finish, common on web — throws "Attempted to navigate before mounting
   // the Root Layout component."
   const navigationState = useRootNavigationState();
+
+  // After 5 January 2027 the festive app icon goes back to the normal one (no-op before that date).
+  useEffect(() => { void restoreClassicIconWhenFestiveEnds(); }, []);
 
   // First launch after an install: ask for the page the visitor's shared link or QR was going to. It is kept on disk and
   // delivered by goOr below once they are signed in; if they already are (a reinstall), take it straight away.
