@@ -784,7 +784,7 @@ export default function AlbumDetailScreen() {
           <PhotoCell photo={item} size={cell} position={index + 1} total={images.length} onOpen={openPhoto} onHold={isPhotographer ? onRemovePhoto : onLongPressPhoto} />
         )}
         ListEmptyComponent={
-          locked ? null : (
+          locked ? undefined : (
             <View style={styles.emptyContainer}>
               <View style={styles.emptyIconBox}>
                 <Ionicons name="camera-outline" size={32} color={colors.textMuted} />

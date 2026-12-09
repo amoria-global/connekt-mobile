@@ -20,6 +20,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -309,7 +310,7 @@ export function BookingModeSelector({
   const user = useAuth((s) => s.user);
   const clientCurrency: CurrencyCode = useCurrency((s) => s.currency) || 'RWF';
   const currenciesMap = useCurrency((s) => s.currencies);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
 
   const [step, setStep] = useState<Step>(initialStep);
   const [options, setOptions] = useState<HybridOptions | null>(null);

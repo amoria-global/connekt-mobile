@@ -343,7 +343,7 @@ export function PhotographerEventsDashboard({ topInset = 0, reopenGetStarted }: 
           )
         }
         ListEmptyComponent={
-          view !== 'events' ? null : loading && !data ? (
+          view !== 'events' ? undefined : loading && !data ? (
             <ActivityIndicator style={{ marginTop: spacing.xl }} color={colors.primary} />
           ) : error && !data ? (
             <View style={{ paddingTop: spacing.xl }}>
@@ -364,7 +364,7 @@ export function PhotographerEventsDashboard({ topInset = 0, reopenGetStarted }: 
                 {empty.nextDay ? <Button title="Jump to next" variant="outline" onPress={() => setDate(dayFilter(empty.nextDay!))} style={styles.emptyBtn} /> : null}
               </View>
             </View>
-          ) : null
+          ) : undefined
         }
       />
 

@@ -1,5 +1,6 @@
 import { memo, type Ref } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { fonts, onFill } from '@/theme';
 import { V } from '../viewerTheme';
@@ -12,7 +13,7 @@ type Props = {
   sending: boolean;
   reply: ReplyTarget | null;
   onCancelReply: () => void;
-  inputRef?: Ref<TextInput>;
+  inputRef?: Ref<TextInputInstance>;
   /** Translucent variant for use over video. */
   overlay?: boolean;
   bottomInset?: number;

@@ -9,7 +9,7 @@ if (
   TextInput.State &&
   typeof TextInput.State.currentlyFocusedInput !== 'function'
 ) {
-  TextInput.State.currentlyFocusedInput = () =>
+  (TextInput.State as any).currentlyFocusedInput = () =>
     typeof TextInput.State.currentlyFocusedField === 'function'
       ? (TextInput.State.currentlyFocusedField() as any)
       : null;

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, Text, TextInput, View } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 
 import { useSharedT } from '@/i18n/sharedStrings';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -65,7 +66,7 @@ export function OtpInput({
   const { colors } = useTheme();
   const { tr } = useSharedT();
   const reduceMotion = useReducedMotion();
-  const input = useRef<TextInput>(null);
+  const input = useRef<TextInputInstance | null>(null);
   const [shake] = useState(() => new Animated.Value(0));
   const lastCompleted = useRef('');
   const locked = !editable || busy || success;

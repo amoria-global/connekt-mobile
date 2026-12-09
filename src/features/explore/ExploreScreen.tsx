@@ -8,8 +8,9 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
+import type { HostInstance } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { FlatList, Platform, Pressable, Share, RefreshControl, ScrollView, Text, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type ViewToken } from 'react-native';
+import { FlatList, Platform, Pressable, Share, RefreshControl, ScrollView, Text, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type ListViewToken as ViewToken } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -468,7 +469,7 @@ function Card({ item, title, width, playing, showPrice, saved, onSave, onOpen, c
   const { t } = useLanguage();
   const video = item.mediaType === 'VIDEO';
   const height = Math.round(width / item.aspectRatio);
-  const cardRef = useRef<View>(null);
+  const cardRef = useRef<HostInstance | null>(null);
   const add = () => {
     cardRef.current?.measureInWindow((x, y) => onAdd({ x: x + width - 64, y: y + height - 64 }));
     if (!cardRef.current) onAdd();

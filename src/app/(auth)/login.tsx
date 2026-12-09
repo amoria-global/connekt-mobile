@@ -1,3 +1,4 @@
+import type { ScrollViewInstance, TextInputInstance } from 'react-native';
 import { onFill, onMedia } from '@/theme';
 import { FindPhotosBottomSheet } from "@/components/FindPhotosBottomSheet";
 import { fetchFeed } from '@/features/explore/api';
@@ -119,8 +120,8 @@ export default function LoginScreen() {
   // say so here and put them in the email field. The home screen opens the
   // wizard once they are signed in (see postEventIntent).
   const [postIntent, setPostIntent] = useState(() => pendingPostEvent.has());
-  const scrollRef = useRef<ScrollView>(null);
-  const emailRef = useRef<TextInput>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
+  const emailRef = useRef<TextInputInstance | null>(null);
   const askSignInToPost = () => {
     setPostIntent(true);
     scrollRef.current?.scrollTo({ y: 0, animated: true });
@@ -432,7 +433,7 @@ export default function LoginScreen() {
 
         <Button
           title={t('logIn')}
-          onPress={handleSubmit(onSubmit)}
+          onPress={() => { void handleSubmit(onSubmit)(); }}
           loading={isSubmitting}
         />
 

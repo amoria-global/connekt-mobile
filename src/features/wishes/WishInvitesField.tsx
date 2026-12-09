@@ -5,6 +5,7 @@
  */
 import { useId } from 'react';
 import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import type { HostInstance } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { fontSize, fontWeight, makeStyles, radii, spacing, useTheme } from '@/theme';
 import { WISH_INVITES_HELPER, WISH_INVITES_LABEL, WISH_INVITES_QUESTION } from './wishInvites';
@@ -24,7 +25,7 @@ export function WishInvitesField({
   /** Lets a form scroll to the field when it blocks a submit. */
   onLayout?: (e: LayoutChangeEvent) => void;
   /** For a form that scrolls to the field (useScrollToField). */
-  containerRef?: React.Ref<View>;
+  containerRef?: React.Ref<HostInstance>;
 }) {
   const { colors } = useTheme();
   const styles = useStyles();

@@ -398,7 +398,7 @@ export function PhotoCheckoutSheet({
       visible={visible}
       transparent
       animationType="slide"
-      onRequestClose={() => !busy && onClose()}
+      onRequestClose={() => { if (!busy) onClose(); }}
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

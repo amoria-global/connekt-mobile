@@ -26,6 +26,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -70,7 +71,7 @@ type Props = {
   fillBand?: boolean;
   /** Closes the sheet, pushed to its bottom edge (login's "Create an account"). */
   footer?: ReactNode;
-  scrollRef?: Ref<ScrollView>;
+  scrollRef?: Ref<ScrollViewInstance>;
 };
 
 export function AuthGlassLayout({

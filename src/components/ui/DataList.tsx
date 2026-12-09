@@ -118,7 +118,7 @@ export function DataList<T>({
       data={data ?? []}
       keyExtractor={keyExtractor}
       renderItem={renderItem}
-      ListHeaderComponent={header}
+      ListHeaderComponent={header ?? undefined}
       contentContainerStyle={[
         styles.listContent, 
         { paddingTop: topInset + spacing.md, paddingBottom: clearance }

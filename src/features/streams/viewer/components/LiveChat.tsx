@@ -9,6 +9,7 @@ import {
   type NativeSyntheticEvent,
   type TextInput,
 } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { StreamChat } from '@/features/streams/api';
 import { fonts, onFill } from '@/theme';
@@ -67,7 +68,7 @@ type Props = {
   reply: ReplyTarget | null;
   onReply: (c: StreamChat) => void;
   onCancelReply: () => void;
-  inputRef: React.RefObject<TextInput | null>;
+  inputRef: React.RefObject<TextInputInstance | null>;
   bottomInset: number;
 };
 

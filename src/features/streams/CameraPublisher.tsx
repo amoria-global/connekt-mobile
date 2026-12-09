@@ -24,7 +24,7 @@
  */
 import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { WebView, type WebViewMessageEvent } from 'react-native-webview';
+import { WebView, type WebViewHandle, type WebViewMessageEvent } from '@/components/ui/WebView';
 import type { PublishStatus } from './CameraPublisher.web';
 
 import { darkPalette, onMedia } from '@/theme';
@@ -222,7 +222,7 @@ export const CameraPublisher = forwardRef<CameraPublisherHandle, Props>(function
   { whipUrl, publish, onStatusChange, nativeUi = false, onDeviceState, onCameraError, fill, style },
   ref,
 ) {
-  const webRef = useRef<WebView>(null);
+  const webRef = useRef<WebViewHandle>(null);
   const html = useMemo(() => buildPublisherHtml(whipUrl, nativeUi), [whipUrl, nativeUi]);
   // Stable source object so parent re-renders (chat polling etc.) never look
   // like a source change to the WebView.

@@ -8,6 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { PublicStreamChat } from '@/features/streams/api';
 import { fonts, onFill, darkPalette } from '@/theme';
@@ -53,7 +54,7 @@ export function CommentsSheet({
   onSend,
 }: Props) {
   const listRef = useRef<FlatList<PublicStreamChat>>(null);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance | null>(null);
 
   // Focus the composer when a reply target is picked.
   useEffect(() => {

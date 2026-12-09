@@ -14,6 +14,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import type { HostInstance } from 'react-native';
 import { Alert } from '@/components/ui/dialog';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRole } from '@/features/auth/role';
@@ -67,7 +68,7 @@ export default function ConversationScreen() {
 
   const insets = useSafeAreaInsets();
   // The offset the keyboard view needs is how far its top sits below the screen top (the native header), measured, never guessed.
-  const kavRef = useRef<View>(null);
+  const kavRef = useRef<HostInstance | null>(null);
   const [kavOffset, setKavOffset] = useState(0);
   const measureOffset = useCallback(() => {
     kavRef.current?.measureInWindow((_x, y) => setKavOffset(Math.max(0, Math.round(y))));

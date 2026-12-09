@@ -9,6 +9,7 @@ import {
   useWindowDimensions,
   type TextInput,
 } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as ScreenOrientation from '@/utils/safeScreenOrientation';
@@ -88,7 +89,7 @@ export default function LiveViewerScreen() {
   const [giftTray, setGiftTray] = useState(false);
   const [giftPay, setGiftPay] = useState<GiftCatalogItem | null>(null);
   const [keyboardUp, setKeyboardUp] = useState(false);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance | null>(null);
   const lastTap = useRef(0);
 
   const fs = ui.fullscreen;

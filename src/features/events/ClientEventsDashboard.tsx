@@ -342,10 +342,10 @@ export function ClientEventsDashboard({
                 <ActionButton label="Show more" compact onPress={() => setShown((n) => n + PAGE_SIZE)} />
               ) : null}
             </View>
-          ) : null
+          ) : undefined
         }
         ListEmptyComponent={
-          !isList ? null : error && !events ? (
+          !isList ? undefined : error && !events ? (
             <ErrorNotice message={error} onRetry={refresh} />
           ) : loading && !events ? (
             <View style={styles.skeletons}>

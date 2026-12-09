@@ -10,6 +10,7 @@ import {
   View,
   type ViewStyle,
 } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { darkPalette, fonts, shadows, spacing, radii, fontSize, fontWeight, makeStyles, useTheme } from '@/theme';
 import { useSharedT } from '@/i18n/sharedStrings';
 
@@ -26,7 +27,7 @@ type Props = TextInputProps & {
   dense?: boolean;
 };
 
-export const Input = forwardRef<TextInput, Props>(function Input(
+export const Input = forwardRef<TextInputInstance, Props>(function Input(
   { label, error, leftElement, style, secureTextEntry, glass = false, dense = false, onFocus, onBlur, placeholder, ...rest },
   ref,
 ) {

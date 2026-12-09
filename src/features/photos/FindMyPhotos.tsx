@@ -10,6 +10,7 @@ import {
   addScreenshotListener,
 } from '@/utils/screenCapture';
 import { ActivityIndicator, Alert, Animated, Easing, FlatList, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, Modal, PixelRatio } from 'react-native';
+import type { HostInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Button } from '@/components/ui/Button';
@@ -222,9 +223,9 @@ export function FindMyPhotos() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // Entry screen: the video the glass cards blur (Android needs the ref).
-  const connectBg = useRef<View>(null);
+  const connectBg = useRef<HostInstance | null>(null);
   // Results, album and free pages: the blurred photo their glass blurs.
-  const resultsBg = useRef<View>(null);
+  const resultsBg = useRef<HostInstance | null>(null);
   const router = useRouter();
 
   const user = useAuth((s) => s.user);

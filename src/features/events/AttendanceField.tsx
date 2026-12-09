@@ -4,6 +4,7 @@
  */
 import { useId } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { HostInstance } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { fontSize, fontWeight, makeStyles, radii, spacing, useTheme } from '@/theme';
 import type { AttendanceChoice } from './eventFormRules';
@@ -22,7 +23,7 @@ export function AttendanceField({
   onChange: (next: AttendanceChoice) => void;
   error?: string | null;
   disabled?: boolean;
-  containerRef?: React.Ref<View>;
+  containerRef?: React.Ref<HostInstance>;
 }) {
   const { colors } = useTheme();
   const styles = useStyles();

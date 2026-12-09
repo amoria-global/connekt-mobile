@@ -780,7 +780,7 @@ export default function ExploreEventsScreen() {
                 <View style={styles.storyFooterLoader}>
                   <ActivityIndicator size="small" color={colors.primary} />
                 </View>
-              ) : null
+              ) : undefined
             }
             renderItem={({ item: e }) => {
               const isLive = isEventLive(e, liveStreamIds);
@@ -1107,7 +1107,7 @@ export default function ExploreEventsScreen() {
         windowSize={7}
         removeClippedSubviews={Platform.OS === 'android'}
         ListHeaderComponent={header}
-        ListFooterComponent={footer}
+        ListFooterComponent={footer ?? undefined}
         ItemSeparatorComponent={ListGap}
         contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom }]}
         refreshControl={

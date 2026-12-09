@@ -10,6 +10,7 @@
 import { MoneyInput } from '@/components/ui/MoneyInput';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -80,7 +81,7 @@ export default function HostEventScreen() {
   const [wishInvites, setWishInvites] = useState<boolean | null>(null);
   // Location pricing & access: rules ride with the event, so they save in the same transaction.
   const geo = useLocationRules();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
   const wishInvitesY = useRef(0);
 
   const [errors, setErrors] = useState<HostFormErrors>({});

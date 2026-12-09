@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { WebView, type WebViewMessageEvent } from 'react-native-webview';
+import { WebView, type WebViewHandle, type WebViewMessageEvent } from '@/components/ui/WebView';
 import { env } from '@/config/env';
 import { useDeviceLocation } from './useDeviceLocation';
 import BottomSheet from '@gorhom/bottom-sheet';
@@ -47,7 +47,7 @@ export function DirectBookingMapView({
   const router = useRouter();
   const { tr } = useSharedT();
 
-  const webViewRef = useRef<WebView>(null);
+  const webViewRef = useRef<WebViewHandle>(null);
   const bookingSheetRef = useRef<BottomSheet>(null);
 
   const [mapData, setMapData] = useState<DirectBookingMapData | null>(null);

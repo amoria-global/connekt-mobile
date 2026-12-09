@@ -1,5 +1,7 @@
 import { useRef } from 'react';
 import type { NativeScrollEvent, NativeSyntheticEvent, ScrollView, TextInput, View } from 'react-native';
+import type { HostInstance, TextInputInstance } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 
 /**
  * Scrolls a long form to the field that blocked a submit, by name, and focuses it when it is a text input. Each field
@@ -7,18 +9,18 @@ import type { NativeScrollEvent, NativeSyntheticEvent, ScrollView, TextInput, Vi
  * and added to how far the form is already scrolled, because a field can sit inside nested views.
  */
 export function useScrollToKey<K extends string>() {
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
   const offset = useRef(0);
-  const holders = useRef(new Map<K, View | null>());
-  const inputs = useRef(new Map<K, TextInput | null>());
+  const holders = useRef(new Map<K, HostInstance | null>());
+  const inputs = useRef(new Map<K, TextInputInstance | null>());
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     offset.current = e.nativeEvent.contentOffset.y;
   };
-  const holder = (key: K) => (node: View | null) => {
+  const holder = (key: K) => (node: HostInstance | null) => {
     holders.current.set(key, node);
   };
-  const input = (key: K) => (node: TextInput | null) => {
+  const input = (key: K) => (node: TextInputInstance | null) => {
     inputs.current.set(key, node);
   };
   const scrollTo = (key: K) => {

@@ -29,6 +29,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { listPhotographers, listSpecialties, type Photographer } from '@/features/photographers/api';
 import { listPublicEventsDetailed } from '@/features/events/api';
@@ -86,7 +87,7 @@ export function GlobalSearchModal({ visible, onClose, initialQuery = '' }: Globa
   const [eventsFailed, setEventsFailed] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
 
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance | null>(null);
 
   // Load directory cache and recents on open
   useEffect(() => {

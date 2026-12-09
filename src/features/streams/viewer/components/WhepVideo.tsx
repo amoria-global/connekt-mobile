@@ -1,6 +1,6 @@
 import { forwardRef, memo, useImperativeHandle, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { WebView, type WebViewMessageEvent } from 'react-native-webview';
+import { WebView, type WebViewHandle, type WebViewMessageEvent } from '@/components/ui/WebView';
 import { buildWhepHtml, parseWhepMessage, type WhepStatus } from '../whep';
 
 import { onMedia } from '@/theme';
@@ -22,7 +22,7 @@ type Props = {
  */
 export const WhepVideo = memo(
   forwardRef<WhepHandle, Props>(function WhepVideo({ url, onStatus }, ref) {
-    const webRef = useRef<WebView>(null);
+    const webRef = useRef<WebViewHandle>(null);
     const html = useMemo(() => buildWhepHtml(url), [url]);
     // Stable source object so parent re-renders never look like a source change.
     const source = useMemo(() => ({ html, baseUrl: 'https://connekyt.com' }), [html]);

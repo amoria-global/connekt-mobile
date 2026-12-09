@@ -1,13 +1,14 @@
 import { useRef } from 'react';
 import type { NativeScrollEvent, NativeSyntheticEvent, ScrollView, View } from 'react-native';
+import type { HostInstance, ScrollViewInstance } from 'react-native';
 
 /**
  * Scrolls a long form to a field that blocked a submit. The field can sit inside nested views, so its position is read in
  * window coordinates and added to how far the form is already scrolled.
  */
 export function useScrollToField() {
-  const scrollRef = useRef<ScrollView>(null);
-  const fieldRef = useRef<View>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
+  const fieldRef = useRef<HostInstance | null>(null);
   const offset = useRef(0);
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     offset.current = e.nativeEvent.contentOffset.y;

@@ -34,6 +34,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 import { Alert } from '@/components/ui/dialog';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen } from '@/components/ui/Screen';
@@ -184,7 +185,7 @@ export default function NewAlbumScreen() {
   const [error, setError] = useState<string | null>(null);
   // A problem belongs next to the input it is about, never in a box at the bottom. The input keeps what was typed.
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<FormField, string>>>({});
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
   const fieldY = useRef<Partial<Record<FormField, number>>>({});
   const showFieldError = (field: FormField, message: string) => {
     setFieldErrors((prev) => ({ ...prev, [field]: message }));

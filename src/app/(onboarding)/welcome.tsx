@@ -15,6 +15,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import type { FlatList } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassLayer, glassClear } from '@/components/ui/GlassCard';
 import { PhotoLanguagePill } from '@/features/auth/AuthGlassLayout';
@@ -104,7 +105,7 @@ export default function WelcomeScreen() {
   const scrollX = useRef(new Animated.Value(0)).current;
   const enter = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
   const [copyIn] = useState(() => new Animated.Value(1));
-  const listRef = useRef<Animated.FlatList<Slide>>(null);
+  const listRef = useRef<FlatList<Slide>>(null);
   const [index, setIndex] = useState(0);
   // Height of the copy + dots + button block, so the video frame stops above it.
   const [footerHeight, setFooterHeight] = useState(Math.round(height * 0.38));
@@ -157,7 +158,7 @@ export default function WelcomeScreen() {
     <Animated.FlatList
         ref={listRef}
         data={slides}
-        keyExtractor={(item) => item.key}
+        keyExtractor={(item: Slide) => item.key}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
@@ -167,7 +168,7 @@ export default function WelcomeScreen() {
         })}
         onMomentumScrollEnd={onMomentumEnd}
         scrollEventThrottle={16}
-        renderItem={({ item, index: i }) => {
+        renderItem={({ item, index: i }: { item: Slide; index: number }) => {
           const inputRange = [(i - 1) * width, i * width, (i + 1) * width];
           const imgScale = reduceMotion
             ? 1

@@ -28,6 +28,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Screen } from '@/components/ui/Screen';
@@ -162,7 +163,7 @@ export default function PublicDonateScreen() {
   const [selectedAmount, setSelectedAmount] = useState<number>(0);
   const [isCustom, setIsCustom] = useState(false);
   const [amountInputText, setAmountInputText] = useState('');
-  const amountInputRef = useRef<TextInput>(null);
+  const amountInputRef = useRef<TextInputInstance | null>(null);
 
   const currenciesUnavailable = !currenciesAsync.loading && availableCurrencies.length === 0;
 

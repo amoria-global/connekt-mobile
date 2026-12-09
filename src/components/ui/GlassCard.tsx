@@ -29,7 +29,7 @@
  * near-solid fill: see-through without blur makes text collide with whatever
  * is behind it.
  *
- *   const target = useRef<View>(null);
+ *   const target = useRef<HostInstance | null>(null);
  *   <View>
  *     <GlassBackdrop ref={target} />
  *     <GlassCard blurTarget={target}>…</GlassCard>
@@ -45,6 +45,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import type { HostInstance } from 'react-native';
 import { BlurTargetView, BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
@@ -99,7 +100,7 @@ export const sheetGlassRadius = (r: number): ViewStyle => ({
 });
 
 /** The nearest `GlassScene`'s aurora, which glass inside it blurs by default. */
-const GlassTargetContext = createContext<RefObject<View | null> | undefined>(undefined);
+const GlassTargetContext = createContext<RefObject<HostInstance | null> | undefined>(undefined);
 
 type GlassSceneProps = {
   children?: ReactNode;
@@ -121,7 +122,7 @@ type GlassSceneProps = {
  * `GlassCard` / `GlassSurface` inside blurs it on Android with no ref wiring.
  */
 export function GlassScene({ children, image, bleedTop = true, padded = false, style }: GlassSceneProps) {
-  const target = useRef<View>(null);
+  const target = useRef<HostInstance | null>(null);
   const insets = useSafeAreaInsets();
   const { isDark } = useTheme();
   const bleed = {
@@ -151,7 +152,7 @@ export const GLASS_PANEL: ViewStyle = { padding: spacing.xl, gap: spacing.lg, bo
 type GlassSurfaceProps = {
   strength?: GlassStrength;
   /** The `GlassBackdrop` behind this surface. Android only. Defaults to the enclosing `GlassScene`'s. */
-  blurTarget?: RefObject<View | null>;
+  blurTarget?: RefObject<HostInstance | null>;
   /**
    * Ignore the enclosing `GlassScene`. Set it inside a `Modal`: on Android a
    * modal is its own window and cannot blur a view in the screen below.
@@ -219,7 +220,7 @@ type GlassCardProps = {
   /** Overrides the strength's default blur, 1–100. */
   intensity?: number;
   /** The `GlassBackdrop` (or other `BlurTargetView`) behind this card. Android only. */
-  blurTarget?: RefObject<View | null>;
+  blurTarget?: RefObject<HostInstance | null>;
   /**
    * Lift the card off the page with a soft, wide, brand-tinted shadow. The
    * shadow needs an unclipped wrapper, so position the card with
@@ -351,7 +352,7 @@ const ORBS: Record<'panel' | 'aurora', Orb[]> = {
 };
 
 type GlassBackdropProps = {
-  ref?: RefObject<View | null>;
+  ref?: RefObject<HostInstance | null>;
   style?: StyleProp<ViewStyle>;
   /** `panel` behind one card; `aurora` behind a full screen. */
   variant?: 'panel' | 'aurora';

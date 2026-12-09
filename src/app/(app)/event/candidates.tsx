@@ -574,7 +574,7 @@ export default function EventCandidatesScreen() {
         ) : null}
       </Sheet>
 
-      <Modal visible={!!choosing} transparent animationType="fade" onRequestClose={() => !submitting && setChoosing(null)}>
+      <Modal visible={!!choosing} transparent animationType="fade" onRequestClose={() => { if (!submitting) setChoosing(null); }}>
         <GlassScrim style={styles.scrim} onPress={() => !submitting && setChoosing(null)}>
           <GlassSheetHost style={[styles.sheet, { paddingBottom: insets.bottom + spacing.lg, maxHeight: '88%' }]}>
             <Text style={styles.sheetTitle}>{t('b3_cand_book_name', { name: choosing?.name ?? '' })}</Text>

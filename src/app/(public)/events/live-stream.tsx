@@ -83,6 +83,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -456,7 +457,7 @@ function LiveChatPanel({
   hostName,
 }: LiveChatPanelProps) {
   const chatFx = useChatFx();
-  const listRef = useRef<ScrollView>(null);
+  const listRef = useRef<ScrollViewInstance | null>(null);
   // Overlay layout: comments and reactions live behind single buttons on the
   // right rail, closed by default so nothing sits on top of the video.
   const [chatOpen, setChatOpen] = useState(false);

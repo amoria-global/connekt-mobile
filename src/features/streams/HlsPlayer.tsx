@@ -31,7 +31,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { WebView } from 'react-native-webview';
+import { WebView, type WebViewHandle } from '@/components/ui/WebView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StreamWatermark } from './StreamWatermark';
 import { logoBase64 } from '@/utils/logoBase64';
@@ -244,7 +244,7 @@ function buildWhepHtml(whepUrl: string, topInset: number = 0): string {
 
 function CloudflareWhepPlayer({ whepUrl, style, muted }: { whepUrl: string; style?: any; muted?: boolean }) {
   const insets = useSafeAreaInsets();
-  const webViewRef = useRef<WebView>(null);
+  const webViewRef = useRef<WebViewHandle>(null);
   const html = useMemo(() => buildWhepHtml(whepUrl, insets?.top || 0), [whepUrl, insets?.top]);
 
   useEffect(() => {

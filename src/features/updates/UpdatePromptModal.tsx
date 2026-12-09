@@ -9,6 +9,7 @@
  */
 import React, { useContext, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { HostInstance } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -129,7 +130,7 @@ export function UpdatePromptModal() {
   const glassEdge = useGlassEdge();
   const { tr } = useSharedT();
   const insets = useContext(SafeAreaInsetsContext) ?? { top: 48, bottom: 28, left: 0, right: 0 };
-  const blurTargetRef = useRef<View | null>(null);
+  const blurTargetRef = useRef<HostInstance | null>(null);
   const [working, setWorking] = useState(false);
   const [devPreviewIndex, setDevPreviewIndex] = useState(0);
 
