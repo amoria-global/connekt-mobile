@@ -238,6 +238,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-09-server-errors-friendly",
+            "date": "2026-12-09",
+            "title": "Friendlier server errors",
+            "items": [
+              {
+                "icon": "cloud-offline-outline",
+                "title": "No more raw error pages",
+                "body": "When our servers are briefly unreachable, the app now says so in a plain sentence instead of showing a block of web page code."
+              }
+            ]
+          },
+          {
             "id": "2026-12-09-confirmation-readable",
             "date": "2026-12-09",
             "title": "Clearer confirmation messages",
