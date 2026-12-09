@@ -29,7 +29,7 @@ describe('gateway HTML error pages', () => {
     [500, /Something went wrong/],
   ])('status %i becomes a plain sentence', async (status, sentence) => {
     respond(status, html);
-    const err = await api.get('/public/events').catch((e) => e);
+    const err = (await api.get('/public/events').catch((e: unknown) => e)) as { status: number; message: string };
     expect(err.status).toBe(status);
     expect(err.message).toMatch(sentence);
     expect(err.message).not.toMatch(/<|html/i);
@@ -37,7 +37,7 @@ describe('gateway HTML error pages', () => {
 
   it('a plain-text error still passes through', async () => {
     respond(500, 'Upstream hiccup', 'text/plain');
-    const err = await api.get('/public/events').catch((e) => e);
+    const err = (await api.get('/public/events').catch((e: unknown) => e)) as { status: number; message: string };
     expect(err.message).toBe('Upstream hiccup');
   });
 });
