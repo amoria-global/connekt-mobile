@@ -231,7 +231,7 @@
         "expo-alternate-app-icons",
         [
           {
-            "name": "classic-icon",
+            "name": "ClassicIcon",
             "ios": "./assets/images/icons/classic-icon.png",
             "android": {
               "foregroundImage": "./assets/images/icons/classic-adaptive-icon.png",
