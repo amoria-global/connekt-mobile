@@ -288,6 +288,17 @@ function normalizeError(status: number, payload: unknown): ApiError {
       body: payload as Record<string, unknown>,
     };
   }
+  // Gateway / proxy errors (502, 503, 504) typically return raw HTML from
+  // nginx or a load balancer. Showing "<html>...504 Gateway Time-out..." to
+  // the user is unhelpful. Detect HTML payloads and replace with a friendly message.
+  if (typeof payload === 'string' && /^\s*<(!doctype|html)\b/i.test(payload)) {
+    const friendly =
+      status === 502 ? 'The server is temporarily unreachable. Please try again in a moment.'
+      : status === 503 ? 'The service is temporarily unavailable. Please try again shortly.'
+      : status === 504 ? 'The request timed out on the server. Please try again.'
+      : 'Something went wrong on the server. Please try again.';
+    return { status, message: friendly };
+  }
   return { status, message: typeof payload === 'string' ? payload : 'Request failed' };
 }
 
