@@ -21,7 +21,14 @@ module.exports = {
   transformIgnorePatterns: [
     'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg)',
   ],
+  setupFiles: ['<rootDir>/test/setup.js'],
   moduleNameMapper: {
+    // React Native 0.88 publishes these entries through its package "exports" map, which the preset's blanket
+    // `react-native/*` mapper bypasses, so each one is pointed at its file directly. Keep them above that mapper.
+    '^react-native/react-private-interface$': '<rootDir>/node_modules/react-native/src/react-private-interface.js',
+    '^react-native/setup-env$': '<rootDir>/node_modules/react-native/src/setup-env.js',
+    '^react-native/asset-registry$': '<rootDir>/node_modules/react-native/src/asset-registry.js',
+    '^react-native/unstable-internals-do-not-use$': '<rootDir>/node_modules/react-native/src/unstable-internals-do-not-use.js',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
   testMatch: ['**/*.test.ts', '**/*.test.tsx'],
