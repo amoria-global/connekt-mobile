@@ -238,6 +238,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-09-confirmation-readable",
+            "date": "2026-12-09",
+            "title": "Clearer confirmation messages",
+            "items": [
+              {
+                "icon": "eye-outline",
+                "title": "Confirmation messages are easy to read",
+                "body": "The message that appears after you tap Get notified used to show pale text on a pale card in dark mode. It now has a proper contrast."
+              }
+            ]
+          },
+          {
             "id": "2026-12-09-get-notified-works",
             "date": "2026-12-09",
             "title": "Get notified now works",

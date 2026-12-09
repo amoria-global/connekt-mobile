@@ -1012,8 +1012,8 @@ export default function PublicEventDetailScreen() {
           accessibilityLiveRegion="polite"
           style={{ position: 'absolute', left: 16, right: 16, bottom: Math.max(insets.bottom, 16) + 84, alignItems: 'center' }}
         >
-          <View style={{ backgroundColor: colors.text, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12 }}>
-            <Text style={{ color: onFill, fontWeight: '600', fontSize: 14, textAlign: 'center' }}>
+          <View style={{ backgroundColor: colors.elevated, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12 }}>
+            <Text style={{ color: colors.text, fontWeight: '600', fontSize: 14, textAlign: 'center' }}>
               {reminderNote ?? reminderError}
             </Text>
           </View>
