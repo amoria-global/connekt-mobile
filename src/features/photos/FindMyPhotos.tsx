@@ -488,6 +488,10 @@ export function FindMyPhotos() {
         : err?.message || (typeof err === 'string' ? err : t('fmp_errSearch'));
       if (msg.toLowerCase().includes('network connection was lost') || msg.toLowerCase().includes('-1005')) {
         msg = t('fmp_errNetwork');
+      } else if (/^\s*<(!doctype|html)\b/i.test(msg)) {
+        // Gateway/proxy HTML error pages (e.g. nginx 502/504) should never
+        // reach the UI as raw markup. Show a generic server-error message.
+        msg = t('fmp_errSearch');
       } else {
         msg = msg
           .replace(/\s*\(at [^)]+\)/g, '')
