@@ -13,6 +13,20 @@
       "required" : true
     } ]
   }, {
+    "method" : "POST",
+    "path" : "/admin/2fa/json/change-password",
+    "controller" : "AdminSessionJsonController#changePassword",
+    "body" : {
+      "type" : "Map"
+    }
+  }, {
+    "method" : "POST",
+    "path" : "/admin/2fa/json/disable",
+    "controller" : "AdminSessionJsonController#disable",
+    "body" : {
+      "type" : "Map"
+    }
+  }, {
     "method" : "GET",
     "path" : "/admin/2fa/json/setup",
     "controller" : "AdminSessionJsonController#setup"
@@ -1053,6 +1067,9 @@
     }, {
       "name" : "range",
       "required" : false
+    }, {
+      "name" : "includeTestData",
+      "required" : false
     } ]
   }, {
     "method" : "GET",
@@ -1526,7 +1543,11 @@
     "method" : "DELETE",
     "path" : "/api/admin/chats/stream-comments/{id}",
     "controller" : "AdminChatApiController#deleteStreamComment",
-    "pathVariables" : [ "id" ]
+    "pathVariables" : [ "id" ],
+    "params" : [ {
+      "name" : "reason",
+      "required" : false
+    } ]
   }, {
     "method" : "GET",
     "path" : "/api/admin/chats/violations/all",
@@ -1540,6 +1561,11 @@
     "method" : "GET",
     "path" : "/api/admin/contact-messages/all",
     "controller" : "AdminContactMessageApiController#getContactMessages"
+  }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/contact-messages/{id}",
+    "controller" : "AdminMoreWritesApiController#deleteContactMessage",
+    "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
     "path" : "/api/admin/content-approval",
@@ -1671,17 +1697,37 @@
   }, {
     "method" : "GET",
     "path" : "/api/admin/customers/clients",
-    "controller" : "CustomerAdminApiController#getClients"
+    "controller" : "CustomerAdminApiController#getClients",
+    "params" : [ {
+      "name" : "includeDeleted",
+      "required" : false
+    }, {
+      "name" : "includeTestData",
+      "required" : false
+    } ]
   }, {
     "method" : "GET",
     "path" : "/api/admin/customers/coordinators",
-    "controller" : "CustomerAdminApiController#getCoordinators"
+    "controller" : "CustomerAdminApiController#getCoordinators",
+    "params" : [ {
+      "name" : "includeDeleted",
+      "required" : false
+    }, {
+      "name" : "includeTestData",
+      "required" : false
+    } ]
   }, {
     "method" : "GET",
     "path" : "/api/admin/customers/photographers",
     "controller" : "CustomerAdminApiController#getPhotographers",
     "params" : [ {
       "name" : "scope",
+      "required" : false
+    }, {
+      "name" : "includeDeleted",
+      "required" : false
+    }, {
+      "name" : "includeTestData",
       "required" : false
     } ]
   }, {
@@ -1705,7 +1751,23 @@
   }, {
     "method" : "GET",
     "path" : "/api/admin/customers/viewers",
-    "controller" : "CustomerAdminApiController#getViewers"
+    "controller" : "CustomerAdminApiController#getViewers",
+    "params" : [ {
+      "name" : "includeDeleted",
+      "required" : false
+    }, {
+      "name" : "includeTestData",
+      "required" : false
+    } ]
+  }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/customers/{id}",
+    "controller" : "AdminCustomerWriteApiController#delete",
+    "body" : {
+      "type" : "DeleteBody",
+      "properties" : [ "reason" ]
+    },
+    "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
     "path" : "/api/admin/customers/{id}",
@@ -1719,6 +1781,16 @@
       "type" : "NotifyCustomerRequest",
       "properties" : [ "channels", "message", "subject" ]
     },
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/customers/{id}/overview",
+    "controller" : "CustomerAdminApiController#getOverview",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/customers/{id}/reset-password",
+    "controller" : "AdminCustomerWriteApiController#resetPassword",
     "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
@@ -1743,6 +1815,29 @@
       "required" : false
     }, {
       "name" : "liveStream",
+      "required" : false
+    }, {
+      "name" : "includeTestData",
+      "required" : false
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/events/summary",
+    "controller" : "AdminEventApiController#summary",
+    "params" : [ {
+      "name" : "status",
+      "required" : false
+    }, {
+      "name" : "category",
+      "required" : false
+    }, {
+      "name" : "range",
+      "required" : false
+    }, {
+      "name" : "liveStream",
+      "required" : false
+    }, {
+      "name" : "includeTestData",
       "required" : false
     } ]
   }, {
@@ -1916,23 +2011,57 @@
     },
     "pathVariables" : [ "id" ]
   }, {
+    "method" : "POST",
+    "path" : "/api/admin/footer-content",
+    "controller" : "AdminSettingsWriteApiController#createFooter",
+    "body" : {
+      "type" : "FooterBody",
+      "properties" : [ "content", "icon", "sectionKey", "sectionType", "sortOrder", "title", "url" ]
+    }
+  }, {
     "method" : "GET",
     "path" : "/api/admin/footer-content/all",
     "controller" : "AdminFooterContentApiController#getFooterContent"
   }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/footer-content/{id}",
+    "controller" : "AdminSettingsWriteApiController#deleteFooter",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/admin/footer-content/{id}",
+    "controller" : "AdminSettingsWriteApiController#updateFooter",
+    "body" : {
+      "type" : "FooterBody",
+      "properties" : [ "content", "icon", "sectionKey", "sectionType", "sortOrder", "title", "url" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
     "method" : "GET",
     "path" : "/api/admin/galleries/all",
-    "controller" : "AdminGalleryApiController#getGalleries"
+    "controller" : "AdminGalleryApiController#getGalleries",
+    "params" : [ {
+      "name" : "includeTestData",
+      "required" : false
+    } ]
   }, {
     "method" : "DELETE",
     "path" : "/api/admin/galleries/images/{imageId}",
     "controller" : "AdminGalleryApiController#deleteImage",
-    "pathVariables" : [ "imageId" ]
+    "pathVariables" : [ "imageId" ],
+    "params" : [ {
+      "name" : "reason",
+      "required" : false
+    } ]
   }, {
     "method" : "DELETE",
     "path" : "/api/admin/galleries/{id}",
     "controller" : "AdminGalleryApiController#deleteGallery",
-    "pathVariables" : [ "id" ]
+    "pathVariables" : [ "id" ],
+    "params" : [ {
+      "name" : "reason",
+      "required" : false
+    } ]
   }, {
     "method" : "GET",
     "path" : "/api/admin/galleries/{id}/images",
@@ -1968,6 +2097,14 @@
     "method" : "GET",
     "path" : "/api/admin/gateways/health",
     "controller" : "AdminGatewayApiController#getHealth"
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/gateways/payout-primary",
+    "controller" : "AdminGatewayApiController#payoutPrimary",
+    "params" : [ {
+      "name" : "gateway",
+      "required" : true
+    } ]
   }, {
     "method" : "POST",
     "path" : "/api/admin/gateways/reset-defaults",
@@ -2117,12 +2254,35 @@
     "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
+    "path" : "/api/admin/locked-albums",
+    "controller" : "AdminLockedAlbumsApiController#overview"
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/media/images/{imageId}/playback",
+    "controller" : "AdminMediaApiController#playback",
+    "pathVariables" : [ "imageId" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/media/photobooks/{id}",
+    "controller" : "AdminMediaApiController#photobook",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "GET",
     "path" : "/api/admin/newsletter/all",
     "controller" : "AdminNewsletterApiController#getSubscriptions"
   }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/newsletter/{id}",
+    "controller" : "AdminMoreWritesApiController#deleteSubscriber",
+    "pathVariables" : [ "id" ]
+  }, {
     "method" : "GET",
     "path" : "/api/admin/packages/all",
-    "controller" : "AdminPackageApiController#getPackages"
+    "controller" : "AdminPackageApiController#getPackages",
+    "params" : [ {
+      "name" : "includeTestData",
+      "required" : false
+    } ]
   }, {
     "method" : "GET",
     "path" : "/api/admin/packages/{packageId}/geo-prices",
@@ -2147,6 +2307,9 @@
     "controller" : "AdminPaymentApiController#getDeclarations",
     "params" : [ {
       "name" : "paymentType",
+      "required" : false
+    }, {
+      "name" : "includeTestData",
       "required" : false
     } ]
   }, {
@@ -2339,12 +2502,20 @@
   }, {
     "method" : "GET",
     "path" : "/api/admin/reviews/all",
-    "controller" : "AdminReviewApiController#getReviews"
+    "controller" : "AdminReviewApiController#getReviews",
+    "params" : [ {
+      "name" : "includeTestData",
+      "required" : false
+    } ]
   }, {
     "method" : "DELETE",
     "path" : "/api/admin/reviews/{id}",
     "controller" : "AdminReviewApiController#deleteReview",
-    "pathVariables" : [ "id" ]
+    "pathVariables" : [ "id" ],
+    "params" : [ {
+      "name" : "reason",
+      "required" : false
+    } ]
   }, {
     "method" : "GET",
     "path" : "/api/admin/security/audit-logs/all",
@@ -2367,6 +2538,11 @@
     "method" : "GET",
     "path" : "/api/admin/security/locked-accounts",
     "controller" : "AdminSecurityApiController#getLockedAccounts"
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/security/locked-accounts/{id}/unlock",
+    "controller" : "AdminSecurityApiController#unlock",
+    "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
     "path" : "/api/admin/security/overview-stats",
@@ -2433,6 +2609,15 @@
     },
     "pathVariables" : [ "id" ]
   }, {
+    "method" : "PUT",
+    "path" : "/api/admin/settings/permissions/{id}",
+    "controller" : "AdminAccessWriteApiController#updatePermission",
+    "body" : {
+      "type" : "DescriptionBody",
+      "properties" : [ "description" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
     "method" : "POST",
     "path" : "/api/admin/settings/photographer-categories",
     "controller" : "AdminSettingsWriteApiController#createPhotographerCategory",
@@ -2459,9 +2644,62 @@
     },
     "pathVariables" : [ "id" ]
   }, {
+    "method" : "POST",
+    "path" : "/api/admin/settings/roles",
+    "controller" : "AdminAccessWriteApiController#createRole",
+    "body" : {
+      "type" : "RoleBody",
+      "properties" : [ "description", "name" ]
+    }
+  }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/settings/roles/{id}",
+    "controller" : "AdminAccessWriteApiController#deleteRole",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/admin/settings/roles/{id}",
+    "controller" : "AdminAccessWriteApiController#updateRole",
+    "body" : {
+      "type" : "RoleBody",
+      "properties" : [ "description", "name" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/settings/roles/{id}/permissions",
+    "controller" : "AdminAccessWriteApiController#rolePermissions",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/admin/settings/roles/{id}/permissions",
+    "controller" : "AdminAccessWriteApiController#setRolePermissions",
+    "body" : {
+      "type" : "PermissionIds",
+      "properties" : [ "permissionIds", "reason" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
     "method" : "GET",
     "path" : "/api/admin/settings/sys/parameter/list",
     "controller" : "SysParamenterApiController#getStorages"
+  }, {
+    "method" : "PUT",
+    "path" : "/api/admin/settings/sys/parameter/{id}",
+    "controller" : "AdminAccessWriteApiController#updateParameter",
+    "body" : {
+      "type" : "ParamBody",
+      "properties" : [ "description", "reason", "value" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/settings/users",
+    "controller" : "AdminStaffWriteApiController#create",
+    "body" : {
+      "type" : "NewStaff",
+      "properties" : [ "email", "name", "phone", "roleIds" ]
+    }
   }, {
     "method" : "GET",
     "path" : "/api/admin/settings/users/list",
@@ -2475,9 +2713,77 @@
     "path" : "/api/admin/settings/users/permissions",
     "controller" : "UserApiController#getPermissions"
   }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/settings/users/{id}",
+    "controller" : "AdminStaffWriteApiController#delete",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/admin/settings/users/{id}",
+    "controller" : "AdminStaffWriteApiController#edit",
+    "body" : {
+      "type" : "EditStaff",
+      "properties" : [ "email", "enabled", "name", "phone" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/settings/users/{id}/lock",
+    "controller" : "AdminStaffWriteApiController#lock",
+    "pathVariables" : [ "id" ],
+    "params" : [ {
+      "name" : "lock",
+      "required" : true
+    } ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/settings/users/{id}/reset-password",
+    "controller" : "AdminStaffWriteApiController#resetPassword",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/settings/users/{id}/roles",
+    "controller" : "AdminStaffWriteApiController#roles",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/admin/settings/users/{id}/roles",
+    "controller" : "AdminStaffWriteApiController#setRoles",
+    "body" : {
+      "type" : "RoleIds",
+      "properties" : [ "roleIds" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/settings/withdrawal-methods",
+    "controller" : "AdminMoreWritesApiController#createMethod",
+    "body" : {
+      "type" : "MethodBody",
+      "properties" : [ "accountName", "accountNumber", "bankName", "customerId", "isDefault", "methodType" ]
+    }
+  }, {
     "method" : "GET",
     "path" : "/api/admin/settings/withdrawal-methods/all",
     "controller" : "AdminWithdrawalMethodApiController#getWithdrawalMethods"
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/settings/withdrawal-methods/list",
+    "controller" : "AdminWithdrawalMethodApiController#getMasked"
+  }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/settings/withdrawal-methods/{id}",
+    "controller" : "AdminMoreWritesApiController#deleteMethod",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/admin/settings/withdrawal-methods/{id}",
+    "controller" : "AdminMoreWritesApiController#updateMethod",
+    "body" : {
+      "type" : "MethodBody",
+      "properties" : [ "accountName", "accountNumber", "bankName", "customerId", "isDefault", "methodType" ]
+    },
+    "pathVariables" : [ "id" ]
   }, {
     "method" : "POST",
     "path" : "/api/admin/sms/autoswitch",
@@ -2511,8 +2817,37 @@
     } ]
   }, {
     "method" : "GET",
+    "path" : "/api/admin/stream-reports",
+    "controller" : "AdminStreamReportApiController#summaries"
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/stream-reports/{eventId}",
+    "controller" : "AdminStreamReportApiController#detail",
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/stream-reports/{eventId}/notify",
+    "controller" : "AdminStreamReportNotifyApiController#notifyOne",
+    "body" : {
+      "type" : "Map"
+    },
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/stream-reports/{eventId}/notify-all",
+    "controller" : "AdminStreamReportNotifyApiController#notifyAll",
+    "body" : {
+      "type" : "Map"
+    },
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "GET",
     "path" : "/api/admin/streams/all",
-    "controller" : "AdminStreamApiController#getStreams"
+    "controller" : "AdminStreamApiController#getStreams",
+    "params" : [ {
+      "name" : "includeTestData",
+      "required" : false
+    } ]
   }, {
     "method" : "POST",
     "path" : "/api/admin/streams/{id}/terminate",
@@ -2523,6 +2858,19 @@
     "path" : "/api/admin/streams/{streamId}/chats",
     "controller" : "AdminStreamApiController#getStreamChats",
     "pathVariables" : [ "streamId" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/summary/bookings",
+    "controller" : "AdminPageSummaryApiController#bookings"
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/summary/people/{kind}",
+    "controller" : "AdminPageSummaryApiController#people",
+    "pathVariables" : [ "kind" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/summary/streams",
+    "controller" : "AdminPageSummaryApiController#streams"
   }, {
     "method" : "GET",
     "path" : "/api/admin/surveys/all",
@@ -3089,6 +3437,9 @@
     }, {
       "name" : "search",
       "required" : false
+    }, {
+      "name" : "includeInactive",
+      "required" : false
     } ]
   }, {
     "method" : "POST",
@@ -3251,6 +3602,9 @@
       "required" : false
     }, {
       "name" : "hasDrift",
+      "required" : false
+    }, {
+      "name" : "includeTestData",
       "required" : false
     }, {
       "name" : "sortBy",
@@ -3483,7 +3837,31 @@
     "controller" : "AuthController#signup",
     "body" : {
       "type" : "SignupReq",
-      "properties" : [ "customerType", "email", "firstName", "invitedBy", "lastName", "password", "phone", "referralCode" ]
+      "properties" : [ "customerType", "email", "firstName", "invitedBy", "lastName", "password", "phone", "preferredUsername", "referralCode" ]
+    }
+  }, {
+    "method" : "POST",
+    "path" : "/api/remote/auth/staff/forgot-password",
+    "controller" : "StaffPasswordResetApiController#forgot",
+    "body" : {
+      "type" : "AskBody",
+      "properties" : [ "email" ]
+    }
+  }, {
+    "method" : "POST",
+    "path" : "/api/remote/auth/staff/reset-password",
+    "controller" : "StaffPasswordResetApiController#reset",
+    "body" : {
+      "type" : "ResetBody",
+      "properties" : [ "password", "token" ]
+    }
+  }, {
+    "method" : "POST",
+    "path" : "/api/remote/auth/staff/reset-password/check",
+    "controller" : "StaffPasswordResetApiController#check",
+    "body" : {
+      "type" : "LinkBody",
+      "properties" : [ "token" ]
     }
   }, {
     "method" : "POST",
@@ -8196,6 +8574,55 @@
     "controller" : "PublicRemoteController#getPublicViewerCount",
     "pathVariables" : [ "eventId" ]
   }, {
+    "method" : "POST",
+    "path" : "/api/remote/public/events/{eventId}/wish-cards/photo",
+    "controller" : "EventWishController#cardPhoto",
+    "pathVariables" : [ "eventId" ],
+    "params" : [ {
+      "name" : "photo",
+      "required" : true,
+      "file" : true
+    } ],
+    "consumes" : [ "multipart/form-data" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/public/events/{eventId}/wish-cards/preview",
+    "controller" : "EventWishController#cardPreview",
+    "pathVariables" : [ "eventId" ],
+    "params" : [ {
+      "name" : "template",
+      "required" : true
+    }, {
+      "name" : "name",
+      "required" : false
+    }, {
+      "name" : "message",
+      "required" : false
+    }, {
+      "name" : "photo",
+      "required" : false
+    }, {
+      "name" : "w",
+      "required" : false
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/public/events/{eventId}/wish-cards/sample",
+    "controller" : "EventWishController#cardSample",
+    "pathVariables" : [ "eventId" ],
+    "params" : [ {
+      "name" : "template",
+      "required" : true
+    }, {
+      "name" : "w",
+      "required" : false
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/public/events/{eventId}/wish-cards/templates",
+    "controller" : "EventWishController#cardTemplates",
+    "pathVariables" : [ "eventId" ]
+  }, {
     "method" : "GET",
     "path" : "/api/remote/public/events/{eventId}/wishes",
     "controller" : "EventWishController#feed",
@@ -8277,6 +8704,9 @@
       "required" : false
     }, {
       "name" : "buyerId",
+      "required" : false
+    }, {
+      "name" : "eventId",
       "required" : false
     } ],
     "parts" : [ {
@@ -9253,6 +9683,17 @@
     "path" : "/internal/qa/accounts/{id}/login-link",
     "controller" : "InternalQaController#loginLink",
     "pathVariables" : [ "id" ],
+    "params" : [ {
+      "name" : "key",
+      "required" : false
+    } ]
+  }, {
+    "method" : "POST",
+    "path" : "/internal/qa/stream-videos/delete",
+    "controller" : "InternalQaController#deleteStreamVideos",
+    "body" : {
+      "type" : "Map"
+    },
     "params" : [ {
       "name" : "key",
       "required" : false
