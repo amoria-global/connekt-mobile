@@ -95,6 +95,7 @@ function buildEventPayload(input: CreateEventInput): Record<string, unknown> {
 export function mapEvent(r: RawEvent): EventItem {
   const photographer = (r.photographer ?? {}) as RawEvent;
   const photographerName =
+    str(photographer.displayName) ||
     [str(photographer.firstName), str(photographer.lastName)].filter(Boolean).join(' ') ||
     str(photographer.name);
   const num = (v: unknown) => (typeof v === 'number' && !Number.isNaN(v) ? v : undefined);

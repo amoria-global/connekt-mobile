@@ -238,6 +238,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-10-photographer-username",
+            "date": "2026-12-10",
+            "title": "Photographers have a username",
+            "items": [
+              {
+                "icon": "at-outline",
+                "title": "Your username is the name clients see",
+                "body": "Photographers now choose a username. It shows on your card, in search, chats and bookings, while your real name stays on your profile page."
+              },
+              {
+                "icon": "create-outline",
+                "title": "Set it from your profile",
+                "body": "If you have not chosen one yet, Home and Profile ask for it. Open Edit profile and add it under Username."
+              }
+            ]
+          },
+          {
             "id": "2026-12-08-photo-upload-fix",
             "date": "2026-12-08",
             "title": "Photo uploads are more reliable",
