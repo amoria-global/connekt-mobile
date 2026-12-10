@@ -3,13 +3,14 @@
  * chips when they are the same user, compared by id (never by name, since two people can share one). Without an id on
  * both sides they are treated as different people.
  */
+import { displayName } from '@/utils/publicName';
 import type { PublicEvent } from './types';
 
 export type HostRole = 'ORGANIZER' | 'PHOTOGRAPHER';
 export type HostRow = { key: string; name: string; image?: string; roles: HostRole[]; photographerId?: string };
 
 export function hostRows(e: Pick<PublicEvent, 'creator' | 'eventOrganizer' | 'photographerId' | 'photographerName' | 'photographerImage'>): HostRow[] {
-  const creatorName = e.creator ? `${e.creator.firstName ?? ''} ${e.creator.lastName ?? ''}`.trim() : '';
+  const creatorName = e.creator ? displayName(e.creator) : '';
   const organizerName = creatorName || e.eventOrganizer || '';
   const photographerName = e.photographerName || '';
   const hasPhotographer = !!(photographerName || e.photographerId);
