@@ -58,6 +58,7 @@
  *      backend dedupes by email and returns ACCESS_GRANTED with the
  *      viewerId we persist.
  */
+import { displayName } from '@/utils/publicName';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams, useRouter, type Href } from 'expo-router';
@@ -1645,7 +1646,7 @@ export default function PublicLiveStreamScreen() {
   // event) — not the photographer shooting it.
   const hostName =
     event.data?.eventOrganizer ||
-    [event.data?.creator?.firstName, event.data?.creator?.lastName].filter(Boolean).join(' ') ||
+    displayName(event.data?.creator) ||
     undefined;
   const hostImage = event.data?.creator?.profilePicture;
   // What the host bar shows. The chat's host badge below keeps comparing against hostName, so it does not move.
