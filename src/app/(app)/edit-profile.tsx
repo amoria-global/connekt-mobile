@@ -24,6 +24,7 @@ import {
   updateProfilePicture,
 } from '@/features/profile/api';
 import { useRole } from '@/features/auth/role';
+import { isCreatorType, usernameProblem } from '@/utils/publicName';
 import { pickFromLibrary } from '@/services/imagePicker';
 import { isApiError, useAuth } from '@/store/auth';
 import { useLanguage } from '@/store/language';
@@ -55,6 +56,9 @@ export default function EditProfileScreen() {
 
   const [firstName, setFirstName] = useState(user?.firstName ?? '');
   const [lastName, setLastName] = useState(user?.lastName ?? '');
+  // A photographer's username: the name clients see. Only photographers and videographers have one.
+  const hasUsername = isCreatorType(customerRole);
+  const [username, setUsername] = useState('');
   const [phoneSeed, setPhoneSeed] = useState(() => seedPhone(user?.phone ?? ''));
   const [phoneValue, setPhoneValue] = useState<PhoneValue | null>(null);
 
@@ -94,6 +98,9 @@ export default function EditProfileScreen() {
           if (profile.lastName != null) {
             patch.lastName = profile.lastName;
             setLastName(profile.lastName);
+          }
+          if (profile.preferredUsername != null) {
+            setUsername(profile.preferredUsername);
           }
           if (profile.phone != null) {
             patch.phone = profile.phone;
@@ -184,6 +191,13 @@ export default function EditProfileScreen() {
       setError(t('b1_editProfileInvalidPhoneErr'));
       return;
     }
+    if (hasUsername && username.trim()) {
+      const problem = usernameProblem(username);
+      if (problem) {
+        setError(problem);
+        return;
+      }
+    }
     // Wire format: full international digits, no '+' ("250788123456").
     const phoneDigits = phoneValue?.digits ?? '';
     setSaving(true);
@@ -201,7 +215,12 @@ export default function EditProfileScreen() {
           website: website.trim() || undefined,
         });
       } else {
-        await updateProfile({ firstName, lastName, phone: phoneDigits });
+        await updateProfile({
+          firstName,
+          lastName,
+          phone: phoneDigits,
+          ...(hasUsername && username.trim() ? { preferredUsername: username.trim() } : {}),
+        });
       }
       updateUser({ firstName: firstName.trim(), lastName: lastName.trim(), phone: phoneDigits });
       router.back();
@@ -267,6 +286,22 @@ export default function EditProfileScreen() {
           <View style={styles.form}>
             <SectionHeader flush title="Personal details" />
             <Card style={styles.fields}>
+              {hasUsername ? (
+                <View style={styles.usernameBlock}>
+                  <Input
+                    label="Username"
+                    value={username}
+                    onChangeText={setUsername}
+                    placeholder="e.g. Lume Creatives"
+                    autoCapitalize="none"
+                    autoComplete="nickname"
+                    maxLength={40}
+                  />
+                  <Text style={styles.usernameHelp}>
+                    This is the name clients see on your card, in search, chats and bookings. Your real name below stays on your profile page only.
+                  </Text>
+                </View>
+              ) : null}
               <Input label={t('b1_editProfileFirstName')} value={firstName} onChangeText={setFirstName} />
               <Input label={t('b1_editProfileLastName')} value={lastName} onChangeText={setLastName} />
               <PhoneInput
@@ -344,6 +379,8 @@ const useStyles = makeStyles((c) => ({
   identityName: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: c.text },
   identityMeta: { fontSize: fontSize.sm, color: c.textMuted },
   fields: { marginHorizontal: 0, gap: spacing.lg, padding: spacing.lg },
+  usernameBlock: { gap: spacing.xs },
+  usernameHelp: { color: c.textMuted, fontSize: fontSize.sm, lineHeight: 18 },
   stickyBar: { padding: spacing.lg, borderTopWidth: 1, borderTopColor: c.borderSoft, backgroundColor: c.background },
   coverWrap: { alignSelf: 'stretch' },
   cover: { width: '100%', height: 130, backgroundColor: c.surfaceMuted },
