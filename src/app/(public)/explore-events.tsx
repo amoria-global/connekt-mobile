@@ -35,6 +35,7 @@
  * The public list includes enough stream metadata to render the same feed
  * for signed-in clients and guests without an additional Cloudflare request.
  */
+import { displayName } from '@/utils/publicName';
 import { HeaderHelpButton } from '@/components/help/HeaderHelpButton';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -216,7 +217,7 @@ function dateParts(eventDate?: string): { mo: string; day: string } | null {
 
 function organizerInfo(e: PublicEvent): { label: string; image?: string; initial: string } {
   const creatorName = e.creator
-    ? `${e.creator.firstName ?? ''} ${e.creator.lastName ?? ''}`.trim()
+    ? displayName(e.creator)
     : '';
   const label = creatorName || e.eventOrganizer || 'Connekyt';
   const rawImg = e.creator?.profilePicture;
@@ -650,7 +651,7 @@ export default function ExploreEventsScreen() {
         pool
           .map((e) =>
             (e.creator
-              ? `${e.creator.firstName ?? ''} ${e.creator.lastName ?? ''}`.trim()
+              ? displayName(e.creator)
               : e.eventOrganizer
             )?.trim(),
           )

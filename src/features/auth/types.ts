@@ -47,6 +47,8 @@ export type SignupPayload = {
   customerType: CustomerType;
   /** Optional photographer referral code or link. The server validates it and it never blocks sign-up. */
   referralCode?: string;
+  /** A photographer's username: the name other people see. Optional for other roles. */
+  preferredUsername?: string;
 };
 
 /** Persisted session: tokens + the user profile. */

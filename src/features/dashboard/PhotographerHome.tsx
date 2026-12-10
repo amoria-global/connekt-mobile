@@ -47,6 +47,7 @@ import { HostEntry } from '@/features/hosting/HostEntry';
 import { Screen } from '@/components/ui/Screen';
 import { TopBar, useTopBarHeight } from '@/components/topbar/TopBar';
 import { KycBanner } from '@/features/kyc/KycBanner';
+import { UsernamePrompt } from '@/features/profile/UsernamePrompt';
 import { ServiceAreaPrompt } from '@/features/serviceArea/ServiceAreaPrompt';
 import { GetHelpCard } from '@/features/support/GetHelpCard';
 import { showIncomingOpportunity } from '@/features/hybrid/GlobalOpportunityCallNotifier';
@@ -368,6 +369,8 @@ export function PhotographerHome() {
         {isCollab ? null : <KycBanner compact style={{ marginHorizontal: spacing.lg, marginBottom: spacing.md }} />}
         {/* Where the photographer appears on the map is the account holder's own decision: no collaborator is offered it. */}
         {isCollab ? null : <ServiceAreaPrompt style={{ marginHorizontal: spacing.lg, marginBottom: spacing.md }} />}
+        {/* The username is the name clients see; a collaborator login has none of its own to set. */}
+        {isCollab ? null : <UsernamePrompt style={{ marginHorizontal: spacing.lg, marginBottom: spacing.md }} />}
 
         {/* 1. Orientation */}
         <DashboardGreeting

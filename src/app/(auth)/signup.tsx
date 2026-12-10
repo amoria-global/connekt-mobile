@@ -34,6 +34,7 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/Button';
 import { AuthGlassLayout } from '@/features/auth/AuthGlassLayout';
 import { Input } from '@/components/ui/Input';
+import { usernameProblem } from '@/utils/publicName';
 import { PhoneInput, type PhoneValue } from '@/components/ui/PhoneInput';
 import { useLanguage } from '@/store/language';
 import { CUSTOMER_TYPES, signup } from '@/features/auth/api';
@@ -162,6 +163,9 @@ export default function SignupScreen() {
   }, [role, router]);
   const [serverError, setServerError] = useState<string | null>(null);
   // Optional photographer referral code or link, prefilled from the deep link (connekyt://join?ref=CODE).
+  // A photographer's username: the name clients see on cards, search, chats and bookings.
+  const [username, setUsername] = useState('');
+  const [usernameError, setUsernameError] = useState<string | null>(null);
   const [referralCode, setReferralCode] = useState(typeof params.ref === 'string' ? params.ref : '');
   const [phoneValue, setPhoneValue] = useState<PhoneValue | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
@@ -218,6 +222,11 @@ export default function SignupScreen() {
     setServerError(null);
     if (step === 1) {
       const ok = await trigger(['firstName', 'lastName', 'email']);
+      if (role === 'Photographer') {
+        const problem = usernameProblem(username);
+        setUsernameError(problem);
+        if (problem) return;
+      }
       if (ok) setStep(2);
       return;
     }
@@ -271,6 +280,7 @@ export default function SignupScreen() {
         phone: phoneDigits,
         email: trimmedEmail,
         customerType: role,
+        ...(role === 'Photographer' && username.trim() ? { preferredUsername: username.trim() } : {}),
         ...(role === 'Photographer' && referralCode.trim() ? { referralCode: referralCode.trim() } : {}),
       });
       // Pass whichever channel the OTP was sent to so the verify screen can
@@ -344,6 +354,24 @@ export default function SignupScreen() {
           />
         </View>
       </View>
+
+      {role === 'Photographer' ? (
+        <View style={styles.usernameBlock}>
+          <Input
+            label="Username"
+            value={username}
+            onChangeText={(v) => { setUsername(v); setUsernameError(null); }}
+            placeholder="e.g. Lume Creatives"
+            autoCapitalize="none"
+            autoComplete="nickname"
+            maxLength={40}
+            error={usernameError ?? undefined}
+          />
+          <Text style={styles.terms}>
+            This is the name clients see on your card, in search, chats and bookings. Your real name stays on your profile page only.
+          </Text>
+        </View>
+      ) : null}
 
       <Field
         control={control}
@@ -666,6 +694,7 @@ const useStyles = makeStyles((c) => ({
   termsLink: { color: c.primary, fontWeight: fontWeight.bold, textDecorationLine: 'underline' },
 
   referral: { gap: spacing.sm },
+  usernameBlock: { gap: spacing.xs },
   serverError: { color: c.error, fontSize: fontSize.sm, textAlign: 'center' },
 
   // ── Wizard progress ──────────────────────────────────────────────────
