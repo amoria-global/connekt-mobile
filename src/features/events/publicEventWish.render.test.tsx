@@ -13,6 +13,15 @@ import '@/test/autoUnmount';
  * signed-in user is sent as their account, never asked for a name and an email again.
  */
 const mockSendWish = jest.fn();
+let mockFlow: { name: string; message: string; via?: string } | null = null;
+// Sending is the card flow's job (write, choose a design, preview, send); here it is opened with the right words.
+jest.mock('@/features/wishes/WishCardFlow', () => ({
+  WishCardFlow: (props: { name: string; message: string; via?: string }) => {
+    mockFlow = { name: props.name, message: props.message, via: props.via };
+    const { Text: T } = require('react-native');
+    return <T>Wish card steps</T>;
+  },
+}));
 const mockSendVideoWish = jest.fn();
 const mockPick = jest.fn();
 let mockParams: Record<string, string> = { id: 'e1' };
@@ -104,6 +113,7 @@ const type = async (r: TestRenderer.ReactTestRenderer, placeholder: RegExp, valu
 
 beforeEach(() => {
   mockSendWish.mockReset().mockResolvedValue(undefined);
+  mockFlow = null;
   mockSendVideoWish.mockReset().mockResolvedValue(undefined);
   mockPick.mockReset();
   mockParams = { id: 'e1' };
@@ -147,16 +157,19 @@ describe('wishes on an upcoming event', () => {
     const r = await mount();
     await type(r, /name/i, 'Aline');
     await type(r, /message|wish/i, 'Congratulations!');
-    await press(r, 'Send wish');
-    expect(mockSendWish).toHaveBeenCalledWith('e1', { name: 'Aline', message: 'Congratulations!' });
+    await press(r, 'Create a Wish Card ✨');
+    expect(mockFlow).toMatchObject({ name: 'Aline', message: 'Congratulations!' });
+    expect(flat(r.root)).toContain('Wish card steps');
+    expect(mockSendWish).not.toHaveBeenCalled();
   });
 
   it('refuses a wish with no name, and never asks for an email', async () => {
     const r = await mount();
     expect(r.root.findAll((n) => /email/i.test(String(n.props?.accessibilityLabel ?? n.props?.placeholder ?? ''))).length).toBe(0);
     await type(r, /message|wish/i, 'Hi');
-    await press(r, 'Send wish');
+    await press(r, 'Create a Wish Card ✨');
     expect(flat(r.root)).toContain('Please enter your name.');
+    expect(mockFlow).toBeNull();
     expect(mockSendWish).not.toHaveBeenCalled();
   });
 
@@ -198,8 +211,8 @@ describe('a signed-in user', () => {
     expect(flat(r.root)).toContain('Sending as Joseph Maranatha');
     expect(r.root.findAll((n) => /your name|name/i.test(String(n.props?.placeholder ?? '')) && typeof n.props.onChangeText === 'function')).toHaveLength(0);
     await type(r, /message|wish/i, 'Congratulations!');
-    await press(r, 'Send wish');
-    expect(mockSendWish).toHaveBeenCalledWith('e1', { name: 'Joseph Maranatha', message: 'Congratulations!' });
+    await press(r, 'Create a Wish Card ✨');
+    expect(mockFlow).toMatchObject({ name: 'Joseph Maranatha', message: 'Congratulations!' });
   });
 
   it('can send a video wish without typing anything about themselves', async () => {
@@ -235,14 +248,14 @@ describe('Wish invites on the event page', () => {
     expect(text).not.toContain('Save QR');
   });
 
-  it("a viewer's own wish still sends when invites are disabled, with no invite marker", async () => {
+  it("a viewer's own wish card still opens when invites are disabled, with no invite marker", async () => {
     mockEventExtra = { allowWishInvites: false };
     const r = await mount();
     await type(r, /name/i, 'Aline');
     await type(r, /message|wish/i, 'Best wishes');
-    await press(r, 'Send wish');
-    expect(mockSendWish).toHaveBeenCalledTimes(1);
-    expect(mockSendWish.mock.calls[0][1]).not.toHaveProperty('via');
+    await press(r, 'Create a Wish Card ✨');
+    expect(mockFlow).toMatchObject({ name: 'Aline', message: 'Best wishes' });
+    expect(mockFlow?.via).toBeUndefined();
   });
 });
 
