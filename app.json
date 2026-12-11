@@ -252,6 +252,42 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-11-live-guide-help",
+            "date": "2026-12-11",
+            "title": "Livestream guide in Help Center",
+            "items": [
+              {
+                "icon": "help-circle-outline",
+                "title": "Set up your stream from Help",
+                "body": "The OBS steps and the recommended output for your upload speed are now in Help Center, under Go live as a host and Live stream problems."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-11-wish-clips",
+            "date": "2026-12-11",
+            "title": "Wish clips",
+            "items": [
+              {
+                "icon": "film-outline",
+                "title": "Turn your card wishes into a video",
+                "body": "Event hosts get two 90 second slideshows of their card wishes with music, each a different random pick. Download them in landscape or portrait from the Wishes screen."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-11-policy-search",
+            "date": "2026-12-11",
+            "title": "Search our policies",
+            "items": [
+              {
+                "icon": "search-outline",
+                "title": "Find it fast in Terms and Privacy",
+                "body": "Type a word such as refund or cookies and jump straight to the part of the Terms or Privacy Policy that covers it. The Terms now also include the referral program."
+              }
+            ]
+          },
+          {
             "id": "2026-12-11-festive-look",
             "date": "2026-12-11",
             "title": "Festive season in Connekyt",

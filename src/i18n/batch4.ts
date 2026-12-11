@@ -486,6 +486,9 @@ export const batch4En = {
   b4_companyUpdated: 'Amoria Global Tech Ltd. (Rwanda)',
   b4_amoriaCompany: 'Amoria Global Tech Ltd. (Rwanda)',
   b4_termsTitle: 'Terms & Conditions',
+  b4_policySearchPlaceholder: 'Search this page, for example refund',
+  b4_policySearchNone: 'No matching sections',
+  b4_policySearchCount: '{count} matching sections',
   b4_termsSubtitle: 'The agreement that governs your use of Connekyt',
 
   // 16. trust-safety.tsx
@@ -1246,6 +1249,9 @@ export const batch4Fr: Record<keyof typeof batch4En, string> = {
   b4_companyUpdated: 'Amoria Global Tech Ltd. (Rwanda)',
   b4_amoriaCompany: 'Amoria Global Tech Ltd. (Rwanda)',
   b4_termsTitle: "Conditions générales d'utilisation",
+  b4_policySearchPlaceholder: 'Rechercher dans cette page, par exemple remboursement',
+  b4_policySearchNone: 'Aucune section correspondante',
+  b4_policySearchCount: '{count} sections correspondantes',
   b4_termsSubtitle: "L'accord qui régit votre utilisation de Connekyt",
 
   // 16. trust-safety.tsx
@@ -2026,6 +2032,9 @@ export const batch4Es: Record<keyof typeof batch4En, string> = {
   b4_companyUpdated: 'Amoria Global Tech Ltd. (Ruanda)',
   b4_amoriaCompany: 'Amoria Global Tech Ltd. (Ruanda)',
   b4_termsTitle: 'Términos y condiciones',
+  b4_policySearchPlaceholder: 'Buscar en esta página, por ejemplo reembolso',
+  b4_policySearchNone: 'No hay secciones coincidentes',
+  b4_policySearchCount: '{count} secciones coincidentes',
   b4_termsSubtitle: 'El acuerdo que rige tu uso de Connekyt',
 
   // 16. trust-safety.tsx

@@ -13,6 +13,7 @@ import { HostWishInvitesRow } from '@/features/wishes/HostWishInvitesRow';
 import { EventHeader, InviteOthers, ModerationQueue } from '@/features/live/sections';
 import { useHostWishes } from '@/features/wishes/useWishFeed';
 import { WishVideoModal } from '@/features/live/sections/WishVideoModal';
+import { WishClipsCard } from '@/features/live/sections/WishClipsCard';
 import { Toast, useToast } from '@/features/streams/studio/Toast';
 import { wishLink } from '@/features/wishes/wishPage';
 import type { Wish } from '@/features/wishes/types';
@@ -56,6 +57,7 @@ export default function EventWishesScreen() {
           {none ? <Text style={s.hint}>No wishes yet. Share the wish link so guests can send theirs.</Text> : null}
           <HostWishInvitesRow eventId={id} />
           <InviteOthers eventId={id} title={name} prominent />
+          <WishClipsCard eventId={id} title={name} />
         </View>
       </ScrollView>
       <WishVideoModal wish={playing} onClose={() => setPlaying(null)} />

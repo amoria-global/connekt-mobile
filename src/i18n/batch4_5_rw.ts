@@ -489,6 +489,9 @@ export const batch4Rw: Record<keyof typeof batch4En, string> = {
   b4_companyUpdated: 'Amoria Global Tech Ltd. (Rwanda)',
   b4_amoriaCompany: 'Amoria Global Tech Ltd. (Rwanda)',
   b4_termsTitle: 'Amategeko n’Amabwiriza',
+  b4_policySearchPlaceholder: 'Shakisha kuri uru rupapuro, urugero kwishyurwa amafaranga',
+  b4_policySearchNone: 'Nta gice cyabonetse',
+  b4_policySearchCount: 'Ibice {count} byabonetse',
   b4_termsSubtitle: 'Amasezerano agenga ikoreshwa rya Connekyt',
 
   // 16. trust-safety.tsx

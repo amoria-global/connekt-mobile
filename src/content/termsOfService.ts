@@ -295,7 +295,7 @@ We're committed to making our platform accessible to users with disabilities. Th
 Operating globally means respecting diverse cultural norms and practices. While we maintain universal anti-discrimination standards, we also recognize and respect cultural differences in how creative services are experienced and appreciated across different communities.`
     },
     {
-      id: 'referral-program',
+      id: 'intellectual-property',
       title: 'Intellectual Property',
       content: `Intellectual property rights are fundamental to the creative services marketplace. This section clarifies ownership, licensing, and usage rights for all content on the Amoria Connekyt platform.
 
@@ -313,6 +313,42 @@ Content uploaded by users (reviews, comments, messages, profile information) gra
 
 5. DMCA and Takedown Procedures
 We respect intellectual property rights and respond to valid infringement notices. If you believe your intellectual property has been infringed on our platform, contact us with a detailed description of the claimed infringement, and we will investigate and take appropriate action.`
+    },
+    {
+      id: 'referral-program',
+      title: 'Referral program',
+      content: `Refer photographers to Connekyt and keep a bigger share of every photo you sell.
+
+Your share of every photo sale
+0-9 referrals: 70% (Starting rate)
+10-19 referrals: 75%
+20-29 referrals: 80%
+30-39 referrals: 85%
+40 referrals: 90% (Maximum rate)
+
+When a referral counts
+1. Your friend signs up with your link or code.
+2. Their account is verified and they publish their first photo for sale.
+3. They make their first real sale or paid job (from a client, at least USD 5).
+Only then does it count toward your next milestone. Referrals that look suspicious are reviewed first.
+
+What the rate covers
+The share applies to photo sales: single photos, albums and Sell photos store sales. Bookings, livestream tickets, gifts and other earnings use the standard platform fee.
+
+Fraud review
+Referrals that look suspicious are held for review by our team before they count. We don't say which check triggered a review.
+
+The 40 referral limit
+A photographer can have up to 40 qualified referrals. At 40 you earn the maximum 90% and the code stops accepting new referrals.
+
+Rates are not retroactive
+A new rate applies to every photo sale confirmed after you reach the milestone, never to earlier sales. Once unlocked, your rate stays.
+
+Earlier lower fees
+Photographers who already earned a lower platform fee under the earlier referral program keep it on their other earnings. On photo sales they get the better of their new share or their earlier rate.
+
+Questions
+Write to support@connekyt.com and we will help.`,
     },
     {
       id: 'policies-compliance',
