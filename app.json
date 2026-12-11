@@ -2,7 +2,7 @@
   "expo": {
     "name": "Connekyt",
     "slug": "connekt-mobile",
-    "version": "2.4.0",
+    "version": "2.5.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "connekt",
@@ -39,7 +39,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#FFFFFF"
+        "backgroundColor": "#EEF3FD"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.amoria.connekyt.app",
@@ -215,7 +215,8 @@
             "enableMinifyInReleaseBuilds": false
           },
           "ios": {
-            "deploymentTarget": "16.4"
+            "deploymentTarget": "16.4",
+            "enableSceneSupport": true
           }
         }
       ],
@@ -226,16 +227,529 @@
       "expo-web-browser",
       "expo-screen-orientation",
       "expo-audio",
-      "./plugins/withIncomingCall"
+      "./plugins/withIncomingCall",
+      [
+        "expo-alternate-app-icons",
+        [
+          {
+            "name": "classic-icon",
+            "ios": "./assets/images/icons/classic-icon.png",
+            "android": {
+              "foregroundImage": "./assets/images/icons/classic-adaptive-icon.png",
+              "backgroundColor": "#FFFFFF"
+            }
+          }
+        ]
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": false
     },
     "extra": {
+      "digitalPurchases": true,
       "router": {},
       "releaseNotes": {
         "releases": [
+          {
+            "id": "2026-12-11-live-guide-help",
+            "date": "2026-12-11",
+            "title": "Livestream guide in Help Center",
+            "items": [
+              {
+                "icon": "help-circle-outline",
+                "title": "Set up your stream from Help",
+                "body": "The OBS steps and the recommended output for your upload speed are now in Help Center, under Go live as a host and Live stream problems."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-11-wish-clips",
+            "date": "2026-12-11",
+            "title": "Wish clips",
+            "items": [
+              {
+                "icon": "film-outline",
+                "title": "Turn your card wishes into a video",
+                "body": "Event hosts get two 90 second slideshows of their card wishes with music, each a different random pick. Download them in landscape or portrait from the Wishes screen."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-11-policy-search",
+            "date": "2026-12-11",
+            "title": "Search our policies",
+            "items": [
+              {
+                "icon": "search-outline",
+                "title": "Find it fast in Terms and Privacy",
+                "body": "Type a word such as refund or cookies and jump straight to the part of the Terms or Privacy Policy that covers it. The Terms now also include the referral program."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-11-festive-look",
+            "date": "2026-12-11",
+            "title": "Festive season in Connekyt",
+            "items": [
+              {
+                "icon": "snow-outline",
+                "title": "Snow, Santa hats and bells",
+                "body": "Soft snow falls over the app and little Santa hats and gold bells sit in the corners until 5 January. They never get in the way of a tap, and they stay still if Reduce Motion is on."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-10-photographer-username",
+            "date": "2026-12-10",
+            "title": "Photographers have a username",
+            "items": [
+              {
+                "icon": "at-outline",
+                "title": "Your username is the name clients see",
+                "body": "Photographers now choose a username. It shows on your card, in search, chats and bookings, while your real name stays on your profile page."
+              },
+              {
+                "icon": "create-outline",
+                "title": "Set it from your profile",
+                "body": "If you have not chosen one yet, Home and Profile ask for it. Open Edit profile and add it under Username."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-09-christmas-icon",
+            "date": "2026-12-09",
+            "title": "A festive Connekyt icon",
+            "items": [
+              {
+                "icon": "gift-outline",
+                "title": "Christmas icon until 5 January",
+                "body": "Connekyt wears a Santa hat for the holidays. After 5 January 2027 the app switches back to the normal icon the next time you open it."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-09-server-errors-friendly",
+            "date": "2026-12-09",
+            "title": "Friendlier server errors",
+            "items": [
+              {
+                "icon": "cloud-offline-outline",
+                "title": "No more raw error pages",
+                "body": "When our servers are briefly unreachable, the app now says so in a plain sentence instead of showing a block of web page code."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-09-confirmation-readable",
+            "date": "2026-12-09",
+            "title": "Clearer confirmation messages",
+            "items": [
+              {
+                "icon": "eye-outline",
+                "title": "Confirmation messages are easy to read",
+                "body": "The message that appears after you tap Get notified used to show pale text on a pale card in dark mode. It now has a proper contrast."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-09-get-notified-works",
+            "date": "2026-12-09",
+            "title": "Get notified now works",
+            "items": [
+              {
+                "icon": "notifications-outline",
+                "title": "Get notified no longer says Authentication required",
+                "body": "Tap Get notified on an upcoming event and enter your email, or tap it while signed in, and your reminder is now saved. Before, it was refused with an error message."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-08-event-page-parity",
+            "date": "2026-12-08",
+            "title": "The event page matches the website",
+            "items": [
+              {
+                "icon": "notifications-outline",
+                "title": "Get notified is now in the top bar too",
+                "body": "On an upcoming free event, tap the bell at the top of the event page to be reminded when it starts, without scrolling to the bottom."
+              },
+              {
+                "icon": "information-circle-outline",
+                "title": "Free events say nothing needs buying",
+                "body": "A free event now shows No purchase required, the 48-hour replay note and the Secure, Refundable and 24/7 support line, the same as on the website."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-08-wish-own-photo",
+            "date": "2026-12-08",
+            "title": "Your own photo on a wish card works",
+            "items": [
+              {
+                "icon": "image-outline",
+                "title": "Adding your own photo to a wish card works again",
+                "body": "Tap Use my own photo on a wish card and your picture now uploads and shows on the card, instead of an error saying something is not a function."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-07-find-photos-event",
+            "date": "2026-12-07",
+            "title": "Find Photos looks in that event",
+            "items": [
+              {
+                "icon": "search-outline",
+                "title": "Find Photos on an event searches that event only",
+                "body": "Tap Find Photos on an ended event and the search looks only in that event's photos. You can switch to all events from the banner at the top."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-06-sign-in-layout",
+            "date": "2026-12-06",
+            "title": "A clearer sign-in screen",
+            "items": [
+              {
+                "icon": "phone-portrait-outline",
+                "title": "Bigger cards, a tidier form",
+                "body": "The sign-in form now takes about half the screen, and the Find My Photos, Explore Events and Explore Photos and Clips cards above it are much larger and easier to see."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-06-wish-card-photo",
+            "date": "2026-12-06",
+            "title": "Your own photo on a wish card",
+            "items": [
+              {
+                "icon": "image-outline",
+                "title": "Choose the photo on your card",
+                "body": "When you preview your wish card, tap Use my own photo to show a good quality photo of you with your loved one on the left, instead of the event photo."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-05-video-wishes-prepared",
+            "date": "2026-12-05",
+            "title": "Video wishes work on every phone",
+            "items": [
+              {
+                "icon": "film-outline",
+                "title": "Converted so any device can watch",
+                "body": "New video wishes are prepared automatically, so they play on every phone and browser. A video that was only just sent may say it is still being prepared for a minute."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-05-video-wishes",
+            "date": "2026-12-05",
+            "title": "Video wishes play properly",
+            "items": [
+              {
+                "icon": "videocam-outline",
+                "title": "Watch video wishes in the app",
+                "body": "Video wishes now load and play for hosts and guests, with a loading indicator. If a video cannot be played in the app you can open it in your browser."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-05-wish-card-lines",
+            "date": "2026-12-05",
+            "title": "Ready-made lines for wish cards",
+            "items": [
+              {
+                "icon": "chatbubble-ellipses-outline",
+                "title": "Tap a line to use it",
+                "body": "Under the message box you will find short lines that fit the event. Tap one to use it, or add your own words next to it."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-05-wish-card-message",
+            "date": "2026-12-05",
+            "title": "Wish cards: your message is kept",
+            "items": [
+              {
+                "icon": "create-outline",
+                "title": "Clear message box, and nothing is lost",
+                "body": "The box is now labelled Message on your card. If you close the preview to change a word, your text is still there, and an unfinished message is kept for the event."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-05-wish-cards",
+            "date": "2026-12-05",
+            "title": "Send a wish as a card",
+            "items": [
+              {
+                "icon": "card-outline",
+                "title": "Wish cards",
+                "body": "Write your wish, tap Create a Wish Card, pick a design made for the event, preview it and send. Hosts see it as a card and approve it as before."
+              },
+              {
+                "icon": "add-circle-outline",
+                "title": "Send another wish",
+                "body": "After a card is sent, tap Send Another Wish to write the next one."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-04-event-wishes",
+            "date": "2026-12-04",
+            "title": "See the wishes sent for your event",
+            "items": [
+              {
+                "icon": "heart-outline",
+                "title": "A Wishes page on every event",
+                "body": "Open your event and tap Wishes to read what guests sent, approve or hide each one, and share the wish link. It works before the event and while it is live."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-04-access-code-and-photos",
+            "date": "2026-12-04",
+            "title": "Access codes and album photos",
+            "items": [
+              {
+                "icon": "key-outline",
+                "title": "Share your stream's access code",
+                "body": "On your event, once the stream has started, tap Share access code to send guests the code and a link that opens the stream."
+              },
+              {
+                "icon": "trash-outline",
+                "title": "Remove a photo from an album",
+                "body": "Press and hold a photo in your album to remove it, the same as on the web."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-03-photo-quality-check",
+            "date": "2026-12-03",
+            "title": "Photo quality, checked first",
+            "items": [
+              {
+                "icon": "image-outline",
+                "title": "Low-resolution photos are caught before upload",
+                "body": "When you add photos to an album, a cover or your profile, the app now checks their size on your phone and tells you which ones are too small, so nothing is sent and then refused."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-02-stream-auto-stop",
+            "date": "2026-12-02",
+            "title": "Livestreams stop on their own",
+            "items": [
+              {
+                "icon": "videocam-outline",
+                "title": "Stopped after 25 minutes with no video",
+                "body": "If no video reaches your livestream for 25 minutes, it stops and unpublishes itself. Nothing is lost: open it and tap Start livestream, then Publish again."
+              },
+              {
+                "icon": "stop-circle-outline",
+                "title": "Only End live is final",
+                "body": "A livestream ends for good only when you end it yourself."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-01-explore-polish",
+            "date": "2026-12-01",
+            "title": "Explore, tidied up",
+            "items": [
+              {
+                "icon": "sparkles-outline",
+                "title": "Cleaner photo cards",
+                "body": "Save and add buttons now match, the creator name shows in full under the title and price, and the list ends with a closing line."
+              },
+              {
+                "icon": "chevron-back-outline",
+                "title": "Clearer back button",
+                "body": "The button in the top left of Explore now says Back."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-01-matching-card",
+            "date": "2026-12-01",
+            "title": "Simpler matching card",
+            "items": [
+              {
+                "icon": "shield-checkmark-outline",
+                "title": "Clearer, shorter wording",
+                "body": "The Matching profile card now explains your Instagram step more simply. It is still optional, and we never post, message or ask for your password."
+              }
+            ]
+          },
+          {
+            "id": "2026-11-30-sell-moments",
+            "date": "2026-11-30",
+            "title": "Clearer wording for selling and discovering",
+            "items": [
+              {
+                "icon": "pricetag-outline",
+                "title": "Sell Moments",
+                "body": "The sell button is now Sell Moments, and the choices read Event Memories and Stock and Creative Content, with clearer descriptions."
+              },
+              {
+                "icon": "sparkles-outline",
+                "title": "Discover Moments",
+                "body": "Clients get Discover Moments: Find My Memories for your event photos and clips, and Explore Creative Content for photos, short videos and drone footage."
+              }
+            ]
+          },
+          {
+            "id": "2026-11-29-cart-saved",
+            "date": "2026-11-29",
+            "title": "Add as you scroll",
+            "items": [
+              {
+                "icon": "bag-add-outline",
+                "title": "Quick add and one cart",
+                "body": "Tap the plus on any photo or clip to add it. A cart button appears at the bottom right, and one checkout pays for everything."
+              },
+              {
+                "icon": "heart-outline",
+                "title": "Saved items to cart",
+                "body": "In Saved, move items to your cart one by one or all at once. Items you already own are skipped."
+              }
+            ]
+          },
+          {
+            "id": "2026-11-29-login-cards",
+            "date": "2026-11-29",
+            "title": "Tidier sign-in",
+            "items": [
+              {
+                "icon": "grid-outline",
+                "title": "Three paths in one row",
+                "body": "Find My Photos, Explore Events and Explore Photos and Clips now sit side by side at the top of the sign-in screen."
+              }
+            ]
+          },
+          {
+            "id": "2026-11-29-clips-highlights",
+            "date": "2026-11-29",
+            "title": "Clips that move",
+            "items": [
+              {
+                "icon": "play-circle-outline",
+                "title": "Clips and highlights",
+                "body": "A new Clips and highlights row at the top of Explore plays a short muted preview of the clip in view. Tap one to watch the first 10 seconds."
+              },
+              {
+                "icon": "lock-open-outline",
+                "title": "Unlock the full clip",
+                "body": "When the preview ends you can open the full clip with the code from your receipt, and save the original to your phone."
+              }
+            ]
+          },
+          {
+            "id": "2026-11-29-paid-screen",
+            "date": "2026-11-29",
+            "title": "Your purchase, ready to keep",
+            "items": [
+              {
+                "icon": "download-outline",
+                "title": "Save everything to Photos",
+                "body": "After a purchase, one tap saves every original photo and clip to your phone, with the time left on your links and your unlock code to keep."
+              },
+              {
+                "icon": "albums-outline",
+                "title": "See where each photo sits in its album",
+                "body": "Cards and the photo page now show the album and the place in it, like KCC 3/8, and the true size of the original file."
+              }
+            ]
+          },
+          {
+            "id": "2026-11-29-item-page-fix",
+            "date": "2026-11-29",
+            "title": "A cleaner item page",
+            "items": [
+              {
+                "icon": "layers-outline",
+                "title": "No more overlapping text",
+                "body": "The page for a photo or clip now has its own solid background, so the Explore list no longer shows through behind its details."
+              }
+            ]
+          },
+          {
+            "id": "2026-11-28-explore-design",
+            "date": "2026-11-28",
+            "title": "A calmer Explore",
+            "items": [
+              {
+                "icon": "images-outline",
+                "title": "Browse like the new design",
+                "body": "Explore has a search bar, filters, featured creators and photos and clips with their title and creator under each one."
+              },
+              {
+                "icon": "expand-outline",
+                "title": "A full page for every photo and clip",
+                "body": "Open an item to see it edge to edge, its size, more like it, and a clear Buy bar where buying is available."
+              }
+            ]
+          },
+          {
+            "id": "2026-11-28-login-fit",
+            "date": "2026-11-28",
+            "title": "Sign-in fits on one screen",
+            "items": [
+              {
+                "icon": "phone-portrait-outline",
+                "title": "No more scrolling to sign in",
+                "body": "The sign-in form and the three options above it now fit on one screen, so the lines at the bottom are no longer hidden."
+              }
+            ]
+          },
+          {
+            "id": "2026-11-28-login-cards",
+            "date": "2026-11-28",
+            "title": "Easier to find on the sign-in screen",
+            "items": [
+              {
+                "icon": "grid-outline",
+                "title": "All three options in view",
+                "body": "Find My Photos, Explore Events and Explore Photos & Clips now sit together as simple blocks, so you no longer need to scroll sideways to see the last one."
+              }
+            ]
+          },
+          {
+            "id": "2026-11-28-buy-signed-in",
+            "date": "2026-11-28",
+            "title": "Buying works when you are signed in",
+            "items": [
+              {
+                "icon": "card-outline",
+                "title": "Pay for photos and clips while signed in",
+                "body": "A purchase made from a signed-in account was being refused before the payment prompt. It now goes through and your photos and clips unlock as normal."
+              }
+            ]
+          },
+          {
+            "id": "2026-11-28-buy-photos",
+            "date": "2026-11-28",
+            "title": "Buy photos and clips in the app",
+            "items": [
+              {
+                "icon": "cart-outline",
+                "title": "Pay with mobile money",
+                "body": "Prices and the Buy button are now shown on Explore, so you can buy a photo or a clip and open the original right in the app."
+              }
+            ]
+          },
+          {
+            "id": "2026-11-28-explore-entry",
+            "date": "2026-11-28",
+            "title": "Explore is on the sign-in screen",
+            "items": [
+              {
+                "icon": "compass-outline",
+                "title": "Open Explore in one tap",
+                "body": "Explore Photos and Clips now has its own card on the sign-in screen, and an Explore shortcut on Home and in the More menu once you are signed in."
+              }
+            ]
+          },
           {
             "id": "2026-11-27-explore-saved",
             "date": "2026-11-27",

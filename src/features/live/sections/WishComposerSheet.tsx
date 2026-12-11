@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useVideoPlayer, VideoView } from 'expo-video';
@@ -8,7 +8,10 @@ import { Input } from '@/components/ui/Input';
 import { fontSize, fontWeight, makeStyles, radii, spacing, useTheme } from '@/theme';
 import { isApiError, useAuth } from '@/store/auth';
 import { accountIdentity, loadGuestIdentity, saveGuestName } from '@/features/events/guestIdentity';
-import { sendEventVideoWish, sendEventWish } from '@/features/streams/api';
+import { sendEventVideoWish } from '@/features/streams/api';
+import { WishCardFlow } from '@/features/wishes/WishCardFlow';
+import { WishSuggestions, useWishSuggestions } from '@/features/wishes/WishSuggestions';
+import { applySuggestion } from '@/features/wishes/suggestions';
 import { pickShortVideo, type PickedVideo } from '@/features/streams/pickShortVideo';
 import { canSend, formatClock, remainingChars, sentNotice, validateDraft, type ComposerDraft } from '@/features/wishes/composer';
 import { MAX_WISH_TEXT, MAX_WISH_VIDEO_SECONDS, type WishVisibility } from '@/features/wishes/types';
@@ -72,6 +75,9 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
+  const [cardOpen, setCardOpen] = useState(false);
+  const cardSent = useRef(false);
+  const suggestions = useWishSuggestions(kind === 'text' ? eventId : '');
 
   useEffect(() => {
     if (account) return;
@@ -104,11 +110,16 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
     setTried(true);
     if (!ready || !visibility) return;
     const who = { name: (account?.name ?? name).trim() };
+    // A text wish is now a designed card: choose a design, preview, send (WishCardFlow)
+    if (kind === 'text') {
+      cardSent.current = false;
+      setCardOpen(true);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      if (kind === 'text') await sendEventWish(eventId, { ...who, message: message.trim(), visibility });
-      else await sendEventVideoWish(eventId, { ...who, message, visibility, durationSeconds: clip?.durationSeconds, video: clip! });
+      await sendEventVideoWish(eventId, { ...who, message, visibility, durationSeconds: clip?.durationSeconds, video: clip! });
       if (!account) void saveGuestName(who.name);
       setSent(sentNotice(visibility));
       onSent?.();
@@ -120,6 +131,33 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
   };
 
   const shown = (k: keyof typeof errors) => (tried ? errors[k] : undefined);
+
+  if (cardOpen && visibility) {
+    return (
+      <WishCardFlow
+        eventId={eventId}
+        name={(account?.name ?? name).trim()}
+        message={message.trim()}
+        visibility={visibility}
+        onSent={() => {
+          cardSent.current = true;
+          if (!account) void saveGuestName(name.trim());
+          onSent?.();
+        }}
+        // before sending, closing the steps returns to the message so it can be edited; after sending it closes
+        onClose={() => {
+          setCardOpen(false);
+          if (cardSent.current) onClose();
+        }}
+        onAnother={() => {
+          setCardOpen(false);
+          setMessage('');
+          setTried(false);
+          setError(null);
+        }}
+      />
+    );
+  }
 
   if (sent) {
     return (
@@ -133,11 +171,11 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
 
   return (
     <Sheet
-      title={kind === 'video' ? 'Video wish' : 'Text wish'}
+      title={kind === 'video' ? 'Video wish' : 'Wish card'}
       subtitle={kind === 'video' ? `Record or upload up to ${MAX_WISH_VIDEO_SECONDS} seconds` : undefined}
       onClose={onClose}
       busy={busy}
-      footer={<PrimaryButton title="Send wish" onPress={send} loading={busy} disabled={tried && !ready} />}
+      footer={<PrimaryButton title={kind === 'text' ? 'Create a Wish Card ✨' : 'Send wish'} onPress={send} loading={busy} disabled={tried && !ready} />}
     >
       {kind === 'video' ? (
         <View style={styles.group}>
@@ -164,7 +202,7 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
 
       <View style={styles.group}>
         <Input
-          label={kind === 'video' ? 'Caption (optional)' : 'Your wish'}
+          label={kind === 'video' ? 'Caption (optional)' : 'Message on your card'}
           value={message}
           onChangeText={(t) => setMessage(t.slice(0, MAX_WISH_TEXT))}
           multiline
@@ -176,6 +214,8 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
         <Text style={styles.meta} accessibilityLabel={`${remainingChars(message)} characters left`}>
           {remainingChars(message)} left
         </Text>
+        {kind === 'text' ? <Text style={styles.meta}>This is the text printed on your card. You will see a preview before you send.</Text> : null}
+        {kind === 'text' ? <WishSuggestions lines={suggestions} onPick={(line) => setMessage(applySuggestion(message, line, suggestions))} /> : null}
       </View>
 
       <VisibilityChoice value={visibility} onChange={setVisibility} error={shown('visibility')} />

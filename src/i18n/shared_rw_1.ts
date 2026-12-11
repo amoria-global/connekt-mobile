@@ -48,6 +48,11 @@ export const SHARED_RW_PART1: Record<string, string> = {
   // FindPhotosBottomSheet
   'What would you like to do?': 'ni iki wifuza gukora?',
   'Get Your Photos': 'Bona amafoto yawe',
+  'Discover Your Next Favorite Moment': 'Vumbura Akanya Kawe Gakurikira Ukunda',
+  'Find My Memories': 'Shakisha Ibyibutsa Byanjye',
+  'Relive your favorite events. Find your photos using AI face search and purchase short video highlights.': 'Subiramo ibirori ukunda. Shakisha amafoto yawe ukoresheje gushakisha isura hakoreshejwe AI, kandi ugure amavidewo magufi y’ibyiza.',
+  'Explore Creative Content': 'Reba Ibikorwa by’Ubuhanzi',
+  'Discover and purchase stunning photos, short videos and drone footage from talented creators.': 'Vumbura kandi ugure amafoto meza, amavidewo magufi n’amashusho ya drone y’abahanzi b’abahanga.',
   'AI face scan from your events': 'Gushakisha isura hifashishijwe AI mu birori byawe',
   'Browse Photos': 'Reba amafoto',
   'Stock photos by category, paid per photo': 'Amafoto ashyirwa mu byiciro, yishyurwa ku ifoto',

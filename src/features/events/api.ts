@@ -95,6 +95,7 @@ function buildEventPayload(input: CreateEventInput): Record<string, unknown> {
 export function mapEvent(r: RawEvent): EventItem {
   const photographer = (r.photographer ?? {}) as RawEvent;
   const photographerName =
+    str(photographer.displayName) ||
     [str(photographer.firstName), str(photographer.lastName)].filter(Boolean).join(' ') ||
     str(photographer.name);
   const num = (v: unknown) => (typeof v === 'number' && !Number.isNaN(v) ? v : undefined);
@@ -151,6 +152,7 @@ export function mapEvent(r: RawEvent): EventItem {
     packageName: str(r.packageName),
     bookingId: str(r.bookingId),
     hasLiveStream: r.hasLiveStream === true || r.hasLiveStream === 'true' || r.hasLiveStream === 1,
+    streamInviteToken: str(r.streamInviteToken),
     // Set by servers that support photographer-hosted events; absent on older ones.
     hostedByPhotographer: r.hostedByPhotographer === true,
     // Backend returns the event hero as `eventPhoto` on every events

@@ -15,6 +15,7 @@
  *   6. Tab switcher (Personal Details, Settings, Account & Legal)
  *   7. Clean tab content (No loud/tacky gradients, pure minimalist typography)
  */
+import { UsernamePrompt } from '@/features/profile/UsernamePrompt';
 import { MatchingProfileCard } from '@/features/hybrid/MatchingProfile';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -179,7 +180,7 @@ export default function ProfileScreen() {
 
   const onChangeCover = async () => {
     if (coverUploading) return;
-    const img = await pickFromLibrary();
+    const img = await pickFromLibrary({ policy: 'cover' });
     if (!img) return;
     const previous = user?.coverPicture;
     updateUser({ coverPicture: img.uri });
@@ -200,7 +201,7 @@ export default function ProfileScreen() {
 
   const onChangeAvatar = async () => {
     if (avatarUploading) return;
-    const img = await pickFromLibrary();
+    const img = await pickFromLibrary({ policy: 'profile' });
     if (!img) return;
     const previous = user?.profilePicture;
     updateUser({ profilePicture: img.uri });
@@ -413,6 +414,13 @@ export default function ProfileScreen() {
                 <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
               </GlassCard>
             </Pressable>
+          ) : null}
+
+          {/* The username is the name clients see; asked for until it is set. A collaborator login has none to set. */}
+          {isPhotographer && !isCollaboratorWorkspace ? (
+            <View style={styles.gutter}>
+              <UsernamePrompt />
+            </View>
           ) : null}
 
           {/* Instagram and base city, for Post My Event matching */}

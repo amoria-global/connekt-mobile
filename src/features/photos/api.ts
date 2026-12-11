@@ -62,6 +62,8 @@ export async function faceSearch(
   // Web parity: re-running a search after a purchase passes the buyer
   // context so already-bought photos come back flagged isPurchased.
   purchase?: { buyerId?: string | null; refid?: string | null },
+  // The Find Photos button on an event: search only that event's photos, not every event.
+  eventId?: string | null,
 ): Promise<FoundPhoto[]> {
   const form = new FormData();
   // Cross-platform: on web this must be a real Blob, not the RN
@@ -73,6 +75,8 @@ export async function faceSearch(
   const qs = new URLSearchParams();
   if (purchase?.buyerId) qs.set('buyerId', purchase.buyerId);
   if (purchase?.refid) qs.set('refid', purchase.refid);
+  // A code already says which event (or album) to search; the event is only for a search without one.
+  if (eventId && !(code && code.trim())) qs.set('eventId', eventId);
   const suffix = qs.toString() ? `?${qs.toString()}` : '';
 
   const res = await api.post<ApiEnvelope<Raw[]>>(`/public/face-search${suffix}`, form, {
@@ -336,6 +340,24 @@ export async function identifyAlbumBuyer(
     buyerId: str(d.buyerId) ?? '',
     purchasedPhotoIds: Array.isArray(d.purchasedPhotoIds) ? (d.purchasedPhotoIds as string[]) : [],
   };
+}
+
+/**
+ * The buyerId a purchase is sent with. The backend's buyerId is an album buyer record made by identify-buyer (linked to
+ * the signed-in account), never the customer id: the customer id is refused with "Buyer not found". Nobody signed in,
+ * or an identify that fails, gives undefined, and the purchase goes ahead as a guest by email, as on the web.
+ */
+export async function resolveBuyerId(
+  signedIn: boolean,
+  albumId: string | undefined,
+  details: { name: string; email: string; phone: string },
+): Promise<string | undefined> {
+  if (!signedIn || !albumId) return undefined;
+  try {
+    return (await identifyAlbumBuyer(albumId, details)).buyerId || undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 // ─── ⚠ UNUSED payment surface — read docs/PAYMENTS.md before wiring any of

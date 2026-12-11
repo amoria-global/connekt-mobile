@@ -30,6 +30,7 @@ import {
   pausePhotographerStream,
   resetPhotographerStream,
   resumePhotographerStream,
+  republishPhotographerStream,
   startPhotographerStream,
   stopPhotographerStream,
   type StreamConfig,
@@ -65,7 +66,8 @@ export default function StreamControlScreen() {
   const [mode, setMode] = useState<'browser' | 'obs'>('browser');
   const [publishing, setPublishing] = useState(false);
   const [publishStatus, setPublishStatus] = useState<PublishStatus>('idle');
-  const [busy, setBusy] = useState<null | 'golive' | 'pause' | 'resume' | 'end' | 'reset'>(null);
+  const [busy, setBusy] = useState<null | 'golive' | 'pause' | 'resume' | 'end' | 'reset' | 'publish'>(null);
+  const [publishedAgain, setPublishedAgain] = useState(false);
   const [bootLoading, setBootLoading] = useState(true);
   const [bootNonce, setBootNonce] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -250,6 +252,21 @@ export default function StreamControlScreen() {
       await refreshConfig();
     } catch (e) {
       setOptimisticStatus(null);
+      setError(isApiError(e) ? e.message : t('b2_streamCtrlErrTryAgain'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  // Publish again: put a stream the no-video check stopped back on the public side.
+  const onPublishAgain = async () => {
+    setBusy('publish');
+    setError(null);
+    try {
+      await republishPhotographerStream(id);
+      setPublishedAgain(true);
+      await refreshConfig();
+    } catch (e) {
       setError(isApiError(e) ? e.message : t('b2_streamCtrlErrTryAgain'));
     } finally {
       setBusy(null);
@@ -476,6 +493,8 @@ export default function StreamControlScreen() {
         onResume={onResume}
         onEnd={onEnd}
         onReset={onReset}
+        isPublished={publishedAgain ? true : config?.isPublished}
+        onPublishAgain={onPublishAgain}
         onExit={onExit}
         inviteToken={inviteToken}
         onShareStream={onShareStream}

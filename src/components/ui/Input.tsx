@@ -22,10 +22,12 @@ type Props = TextInputProps & {
    * rim that brightens on focus. Off by default; solid fields elsewhere.
    */
   glass?: boolean;
+  /** A slimmer field (46 instead of 52) for a form that must fit half a screen, such as sign-in. */
+  dense?: boolean;
 };
 
 export const Input = forwardRef<TextInput, Props>(function Input(
-  { label, error, leftElement, style, secureTextEntry, glass = false, onFocus, onBlur, placeholder, ...rest },
+  { label, error, leftElement, style, secureTextEntry, glass = false, dense = false, onFocus, onBlur, placeholder, ...rest },
   ref,
 ) {
   const styles = useStyles();
@@ -55,7 +57,7 @@ export const Input = forwardRef<TextInput, Props>(function Input(
           placeholder={translatedPlaceholder}
           placeholderTextColor={colors.textMuted}
           secureTextEntry={isPassword ? hidden : secureTextEntry}
-          style={[styles.input, style]}
+          style={[styles.input, dense && styles.inputDense, style]}
           // React Native does NOT associate the sibling <Text> label with this
           // field the way <label for> does on the web, so without an explicit
           // name VoiceOver and TalkBack announce it as an unlabelled field.
@@ -118,6 +120,7 @@ const useStyles = makeStyles((c) => ({
     fontFamily: fonts.regular,
     color: c.text,
   },
+  inputDense: { height: 46 },
   // Light: a milky field that still shows the glass behind it. Dark: a faint
   // lift off the smoked panel; a white wash would glow.
   // On glass the well is the same; kept as its own style so a glass panel can still tune it.

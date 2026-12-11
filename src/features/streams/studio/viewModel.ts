@@ -36,14 +36,14 @@ export function resolveStudioStatus(
   status: StreamConnectionStatus,
   onAir: boolean,
 ): StreamConnectionStatus {
-  if (status === 'connected' || status === 'paused' || status === 'ended') return status;
+  if (status === 'connected' || status === 'paused' || status === 'ended' || status === 'stopped') return status;
   return onAir ? 'connected' : status;
 }
 
 /** Next value of the on-air latch given what the server last reported. */
 export function nextOnAirLatch(reported: StreamConnectionStatus, prev: boolean): boolean {
   if (reported === 'connected' || reported === 'paused') return true;
-  if (reported === 'ended') return false;
+  if (reported === 'ended' || reported === 'stopped') return false;
   return prev;
 }
 
@@ -98,6 +98,8 @@ export type StreamerLiveViewModel = {
   isLive: boolean;
   isPaused: boolean;
   isEnded: boolean;
+  /** Stopped and unpublished by the no-video check. Not ended: the host starts it and publishes it again. */
+  isStopped: boolean;
   /** Pre-live = camera setup (not live, not paused, not ended). */
   isPreLive: boolean;
   connection: ConnectionState;
@@ -123,6 +125,7 @@ export function createStreamerLiveViewModel(input: {
     isLive,
     isPaused,
     isEnded,
+    isStopped: input.status === 'stopped',
     isPreLive: !isLive && !isPaused && !isEnded,
     connection: deriveConnection({
       isLive,

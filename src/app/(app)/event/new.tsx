@@ -305,7 +305,7 @@ export default function NewEventScreen() {
   }, [params.editId, isCoordinator]);
 
   const pickCover = async () => {
-    const img = await pickFromLibrary();
+    const img = await pickFromLibrary({ policy: 'cover' });
     if (img) {
       setCover(img);
       setCoverError(null);

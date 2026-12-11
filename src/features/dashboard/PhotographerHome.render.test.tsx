@@ -162,13 +162,13 @@ describe('photographer home as rendered', () => {
     expect(shown).not.toMatch(/NaN|undefined/);
   });
 
-  it('the raised button is Sell photos, not Create event, and it opens the chooser before any form', async () => {
+  it('the raised button is Sell Moments, not Create event, and it opens the chooser before any form', async () => {
     serve({ events: ok([]) });
     const r = await mount();
     const text = flat(r.root);
-    expect(text).toContain('Sell photos');
+    expect(text).toContain('Sell Moments');
     expect(text).not.toContain('Create event');
-    await pressText(r, 'Sell photos');
+    await pressText(r, 'Sell Moments');
     // It asks what is being sold first: no form opens straight from the button.
     expect(mockPush).not.toHaveBeenCalledWith('/album/new?sell=1');
     expect(flat(r.root)).toContain('What do you want to sell?');

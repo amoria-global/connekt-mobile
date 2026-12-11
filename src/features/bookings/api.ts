@@ -42,6 +42,7 @@ function mapBooking(r: Raw): Booking {
     [str(client.firstName), str(client.lastName)].filter(Boolean).join(' ') || str(client.name);
   const clientId = str(client.id) ?? str(r.clientId) ?? str(r.customerId);
   const photographerName =
+    str(photographer.displayName) ||
     [str(photographer.firstName), str(photographer.lastName)].filter(Boolean).join(' ') ||
     str(photographer.name) ||
     str(r.photographerName);
