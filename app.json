@@ -251,6 +251,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-11-festive-look",
+            "date": "2026-12-11",
+            "title": "Festive season in Connekyt",
+            "items": [
+              {
+                "icon": "snow-outline",
+                "title": "Snow, Santa hats and bells",
+                "body": "Soft snow falls over the app and little Santa hats and gold bells sit in the corners until 5 January. They never get in the way of a tap, and they stay still if Reduce Motion is on."
+              }
+            ]
+          },
+          {
             "id": "2026-12-10-photographer-username",
             "date": "2026-12-10",
             "title": "Photographers have a username",
