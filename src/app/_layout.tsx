@@ -22,6 +22,7 @@ import { PragatiNarrow_400Regular, PragatiNarrow_700Bold } from '@expo-google-fo
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import { useAuth } from '@/store/auth';
+import { FestiveOverlay } from '@/features/festive/FestiveOverlay';
 import { takePendingScanEvent } from '@/features/events/scanIntent';
 import {
   resolveDeferredLink,
@@ -411,6 +412,8 @@ export default function RootLayout() {
             <Stack.Screen name="(public)" />
             <Stack.Screen name="(app)" />
           </Stack>
+          {/* Festive season look (1 December to 5 January): snow, Santa hats and bells. Never takes a touch. */}
+          <FestiveOverlay />
           {!preloaderDone ? (
             <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
               <AppPreloader
