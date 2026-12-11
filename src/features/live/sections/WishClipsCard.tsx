@@ -44,6 +44,8 @@ export function WishClipsCard({ eventId, title }: { eventId: string; title: stri
   }, [eventId]);
 
   useEffect(() => {
+    // Fetch on mount: the state is set after the await, not synchronously.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
   }, [refresh]);
 
