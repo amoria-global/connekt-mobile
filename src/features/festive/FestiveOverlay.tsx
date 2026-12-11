@@ -1,4 +1,5 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
+import { festive } from '@/theme/festive';
 import { Animated, Easing, StyleSheet, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -18,8 +19,8 @@ const FLAKES = 24;
 const SPARKLES = 7;
 
 function Flakey({ flake, height, width, still }: { flake: Flake; height: number; width: number; still: boolean }) {
-  const fall = useRef(new Animated.Value(flake.phase)).current;
-  const drift = useRef(new Animated.Value(0)).current;
+  const fall = useState(() => new Animated.Value(flake.phase))[0];
+  const drift = useState(() => new Animated.Value(0))[0];
 
   useEffect(() => {
     if (still) return;
@@ -56,9 +57,9 @@ function Flakey({ flake, height, width, still }: { flake: Flake; height: number;
     width: flake.size,
     height: flake.size,
     borderRadius: flake.size / 2,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: festive.white,
     opacity: flake.opacity,
-    shadowColor: '#BFD9FF',
+    shadowColor: festive.snowGlow,
     shadowOpacity: 0.9,
     shadowRadius: flake.size,
     shadowOffset: { width: 0, height: 0 },
@@ -68,7 +69,7 @@ function Flakey({ flake, height, width, still }: { flake: Flake; height: number;
 }
 
 function Twinkle({ x, y, size, delay, still }: { x: number; y: number; size: number; delay: number; still: boolean }) {
-  const t = useRef(new Animated.Value(still ? 0.7 : 0)).current;
+  const t = useState(() => new Animated.Value(still ? 0.7 : 0))[0];
   useEffect(() => {
     if (still) return;
     const loop = Animated.loop(
@@ -92,7 +93,7 @@ function Twinkle({ x, y, size, delay, still }: { x: number; y: number; size: num
         transform: [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }, { rotate: '12deg' }],
       }}
     >
-      <Sparkle size={size} color="#FFF8D6" />
+      <Sparkle size={size} color={festive.sparkle} />
     </Animated.View>
   );
 }
