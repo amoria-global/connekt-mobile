@@ -251,6 +251,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-11-live-guide-help",
+            "date": "2026-12-11",
+            "title": "Livestream guide in Help Center",
+            "items": [
+              {
+                "icon": "help-circle-outline",
+                "title": "Set up your stream from Help",
+                "body": "The OBS steps and the recommended output for your upload speed are now in Help Center, under Go live as a host and Live stream problems."
+              }
+            ]
+          },
+          {
             "id": "2026-12-11-wish-clips",
             "date": "2026-12-11",
             "title": "Wish clips",

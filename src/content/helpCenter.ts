@@ -4,6 +4,7 @@
  * provider (fees, review times, limits) the article says it is shown on screen instead of quoting a figure that can go stale.
  * Do not point people to the website to buy digital goods: the store rules for native builds forbid steering.
  */
+import { obsStepsForArticle, qualityLines } from './liveGuide';
 import type { ComponentProps } from 'react';
 import type { Ionicons } from '@expo/vector-icons';
 
@@ -441,11 +442,9 @@ export const HELP_CATEGORIES: HelpCategory[] = [
             'Tap Go live when you are ready. Viewers see the LIVE badge straight away.',
             'Use Pause for a short break and End when you are finished. An ended stream cannot be restarted.',
           ], 'Stream from your phone'),
-          steps([
-            'Open the OBS option on the host page to see your stream address.',
-            'Copy it into OBS or any encoder that supports WHIP and start streaming.',
-            'Tap Go live in the app when the encoder is connected.',
-          ], 'Stream with OBS or another encoder'),
+          steps(obsStepsForArticle(), 'Stream with OBS or another encoder'),
+          list(qualityLines(), 'Recommended output for OBS'),
+          p('Pick the row that matches your upload speed. The host page shows your live upload speed and stream health, so you can check it before you go live.'),
           warn('Your stream address is private. Do not share it. Use Reset stream if you think it leaked, which gives you a new address.'),
           list([
             'Use a stable connection: Wi-Fi or a strong mobile signal. The host page shows stream health and upload speed.',
@@ -907,8 +906,8 @@ export const HELP_CATEGORIES: HelpCategory[] = [
             'Viewers: check your connection, close other apps that use data, then reopen the event.',
             'No sound: check the phone volume and the volume in the player.',
             'Host cannot start: check the camera and microphone permissions, and that you are the person allowed to stream this event.',
-            'Host stream drops: move closer to the router or use a stronger signal. The host page shows stream health and upload speed.',
-            'OBS shows connected but viewers see nothing: tap Go live in the app after the encoder connects.',
+            'Host stream drops: move closer to the router or use a stronger signal. The host page shows stream health and upload speed. If you use OBS, lower the bitrate to the row that matches your upload speed in the OBS guide (Go live as a host).',
+            'OBS shows connected but viewers see nothing: tap Go live in the app after the encoder connects. Check that Service is WHIP and Bearer Token is empty.',
             'The stream was ended: an ended stream cannot be restarted. Create a new event for the next session.',
           ]),
         ],

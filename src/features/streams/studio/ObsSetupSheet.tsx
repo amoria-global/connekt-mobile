@@ -1,24 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { fonts, onFill } from '@/theme';
+import { OBS_STEPS, QUALITY_ROWS } from '@/content/liveGuide';
 import { BottomSheet } from './BottomSheet';
 import { S } from './theme';
-
-const OBS_STEPS = [
-  'Open OBS Studio → Settings → Stream.',
-  'Set Service to "WHIP".',
-  'Paste the WHIP URL below into Server.',
-  'Leave Bearer Token empty (URL is self-authenticating).',
-  'Click Apply, then Start Streaming in OBS.',
-  'Once connected, tap GO LIVE to broadcast.',
-];
-
-const QUALITY_ROWS = [
-  { speed: '5–10 Mbps', bitrate: '1500 Kbps', res: '854×480' },
-  { speed: '10–25 Mbps', bitrate: '2500 Kbps', res: '1280×720' },
-  { speed: '25–50 Mbps', bitrate: '4000 Kbps', res: '1280×720' },
-  { speed: '50+ Mbps', bitrate: '6000 Kbps', res: '1920×1080' },
-];
 
 type Props = {
   visible: boolean;
