@@ -184,7 +184,8 @@ export async function appendFile(
   const typed =
     blob.type === 'image/jpeg' || blob.type === 'image/png' || blob.type === 'image/jpg'
       ? blob
-      : new Blob([await blob.arrayBuffer()], { type: mime });
+      : // React Native's Blob has no arrayBuffer(); wrapping the blob itself re-types it on every runtime.
+        new Blob([blob], { type: mime });
   try {
     Object.defineProperty(typed, 'name', {
       value: name,

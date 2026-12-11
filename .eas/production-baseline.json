@@ -1,16 +1,16 @@
 {
   "_comment": "What the installed production app is built from. An OTA update may only ship JavaScript that this native build can already run. Update this file when a new store build ships.",
-  "buildCommit": "fa234934133a16b945094e3f6b8550df2b302bd5",
-  "appVersion": "2.4.0",
-  "runtimeVersion": "2.4.0",
-  "androidBuildNumber": 43,
+  "buildCommit": "602953f4cda267fc8a4d8b2741417a23064dce43",
+  "appVersion": "2.5.0",
+  "runtimeVersion": "2.5.0",
+  "androidBuildNumber": 45,
   "easBuildProfile": "production",
   "platforms": [
     "android",
     "ios"
   ],
   "androidFingerprint": "890c01e2eeaba2f868ec5e7c5ef957031f23422a",
-  "fingerprintNote": "Build 43 (2026-11-14, version 2.4.0, Android versionCode 43, commit fa23493, profile production, SDK 57), approved on Google Play 2026-11-15. It adds expo-location (approximate location only). The fingerprint above was recorded for build 35 and is informational only; the dependency and config checks decide OTA safety.",
+  "fingerprintNote": "Android build 45 (2026-12-09, version 2.5.0, versionCode 45, commit 602953f, profile production, SDK 57), live on Google Play. Adds expo-alternate-app-icons. The fingerprint above is informational only; the dependency and config checks decide OTA safety.",
   "allowedJsOnlyDeps": [
     "qrcode",
     "@types/qrcode",
@@ -18,11 +18,11 @@
     "@expo-google-fonts/space-grotesk"
   ],
   "ios": {
-    "buildCommit": "4b57bcfb4710789082abbbd29a39c4ccff07f658",
-    "appVersion": "2.4.0",
-    "runtimeVersion": "2.4.0",
-    "iosBuildNumber": 50,
+    "buildCommit": "7572b124cd149b3a69bcfdb7cf2458a40384975e",
+    "appVersion": "2.5.1",
+    "runtimeVersion": "2.5.1",
+    "iosBuildNumber": 54,
     "easBuildProfile": "production",
-    "note": "iOS 2.4.0 (50), EAS build 9aa40830-6c02-4a1e-bb6f-3099141951ee, 2026-11-14, SDK 57, approved on the App Store 2026-11-15. It adds expo-location (the location permission text). iOS ships on its own version and commit, so it has its own block; the top level is the Android build. OTA to iOS publishes from a branch whose app.json version is 2.4.0 (see docs/RELEASING.md)."
+    "note": "iOS 2.5.1 (54), EAS build a4f0ba9e, 2026-12-11, SDK 57, live on the App Store. Adds the UIKit scene lifecycle (expo-build-properties ios.enableSceneSupport) so the app launches on iOS 27, on top of 2.5.0 (alternate icons, username, festive look). iOS ships on its own version and commit, so it has its own baseline."
   }
 }

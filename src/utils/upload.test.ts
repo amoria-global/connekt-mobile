@@ -61,4 +61,18 @@ describe('upload utils', () => {
     expect(parts[0][1]).toBeInstanceOf(FakeFile);
     expect(parts[0][2]).toBe('clip.mp4');
   });
+  it('re-wraps a photo whose blob type is not jpeg or png on a Blob that has no arrayBuffer (React Native)', async () => {
+    // React Native's Blob has no arrayBuffer(); calling it surfaced as "undefined is not a function" on the wish card photo.
+    const proto = Blob.prototype as unknown as { arrayBuffer?: unknown };
+    const original = proto.arrayBuffer;
+    proto.arrayBuffer = undefined;
+    try {
+      const form = new FormData();
+      const dataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+      await expect(appendFile(form, 'photo', { uri: dataUri, name: 'own.jpg', type: 'image/heic' })).resolves.toBeUndefined();
+      expect(form.get('photo')).toBeTruthy();
+    } finally {
+      proto.arrayBuffer = original;
+    }
+  });
 });

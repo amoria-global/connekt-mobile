@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { fonts } from '@/theme';
 import { V } from '@/features/streams/viewer/viewerTheme';
 import { formatClock } from '@/features/wishes/composer';
@@ -57,11 +57,16 @@ export const ModerationQueue = memo(function ModerationQueue({
                 </Text>
                 <Text style={s.status}>{statusText(w)}</Text>
               </View>
+              {w.cardUrl ? (
+                <Image source={{ uri: w.cardUrl }} style={s.card} resizeMode="cover" accessibilityLabel={`Wish card from ${w.authorName}: ${w.message}`} />
+              ) : (
               <Text style={s.message} numberOfLines={4}>
                 {w.type === 'video' ? `Video wish${w.durationSeconds ? ` (${formatClock(w.durationSeconds)})` : ''}${w.message && w.message !== '[Video Wish]' ? `: ${w.message}` : ''}` : w.message}
               </Text>
+              )}
               <View style={s.actions}>
                 {w.type === 'video' ? <PillButton label="Watch" icon="play" onPress={() => onPlay(w)} /> : null}
+                {w.type === 'video' && w.videoStatus === 'PROCESSING' ? <Text style={s.status}>Preparing the video for every device…</Text> : null}
                 {w.visibility === 'public' && w.status !== 'approved' ? (
                   <PillButton label="Approve" icon="checkmark" tone="primary" onPress={() => onApprove(w)} busy={busyId === w.id} />
                 ) : null}
@@ -81,5 +86,6 @@ const s = StyleSheet.create({
   name: { flex: 1, fontFamily: fonts.bold, fontSize: 14, color: V.text },
   status: { fontFamily: fonts.regular, fontSize: 12, color: V.textMuted },
   message: { fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 19, color: V.textSoft },
+  card: { width: '100%', aspectRatio: 1500 / 960, borderRadius: 12, backgroundColor: V.surface },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

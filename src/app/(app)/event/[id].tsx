@@ -196,11 +196,28 @@ export default function EventDetailScreen() {
     setQrOpen(true);
   };
 
+  const openWishes = () => router.push(`/event/wishes?id=${encodeURIComponent(id)}&title=${encodeURIComponent(data?.title ?? '')}` as never);
+
   const onShare = async () => {
     try {
       await Share.share({
         title: data?.title,
         message: `Check out "${data?.title}" on Connekyt\n${SHARE_BASE}${id}`,
+      });
+    } catch {
+      // user dismissed
+    }
+  };
+
+  const onShareAccessCode = async () => {
+    const code = ev?.streamInviteToken;
+    if (!code) return;
+    try {
+      await Share.share({
+        title: data?.title,
+        message: `Watch "${data?.title}" live on Connekyt.
+Access code: ${code}
+${SHARE_BASE.replace('view-event?id=', 'live-stream?eventId=')}${id}&token=${encodeURIComponent(code)}`,
       });
     } catch {
       // user dismissed
@@ -356,7 +373,7 @@ export default function EventDetailScreen() {
    * publish it themselves — that's the event creator's call — so say so.
    */
   const requirePublished = (action: string): boolean => {
-    if (ev?.published) return true;
+    if (ev?.published || ev?.streamStatus === 'stopped') return true;
     Alert.alert(
       tr('b3_evdet_not_published_title'),
       `${action} is only available for published events. Ask the event creator to publish "${ev?.title ?? 'this event'}" first.`,
@@ -641,6 +658,7 @@ export default function EventDetailScreen() {
             {ev?.published ? (
               <PrimaryBtn icon="share-social" label={tr('b3_evdet_share')} variant="outline" onPress={onShare} />
             ) : null}
+            <PrimaryBtn icon="heart-outline" label="Wishes" variant="outline" onPress={openWishes} />
             {ev?.published ? (
               <PrimaryBtn icon="qr-code-outline" label={tr('b3_evdet_qr_code')} variant="outline" onPress={openQr} />
             ) : null}
@@ -799,6 +817,10 @@ export default function EventDetailScreen() {
               <PrimaryBtn icon="earth-outline" label={tr('b3_evdet_geo_pricing')} variant="outline" onPress={() => router.push(`/event/geo-pricing?eventId=${id}` as never)} />
               {ev?.published ? (
                 <PrimaryBtn icon="share-social-outline" label={tr('b3_evdet_share')} variant="outline" onPress={onShare} />
+              ) : null}
+              <PrimaryBtn icon="heart-outline" label="Wishes" variant="outline" onPress={openWishes} />
+              {ev?.streamInviteToken ? (
+                <PrimaryBtn icon="key-outline" label={`Share access code ${ev.streamInviteToken}`} variant="outline" onPress={onShareAccessCode} />
               ) : null}
               {ev?.published ? (
                 <PrimaryBtn icon="qr-code-outline" label={tr('b3_evdet_qr_code')} variant="outline" onPress={openQr} />
