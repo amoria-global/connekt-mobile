@@ -251,6 +251,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-11-wish-clips",
+            "date": "2026-12-11",
+            "title": "Wish clips",
+            "items": [
+              {
+                "icon": "film-outline",
+                "title": "Turn your card wishes into a video",
+                "body": "Event hosts get two 90 second slideshows of their card wishes with music, each a different random pick. Download them in landscape or portrait from the Wishes screen."
+              }
+            ]
+          },
+          {
             "id": "2026-12-11-policy-search",
             "date": "2026-12-11",
             "title": "Search our policies",

@@ -1,0 +1,201 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { fonts } from '@/theme';
+import { V } from '@/features/streams/viewer/viewerTheme';
+import {
+  anyRendering, loadClips, saveClip, shuffleClips, sizeLabel, startClip,
+  type Clip, type ClipFormat, type ClipsState, type FormatState,
+} from '@/features/wishes/clips';
+import { PillButton, SectionCard } from './shared';
+
+const FORMATS: Array<{ id: ClipFormat; label: string; hint: string }> = [
+  { id: 'landscape', label: 'Landscape', hint: '16:9, for TV and computers' },
+  { id: 'portrait', label: 'Portrait', hint: '9:16, for phones and Stories' },
+];
+const POLL_MS = 4000;
+
+/**
+ * Wish clips for the host: two 90 second slideshows of the event's card wishes with music, each a different random
+ * pick, each downloadable in landscape and portrait. A format is made when asked for (a few minutes) and the card
+ * keeps checking until it is ready. Same behavior and wording as the web (WishClipsPanel).
+ */
+export function WishClipsCard({ eventId, title }: { eventId: string; title: string }) {
+  const [state, setState] = useState<ClipsState | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
+
+  const refresh = useCallback(async () => {
+    try {
+      const next = await loadClips(eventId);
+      if (!live.current) return;
+      setState(next);
+      setLoadFailed(false);
+    } catch {
+      if (live.current) setLoadFailed(true);
+    }
+  }, [eventId]);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const waiting = state ? anyRendering(state) : false;
+  useEffect(() => {
+    if (!waiting) return;
+    const t = setInterval(() => void refresh(), POLL_MS);
+    return () => clearInterval(t);
+  }, [waiting, refresh]);
+
+  const run = async (key: string, job: () => Promise<void>) => {
+    setBusy(key);
+    setNote(null);
+    try {
+      await job();
+    } catch (e) {
+      if (live.current) setNote((e as { message?: string })?.message || 'Something went wrong. Please try again.');
+    } finally {
+      if (live.current) setBusy(null);
+    }
+  };
+
+  const make = (clip: number, format: ClipFormat) =>
+    run(`${clip}-${format}`, async () => {
+      const next = await startClip(eventId, clip, format);
+      if (live.current) setState(next);
+    });
+
+  const save = (clip: number, format: ClipFormat) =>
+    run(`${clip}-${format}`, async () => {
+      const result = await saveClip(eventId, title, clip, format);
+      if (!live.current) return;
+      setNote(result === 'photos' ? 'Saved to your photos.' : result === 'shared' ? 'Choose where to keep the clip.' : 'Allow access to photos to save the clip.');
+    });
+
+  const pickNew = () =>
+    run('shuffle', async () => {
+      const next = await shuffleClips(eventId);
+      if (live.current) setState(next);
+    });
+
+  const none = state !== null && state.cardWishes === 0;
+  const anyMade = state?.clips.some((c) => c.created) ?? false;
+
+  return (
+    <SectionCard title="Wish clips" subtitle="Two 90 second slideshows of your card wishes with music, each a different random pick.">
+      {state === null && !loadFailed ? <Text style={s.note}>Loading your clips...</Text> : null}
+      {loadFailed && state === null ? (
+        <View style={s.gap}>
+          <Text style={s.err} accessibilityRole="alert">Could not load the clips.</Text>
+          <PillButton label="Try again" onPress={() => void refresh()} />
+        </View>
+      ) : null}
+      {state && !state.available ? <Text style={s.note}>Wish clips are not available right now. Please try again later.</Text> : null}
+      {none && state?.available ? (
+        <Text style={s.note}>No card wishes yet. Clips use approved public card wishes, so approve a few and come back.</Text>
+      ) : null}
+      {state && state.available && !none
+        ? state.clips.map((c) => <ClipBlock key={c.clip} clip={c} secondsTotal={state.clipSeconds} busy={busy} onMake={make} onSave={save} />)
+        : null}
+      {state && state.available && !none && anyMade ? (
+        <PillButton label="Pick new random cards" icon="shuffle-outline" onPress={() => void pickNew()} disabled={busy !== null || waiting} />
+      ) : null}
+      {state && state.available && !none && state.cardWishes < 8 ? (
+        <Text style={s.note}>
+          With {state.cardWishes === 1 ? 'one card wish' : `${state.cardWishes} card wishes`}, the cards repeat and stay longer on screen. More wishes make a richer clip.
+        </Text>
+      ) : null}
+      {note ? (
+        <Text style={s.note} accessibilityLiveRegion="polite">
+          {note}
+        </Text>
+      ) : null}
+    </SectionCard>
+  );
+}
+
+function ClipBlock({ clip, secondsTotal, busy, onMake, onSave }: {
+  clip: Clip;
+  secondsTotal: number;
+  busy: string | null;
+  onMake: (clip: number, format: ClipFormat) => void;
+  onSave: (clip: number, format: ClipFormat) => void;
+}) {
+  return (
+    <View style={s.block}>
+      <Text style={s.blockTitle}>
+        Clip {clip.clip}
+        <Text style={s.note}> · {secondsTotal} seconds · {clip.cardsShown} {clip.cardsShown === 1 ? 'card' : 'cards'}</Text>
+      </Text>
+      {FORMATS.map((f) => (
+        <FormatRow
+          key={f.id}
+          label={f.label}
+          hint={f.hint}
+          state={clip.formats[f.id]}
+          working={busy === `${clip.clip}-${f.id}`}
+          disabled={busy !== null}
+          onMake={() => onMake(clip.clip, f.id)}
+          onSave={() => onSave(clip.clip, f.id)}
+        />
+      ))}
+    </View>
+  );
+}
+
+function FormatRow({ label, hint, state, working, disabled, onMake, onSave }: {
+  label: string;
+  hint: string;
+  state: FormatState;
+  working: boolean;
+  disabled: boolean;
+  onMake: () => void;
+  onSave: () => void;
+}) {
+  const ready = state.status === 'READY';
+  const making = state.status === 'RENDERING';
+  const failed = state.status === 'FAILED';
+  const detail = making
+    ? 'Creating, this takes a few minutes. You can leave this screen open.'
+    : failed
+      ? (state.error ?? 'It could not be created.')
+      : ready
+        ? `${hint} · ${sizeLabel(state.bytes)}`
+        : hint;
+  return (
+    <View style={s.format}>
+      <View style={s.formatText}>
+        <Text style={s.formatLabel}>{label}</Text>
+        <Text style={s.note}>{detail}</Text>
+      </View>
+      {ready ? (
+        <PillButton label="Download" icon="download-outline" tone="primary" onPress={onSave} busy={working} disabled={disabled && !working} accessibilityLabel={`Download ${label.toLowerCase()} clip`} />
+      ) : (
+        <PillButton
+          label={making ? 'Creating' : failed ? 'Try again' : 'Create'}
+          onPress={onMake}
+          disabled={disabled || making}
+          accessibilityLabel={`${failed ? 'Try again' : 'Create'} ${label.toLowerCase()} clip`}
+        />
+      )}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  gap: { gap: 8 },
+  block: { gap: 8, paddingVertical: 4 },
+  blockTitle: { fontFamily: fonts.bold, fontSize: 15, color: V.text },
+  format: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  formatText: { flex: 1, gap: 2 },
+  formatLabel: { fontFamily: fonts.semibold, fontSize: 14, color: V.text },
+  note: { fontFamily: fonts.regular, fontSize: 12.5, color: V.textSoft },
+  err: { fontFamily: fonts.regular, fontSize: 13, color: V.text },
+});
