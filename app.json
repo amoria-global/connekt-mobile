@@ -251,6 +251,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-11-policy-search",
+            "date": "2026-12-11",
+            "title": "Search our policies",
+            "items": [
+              {
+                "icon": "search-outline",
+                "title": "Find it fast in Terms and Privacy",
+                "body": "Type a word such as refund or cookies and jump straight to the part of the Terms or Privacy Policy that covers it."
+              }
+            ]
+          },
+          {
             "id": "2026-12-11-festive-look",
             "date": "2026-12-11",
             "title": "Festive season in Connekyt",
