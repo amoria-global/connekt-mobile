@@ -664,6 +664,7 @@ export const batch5Sw: Record<keyof typeof batch5En, string> = {
   fmp_errNeedPhoto: 'Tafadhali piga selfi au upakie picha kwanza.',
   fmp_errNeedCode: 'Please enter an invite code.',
   fmp_errBadCode: 'Invalid invite code or album not found. Please check and try again.',
+  fmp_errArchived: 'Albamu hii imehifadhiwa kwenye kumbukumbu.',
   fmp_errNeedEmail: 'Please enter your email address.',
   fmp_errNotInvited: 'Barua pepe hii haikualikwa kwenye albamu hii.',
   fmp_errSendCode: 'Failed to send code. Tafadhali jaribu tena.',
