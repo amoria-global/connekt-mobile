@@ -1,16 +1,16 @@
 {
   "_comment": "What the installed production app is built from. An OTA update may only ship JavaScript that this native build can already run. Update this file when a new store build ships.",
-  "buildCommit": "602953f4cda267fc8a4d8b2741417a23064dce43",
-  "appVersion": "2.5.0",
-  "runtimeVersion": "2.5.0",
-  "androidBuildNumber": 45,
+  "buildCommit": "25b9215f125153a21d5f77d838bec2e0121dd371",
+  "appVersion": "2.5.1",
+  "runtimeVersion": "2.5.1",
+  "androidBuildNumber": 46,
   "easBuildProfile": "production",
   "platforms": [
     "android",
     "ios"
   ],
   "androidFingerprint": "890c01e2eeaba2f868ec5e7c5ef957031f23422a",
-  "fingerprintNote": "Android build 45 (2026-12-09, version 2.5.0, versionCode 45, commit 602953f, profile production, SDK 57), live on Google Play. Adds expo-alternate-app-icons. The fingerprint above is informational only; the dependency and config checks decide OTA safety.",
+  "fingerprintNote": "Android build 46 (2026-12-12, version 2.5.1, versionCode 46, commit 25b9215, profile production, SDK 57), live on Google Play. Same natives as 2.5.0 plus the iOS scene lifecycle setting. The fingerprint above is informational only; the dependency and config checks decide OTA safety.",
   "allowedJsOnlyDeps": [
     "qrcode",
     "@types/qrcode",
