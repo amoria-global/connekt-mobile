@@ -240,7 +240,11 @@ export function FindMyPhotos() {
   const [activeOption, setActiveOption] = useState<'take' | 'upload' | null>(null);
   const [code, setCode] = useState('');
   // An album link opened in the app (https://connekyt.com/user/find-my-photos?code=...) arrives with the invite code.
-  const { code: linkCode } = useLocalSearchParams<{ code?: string }>();
+  const { code: linkCode, eventId: eventParam, eventTitle: eventTitleParam } = useLocalSearchParams<{ code?: string; eventId?: string; eventTitle?: string }>();
+  // Opened from an event's Find Photos button: the search is for that event only, until the person widens it.
+  const first = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v)?.trim() || null;
+  const [scopeEventId, setScopeEventId] = useState<string | null>(first(eventParam));
+  const scopeTitle = first(eventTitleParam);
   const [searching, setSearching] = useState(false);
   const [faceResults, setFaceResults] = useState<FoundPhoto[] | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
@@ -461,7 +465,7 @@ export function FindMyPhotos() {
     }, 50);
 
     try {
-      const res = await faceSearch(img, inviteCode);
+      const res = await faceSearch(img, inviteCode, undefined, scopeEventId);
       clearInterval(progressTimer);
 
       // Finish counting to 100%
@@ -484,6 +488,10 @@ export function FindMyPhotos() {
         : err?.message || (typeof err === 'string' ? err : t('fmp_errSearch'));
       if (msg.toLowerCase().includes('network connection was lost') || msg.toLowerCase().includes('-1005')) {
         msg = t('fmp_errNetwork');
+      } else if (/^\s*<(!doctype|html)\b/i.test(msg)) {
+        // Gateway/proxy HTML error pages (e.g. nginx 502/504) should never
+        // reach the UI as raw markup. Show a generic server-error message.
+        msg = t('fmp_errSearch');
       } else {
         msg = msg
           .replace(/\s*\(at [^)]+\)/g, '')
@@ -1109,8 +1117,22 @@ export function FindMyPhotos() {
 
   // ─── Render: Connect screen ───────────────────────────────────────────────
 
+  /** Says which event the search is for, and lets the person widen it to every event. */
+  const scopeBanner = scopeEventId ? (
+    <View style={styles.scopeBanner} accessibilityRole="summary">
+      <Ionicons name="calendar-outline" size={18} color={colors.primary} />
+      <Text style={styles.scopeText} numberOfLines={2}>
+        {scopeTitle ? `Searching only in ${scopeTitle}` : 'Searching only in this event'}
+      </Text>
+      <Pressable onPress={() => setScopeEventId(null)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Search all events instead">
+        <Text style={styles.scopeLink}>All events</Text>
+      </Pressable>
+    </View>
+  ) : null;
+
   const renderConnect = () => (
     <View style={styles.flatContainer}>
+      {scopeBanner}
       {/* Heading, straight on the video */}
       <View style={styles.connectHeading}>
         <Text style={styles.badgeText}>{t('fmp_eyebrow')}</Text>
@@ -2732,6 +2754,9 @@ const useStyles = makeStyles((c, e) => ({
     fontWeight: fontWeight.semibold,
   },
   connectHeading: { gap: 6, marginTop: spacing.xl, marginBottom: spacing.sm },
+  scopeBanner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, marginTop: spacing.md, borderRadius: radii.md, borderWidth: 1, borderColor: c.stroke, backgroundColor: c.well },
+  scopeText: { flex: 1, color: c.text, fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
+  scopeLink: { color: c.primary, fontSize: fontSize.sm, fontWeight: fontWeight.bold },
   inviteInput: {
     // Its own layer: Chrome otherwise smears a native <input> into the
     // glass card's backdrop blur (web only; native blur is unaffected).

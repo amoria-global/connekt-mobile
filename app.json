@@ -2,7 +2,7 @@
   "expo": {
     "name": "Connekyt",
     "slug": "connekt-mobile",
-    "version": "2.4.0",
+    "version": "2.5.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "connekt",
@@ -39,7 +39,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#FFFFFF"
+        "backgroundColor": "#EEF3FD"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.amoria.connekyt.app",
@@ -215,7 +215,8 @@
             "enableMinifyInReleaseBuilds": false
           },
           "ios": {
-            "deploymentTarget": "16.4"
+            "deploymentTarget": "16.4",
+            "enableSceneSupport": true
           }
         }
       ],
@@ -226,7 +227,20 @@
       "expo-web-browser",
       "expo-screen-orientation",
       "expo-audio",
-      "./plugins/withIncomingCall"
+      "./plugins/withIncomingCall",
+      [
+        "expo-alternate-app-icons",
+        [
+          {
+            "name": "classic-icon",
+            "ios": "./assets/images/icons/classic-icon.png",
+            "android": {
+              "foregroundImage": "./assets/images/icons/classic-adaptive-icon.png",
+              "backgroundColor": "#FFFFFF"
+            }
+          }
+        ]
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
@@ -237,6 +251,54 @@
       "router": {},
       "releaseNotes": {
         "releases": [
+          {
+            "id": "2026-12-11-live-guide-help",
+            "date": "2026-12-11",
+            "title": "Livestream guide in Help Center",
+            "items": [
+              {
+                "icon": "help-circle-outline",
+                "title": "Set up your stream from Help",
+                "body": "The OBS steps and the recommended output for your upload speed are now in Help Center, under Go live as a host and Live stream problems."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-11-wish-clips",
+            "date": "2026-12-11",
+            "title": "Wish clips",
+            "items": [
+              {
+                "icon": "film-outline",
+                "title": "Turn your card wishes into a video",
+                "body": "Event hosts get two 90 second slideshows of their card wishes with music, each a different random pick. Download them in landscape or portrait from the Wishes screen."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-11-policy-search",
+            "date": "2026-12-11",
+            "title": "Search our policies",
+            "items": [
+              {
+                "icon": "search-outline",
+                "title": "Find it fast in Terms and Privacy",
+                "body": "Type a word such as refund or cookies and jump straight to the part of the Terms or Privacy Policy that covers it. The Terms now also include the referral program."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-11-festive-look",
+            "date": "2026-12-11",
+            "title": "Festive season in Connekyt",
+            "items": [
+              {
+                "icon": "snow-outline",
+                "title": "Snow, Santa hats and bells",
+                "body": "Soft snow falls over the app and little Santa hats and gold bells sit in the corners until 5 January. They never get in the way of a tap, and they stay still if Reduce Motion is on."
+              }
+            ]
+          },
           {
             "id": "2026-12-10-photographer-username",
             "date": "2026-12-10",
@@ -255,14 +317,221 @@
             ]
           },
           {
-            "id": "2026-12-08-photo-upload-fix",
+            "id": "2026-12-09-christmas-icon",
+            "date": "2026-12-09",
+            "title": "A festive Connekyt icon",
+            "items": [
+              {
+                "icon": "gift-outline",
+                "title": "Christmas icon until 5 January",
+                "body": "Connekyt wears a Santa hat for the holidays. After 5 January 2027 the app switches back to the normal icon the next time you open it."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-09-server-errors-friendly",
+            "date": "2026-12-09",
+            "title": "Friendlier server errors",
+            "items": [
+              {
+                "icon": "cloud-offline-outline",
+                "title": "No more raw error pages",
+                "body": "When our servers are briefly unreachable, the app now says so in a plain sentence instead of showing a block of web page code."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-09-confirmation-readable",
+            "date": "2026-12-09",
+            "title": "Clearer confirmation messages",
+            "items": [
+              {
+                "icon": "eye-outline",
+                "title": "Confirmation messages are easy to read",
+                "body": "The message that appears after you tap Get notified used to show pale text on a pale card in dark mode. It now has a proper contrast."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-09-get-notified-works",
+            "date": "2026-12-09",
+            "title": "Get notified now works",
+            "items": [
+              {
+                "icon": "notifications-outline",
+                "title": "Get notified no longer says Authentication required",
+                "body": "Tap Get notified on an upcoming event and enter your email, or tap it while signed in, and your reminder is now saved. Before, it was refused with an error message."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-08-event-page-parity",
             "date": "2026-12-08",
-            "title": "Photo uploads are more reliable",
+            "title": "The event page matches the website",
+            "items": [
+              {
+                "icon": "notifications-outline",
+                "title": "Get notified is now in the top bar too",
+                "body": "On an upcoming free event, tap the bell at the top of the event page to be reminded when it starts, without scrolling to the bottom."
+              },
+              {
+                "icon": "information-circle-outline",
+                "title": "Free events say nothing needs buying",
+                "body": "A free event now shows No purchase required, the 48-hour replay note and the Secure, Refundable and 24/7 support line, the same as on the website."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-08-wish-own-photo",
+            "date": "2026-12-08",
+            "title": "Your own photo on a wish card works",
             "items": [
               {
                 "icon": "image-outline",
-                "title": "Some photos that failed to upload now go through",
-                "body": "Picking certain photos could stop with an error saying something is not a function. Those photos now upload normally."
+                "title": "Adding your own photo to a wish card works again",
+                "body": "Tap Use my own photo on a wish card and your picture now uploads and shows on the card, instead of an error saying something is not a function."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-07-find-photos-event",
+            "date": "2026-12-07",
+            "title": "Find Photos looks in that event",
+            "items": [
+              {
+                "icon": "search-outline",
+                "title": "Find Photos on an event searches that event only",
+                "body": "Tap Find Photos on an ended event and the search looks only in that event's photos. You can switch to all events from the banner at the top."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-06-sign-in-layout",
+            "date": "2026-12-06",
+            "title": "A clearer sign-in screen",
+            "items": [
+              {
+                "icon": "phone-portrait-outline",
+                "title": "Bigger cards, a tidier form",
+                "body": "The sign-in form now takes about half the screen, and the Find My Photos, Explore Events and Explore Photos and Clips cards above it are much larger and easier to see."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-06-wish-card-photo",
+            "date": "2026-12-06",
+            "title": "Your own photo on a wish card",
+            "items": [
+              {
+                "icon": "image-outline",
+                "title": "Choose the photo on your card",
+                "body": "When you preview your wish card, tap Use my own photo to show a good quality photo of you with your loved one on the left, instead of the event photo."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-05-video-wishes-prepared",
+            "date": "2026-12-05",
+            "title": "Video wishes work on every phone",
+            "items": [
+              {
+                "icon": "film-outline",
+                "title": "Converted so any device can watch",
+                "body": "New video wishes are prepared automatically, so they play on every phone and browser. A video that was only just sent may say it is still being prepared for a minute."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-05-video-wishes",
+            "date": "2026-12-05",
+            "title": "Video wishes play properly",
+            "items": [
+              {
+                "icon": "videocam-outline",
+                "title": "Watch video wishes in the app",
+                "body": "Video wishes now load and play for hosts and guests, with a loading indicator. If a video cannot be played in the app you can open it in your browser."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-05-wish-card-lines",
+            "date": "2026-12-05",
+            "title": "Ready-made lines for wish cards",
+            "items": [
+              {
+                "icon": "chatbubble-ellipses-outline",
+                "title": "Tap a line to use it",
+                "body": "Under the message box you will find short lines that fit the event. Tap one to use it, or add your own words next to it."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-05-wish-card-message",
+            "date": "2026-12-05",
+            "title": "Wish cards: your message is kept",
+            "items": [
+              {
+                "icon": "create-outline",
+                "title": "Clear message box, and nothing is lost",
+                "body": "The box is now labelled Message on your card. If you close the preview to change a word, your text is still there, and an unfinished message is kept for the event."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-05-wish-cards",
+            "date": "2026-12-05",
+            "title": "Send a wish as a card",
+            "items": [
+              {
+                "icon": "card-outline",
+                "title": "Wish cards",
+                "body": "Write your wish, tap Create a Wish Card, pick a design made for the event, preview it and send. Hosts see it as a card and approve it as before."
+              },
+              {
+                "icon": "add-circle-outline",
+                "title": "Send another wish",
+                "body": "After a card is sent, tap Send Another Wish to write the next one."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-04-event-wishes",
+            "date": "2026-12-04",
+            "title": "See the wishes sent for your event",
+            "items": [
+              {
+                "icon": "heart-outline",
+                "title": "A Wishes page on every event",
+                "body": "Open your event and tap Wishes to read what guests sent, approve or hide each one, and share the wish link. It works before the event and while it is live."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-04-access-code-and-photos",
+            "date": "2026-12-04",
+            "title": "Access codes and album photos",
+            "items": [
+              {
+                "icon": "key-outline",
+                "title": "Share your stream's access code",
+                "body": "On your event, once the stream has started, tap Share access code to send guests the code and a link that opens the stream."
+              },
+              {
+                "icon": "trash-outline",
+                "title": "Remove a photo from an album",
+                "body": "Press and hold a photo in your album to remove it, the same as on the web."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-03-photo-quality-check",
+            "date": "2026-12-03",
+            "title": "Photo quality, checked first",
+            "items": [
+              {
+                "icon": "image-outline",
+                "title": "Low-resolution photos are caught before upload",
+                "body": "When you add photos to an album, a cover or your profile, the app now checks their size on your phone and tells you which ones are too small, so nothing is sent and then refused."
               }
             ]
           },

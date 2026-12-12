@@ -1,0 +1,74 @@
+/**
+ * The host's Event wishes screen: every wish viewers sent for an event, upcoming or live, with Approve and Hide, the
+ * Wish invites switch and the link and QR to collect more. It does not need a stream, so a host who has not gone live,
+ * or a client whose photographer streams, can still read and moderate wishes. Opened from the event screen with
+ * ?id=<eventId>&title=<name>. The same page exists on web (HostWishesHost).
+ */
+import { useState } from 'react';
+import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { HostWishInvitesRow } from '@/features/wishes/HostWishInvitesRow';
+import { EventHeader, InviteOthers, ModerationQueue } from '@/features/live/sections';
+import { useHostWishes } from '@/features/wishes/useWishFeed';
+import { WishVideoModal } from '@/features/live/sections/WishVideoModal';
+import { WishClipsCard } from '@/features/live/sections/WishClipsCard';
+import { Toast, useToast } from '@/features/streams/studio/Toast';
+import { wishLink } from '@/features/wishes/wishPage';
+import type { Wish } from '@/features/wishes/types';
+import { V } from '@/features/streams/viewer/viewerTheme';
+import { fonts } from '@/theme';
+
+export default function EventWishesScreen() {
+  const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { toast, show } = useToast();
+  const hostWishes = useHostWishes(id);
+  const [playing, setPlaying] = useState<Wish | null>(null);
+  const name = title || 'Event';
+  const none = hostWishes.state === 'ready' && hostWishes.wishes.length === 0;
+
+  const onShare = async () => {
+    try {
+      await Share.share({ title: name, message: `Send a wish for "${name}"\n${wishLink(id)}` });
+    } catch {
+      // dismissed
+    }
+  };
+
+  return (
+    <View style={s.root}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <StatusBar style="light" />
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+        <EventHeader title={name} onBack={() => router.back()} onShare={onShare} topInset={insets.top} />
+        <View style={[s.pad, s.stack]}>
+          <ModerationQueue
+            state={hostWishes.state}
+            wishes={hostWishes.wishes}
+            busyId={hostWishes.busyId}
+            onApprove={(w) => hostWishes.approve(w).catch(() => show('Could not approve it'))}
+            onHide={(w) => hostWishes.hide(w).catch(() => show('Could not hide it'))}
+            onRetry={hostWishes.reload}
+            onPlay={setPlaying}
+          />
+          {none ? <Text style={s.hint}>No wishes yet. Share the wish link so guests can send theirs.</Text> : null}
+          <HostWishInvitesRow eventId={id} />
+          <InviteOthers eventId={id} title={name} prominent />
+          <WishClipsCard eventId={id} title={name} />
+        </View>
+      </ScrollView>
+      <WishVideoModal wish={playing} onClose={() => setPlaying(null)} />
+      <Toast message={toast} top={insets.top + 64} />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: V.bg },
+  pad: { paddingHorizontal: 14 },
+  stack: { gap: 12 },
+  hint: { fontFamily: fonts.regular, fontSize: 13, color: V.textMuted ?? V.text },
+});

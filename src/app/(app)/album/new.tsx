@@ -235,7 +235,7 @@ export default function NewAlbumScreen() {
   }, [events.data, eventSearch]);
 
   const addPhotos = async () => {
-    const arr = await pickMultipleFromLibrary(40);
+    const arr = await pickMultipleFromLibrary(40, { policy: 'delivery' });
     if (arr.length) setImages((prev) => [...prev, ...arr]);
   };
 

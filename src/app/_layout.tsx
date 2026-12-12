@@ -22,6 +22,7 @@ import { PragatiNarrow_400Regular, PragatiNarrow_700Bold } from '@expo-google-fo
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import { useAuth } from '@/store/auth';
+import { FestiveOverlay } from '@/features/festive/FestiveOverlay';
 import { takePendingScanEvent } from '@/features/events/scanIntent';
 import {
   resolveDeferredLink,
@@ -49,6 +50,7 @@ import { useTheme, ThemeProvider, navigationThemeFor } from '@/theme';
 import { AppPreloader } from '@/components/ui/AppPreloader';
 import { GlobalHelpButton } from '@/components/help/GlobalHelpButton';
 import { ErrorHost } from '@/components/ui/ErrorHost';
+import { restoreClassicIconWhenFestiveEnds } from '@/utils/seasonalIcon';
 
 // Keep native splash screen visible while fonts and auth bootstrap resolve
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -179,6 +181,9 @@ function useProtectedRoute() {
   // fonts finish, common on web — throws "Attempted to navigate before mounting
   // the Root Layout component."
   const navigationState = useRootNavigationState();
+
+  // After 5 January 2027 the festive app icon goes back to the normal one (no-op before that date).
+  useEffect(() => { void restoreClassicIconWhenFestiveEnds(); }, []);
 
   // First launch after an install: ask for the page the visitor's shared link or QR was going to. It is kept on disk and
   // delivered by goOr below once they are signed in; if they already are (a reinstall), take it straight away.
@@ -407,6 +412,8 @@ export default function RootLayout() {
             <Stack.Screen name="(public)" />
             <Stack.Screen name="(app)" />
           </Stack>
+          {/* Festive season look (1 December to 5 January): snow, Santa hats and bells. Never takes a touch. */}
+          <FestiveOverlay />
           {!preloaderDone ? (
             <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
               <AppPreloader

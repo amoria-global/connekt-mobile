@@ -1370,7 +1370,8 @@ const PosterCard = memo(function PosterCard({
               style={({ pressed }) => [styles.findPhotosCardBtn, pressed && { opacity: 0.88 }]}
               onPress={(e) => {
                 e.stopPropagation?.();
-                router.push('/find-photos' as never);
+                // this event only: its photos, not everyone's
+                router.push({ pathname: '/find-photos', params: { eventId: event.id, eventTitle: event.title } } as never);
               }}
               accessibilityRole="button"
               accessibilityLabel="Find My Photos"

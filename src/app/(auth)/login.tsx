@@ -48,6 +48,8 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { guestBandRatio, guestCardHeight } from "@/features/auth/guestBand";
 import { z } from "zod";
 import { GlassOnMedia, glassTile } from '@/components/ui/GlassCard';
 import { InviteNotice } from '@/features/workspace/InviteNotice';
@@ -102,6 +104,7 @@ export default function LoginScreen() {
   const [findPhotosModalVisible, setFindPhotosModalVisible] = useState(false);
   const [exploreChoiceOpen, setExploreChoiceOpen] = useState(false);
   const { height: windowH } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const [guestRowW, setGuestRowW] = useState(0);
   // Cover for the Explore card: a live, approved item's watermarked preview. The gradient shows until it arrives.
   const [exploreCover, setExploreCover] = useState<string | null>(null);
@@ -253,9 +256,12 @@ export default function LoginScreen() {
   // Guest paths sit on the photo itself, so they are visible on arrival
   // instead of below the fold under the sign-in form.
   // Three equal cards on one line, side by side, so the form below gets the room.
-  const cardW = guestRowW > 0 ? Math.floor((guestRowW - spacing.sm * 2) / 3) : 104;
+  // One wide card above two half-width cards, so each is far bigger than three in a row, and together they fill the
+  // photo band, which is half the screen on a normal phone (the form keeps its natural height under it).
+  const wideW = guestRowW > 0 ? guestRowW : 340;
+  const halfW = guestRowW > 0 ? Math.floor((guestRowW - spacing.sm) / 2) : 166;
   // The cards plus the form must fit one screen, so shorter phones get shorter cards.
-  const cardH = windowH < 740 ? 92 : 108;
+  const cardH = guestCardHeight(windowH, insets.top);
   const guestPaths = (
     <View
       style={styles.guestRow}
@@ -264,7 +270,7 @@ export default function LoginScreen() {
     >
       <Pressable
         onPress={() => router.push("/find-photos")}
-        style={({ pressed }) => [styles.guestCard, { width: cardW, height: cardH }, pressed && styles.guestCardPressed]}
+        style={({ pressed }) => [styles.guestCard, { width: wideW, height: cardH }, pressed && styles.guestCardPressed]}
         accessibilityRole="button"
         accessibilityLabel={`${t('findMyPhotos')}. ${t('selfiePhotoLookup')}`}
       >
@@ -279,7 +285,7 @@ export default function LoginScreen() {
       </Pressable>
       <Pressable
         onPress={() => setExploreChoiceOpen(true)}
-        style={({ pressed }) => [styles.guestCard, { width: cardW, height: cardH }, pressed && styles.guestCardPressed]}
+        style={({ pressed }) => [styles.guestCard, { width: halfW, height: cardH }, pressed && styles.guestCardPressed]}
         accessibilityRole="button"
         accessibilityLabel={`${t('exploreEvents')}. ${t('liveStreamsEvents')}`}
       >
@@ -293,7 +299,7 @@ export default function LoginScreen() {
       </Pressable>
       <Pressable
         onPress={() => router.push("/explore")}
-        style={({ pressed }) => [styles.guestCard, { width: cardW, height: cardH }, pressed && styles.guestCardPressed]}
+        style={({ pressed }) => [styles.guestCard, { width: halfW, height: cardH }, pressed && styles.guestCardPressed]}
         accessibilityRole="button"
         accessibilityLabel={`${t('explore_cardTitle')}. ${t('explore_cardSub')}`}
       >
@@ -316,8 +322,9 @@ export default function LoginScreen() {
     <>
       <AuthGlassLayout
         title={t('welcomeBack')}
-        bandRatio={0.3}
+        bandRatio={guestBandRatio(windowH)}
         compact
+        fillBand
         bandFooter={guestPaths}
         scrollRef={scrollRef}
         footer={
@@ -371,6 +378,7 @@ export default function LoginScreen() {
             render={({ field: { onChange, onBlur, value } }) => (
               <Input
                 glass
+                dense
                 ref={emailRef}
                 label={t('yourEmail')}
                 autoCapitalize="none"
@@ -390,6 +398,7 @@ export default function LoginScreen() {
             render={({ field: { onChange, onBlur, value } }) => (
               <Input
                 glass
+                dense
                 label={t('passwordLabel')}
                 secureTextEntry
                 autoCapitalize="none"
@@ -558,7 +567,7 @@ function GuestCardLabel({
   return (
     <GlassOnMedia style={styles.guestLabel} fill="rgba(5,10,24,0.38)">
       <View style={[styles.guestIcon, iconStyle]}>
-        <Ionicons name={icon} size={14} color={onFill} />
+        <Ionicons name={icon} size={17} color={onFill} />
       </View>
       <View style={styles.flex}>
         <Text style={styles.guestTitle} numberOfLines={2}>{title}</Text>
@@ -574,7 +583,7 @@ const useStyles = makeStyles((c) => ({
 
   // ── Guest paths, on the photo ─────────────────────────────────────────
   // Three equal cards on one line, parallel, nothing to scroll sideways.
-  guestRow: { flexDirection: "row", flexWrap: "nowrap", gap: spacing.sm },
+  guestRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   guestCard: {
     height: 136,
     borderRadius: radii.lg,
@@ -592,15 +601,15 @@ const useStyles = makeStyles((c) => ({
   guestLabel: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 6,
-    paddingVertical: spacing.sm - 2,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
     // Android fallback: no blur there, so a plain smoked strip.
     backgroundColor: "rgba(5,10,24,0.62)",
   },
   guestIcon: {
-    width: 24,
-    height: 24,
+    width: 30,
+    height: 30,
     borderRadius: radii.full,
     alignItems: "center",
     justifyContent: "center",
@@ -608,12 +617,12 @@ const useStyles = makeStyles((c) => ({
   guestIconAccent: { backgroundColor: "rgba(242,12,143,0.9)" },
   guestIconLive: { backgroundColor: "rgba(220,38,38,0.9)" },
   guestTitle: {
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: fonts.bold,
     fontWeight: fontWeight.bold,
     color: c.textOnPrimary,
   },
-  guestSub: { fontSize: 10, color: "rgba(255,255,255,0.78)", marginTop: 1, letterSpacing: 0.3 },
+  guestSub: { fontSize: 11, color: "rgba(255,255,255,0.78)", marginTop: 1, letterSpacing: 0.3 },
 
   // ── Sheet content ─────────────────────────────────────────────────────
   fields: { gap: spacing.sm },

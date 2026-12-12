@@ -21,10 +21,9 @@ export function isValidReminderEmail(value: string): boolean {
   return EMAIL_RE.test(value.trim());
 }
 
+/** Paths are relative to the api client's base, which already ends in /api/remote (a doubled prefix matches no route). */
 function base(eventId: string, who: ReminderWho): string {
-  return who.signedIn
-    ? `/api/remote/customer/events/${eventId}/reminder`
-    : `/api/remote/public/events/${eventId}/reminder`;
+  return who.signedIn ? `/customer/events/${eventId}/reminder` : `/public/events/${eventId}/reminder`;
 }
 
 function query(who: ReminderWho): string {

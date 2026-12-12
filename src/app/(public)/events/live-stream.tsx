@@ -718,14 +718,18 @@ export default function PublicLiveStreamScreen() {
   const {
     id,
     viewerId: urlViewerId,
-    token: urlToken,
+    token: tokenParam,
+    inviteToken: inviteTokenParam,
     fromPayment,
   } = useLocalSearchParams<{
     id: string;
     viewerId?: string;
     token?: string;
+    inviteToken?: string;
     fromPayment?: string;
   }>();
+  // The web writes the code as ?inviteToken=, the app as ?token=; either opens the stream.
+  const urlToken = tokenParam ?? inviteTokenParam;
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
@@ -1976,7 +1980,7 @@ export default function PublicLiveStreamScreen() {
                   cancelled={status.isCancelled}
                   message={tr('b4_attendedInPersonFindPhotos')}
                   onDetails={() => (id ? router.push(`/(public)/event/${id}` as never) : router.back())}
-                  onFindPhotos={() => router.push('/find-photos' as never)}
+                  onFindPhotos={() => router.push((id ? { pathname: '/find-photos', params: { eventId: id, eventTitle: String(event.data?.title ?? '') } } : '/find-photos') as never)}
                 />
               ) : (
                 <View style={[styles.playerStage, styles.playerStageRatio]}>{offlineStageContent}</View>
