@@ -260,6 +260,11 @@
                 "icon": "link-outline",
                 "title": "Share a free album with everyone",
                 "body": "When you create a free album, choose Public so anyone with the link can view and download, with no code or email. Private albums keep the access code, and you can still send one to a single person by email."
+              },
+              {
+                "icon": "swap-horizontal-outline",
+                "title": "Switch an album any time",
+                "body": "Open a free album's menu and tap Who can open this album to make it public or private. The old code or link stops working as soon as you switch."
               }
             ]
           },
