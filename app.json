@@ -252,6 +252,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-12-public-free-albums",
+            "date": "2026-12-12",
+            "title": "Public and private free albums",
+            "items": [
+              {
+                "icon": "link-outline",
+                "title": "Share a free album with everyone",
+                "body": "When you create a free album, choose Public so anyone with the link can view and download, with no code or email. Private albums keep the access code, and you can still send one to a single person by email."
+              }
+            ]
+          },
+          {
             "id": "2026-12-11-live-guide-help",
             "date": "2026-12-11",
             "title": "Livestream guide in Help Center",

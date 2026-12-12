@@ -177,6 +177,8 @@ export default function NewAlbumScreen() {
   const [currencyId, setCurrencyId] = useMoneyCurrency(currencies.data);
 
   const [recipientEmail, setRecipientEmail] = useState('');
+  // Free albums: private (access code, optionally emailed to one person) or public (anyone with the link).
+  const [freeAccess, setFreeAccess] = useState<'PRIVATE' | 'PUBLIC'>('PRIVATE');
   const [maxFree, setMaxFree] = useState('');
   const [extraPrice, setExtraPrice] = useState('');
 
@@ -265,8 +267,8 @@ export default function NewAlbumScreen() {
       const photosMsg = sell ? sellPhotosError(images.length) : null;
       if (photosMsg) return showFieldError('photos', photosMsg);
     } else {
-      if (!EMAIL_RE.test(recipientEmail.trim())) {
-        return showFieldError('recipientEmail', 'Enter a valid email address for the recipient.');
+      if (freeAccess === 'PRIVATE' && recipientEmail.trim() && !EMAIL_RE.test(recipientEmail.trim())) {
+        return showFieldError('recipientEmail', 'That email address does not look right. Fix it, or leave it empty to share the access code yourself.');
       }
     }
 
@@ -314,18 +316,24 @@ export default function NewAlbumScreen() {
           category: category.trim() || undefined,
           location: location.trim() || undefined,
           date: date.trim() || undefined,
-          recipientEmail: recipientEmail.trim(),
-          maxFreeDownloads: maxFree || undefined,
-          pricePerExtraImage: extraPrice || undefined,
-          currencyId: extraPrice ? currencyId : undefined,
+          accessMode: freeAccess,
+          recipientEmail: freeAccess === 'PRIVATE' ? recipientEmail.trim() : '',
+          maxFreeDownloads: freeAccess === 'PRIVATE' ? maxFree || undefined : undefined,
+          pricePerExtraImage: freeAccess === 'PRIVATE' ? extraPrice || undefined : undefined,
+          currencyId: freeAccess === 'PRIVATE' && extraPrice ? currencyId : undefined,
           images,
         });
       }
 
       if (personalType === 'FREE' && mode === 'personal' && result.accessCode) {
+        const body = freeAccess === 'PUBLIC'
+          ? 'This album is public. Anyone with its link can view and download the photos, no code needed. Share the link from the album page.'
+          : recipientEmail.trim()
+            ? `Access Code: ${result.accessCode}\n\nAn invitation email has also been sent to ${recipientEmail.trim()}.`
+            : `Access Code: ${result.accessCode}\n\nShare this code with your clients. Each viewer confirms their own email to open the album.`;
         Alert.alert(
           'Album Created Successfully',
-          `Access Code: ${result.accessCode}\n\nAn invitation email has also been sent to ${recipientEmail.trim()}.`,
+          body,
           [
             {
               text: 'View Album',
@@ -687,11 +695,36 @@ export default function NewAlbumScreen() {
                     {trAlb('FREE Album Details')}
                   </Text>
                   <Text style={styles.detailNoteText}>{trAlb('• NOT indexed on public face search')}</Text>
-                  <Text style={styles.detailNoteText}>{trAlb('• Recipient receives email with access code')}</Text>
+                  <Text style={styles.detailNoteText}>
+                    {freeAccess === 'PUBLIC'
+                      ? 'Anyone with the album link can open and download'
+                      : 'Viewers need the access code that only you share'}
+                  </Text>
                   <Text style={styles.detailNoteText}>{trAlb('• Full-resolution downloads enabled')}</Text>
                 </View>
 
-                <FieldLabel text={trAlb('RECIPIENT EMAIL')} required />
+                <FieldLabel text="WHO CAN OPEN THIS ALBUM?" />
+                <View style={styles.chips} accessibilityRole="radiogroup">
+                  {(['PRIVATE', 'PUBLIC'] as const).map((m) => (
+                    <Pressable
+                      key={m}
+                      style={[styles.chip, freeAccess === m && styles.chipActive]}
+                      onPress={() => setFreeAccess(m)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: freeAccess === m }}
+                      accessibilityLabel={m === 'PRIVATE' ? 'Private, access code required' : 'Public, anyone with the link'}
+                      testID={`album-access-${m.toLowerCase()}`}
+                    >
+                      <Text style={[styles.chipText, freeAccess === m && styles.chipTextActive]}>
+                        {m === 'PRIVATE' ? 'Private (access code)' : 'Public (anyone with link)'}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+
+                {freeAccess === 'PRIVATE' ? (
+                <>
+                <FieldLabel text="SEND TO ONE PERSON BY EMAIL (OPTIONAL)" />
                 <TextInput
                   style={[styles.input, fieldErrors.recipientEmail ? invalidFieldStyle(colors) : null]}
                   value={recipientEmail}
@@ -733,6 +766,8 @@ export default function NewAlbumScreen() {
                   disabled={submitting}
                   testID="album-extra-price"
                 />
+                </>
+                ) : null}
               </>
             )}
           </View>
