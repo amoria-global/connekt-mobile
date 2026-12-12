@@ -252,6 +252,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-13-archived-free-album-message",
+            "date": "2026-12-13",
+            "title": "Clearer message for archived free albums",
+            "items": [
+              {
+                "icon": "archive-outline",
+                "title": "Archived albums say so",
+                "body": "When you open a free album that has been archived, the app now tells you the album is archived instead of saying the code is invalid."
+              }
+            ]
+          },
+          {
             "id": "2026-12-12-public-free-albums",
             "date": "2026-12-12",
             "title": "Public and private free albums",
