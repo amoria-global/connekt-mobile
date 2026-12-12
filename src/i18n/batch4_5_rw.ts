@@ -797,6 +797,7 @@ export const batch5Rw: Record<keyof typeof batch5En, string> = {
   fmp_errNeedPhoto: 'Nyamuneka banza wifotoze (selfie) cyangwa ushyireho ifoto.',
   fmp_errNeedCode: 'Nyamuneka shyiramo kode y’ubutumire.',
   fmp_errBadCode: 'Kode y’ubutumire ntiyemewe cyangwa alubumu ntiyabonetse. Nyamuneka genzura wongere ugerageze.',
+  fmp_errArchived: 'Alubumu yabitswe mu bubiko.',
   fmp_errNeedEmail: 'Nyamuneka shyiramo aderesi yawe ya imeli.',
   fmp_errNotInvited: 'Iyi imeli ntiyatumiwe muri iyi alubumu.',
   fmp_errSendCode: 'Kohereza kode byanze. Nyamuneka ongera ugerageze.',
