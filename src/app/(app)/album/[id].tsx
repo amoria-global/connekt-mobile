@@ -74,6 +74,7 @@ import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 import { glassTile } from '@/components/ui/GlassCard';
 import { useSharedT } from '@/i18n/sharedStrings';
 import { AlbumShareSheet } from '@/features/gallery/AlbumShareSheet';
+import { FreeAlbumAccessSheet } from '@/features/gallery/FreeAlbumAccessSheet';
 import { PublishPriceSheet } from '@/features/gallery/PublishPriceSheet';
 import { albumShareUrl } from '@/features/gallery/albumShare';
 
@@ -111,6 +112,7 @@ export default function AlbumDetailScreen() {
   const [gridCols, setGridCols] = useState<2 | 3>(3);
   const [moreSheetOpen, setMoreSheetOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [accessOpen, setAccessOpen] = useState(false);
   const [priceOpen, setPriceOpen] = useState(false);
   const [justPublished, setJustPublished] = useState(false);
   // A code made on demand when the album came back without one (the web asks for one before opening Face AI).
@@ -878,6 +880,29 @@ export default function AlbumDetailScreen() {
                 <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
               </Pressable>
 
+              {/* Free albums: private (access code) or public (the link alone) */}
+              {isPhotographer && data?.isFreeAlbum ? (
+                <Pressable
+                  style={styles.sheetItem}
+                  onPress={() => {
+                    setMoreSheetOpen(false);
+                    setAccessOpen(true);
+                  }}
+                  testID="free-access-open"
+                >
+                  <View style={styles.sheetIconBox}>
+                    <Ionicons name={data.freeAccessMode === 'PUBLIC' ? 'globe-outline' : 'lock-closed-outline'} size={18} color={colors.primary} />
+                  </View>
+                  <View style={styles.sheetItemText}>
+                    <Text style={styles.sheetItemLabel}>Who can open this album</Text>
+                    <Text style={styles.sheetItemDesc}>
+                      {data.freeAccessMode === 'PUBLIC' ? 'Public: anyone with the link' : 'Private: access code required'}
+                    </Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+                </Pressable>
+              ) : null}
+
               {/* Link and QR for Find My Photos */}
               {shareLink ? (
                 <Pressable
@@ -1010,6 +1035,17 @@ export default function AlbumDetailScreen() {
           getAlbumFaceStatus(id).then(setFaceStatus).catch(() => {});
         }}
       />
+      {isPhotographer && data?.isFreeAlbum ? (
+        <FreeAlbumAccessSheet
+          visible={accessOpen}
+          onClose={() => setAccessOpen(false)}
+          albumId={id}
+          mode={data.freeAccessMode === 'PUBLIC' ? 'PUBLIC' : 'PRIVATE'}
+          accessCode={data.accessCode}
+          recipientEmail={data.recipientEmail}
+          onChanged={refresh}
+        />
+      ) : null}
       {shareLink ? (
         <AlbumShareSheet
           visible={shareOpen}

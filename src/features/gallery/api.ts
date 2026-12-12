@@ -91,6 +91,9 @@ export type AlbumDetail = GalleryItem & {
   /** Find My Photos sharing: the code behind the share link and whether the album is live there (photographer reads only). */
   inviteCode?: string;
   accessCode?: string;
+  /** Free albums: PUBLIC opens with the link alone, PRIVATE needs the access code. */
+  freeAccessMode?: 'PRIVATE' | 'PUBLIC';
+  recipientEmail?: string;
   isFreeAlbum?: boolean;
   /** An album that belongs to no event. A paid one is published, never sent to a client (the server refuses it). */
   isStandalone?: boolean;
@@ -214,6 +217,8 @@ export async function getAlbum(id: string, role?: string | boolean): Promise<Alb
     categoryLabel: str(d.contentCategoryLabel) ?? str(d.contentCategory) ?? str(d.category),
     inviteCode: str(d.inviteCode),
     accessCode: str(d.accessCode),
+    freeAccessMode: d.freeAccessMode === 'PUBLIC' ? 'PUBLIC' : d.freeAccessMode === 'PRIVATE' ? 'PRIVATE' : undefined,
+    recipientEmail: str(d.recipientEmail),
     isFreeAlbum: d.freeAlbum === true || d.isFreeAlbum === true || d.albumType === 'free',
     isStandalone: d.albumType === 'standalone' || d.standalone === true || d.isStandalone === true,
     faceRecognitionEnabled: d.faceRecognitionEnabled === true,
@@ -426,7 +431,10 @@ export async function createFreeAlbum(input: {
   category?: string;
   location?: string;
   date?: string;
-  recipientEmail: string;
+  /** PRIVATE (default): access code required. PUBLIC: anyone with the link. */
+  accessMode?: 'PRIVATE' | 'PUBLIC';
+  /** Private only, optional: the code is emailed to this one person and only they can open the album. */
+  recipientEmail?: string;
   maxFreeDownloads?: string;
   pricePerExtraImage?: string;
   currencyId?: string;
@@ -438,7 +446,8 @@ export async function createFreeAlbum(input: {
     category: input.category,
     location: input.location,
     date: input.date,
-    recipientEmail: input.recipientEmail.trim(),
+    accessMode: input.accessMode ?? 'PRIVATE',
+    recipientEmail: input.recipientEmail?.trim() || undefined,
     maxFreeDownloads: input.maxFreeDownloads,
   };
   // Currency only matters when there's actually a per-extra price to charge.
@@ -447,11 +456,14 @@ export async function createFreeAlbum(input: {
     fields.currencyId = input.currencyId;
   }
   const res = await postAlbum('/photographer/albums/free', fields);
-  // Email the invite + access code to the recipient (best-effort).
-  try {
-    await api.post(`/photographer/albums/${encodeURIComponent(res.id)}/send-free`, {});
-  } catch {
-    /* the album still exists; the photographer can resend from detail */
+  // Email the invite + access code to the one recipient (best-effort). A public album, or a private one
+  // shared by code, has nobody to email.
+  if (fields.recipientEmail && fields.accessMode !== 'PUBLIC') {
+    try {
+      await api.post(`/photographer/albums/${encodeURIComponent(res.id)}/send-free`, {});
+    } catch {
+      /* the album still exists; the photographer can resend from detail */
+    }
   }
   if (input.images && input.images.length > 0) {
     await addAlbumImages(res.id, input.images);
@@ -460,6 +472,26 @@ export async function createFreeAlbum(input: {
 }
 
 /** Adds more photos to an existing album. */
+/**
+ * Switch a free album between private (access code, optionally emailed to one person) and public (the link alone).
+ * The server replaces the code or link, so the previous one stops working at once, and returns the new one.
+ */
+export async function changeFreeAlbumAccess(
+  albumId: string,
+  accessMode: 'PRIVATE' | 'PUBLIC',
+  recipientEmail?: string,
+): Promise<{ accessCode?: string; recipientEmail?: string }> {
+  const res = await api.put<ApiEnvelope<Raw>>(`/photographer/albums/free/${encodeURIComponent(albumId)}/access`, {
+    accessMode,
+    recipientEmail: accessMode === 'PRIVATE' ? recipientEmail?.trim() ?? '' : '',
+  });
+  if (res?.action !== 1) {
+    throw { status: 400, message: res?.message || 'Could not change the album access.' } satisfies ApiError;
+  }
+  const d = (res?.data ?? {}) as Raw;
+  return { accessCode: str(d.accessCode), recipientEmail: str(d.recipientEmail) };
+}
+
 export async function addAlbumImages(albumId: string, images: PickedImage[]): Promise<void> {
   for (const img of images) {
     const form = new FormData();

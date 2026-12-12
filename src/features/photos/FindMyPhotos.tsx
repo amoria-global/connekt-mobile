@@ -38,6 +38,7 @@ import {
   stampPreviewUrl,
   unlockAlbumPhotos,
   getAlbumByCode,
+  getPublicFreeAlbum,
   requestFreeAlbumAccess,
   verifyFreeAlbumAccess,
   getFreeAlbum,
@@ -309,6 +310,8 @@ export function FindMyPhotos() {
   // --- Free album flow ---
   const [freeFlow, setFreeFlow] = useState<'idle' | 'email' | 'otp' | 'verified'>('idle');
   const [freeAlbumId, setFreeAlbumId] = useState('');
+  // A public free album opens from the link alone: nothing to verify and nothing to log per viewer.
+  const [freeIsPublic, setFreeIsPublic] = useState(false);
   const [freeTitle, setFreeTitle] = useState('');
   const [freePhotographer, setFreePhotographer] = useState('');
   const [freeEmail, setFreeEmail] = useState('');
@@ -527,7 +530,18 @@ export function FindMyPhotos() {
     setAlbumError(null);
     try {
       const data = await getAlbumByCode(trimmed);
-      if (data.albumType === 'free') {
+      if (data.albumType === 'free' && data.accessMode === 'PUBLIC') {
+        const pub = await getPublicFreeAlbum(trimmed);
+        setFreeIsPublic(true);
+        setFreeAlbumId(pub.albumId || data.albumId);
+        setFreeTitle(pub.title || data.title || '');
+        setFreePhotographer(pub.photographerName ?? data.photographerName ?? '');
+        if (pub.expiresAt) setFreeExpiresAt(pub.expiresAt);
+        setFreePhotos(pub.photos);
+        setFreeAcquiredIds(new Set());
+        setFreeFlow('verified');
+      } else if (data.albumType === 'free') {
+        setFreeIsPublic(false);
         setFreeAlbumId(data.albumId);
         setFreeTitle(data.title ?? '');
         setFreePhotographer(data.photographerName ?? '');
@@ -687,7 +701,9 @@ export function FindMyPhotos() {
           [{ text: 'OK' }]
         );
       }
-      try { await logFreeAlbumDownload(freeAlbumId, toDownload.map((p) => p.id)); } catch { /* best-effort */ }
+      if (!freeIsPublic) {
+        try { await logFreeAlbumDownload(freeAlbumId, toDownload.map((p) => p.id)); } catch { /* best-effort */ }
+      }
       setFreeAcquiredIds((prev) => {
         const next = new Set(prev);
         toDownload.forEach((p) => next.add(p.id));
