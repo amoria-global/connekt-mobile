@@ -426,7 +426,10 @@ export async function createFreeAlbum(input: {
   category?: string;
   location?: string;
   date?: string;
-  recipientEmail: string;
+  /** PRIVATE (default): access code required. PUBLIC: anyone with the link. */
+  accessMode?: 'PRIVATE' | 'PUBLIC';
+  /** Private only, optional: the code is emailed to this one person and only they can open the album. */
+  recipientEmail?: string;
   maxFreeDownloads?: string;
   pricePerExtraImage?: string;
   currencyId?: string;
@@ -438,7 +441,8 @@ export async function createFreeAlbum(input: {
     category: input.category,
     location: input.location,
     date: input.date,
-    recipientEmail: input.recipientEmail.trim(),
+    accessMode: input.accessMode ?? 'PRIVATE',
+    recipientEmail: input.recipientEmail?.trim() || undefined,
     maxFreeDownloads: input.maxFreeDownloads,
   };
   // Currency only matters when there's actually a per-extra price to charge.
@@ -447,11 +451,14 @@ export async function createFreeAlbum(input: {
     fields.currencyId = input.currencyId;
   }
   const res = await postAlbum('/photographer/albums/free', fields);
-  // Email the invite + access code to the recipient (best-effort).
-  try {
-    await api.post(`/photographer/albums/${encodeURIComponent(res.id)}/send-free`, {});
-  } catch {
-    /* the album still exists; the photographer can resend from detail */
+  // Email the invite + access code to the one recipient (best-effort). A public album, or a private one
+  // shared by code, has nobody to email.
+  if (fields.recipientEmail && fields.accessMode !== 'PUBLIC') {
+    try {
+      await api.post(`/photographer/albums/${encodeURIComponent(res.id)}/send-free`, {});
+    } catch {
+      /* the album still exists; the photographer can resend from detail */
+    }
   }
   if (input.images && input.images.length > 0) {
     await addAlbumImages(res.id, input.images);

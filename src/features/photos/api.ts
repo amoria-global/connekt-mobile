@@ -157,6 +157,8 @@ export type AlbumData = {
   title?: string;
   photographerName?: string;
   albumType?: string;
+  /** Free albums: PUBLIC opens with the link alone, PRIVATE needs the access code. */
+  accessMode?: string;
   pricing?: {
     pricePerImage?: number;
     currencyId?: string;
@@ -191,6 +193,7 @@ export async function getAlbumByCode(code: string): Promise<AlbumData> {
     title: str(d.title) ?? str(d.eventTitle),
     photographerName: str(d.photographerName),
     albumType,
+    accessMode: str(d.accessMode),
     pricing: { pricePerImage: perPhoto, currencyId: curId, currencyAbbreviation: curAbbr },
     photos: rawPhotos.map((p) => ({
       id: String(p.id ?? ''),
@@ -311,6 +314,16 @@ export async function getFreeAlbum(albumId: string): Promise<FreeAlbumData> {
   const envelope = (res ?? {}) as Raw;
   const inner = (envelope.data ?? envelope) as Raw;
   return parseFreeAlbumData(inner);
+}
+
+/** A PUBLIC free album: anyone with the link opens it, no code, no email, no session. */
+export async function getPublicFreeAlbum(token: string): Promise<FreeAlbumData> {
+  const res = await api.get<ApiEnvelope<Raw>>(`/public/albums/free/public/${encodeURIComponent(token)}`);
+  if ((res as Raw | undefined)?.action === 0) {
+    throw { status: 404, message: str((res as Raw).message) ?? 'This album link is not valid.' } satisfies ApiError;
+  }
+  const envelope = (res ?? {}) as Raw;
+  return parseFreeAlbumData((envelope.data ?? envelope) as Raw);
 }
 
 /** Persist which photos the viewer downloaded (for OWNED tracking). */
