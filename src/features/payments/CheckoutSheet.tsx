@@ -39,6 +39,7 @@ import {
   type InitiatedHandoff,
   type StatusRead,
 } from '@/features/payments/nativeCheckout';
+import { startOutcomeUnknown } from '@/features/payments/startOutcome';
 import { isApiError } from '@/store/auth';
 import { spacing, radii, fontSize, fontWeight, makeStyles, useTheme } from '@/theme';
 import { useSharedT } from '@/i18n/sharedStrings';
@@ -174,7 +175,13 @@ export function CheckoutSheet({
         setStage('unknown');
       }
     } catch (e) {
-      // Nothing was charged if we never got a reference back.
+      // A request that never got an answer may still have reached the gateway, so a prompt can already be on the
+      // phone: that is the unknown state with no Pay button, not a failed one (docs/PAYMENTS.md rules 2 and 3). Only a
+      // refusal the backend answered brings the form back.
+      if (startOutcomeUnknown(e)) {
+        setStage('unknown');
+        return;
+      }
       setError(isApiError(e) ? e.message : 'Could not start the payment. Please try again.');
       setStage('form');
     }
