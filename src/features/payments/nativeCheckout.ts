@@ -53,7 +53,8 @@ export async function initiateHandoffPayment(
   });
   const refid = res?.data?.refid;
   if (res?.action !== 1 || typeof refid !== 'string' || !refid) {
-    throw { status: 400, message: res?.message || 'Could not start the payment.' };
+    // Keep the whole answer: its code (AMBIGUOUS, IN_PROGRESS) says whether a prompt may already be on the phone.
+    throw { status: 400, message: res?.message || 'Could not start the payment.', body: (res ?? {}) as Record<string, unknown> };
   }
   const url = res.data?.paymentUrl;
   return { refid, paymentUrl: typeof url === 'string' && url ? url : undefined };

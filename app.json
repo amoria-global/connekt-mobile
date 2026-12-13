@@ -252,6 +252,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-13-payment-start-safety",
+            "date": "2026-12-13",
+            "title": "Safer payments on slow connections",
+            "items": [
+              {
+                "icon": "shield-checkmark-outline",
+                "title": "No second payment prompt by mistake",
+                "body": "If your connection drops while a payment is starting, the app now tells you to check your phone instead of offering to pay again, so you are not charged twice."
+              }
+            ]
+          },
+          {
             "id": "2026-12-13-archived-free-album-message",
             "date": "2026-12-13",
             "title": "Clearer message for archived free albums",
