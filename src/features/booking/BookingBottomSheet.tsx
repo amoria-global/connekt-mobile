@@ -30,6 +30,7 @@ import { logoBase64 } from '@/utils/logoBase64';
 import { formatAmountWithCommas, parseAmountNumber } from '@/utils/amount';
 import { HandoffCheckoutSheet } from '@/features/payments/HandoffCheckoutSheet';
 import { formatPrice as formatSelectedPrice } from '@/utils/format';
+import { getPackageEffectivePrice } from '@/features/geopricing/api';
 import { useSharedT } from '@/i18n/sharedStrings';
 import { confirmYear } from '@/features/events/farFutureDate';
 import { useLocationSearch, type LocationSuggestion } from './locationSearch';
@@ -130,6 +131,43 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
     // offer "Pay now", which completes the payment in HandoffCheckoutSheet.
     const [payHandoff, setPayHandoff] = useState<{ declarationId?: string; eventId?: string } | null>(null);
     const [checkoutOpen, setCheckoutOpen] = useState(false);
+
+    // The price a booker is CHARGED depends on their country (the photographer can set a price per country), but the
+    // package list carries only the base price. Ask the server for each package's effective price once, and show that
+    // everywhere, so the list, the summary, the deposit and the proof all match what the booking will charge.
+    const [effective, setEffective] = useState<Record<string, { price: number; currency: string }>>({});
+    const packageIds = packages.map((pkg: any) => String(pkg.id)).join(',');
+    useEffect(() => {
+      let cancelled = false;
+      void (async () => {
+        const found: Record<string, { price: number; currency: string }> = {};
+        await Promise.all(
+          packageIds.split(',').filter(Boolean).map(async (id) => {
+            try {
+              const e = await getPackageEffectivePrice(id);
+              if (e.price != null && e.currencyAbbreviation) found[id] = { price: e.price, currency: e.currencyAbbreviation };
+            } catch {
+              // No effective price: the base price stays, as before.
+            }
+          }),
+        );
+        if (!cancelled) setEffective(found);
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }, [packageIds]);
+    const pricedPackages = useMemo(
+      () => packages.map((pkg: any) => (effective[String(pkg.id)] ? { ...pkg, ...effective[String(pkg.id)] } : pkg)),
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [packageIds, effective],
+    );
+    // What the server declared for the first payment, once the booking exists. The proof shows this, not a sum of ours.
+    const [charged, setCharged] = useState<{ amount: number; currency?: string } | null>(null);
+
+    useEffect(() => {
+      setSelectedPackage((prev: any) => (prev && effective[String(prev.id)] ? { ...prev, ...effective[String(prev.id)] } : prev));
+    }, [effective]);
 
     useEffect(() => {
       if (selectedPackage?.currency) {
@@ -257,6 +295,12 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
         //    Payment itself is completed on connekyt.com — the app never
         //    collects phone numbers, telecom choices or card details.
         const declarationId = bookingRes?.data?.declarationId;
+        const declared = Number(bookingRes?.data?.paymentAmount);
+        setCharged(
+          Number.isFinite(declared) && declared > 0
+            ? { amount: declared, currency: bookingRes?.data?.currencyAbbreviation as string | undefined }
+            : null,
+        );
         const createdEventId = (bookingRes?.data?.event as { id?: string } | undefined)?.id;
         setPayHandoff(
           declarationId
@@ -305,9 +349,11 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
           `<tr><th>${label}</th><td>${value}</td></tr>`;
 
         const price = selectedPackage?.price;
-        const cur = selectedPackage?.currency;
+        const cur = charged?.currency || selectedPackage?.currency;
         const depositPct = milestoneOption === 'full' ? 100 : milestoneOption === 'half' ? 50 : 70;
-        const deposit = price != null ? (price * depositPct) / 100 : undefined;
+        // The amount the server declared for this booking, when we have it; the percentage of the shown price is only
+        // the fallback.
+        const deposit = charged ? charged.amount : price != null ? (price * depositPct) / 100 : undefined;
         const minB = parseAmountNumber(minBudget);
         const maxB = parseAmountNumber(maxBudget);
         const budget =
@@ -758,7 +804,7 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
                     </Text>
                   </View>
                 ) : null}
-                {packages.map(pkg => {
+                {pricedPackages.map((pkg: any) => {
                   const isActive = selectedPackage?.id === pkg.id;
                   
                   const badgeColor = pkg.name?.toLowerCase().includes('gold') ? colors.pending : 
