@@ -39,6 +39,7 @@ import {
   type InitiatePublicDonationPayload,
 } from '@/features/donations/api';
 import { pollStatus } from '@/features/payments/nativeCheckout';
+import { startOutcomeUnknown } from '@/features/payments/startOutcome';
 import { getPublicPaymentStatus } from '@/features/photos/api';
 import { useAsync } from '@/hooks/useAsync';
 import { isApiError, useAuth } from '@/store/auth';
@@ -374,6 +375,7 @@ export default function PublicDonateScreen() {
 
     setError(null);
     setBusy(true);
+    let paymentStarted = false;
 
     try {
       // 1. Create Public Donation Row
@@ -398,7 +400,8 @@ export default function PublicDonateScreen() {
         throw new Error('Could not create donation record.');
       }
 
-      // 2. Initiate Payment
+      // 2. Initiate Payment. From here a thrown error may mean the prompt is already on the phone.
+      paymentStarted = true;
       const formattedPhone = isCard ? '' : formatPhoneE164(phone, country);
       const telecom = isCard ? undefined : selectedTile.provider;
 
@@ -427,7 +430,13 @@ export default function PublicDonateScreen() {
         throw new Error(res.message || 'Donation payment initiation failed.');
       }
     } catch (e) {
-      setError(isApiError(e) ? e.message : 'Could not process donation. Please try again.');
+      // Once the payment start is sent, a lost answer is not a failure: the prompt may already be on the phone, and
+      // a retry would create a second donation record and a second charge. It ends in the unconfirmed state.
+      if (paymentStarted && startOutcomeUnknown(e)) {
+        setStage('unconfirmed');
+      } else {
+        setError(isApiError(e) ? e.message : 'Could not process donation. Please try again.');
+      }
     } finally {
       setBusy(false);
     }

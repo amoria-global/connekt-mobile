@@ -176,6 +176,11 @@ export async function initiatePublicDonationPayment(
     { skipAuth: true },
   );
   const top = (res ?? {}) as Raw;
+  // HTTP 200 or 202 with action 0 is a refusal, and its code says whether a prompt may already be on the phone
+  // (AMBIGUOUS, IN_PROGRESS). Never read it as a pending payment with no reference.
+  if (top.action === 0) {
+    throw { status: 400, message: str(top.message) ?? 'Donation payment initiation failed.', body: top };
+  }
   const d = (top.data ?? top) as Raw;
   return {
     status: (str(top.status) ?? str(d.status) ?? 'PENDING') as InitiatePublicDonationResult['status'],

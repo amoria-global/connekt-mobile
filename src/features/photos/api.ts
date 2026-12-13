@@ -458,6 +458,11 @@ export async function initiateMultiAlbumPurchase(data: {
     '/public/payments/xentripay/initiate-multi-album-purchase',
     body,
   );
+  // HTTP 200 or 202 with action 0 is a refusal, and its code says whether a prompt may already be on the phone
+  // (AMBIGUOUS, IN_PROGRESS). Never read it as a pending purchase with no reference.
+  if ((res as unknown as Raw | undefined)?.action === 0) {
+    throw { status: 400, message: str((res as unknown as Raw).message) ?? 'Payment initiation failed.', body: res as unknown as Record<string, unknown> };
+  }
   const d = (res?.data ?? res ?? {}) as Raw;
   const refid = str(d.refid) ?? str(d.reference) ?? str(d.transactionId) ?? str(d.refId) ?? '';
   const paymentUrl = str(d.paymentUrl) ?? str(d.redirectUrl) ?? str(d.url) ?? str(d.checkoutUrl);

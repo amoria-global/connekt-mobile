@@ -20,6 +20,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pollStatus } from '@/features/payments/nativeCheckout';
+import { startOutcomeUnknown } from '@/features/payments/startOutcome';
 import { Redirect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { canBuyEventTicket, isInPersonEvent } from '@/features/payments/policy';
 import { Ionicons } from '@expo/vector-icons';
@@ -310,6 +311,11 @@ function EventPaymentInner() {
       const blocked = regionBlockFromError(e);
       if (blocked) {
         setRegionBlock(blocked);
+        return;
+      }
+      // A lost answer is not a failure: the prompt may already be on the phone, so no Pay button comes back.
+      if (startOutcomeUnknown(e)) {
+        setStage('unconfirmed');
         return;
       }
       setError(isApiError(e) ? e.message : 'Could not initiate payment. Please verify your phone number.');

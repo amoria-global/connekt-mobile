@@ -35,6 +35,7 @@ import { PaymentMethodPicker } from '@/features/payments/PaymentMethodPicker';
 import { useAuth } from '@/store/auth';
 import { usePaymentEligibility } from '@/features/payments/usePaymentEligibility';
 import { getGeoPaymentStatus, type GeoPaymentStatus } from '@/features/payments/geo';
+import { startOutcomeUnknown, UNCONFIRMED_START_MESSAGE } from '@/features/payments/startOutcome';
 import {
   isPlausibleMobile,
   phoneHintForCountry,
@@ -258,6 +259,8 @@ export function PhotoCheckoutSheet({
     setStatusNote(
       isCard ? 'Opening secure checkout window…' : 'Sending payment prompt to your phone…',
     );
+    let paymentStarted = false;
+    let gotRefid = false;
 
     try {
       const formattedPhone = isCard ? undefined : formatPhoneE164(phone, country);
@@ -269,6 +272,7 @@ export function PhotoCheckoutSheet({
         email: email.trim().toLowerCase(),
         phone: formattedPhone ?? '',
       });
+      paymentStarted = true;
       const { refid, paymentUrl } = await initiateMultiAlbumPurchase({
         items,
         buyerId,
@@ -285,6 +289,7 @@ export function PhotoCheckoutSheet({
         throw new Error('Unable to initiate transaction. Please verify your details and try again.');
       }
 
+      gotRefid = true;
       setActiveRefid(refid);
 
       if (paymentUrl && isCard) {
@@ -337,6 +342,13 @@ export function PhotoCheckoutSheet({
       setStage('success');
     } catch (err) {
       setStage('failed');
+      // A start whose answer was lost may already have put a prompt on the phone: that is the not-confirmed view with no
+      // Try Again, not a failure (docs/PAYMENTS.md rules 2 and 3).
+      if (paymentStarted && !gotRefid && startOutcomeUnknown(err)) {
+        setUnconfirmed(true);
+        setError(UNCONFIRMED_START_MESSAGE);
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Payment could not be completed.');
     } finally {
       setBusy(false);
