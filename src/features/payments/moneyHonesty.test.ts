@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync, statSync } from 'fs';
 import path from 'path';
 import { paymentBucket, statusTone } from '@/features/payments/statusBucket';
 import { requireOk } from '@/api/client';
@@ -75,5 +75,33 @@ describe('withdrawal outcome', () => {
 
   it('without live rates only USD is offered', () => {
     expect(src('src/features/withdrawals/api.ts')).toContain('return USD_ONLY;');
+  });
+});
+
+describe('what a paying buyer is told', () => {
+  it('the photo checkout never makes up an unlock code', () => {
+    const sheet = src('src/features/photos/PhotoCheckoutSheet.tsx');
+    expect(sheet).not.toMatch(/CNK-/);
+    expect(sheet).toContain('recordPurchaseUnlockCode(refid, buyerId)');
+    expect(src('src/features/photos/recordPurchase.ts')).not.toMatch(/CNK-|slice\(-6\)/);
+  });
+
+  it('no screen promises a refund that no code path performs', () => {
+    // There is no refund path for album purchases (backend docs/PAYMENTS.md, known gap), and "recover with your phone
+    // number" is not a feature: the recovery doors are the unlock code and the checkout email.
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const full = path.join(dir, name);
+        if (statSync(full).isDirectory()) walk(full);
+        else if (/\.(ts|tsx)$/.test(name) && !/\.test\./.test(name) && !/content[\\/]/.test(full)) {
+          if (/automatic(ally)? refund|refunded automatically|refund(ed)? automatically|recover with your phone/i.test(readFileSync(full, 'utf8'))) {
+            offenders.push(path.relative(path.join(__dirname, '../../..'), full));
+          }
+        }
+      }
+    };
+    walk(path.join(__dirname, '../..'));
+    expect(offenders).toEqual([]);
   });
 });
