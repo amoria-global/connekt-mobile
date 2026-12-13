@@ -36,6 +36,7 @@ import { useAuth } from '@/store/auth';
 import { usePaymentEligibility } from '@/features/payments/usePaymentEligibility';
 import { getGeoPaymentStatus, type GeoPaymentStatus } from '@/features/payments/geo';
 import { startOutcomeUnknown, UNCONFIRMED_START_MESSAGE } from '@/features/payments/startOutcome';
+import { recordPurchaseUnlockCode } from './recordPurchase';
 import {
   isPlausibleMobile,
   phoneHintForCountry,
@@ -45,7 +46,6 @@ import {
 import {
   getPublicPaymentStatus,
   initiateMultiAlbumPurchase,
-  recordAlbumPurchase,
   resolveBuyerId,
   type MultiAlbumPurchaseItem,
 } from '@/features/photos/api';
@@ -327,18 +327,16 @@ export function PhotoCheckoutSheet({
         setStage('failed');
         setError(
           settled === 'failed'
-            ? 'The payment was declined or cancelled. If your account was debited, you will receive an automatic refund or can recover with your phone number.'
+            ? 'The provider reported this payment as declined. If money left your account, check your email for an unlock code before paying again, or contact support.'
             : 'Payment is still awaiting confirmation. If money was deducted, check your email for the unlock code.',
         );
         return;
       }
 
-      // Settle album purchase & generate unlock code
+      // Record the purchase and take the unlock code the SERVER issues. It is retried for a while and never invented: a
+      // code the server did not issue unlocks nothing (docs/PAYMENTS.md, never regenerate a buyer-visible credential).
       setStatusNote('Payment confirmed! Finalizing your photo access…');
-      const rec = await recordAlbumPurchase(refid, buyerId).catch(() => ({ unlockCode: undefined }));
-      const generatedCode = rec.unlockCode || `CNK-${refid.slice(-6).toUpperCase()}`;
-
-      setUnlockCode(generatedCode);
+      setUnlockCode(await recordPurchaseUnlockCode(refid, buyerId));
       setStage('success');
     } catch (err) {
       setStage('failed');
@@ -622,7 +620,14 @@ export function PhotoCheckoutSheet({
                       A copy has been sent to {email.trim() || 'your email'}. You can use this code anytime under &quot;Already paid? Unlock&quot;.
                     </Text>
                   </View>
-                ) : null}
+                ) : (
+                  <View style={styles.unlockCard}>
+                    <Text style={styles.unlockCardHint}>
+                      Your payment is confirmed. Your unlock code is on its way to {email.trim() || 'your email'}. If it does not
+                      arrive, use &quot;Already paid? Unlock&quot; with that email address.
+                    </Text>
+                  </View>
+                )}
 
                 <Pressable style={styles.payBtn} onPress={handleFinishSuccess}>
                   <Ionicons name="cloud-download-outline" size={18} color={colors.textOnPrimary} />

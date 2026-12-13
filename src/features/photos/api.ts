@@ -482,6 +482,10 @@ export async function recordAlbumPurchase(
     '/public/payments/record-album-purchase',
     buyerId ? { refid, buyerId } : { refid },
   );
+  // HTTP 200 with action 0 is a refusal (not settled yet, or not found): the caller tries again, it is not a purchase.
+  if ((res as unknown as Raw | undefined)?.action === 0) {
+    throw { status: 400, message: str((res as unknown as Raw).message) ?? 'The purchase could not be recorded yet.' };
+  }
   const d = (res?.data ?? {}) as Raw;
   return { unlockCode: str(d.unlockCode), status: str(d.status) };
 }
