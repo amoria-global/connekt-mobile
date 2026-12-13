@@ -252,6 +252,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-13-booking-shows-charged-price",
+            "date": "2026-12-13",
+            "title": "Booking shows the price you will pay",
+            "items": [
+              {
+                "icon": "pricetag-outline",
+                "title": "The package price matches what is charged",
+                "body": "When a photographer sets a different price for your country, the booking screen now shows that price, and the booking proof lists the exact deposit due."
+              }
+            ]
+          },
+          {
             "id": "2026-12-13-honest-photo-unlock-code",
             "date": "2026-12-13",
             "title": "Your photo unlock code is always the real one",
