@@ -252,6 +252,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-13-honest-photo-unlock-code",
+            "date": "2026-12-13",
+            "title": "Your photo unlock code is always the real one",
+            "items": [
+              {
+                "icon": "key-outline",
+                "title": "No made-up unlock codes",
+                "body": "After you buy photos, the app now shows the unlock code we sent you. If it is late, it says so and points you to your email instead of showing a code that would not work."
+              },
+              {
+                "icon": "information-circle-outline",
+                "title": "Clearer message when a payment is declined",
+                "body": "A declined photo payment no longer promises an automatic refund. It tells you to check your email for an unlock code before paying again, or to contact support."
+              }
+            ]
+          },
+          {
             "id": "2026-12-13-payment-start-safety",
             "date": "2026-12-13",
             "title": "Safer payments on slow connections",
