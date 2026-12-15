@@ -174,11 +174,21 @@ jobs:
         env:
           PLATFORM: ${{ inputs.platform || 'all' }}
         run: node scripts/check-ota-compatibility.mjs --platform "$PLATFORM"
+      # npm currently cannot resolve the newest eas-cli dependency tree (a Babel
+      # package is requested at a version that was never published), so install
+      # a pinned eas-cli with that one package held back.
+      - name: Install the EAS CLI
+        run: |
+          mkdir -p "$RUNNER_TEMP/eas"
+          cd "$RUNNER_TEMP/eas"
+          echo '{"name":"eas-tool","private":true,"dependencies":{"eas-cli":"28.3.1"},"overrides":{"@babel/helpers":"7.29.19"}}' > package.json
+          npm install --no-audit --no-fund
+          echo "$RUNNER_TEMP/eas/node_modules/.bin" >> "$GITHUB_PATH"
       # Proves the secret authenticates before anything irreversible happens.
       - name: Check the Expo credential
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: npx eas-cli@latest whoami --non-interactive
+        run: eas whoami --non-interactive
       # The commit subject and the typed message arrive as env vars, never
       # interpolated into the shell, so a message cannot inject commands.
       - name: Publish OTA update
@@ -192,11 +202,11 @@ jobs:
           MSG="$TYPED_MESSAGE"
           if [ -z "$MSG" ]; then MSG=$(printf '%s' "$COMMIT_MESSAGE" | head -1); fi
           echo "Publishing: $MSG"
-          npx eas-cli@latest update --branch production --platform "$PLATFORM" --environment production --message "$MSG" --non-interactive
+          eas update --branch production --platform "$PLATFORM" --environment production --message "$MSG" --non-interactive
       - name: Show what phones will fetch
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: npx eas-cli@latest update:list --branch production --limit 1 --non-interactive
+        run: eas update:list --branch production --limit 1 --non-interactive
       - name: Dry run summary
         if: github.event_name == 'workflow_dispatch' && inputs.confirm != 'publish'
         run: |
