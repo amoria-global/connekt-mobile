@@ -13,7 +13,7 @@ import { Alert } from '@/components/ui/dialog';
 import { Screen } from '@/components/ui/Screen';
 import { UserHeaderBand } from '@/components/ui/UserHeaderBand';
 import { ActionButton, Chip, EmptyNote, ErrorNotice, SkeletonCard } from '@/features/photographer/kit';
-import { deleteStreamRecord, listStreams, markVideoViewed, type Stream } from '@/features/streams/api';
+import { deleteStreamRecord, listStreams, type Stream } from '@/features/streams/api';
 import { StreamCard } from '@/features/streams/StreamCard';
 import { StreamChatsSheet, StreamVideosSheet } from '@/features/streams/StreamHistorySheets';
 import {
@@ -290,7 +290,6 @@ export default function StreamsScreen() {
           viewed={viewed}
           onOpenVideo={(id) => {
             setViewed((prev) => new Set(prev).add(id));
-            void markVideoViewed(sheetStream.streamId ?? sheetStream.id, id, isCoordinator);
           }}
           onClose={() => setSheet(null)}
         />

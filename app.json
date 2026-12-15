@@ -252,6 +252,28 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-16-language-and-booking-checks",
+            "date": "2026-12-16",
+            "title": "One language everywhere, and clearer booking checks",
+            "items": [
+              {
+                "icon": "language-outline",
+                "title": "Your language follows you",
+                "body": "The language you choose on the website now carries over to the app, and a change made in the app is saved to your account."
+              },
+              {
+                "icon": "calendar-outline",
+                "title": "Booked days are caught early",
+                "body": "When you pick a date for a booking, you are told straight away if the photographer is already booked that day."
+              },
+              {
+                "icon": "information-circle-outline",
+                "title": "Clearer reasons when something fails",
+                "body": "Accepting or declining a booking now shows the reason when it cannot go through, instead of a general message."
+              }
+            ]
+          },
+          {
             "id": "2026-12-16-profile-rebook-restore-and-prices",
             "date": "2026-12-16",
             "title": "Profile review, rebooking, restore and fair prices",
