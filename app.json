@@ -252,6 +252,50 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-15-links-open-the-right-screen",
+            "date": "2026-12-15",
+            "title": "Links from emails open the right screen on Android",
+            "items": [
+              {
+                "icon": "link-outline",
+                "title": "Password reset links work in the app",
+                "body": "Tapping the reset link in your email now opens the reset screen with your code filled in, instead of the home screen."
+              },
+              {
+                "icon": "open-outline",
+                "title": "Album invites and event links open where they should",
+                "body": "Album invites and event share links open the album or event, and any other Connekyt link opens in your browser instead of landing on the home screen."
+              },
+              {
+                "icon": "call-outline",
+                "title": "Reset your password with your phone number",
+                "body": "If your account was made with a phone number, you can now ask for a reset code by SMS from the Forgot password screen."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-15-live-viewing-fixes",
+            "date": "2026-12-15",
+            "title": "Live streams that start and end while you watch",
+            "items": [
+              {
+                "icon": "radio-outline",
+                "title": "The stream appears when it starts",
+                "body": "If you open a live event before it begins, the screen now notices when the stream starts or ends, instead of waiting forever."
+              },
+              {
+                "icon": "key-outline",
+                "title": "Invite codes now let you in",
+                "body": "A correct invite code for a free live stream now opens it, and a wrong or expired code tells you so."
+              },
+              {
+                "icon": "ticket-outline",
+                "title": "No false access after a cancelled payment",
+                "body": "If you leave before paying for a stream, the event page no longer says you can watch, and the error message is now plain and clear."
+              }
+            ]
+          },
+          {
             "id": "2026-12-13-booking-shows-charged-price",
             "date": "2026-12-13",
             "title": "Booking shows the price you will pay",
