@@ -96,13 +96,13 @@ export default function ResetPasswordScreen() {
     >
       <Input
         glass
-        label={t('email')}
+        label={t('emailOrPhone')}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
-        autoComplete="email"
-        textContentType="emailAddress"
-        keyboardType="email-address"
+        autoComplete="username"
+        textContentType="username"
+        keyboardType="default"
         editable={!params.email}
       />
 

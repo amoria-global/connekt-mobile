@@ -265,6 +265,11 @@
                 "icon": "open-outline",
                 "title": "Album invites and event links open where they should",
                 "body": "Album invites and event share links open the album or event, and any other Connekyt link opens in your browser instead of landing on the home screen."
+              },
+              {
+                "icon": "call-outline",
+                "title": "Reset your password with your phone number",
+                "body": "If your account was made with a phone number, you can now ask for a reset code by SMS from the Forgot password screen."
               }
             ]
           },
