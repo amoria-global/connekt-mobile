@@ -252,6 +252,28 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-16-guest-access-and-notification-settings",
+            "date": "2026-12-16",
+            "title": "Guest access, bills and notification settings",
+            "items": [
+              {
+                "icon": "videocam-outline",
+                "title": "Joining a stream as a guest follows your region",
+                "body": "If a stream is paid for your region but free elsewhere, or the other way round, joining as a guest now asks for payment only when it is really needed."
+              },
+              {
+                "icon": "card-outline",
+                "title": "All your open bills show",
+                "body": "Coordinators now see every unpaid bill, not just the ones among the ten most recent payments."
+              },
+              {
+                "icon": "notifications-outline",
+                "title": "Security alerts and tips settings",
+                "body": "Notification settings now include security alerts, and for photographers a tips and bonuses switch, matching the website."
+              }
+            ]
+          },
+          {
             "id": "2026-12-16-client-bookings-and-package-prices",
             "date": "2026-12-16",
             "title": "Your booking requests, and package prices that stay put",
