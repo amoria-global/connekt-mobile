@@ -1277,17 +1277,3 @@ export async function loadStreamEventExtras(eventId: string): Promise<Partial<St
   };
 }
 
-/**
- * Tells the backend a video message was opened, the call the web makes (streams.tsx markVideoAsViewed):
- * `PATCH /{role}/streams/{streamId}/videos/{videoId}/viewed`, fire and forget. Today the backend cannot honour it for
- * these ids (it looks the video up as an EventMedia and compares the stream id to an event id, and the coordinator
- * route does not exist), so a failure is ignored, exactly as on the web. The screen keeps its own viewed state.
- */
-export async function markVideoViewed(streamId: string, videoId: string, asCoordinator: boolean): Promise<void> {
-  const role = asCoordinator ? 'coordinator' : 'customer';
-  try {
-    await api.patch(`/${role}/streams/${encodeURIComponent(streamId)}/videos/${encodeURIComponent(videoId)}/viewed`);
-  } catch {
-    /* the web ignores this too */
-  }
-}

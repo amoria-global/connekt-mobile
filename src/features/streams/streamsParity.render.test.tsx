@@ -3,7 +3,7 @@ import TestRenderer, { act, type ReactTestInstance } from 'react-test-renderer';
 import { Text } from 'react-native';
 
 import StreamsScreen from '@/app/(app)/streams';
-import { deleteStreamRecord, listStreamHistory, markVideoViewed } from '@/features/streams/api';
+import { deleteStreamRecord, listStreamHistory } from '@/features/streams/api';
 import '@/test/autoUnmount';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -310,22 +310,16 @@ describe('same as the web, where the web is the reference', () => {
     expect(flat(r.root)).toContain('Your completed event streams will appear here with viewer messages and videos.');
   });
 
-  it('opening a new video makes the call the web makes, with the stream record id, and the screen does not depend on it', async () => {
+  it('opening a new video marks it viewed on the screen only, with no request the server cannot honour', async () => {
     route();
-    mockPatch.mockRejectedValue({ message: 'Video not found' });
     const r = await mount();
     await press(r, 'Videos', 0);
     const tile = r.root.find((n) => typeof n.props?.accessibilityLabel === 'string' && n.props.accessibilityLabel.startsWith('Video from Grace'));
+    mockPatch.mockClear();
     await act(async () => {
       tile.props.onPress();
     });
-    expect(mockPatch).toHaveBeenCalledWith('/coordinator/streams/s1/videos/v1/viewed');
+    expect(mockPatch).not.toHaveBeenCalled();
     expect(flat(r.root)).toContain('1 new');
-  });
-
-  it('uses the customer route for a client', async () => {
-    mockPatch.mockResolvedValue({ action: 1 });
-    await markVideoViewed('r1', 'v9', false);
-    expect(mockPatch).toHaveBeenCalledWith('/customer/streams/r1/videos/v9/viewed');
   });
 });

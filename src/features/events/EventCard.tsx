@@ -8,6 +8,7 @@ import { StatusPill } from '@/components/ui/StatusPill';
 import { spacing, radii, fontSize, fontWeight, makeStyles, useTheme, onFill } from '@/theme';
 import { formatDate } from '@/utils/format';
 import { acceptEventBooking, declineEventBooking } from './api';
+import { isApiError } from '@/store/auth';
 import { RebookSheet } from '@/features/bookings/RebookSheet';
 import type { EventItem } from './types';
 import { EVENT_COVER_PLACEHOLDER } from '@/utils/placeholders';
@@ -141,7 +142,7 @@ export function EventCard({
                     setBusy('accept');
                     acceptEventBooking(event.id)
                       .then(() => onChanged?.())
-                      .catch(() => Alert.alert(tr('Try again'), tr('Try again')))
+                      .catch((err) => Alert.alert(tr('Try again'), isApiError(err) && err.message ? err.message : tr('Try again')))
                       .finally(() => setBusy(null));
                   }}
                   disabled={busy !== null}
@@ -168,7 +169,7 @@ export function EventCard({
                           setBusy('decline');
                           declineEventBooking(event.id, 'Not available')
                             .then(() => onChanged?.())
-                            .catch(() => Alert.alert(tr('Try again'), tr('Try again')))
+                            .catch((err) => Alert.alert(tr('Try again'), isApiError(err) && err.message ? err.message : tr('Try again')))
                             .finally(() => setBusy(null));
                         },
                       },

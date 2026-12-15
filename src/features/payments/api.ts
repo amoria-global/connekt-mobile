@@ -1,44 +1,14 @@
 /**
- * Payments via XentriPay (the gateway used across the Connekyt web apps).
- *
- * Flow: initiate → open the returned redirectUrl in a browser → poll status
- * by reference id. Request/response field names are mapped defensively since
- * the gateway payload can vary by environment.
+ * Payment history and statements. Paying goes through the web checkout (see ./webCheckout.ts); this module no longer
+ * starts a payment itself.
  */
 import { api } from '@/api/client';
 import type { ApiEnvelope, ApiError } from '@/types';
-
-export type PaymentInput = {
-  amount: number;
-  currency?: string;
-  eventId?: string;
-  bookingId?: string;
-  photographerId?: string;
-  packageId?: string;
-  countryCode?: string;
-};
-
-export type InitiatedPayment = {
-  refId: string;
-  redirectUrl?: string;
-};
 
 type Raw = Record<string, unknown>;
 
 function str(v: unknown): string | undefined {
   return typeof v === 'string' && v.length > 0 ? v : undefined;
-}
-
-export async function initiatePayment(input: PaymentInput): Promise<InitiatedPayment> {
-  const res = await api.post<ApiEnvelope<Raw> & Raw>('/payments/xentripay/initiate', input);
-  const d = (res?.data ?? res ?? {}) as Raw;
-
-  const refId =
-    str(d.refId) ?? str(d.reference) ?? str(d.transactionId) ?? str(d.refid) ?? '';
-  const redirectUrl =
-    str(d.redirectUrl) ?? str(d.paymentUrl) ?? str(d.url) ?? str(d.checkoutUrl);
-
-  return { refId, redirectUrl };
 }
 
 // NOTE: The booking/donation "initiate + poll" helpers that used to live

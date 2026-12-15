@@ -20,6 +20,7 @@ import { WorkspaceChip } from '@/features/workspace/WorkspaceChip';
 import { WorkspacePicker } from '@/features/workspace/WorkspacePicker';
 import { selectIsShared, useWorkspace } from '@/store/workspace';
 import { useLanguage } from '@/store/language';
+import { useLanguageSync } from '@/features/preferences/useLanguageSync';
 import { setAudioModeAsync } from '@/utils/safeAudio';
 import { DialogHost } from '@/components/ui/dialog';
 import { SheetCloseButton } from '@/components/ui/SheetCloseButton';
@@ -41,6 +42,7 @@ export default function AppLayout() {
   const { t } = useLanguage();
   const router = useRouter();
   const { role, isPhotographer, isCollaboratorLogin, isCollaboratorWorkspace } = useRole();
+  useLanguageSync();
   const pathname = usePathname();
   // Which workspace the photographer is working in. Everything below is keyed by it, so a switch remounts the whole
   // signed-in app and nothing from one workspace can show up in the other.

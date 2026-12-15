@@ -24,6 +24,7 @@ import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system/legacy';
 import { spacing, radii, fontSize, fontWeight, makeStyles, useTheme, onFill, brandMarks } from '@/theme';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import { dayKey, lookupDayConflict } from './dateConflict';
 import { bookingsApi } from '@/api/endpoints/bookings';
 import { WishInvitesField } from '@/features/wishes/WishInvitesField';
 import { wishInvitesError } from '@/features/wishes/wishInvites';
@@ -202,7 +203,7 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
       }
     };
 
-    const handleContinueStep1 = () => {
+    const handleContinueStep1 = async () => {
       if (!photographerId) {
         Alert.alert('Error', 'No photographer selected.');
         if (ref && typeof ref !== 'function' && 'current' in ref) ref.current?.close();
@@ -214,6 +215,11 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
       }
       if (!location.trim()) {
         Alert.alert('Required', 'Please enter the event location.');
+        return;
+      }
+      // Same pre-check the website makes: say so now if this photographer is booked solid that day, not after the last step.
+      if (await lookupDayConflict(photographerId, dayKey(date))) {
+        Alert.alert('Date not available', 'This photographer is already booked for that day. Please choose another date.');
         return;
       }
       setCurrentStep(2);

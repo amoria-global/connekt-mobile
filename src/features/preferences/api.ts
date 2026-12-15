@@ -44,3 +44,8 @@ export async function getPreferences(base: string): Promise<Prefs> {
 export async function setPreference(base: string, key: string, value: boolean): Promise<void> {
   await api.put(`${base}/${encodeURIComponent(key)}`, { value: String(value) });
 }
+
+/** A text preference such as the language, saved the way the web saves it: PUT {base}/{key} with { value }. */
+export async function setTextPreference(base: string, key: string, value: string): Promise<void> {
+  await api.put(`${base}/${encodeURIComponent(key)}`, { value });
+}
