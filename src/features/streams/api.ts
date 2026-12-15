@@ -892,7 +892,7 @@ export async function initiatePublicGift(
     { skipAuth: true },
   );
   if (res?.action !== 1) {
-    throw { status: 400, message: res?.message || 'Could not start the gift payment.' };
+    throw { status: 400, message: res?.message || 'Could not start the gift payment.', body: res };
   }
   const d = (res?.data ?? {}) as Raw;
   return {
@@ -928,7 +928,7 @@ export async function initiateAuthenticatedGift(payload: {
   }
   const res = await api.post<ApiEnvelope<Raw>>('/payments/xentripay/initiate-gift', body);
   if (res?.action !== 1) {
-    throw { status: 400, message: res?.message || 'Could not start the gift payment.' };
+    throw { status: 400, message: res?.message || 'Could not start the gift payment.', body: res };
   }
   const d = (res?.data ?? {}) as Raw;
   return {

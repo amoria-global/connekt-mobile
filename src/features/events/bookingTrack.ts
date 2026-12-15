@@ -31,7 +31,7 @@ export function bookingTrack(ev?: Pick<EventItem, 'status' | 'bookingStatus'> | 
   if (!ev) return null;
   const s = (ev.status ?? '').toUpperCase();
   const b = (ev.bookingStatus ?? '').toUpperCase();
-  if (s.includes('CANCEL') || b === 'DECLINED' || b === 'CANCELLED' || b === 'CANCELED') return null;
+  if (s.includes('CANCEL') || b === 'DECLINED' || b === 'REJECTED' || b === 'CANCELLED' || b === 'CANCELED') return null;
 
   const accepted = b === 'ACCEPTED' || ACCEPTED_STATUSES.has(s);
   const eventDay = EVENT_DAY_STATUSES.has(s);

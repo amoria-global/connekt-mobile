@@ -36,6 +36,7 @@ import { useAuth } from '@/store/auth';
 import { usePaymentEligibility } from '@/features/payments/usePaymentEligibility';
 import { getGeoPaymentStatus, type GeoPaymentStatus } from '@/features/payments/geo';
 import { startOutcomeUnknown, UNCONFIRMED_START_MESSAGE } from '@/features/payments/startOutcome';
+import { alreadyPurchasedIds } from './alreadyPurchased';
 import { recordPurchaseUnlockCode } from './recordPurchase';
 import {
   isPlausibleMobile,
@@ -180,6 +181,9 @@ export function PhotoCheckoutSheet({
   // True when we stopped waiting without a verdict. The charge may have landed,
   // so the failed screen must not offer a retry that could charge twice.
   const [unconfirmed, setUnconfirmed] = useState(false);
+  // The server refused because the buyer already owns some of these photos. Nothing was charged and a retry is refused
+  // the same way, so the sheet says so and offers no Try Again.
+  const [alreadyOwned, setAlreadyOwned] = useState(false);
   const [statusNote, setStatusNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -345,6 +349,11 @@ export function PhotoCheckoutSheet({
       if (paymentStarted && !gotRefid && startOutcomeUnknown(err)) {
         setUnconfirmed(true);
         setError(UNCONFIRMED_START_MESSAGE);
+        return;
+      }
+      if (alreadyPurchasedIds(err).length > 0) {
+        setAlreadyOwned(true);
+        setError('You already own some of these photos, so no payment was taken. Open them from your purchases, or remove them and try again.');
         return;
       }
       setError(err instanceof Error ? err.message : 'Payment could not be completed.');
@@ -655,11 +664,11 @@ export function PhotoCheckoutSheet({
               <View style={styles.statusWrap}>
                 <Ionicons name="close-circle" size={64} color={colors.error} />
                 <Text style={styles.statusTitle}>
-                  {unconfirmed ? 'Payment Not Confirmed Yet' : 'Payment Not Completed'}
+                  {unconfirmed ? 'Payment Not Confirmed Yet' : alreadyOwned ? 'You Already Own These' : 'Payment Not Completed'}
                 </Text>
                 <Text style={styles.statusNote}>{error || 'The payment could not be processed.'}</Text>
                 <View style={styles.statusActions}>
-                  {unconfirmed ? null : (
+                  {unconfirmed || alreadyOwned ? null : (
                     <Pressable style={[styles.payBtn, { flex: 1 }]} onPress={retry}>
                       <Ionicons name="refresh" size={16} color={colors.textOnPrimary} />
                       <Text style={styles.payBtnText}>Try Again</Text>

@@ -299,6 +299,13 @@ function normalizeError(status: number, payload: unknown): ApiError {
       : 'Something went wrong on the server. Please try again.';
     return { status, message: friendly };
   }
+  // A refusal that carries a code and a reason but no `message` (for example DATE_UNAVAILABLE) used to lose both and
+  // show "Request failed". Keep the body so callers can read the code, and use the reason as the message.
+  if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+    const p = payload as { reason?: unknown; error?: unknown };
+    const reason = typeof p.reason === 'string' && p.reason.trim() ? p.reason : undefined;
+    return { status, message: reason ?? 'Request failed', body: payload as Record<string, unknown> };
+  }
   return { status, message: typeof payload === 'string' ? payload : 'Request failed' };
 }
 
