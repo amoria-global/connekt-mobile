@@ -22,6 +22,7 @@ const ATTEMPTS_KEY = 'connekt.deferredLinkAttempts';
 export const PENDING_DESTINATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_ATTEMPTS = 3;
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
+const RESET_TOKEN = /^[A-Za-z0-9._~-]{8,300}$/;
 
 type ApplicationModule = {
   getInstallationTimeAsync(): Promise<Date>;
@@ -90,11 +91,66 @@ export function webPathToAppHref(path: string): string | null {
     if (!offer[1]) return '/(app)/bookings?tab=opportunities';
     return ID.test(offer[1]) ? `/(app)/bookings?tab=opportunities&candidate=${encodeURIComponent(offer[1])}` : null;
   }
+  // The password reset mail links to /user/auth/resetpswd?token=...; the app's own reset screen takes the token as its code.
+  if (p === '/user/auth/resetpswd') {
+    const token = (url.searchParams.get('token') ?? url.searchParams.get('code') ?? '').trim();
+    return RESET_TOKEN.test(token) ? `/(auth)/reset-password?code=${encodeURIComponent(token)}` : '/(auth)/reset-password';
+  }
   const booking = p.match(/^\/bookings\/([^/]+)$/);
   if (booking && ID.test(booking[1])) return `/(app)/event/${booking[1]}`;
   const candidates = p.match(/^\/events\/([^/]+)\/candidates$/);
   if (candidates && ID.test(candidates[1])) return `/(app)/event/candidates?id=${candidates[1]}`;
   return null;
+}
+
+/** The path and query of a link the phone handed to the app, whatever its scheme. */
+export function incomingPath(rawUrl: string): string {
+  try {
+    if (/^https?:\/\//i.test(rawUrl)) {
+      const parsed = new URL(rawUrl);
+      return `${parsed.pathname}${parsed.search}`;
+    }
+    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(rawUrl)) return rawUrl.replace(/^[a-z][a-z0-9+.-]*:\/\/+/i, '/');
+  } catch {
+    // Keep rawUrl if URL parsing fails
+  }
+  return rawUrl;
+}
+
+export type IncomingLinkPlan =
+  | { kind: 'ignore' }
+  | { kind: 'navigate'; href: string }
+  | { kind: 'pending'; href: string }
+  | { kind: 'browser'; url: string };
+
+const ALIAS_ROUTE = /^\/(?:offers|opportunities|jobs|user\/photographer\/opportunities)\/|^\/bookings\/[^/?#]+/i;
+
+/**
+ * What to do with a link the phone handed to the app. On Android the app claims every connekyt.com/user/* and
+ * dashboard.connekyt.com/user/* address, so a link the app has no screen for used to fall to "not found" and land on the
+ * home screen: a password reset mail, an album invite, an event share, a dashboard mail link, all opened the home screen.
+ *
+ *  - a link with a screen opens it; a signed-out person goes straight to the screens that need no account (public
+ *    screens and the password reset) and waits for sign-in for the rest;
+ *  - a link with no screen in the app goes to the website in the browser, which is where it was written to go;
+ *  - a signed-in person tapping a reset link finishes it on the website, not in the signed-in app;
+ *  - anything that is not a web link, and web links outside /user/ and the alias routes, are left to the router.
+ */
+export function planIncomingLink(rawUrl: string | null, authenticated: boolean): IncomingLinkPlan {
+  if (!rawUrl) return { kind: 'ignore' };
+  const isHttp = /^https?:\/\//i.test(rawUrl);
+  const pathAndQuery = incomingPath(rawUrl);
+  const isAlias = ALIAS_ROUTE.test(pathAndQuery);
+  const isWebUserLink = isHttp && /^\/user\//i.test(pathAndQuery);
+  if (!isAlias && !isWebUserLink) return { kind: 'ignore' };
+
+  const mapped = webPathToAppHref(pathAndQuery);
+  if (!mapped) return isWebUserLink ? { kind: 'browser', url: rawUrl } : { kind: 'ignore' };
+
+  const isReset = mapped.startsWith('/(auth)/');
+  if (authenticated) return isReset ? { kind: 'browser', url: rawUrl } : { kind: 'navigate', href: mapped };
+  const needsNoAccount = isReset || mapped.startsWith('/(public)/');
+  return needsNoAccount ? { kind: 'navigate', href: mapped } : { kind: 'pending', href: mapped };
 }
 
 /** The link code in a Google Play install referrer ("utm_source=...&dl=ABCDEFGHJK"), or null. */

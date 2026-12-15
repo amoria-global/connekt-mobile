@@ -252,6 +252,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-15-links-open-the-right-screen",
+            "date": "2026-12-15",
+            "title": "Links from emails open the right screen on Android",
+            "items": [
+              {
+                "icon": "link-outline",
+                "title": "Password reset links work in the app",
+                "body": "Tapping the reset link in your email now opens the reset screen with your code filled in, instead of the home screen."
+              },
+              {
+                "icon": "open-outline",
+                "title": "Album invites and event links open where they should",
+                "body": "Album invites and event share links open the album or event, and any other Connekyt link opens in your browser instead of landing on the home screen."
+              }
+            ]
+          },
+          {
             "id": "2026-12-13-booking-shows-charged-price",
             "date": "2026-12-13",
             "title": "Booking shows the price you will pay",
