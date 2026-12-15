@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { StatusPill } from '@/components/ui/StatusPill';
@@ -9,6 +9,7 @@ import { useRole } from '@/features/auth/role';
 import { getPayment } from '@/features/payments/api';
 import { HandoffCheckoutSheet } from '@/features/payments/HandoffCheckoutSheet';
 import { canPayDeclarationHere } from '@/features/payments/policy';
+import { isSettledStatus, statementText } from '@/features/payments/statementText';
 import { useAsync } from '@/hooks/useAsync';
 import { spacing, radii, fontSize, fontWeight, makeStyles, useTheme } from '@/theme';
 import { formatDate, formatPrice } from '@/utils/format';
@@ -82,6 +83,30 @@ export default function PaymentDetailScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>{t('b2_payDetailNote')}</Text>
             <Text style={styles.body}>{data.description}</Text>
+          </View>
+        ) : null}
+
+        {data ? (
+          <View style={styles.section}>
+            <Button
+              title={isSettledStatus(data.status) ? 'Share receipt' : 'Share statement'}
+              variant="ghost"
+              onPress={() => {
+                void Share.share({
+                  message: statementText({
+                    title: data.title,
+                    paymentType: data.paymentType,
+                    method: data.method,
+                    photographerName: data.photographerName,
+                    dateText: data.createdAt ? formatDate(data.createdAt) : undefined,
+                    reference: data.reference,
+                    status: data.status,
+                    amount: data.amount,
+                    currency: data.currency,
+                  }),
+                }).catch(() => {});
+              }}
+            />
           </View>
         ) : null}
 

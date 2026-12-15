@@ -28,6 +28,8 @@ export type CreateBookingPayload = {
   /** Deposit mode: 50, 70, or 100 (validated server-side). */
   escrowPercentage: number;
   eventTags?: string;
+  /** Whether viewers may invite others to send wishes. The server requires the choice when its platform flag is on. */
+  allowWishInvites?: boolean;
   eventType?: string;
 };
 

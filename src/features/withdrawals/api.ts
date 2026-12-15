@@ -43,7 +43,7 @@ function isReportedAmount(v: unknown): boolean {
 
 const USD_ONLY = FALLBACK_CURRENCIES.filter((c) => c.code === 'USD');
 
-/** RWF and USD with live rates; USD only when the rates cannot be loaded. */
+/** Every known currency with a live rate (RWF, USD, EUR, KES, UGX, TZS); USD only when the rates cannot be loaded. */
 export async function getDisplayCurrencies(): Promise<DisplayCurrency[]> {
   try {
     const res = await api.get<ApiEnvelope<Record<string, { rateToUsd?: unknown; symbol?: unknown }>>>(

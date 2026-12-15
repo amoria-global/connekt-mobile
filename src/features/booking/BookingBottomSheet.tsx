@@ -25,6 +25,8 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { spacing, radii, fontSize, fontWeight, makeStyles, useTheme, onFill, brandMarks } from '@/theme';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { bookingsApi } from '@/api/endpoints/bookings';
+import { WishInvitesField } from '@/features/wishes/WishInvitesField';
+import { wishInvitesError } from '@/features/wishes/wishInvites';
 import { useAuth, isApiError } from '@/store/auth';
 import { logoBase64 } from '@/utils/logoBase64';
 import { formatAmountWithCommas, parseAmountNumber } from '@/utils/amount';
@@ -118,6 +120,10 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
     const [showEndTimePicker, setShowEndTimePicker] = useState(false);
     const [guests, setGuests] = useState('');
     const [notes, setNotes] = useState('');
+    // Whether viewers may invite others to send wishes. The server asks for the choice when its platform flag is on, so
+    // the sheet asks for it like every other create form does.
+    const [wishInvites, setWishInvites] = useState<boolean | null>(null);
+    const [wishInvitesErr, setWishInvitesErr] = useState<string | null>(null);
 
     // Step 4 State
     const [milestoneOption, setMilestoneOption] = useState<'full' | 'half' | 'seventy'>('full');
@@ -256,6 +262,10 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
         }
       }
 
+      const missingInvites = wishInvitesError(wishInvites);
+      setWishInvitesErr(missingInvites ?? null);
+      if (missingInvites) return;
+
       setCurrentStep(4);
     };
 
@@ -289,6 +299,7 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
           serviceType,
           escrowPercentage: escrow,
           eventTags: selectedTags.length ? selectedTags.join(',') : undefined,
+          allowWishInvites: wishInvites === true,
         });
 
         // 2) Keep whatever id the web checkout can resolve the payment from.
@@ -1042,6 +1053,15 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
                   inputAccessoryViewID={KEYBOARD_ACCESSORY_ID}
                 />
               </View>
+
+              <WishInvitesField
+                value={wishInvites}
+                error={wishInvitesErr}
+                onChange={(v) => {
+                  setWishInvites(v);
+                  setWishInvitesErr(null);
+                }}
+              />
 
               <View style={styles.footer}>
                 <Pressable style={styles.continueButton} onPress={handleContinueStep3}>

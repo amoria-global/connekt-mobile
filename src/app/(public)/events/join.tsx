@@ -21,6 +21,8 @@
  *     the group code modal that opens after payment).
  */
 import { useCallback, useEffect, useState } from 'react';
+import { getEffectivePrice, type EffectivePrice } from '@/features/geopricing/api';
+import { applyEffectivePrice } from '@/features/geopricing/displayPrice';
 import { Image } from 'expo-image';
 import { openWebCheckout, streamAccessUrl } from '@/features/payments/webCheckout';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
@@ -87,6 +89,15 @@ export default function JoinPackageScreen() {
   // Group code that was generated after a previous (pre-web-checkout)
   // payment — still surfaced from storage so paid group owners keep their
   // code. codeReady=1 is legacy deep-link support.
+  // The per-person price for this viewer's place. A failed lookup leaves the event's default fee on screen.
+  const [effectivePrice, setEffectivePrice] = useState<EffectivePrice | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    getEffectivePrice(id)
+      .then((p) => { if (!cancelled) setEffectivePrice(p); })
+      .catch(() => { if (!cancelled) setEffectivePrice(null); });
+    return () => { cancelled = true; };
+  }, [id]);
   const [savedCode, setSavedCode] = useState<SavedGroupCode | null>(null);
   useEffect(() => {
     storage
@@ -166,12 +177,15 @@ export default function JoinPackageScreen() {
     );
   }
 
-  const perPerson = data.streamFee ?? 0;
+  const shown = applyEffectivePrice(data, effectivePrice);
+  const perPerson = shown.streamFee ?? 0;
   const perPersonLabel = feeLabel(
     perPerson,
-    data.streamFeeCurrencyAbbreviation,
+    shown.streamFeeCurrencyAbbreviation,
     t,
-    data.streamFeeCurrencySymbol,
+    effectivePrice && !effectivePrice.block && effectivePrice.price != null
+      ? effectivePrice.currencySymbol ?? data.streamFeeCurrencySymbol
+      : data.streamFeeCurrencySymbol,
   );
 
   // Purchase happens in the app (events/pay), gated by the policy flag below.
