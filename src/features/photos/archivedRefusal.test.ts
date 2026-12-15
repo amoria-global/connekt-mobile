@@ -26,3 +26,34 @@ describe('isArchivedRefusal', () => {
     expect(isArchivedRefusal(new Error('network down'))).toBe(false);
   });
 });
+
+/**
+ * Every failed lookup used to read "Invalid invite code or album not found": a right code with no signal was told to
+ * retype it. The reason is told apart now, and the archived marker is read under either key the server uses.
+ */
+import { albumLookupFailure } from './archivedRefusal';
+
+describe('albumLookupFailure', () => {
+  it('knows an archived album, by either key or by the message', () => {
+    expect(albumLookupFailure({ status: 400, message: 'x', body: { code: 'ALBUM_ARCHIVED' } })).toBe('archived');
+    expect(albumLookupFailure({ status: 400, message: 'x', body: { errorCode: 'ALBUM_ARCHIVED' } })).toBe('archived');
+    expect(albumLookupFailure({ status: 404, message: 'This album is archived.' })).toBe('archived');
+    expect(isArchivedRefusal({ status: 400, message: 'x', body: { errorCode: 'ALBUM_ARCHIVED' } })).toBe(true);
+  });
+
+  it('tells a person with no signal or a server in trouble that the code is not at fault', () => {
+    for (const status of [0, 408, 500, 502, 503, 504]) expect(albumLookupFailure({ status, message: 'x' })).toBe('unreachable');
+    expect(albumLookupFailure(new TypeError('JSON Parse error'))).toBe('unreachable');
+    expect(albumLookupFailure(undefined)).toBe('unreachable');
+  });
+
+  it('tells a person who tried too often to wait', () => {
+    expect(albumLookupFailure({ status: 429, message: 'Too many attempts.' })).toBe('tooMany');
+  });
+
+  it('keeps "invalid code" for a code the server answered and did not match', () => {
+    expect(albumLookupFailure({ status: 404, message: 'That code did not match an album.' })).toBe('badCode');
+    expect(albumLookupFailure({ status: 400, message: 'Invalid code' })).toBe('badCode');
+    expect(albumLookupFailure({ status: 403, message: 'No' })).toBe('badCode');
+  });
+});

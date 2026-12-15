@@ -30,7 +30,7 @@ import { PhotoHelpPill, PhotoLanguagePill } from '@/features/auth/AuthGlassLayou
 import { HeaderHelpButton } from '@/components/help/HeaderHelpButton';
 import { LanguageButton } from '@/components/topbar/LanguageButton';
 import { PhotoCheckoutSheet } from './PhotoCheckoutSheet';
-import { isArchivedRefusal } from './archivedRefusal';
+import { albumLookupFailure } from './archivedRefusal';
 import { INVITE_CODE } from '@/features/links/deferredLink';
 import { savePhotoToGallery, saveBatchPhotosToGallery } from '@/utils/gallerySaver';
 import {
@@ -560,7 +560,13 @@ export function FindMyPhotos() {
     } catch (e) {
       // A right code for an archived free album is not a wrong code: say what it is. The wording is neutral, with no
       // pointer to pay anywhere, because native builds may not steer people to a purchase (features/payments/policy.ts).
-      setAlbumError(isArchivedRefusal(e) ? t('fmp_errArchived') : t('fmp_errBadCode'));
+      const why = albumLookupFailure(e);
+      setAlbumError(
+        why === 'archived' ? t('fmp_errArchived')
+          : why === 'tooMany' ? t('fmp_errTooManyTries')
+            : why === 'unreachable' ? t('fmp_errUnreachable')
+              : t('fmp_errBadCode'),
+      );
     } finally {
       setAlbumLoading(false);
     }

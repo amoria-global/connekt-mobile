@@ -360,7 +360,8 @@ export default function BookingsScreen() {
                 <Pressable
                   key={b.id}
                   style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
-                  onPress={() => router.push(`/event/${b.id}` as never)}
+                  // The event screen takes the EVENT id; a booking id there opens nothing.
+                  onPress={() => router.push(`/event/${b.eventId ?? b.id}` as never)}
                 >
                   <View style={styles.cardHead}>
                     <IconTile icon="calendar" tone={isRejected ? 'error' : isPending ? 'warning' : 'primary'} size={36} />

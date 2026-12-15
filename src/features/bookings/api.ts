@@ -39,7 +39,7 @@ function mapBooking(r: Raw): Booking {
   const client = (r.client ?? r.customer ?? {}) as Raw;
   const photographer = (r.photographer ?? {}) as Raw;
   const clientName =
-    [str(client.firstName), str(client.lastName)].filter(Boolean).join(' ') || str(client.name);
+    [str(client.firstName), str(client.lastName)].filter(Boolean).join(' ') || str(client.name) || str(r.clientName);
   const clientId = str(client.id) ?? str(r.clientId) ?? str(r.customerId);
   const photographerName =
     str(photographer.displayName) ||
@@ -58,7 +58,9 @@ function mapBooking(r: Raw): Booking {
     photographerId,
     status: str(r.status),
     proposedPrice: num(r.proposedPrice) ?? num(r.price),
-    currency: str(r.currency) ?? str(r.currencyCode),
+    // The server sends the currency as currencyAbbreviation. Reading only currency or currencyCode left it empty, so every
+    // amount was shown in the default currency (a 150,000 RWF booking as 150,000 of something else).
+    currency: str(r.currencyAbbreviation) ?? str(r.currency) ?? str(r.currencyCode),
     eventDate: str(event.eventDate) ?? str(r.eventDate),
     createdAt: str(r.createdAt) ?? str(r.requestedAt) ?? str(r.updatedAt),
   };
