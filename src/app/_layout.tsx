@@ -28,13 +28,15 @@ import {
   resolveDeferredLink,
   setPendingDestination,
   takePendingDestination,
-  webPathToAppHref,
+  incomingPath,
+  planIncomingLink,
 } from '@/features/links/deferredLink';
 import {
   addNotificationResponseListener,
   consumeInitialNotificationResponse,
 } from '@/features/notifications/push';
 import { notificationTarget, shouldNavigateToTarget } from '@/features/notifications/routing';
+import * as WebBrowser from 'expo-web-browser';
 import {
   clearOfferNotifications,
   showIncomingOpportunity,
@@ -238,47 +240,45 @@ function useProtectedRoute() {
     if (status === 'idle' || status === 'loading') return;
 
     const handleIncomingUrl = (rawUrl: string | null) => {
-      if (!rawUrl) return;
-      let pathAndQuery = rawUrl;
-      try {
-        if (/^https?:\/\//i.test(rawUrl)) {
-          const parsed = new URL(rawUrl);
-          pathAndQuery = `${parsed.pathname}${parsed.search}`;
-        } else if (/^[a-z][a-z0-9+.-]*:\/\//i.test(rawUrl)) {
-          pathAndQuery = rawUrl.replace(/^[a-z][a-z0-9+.-]*:\/\/+/i, '/');
-        }
-      } catch {
-        // Keep rawUrl if URL parsing fails
+      const authenticated = useAuth.getState().status === 'authenticated';
+      const plan = planIncomingLink(rawUrl, authenticated);
+      if (plan.kind === 'ignore' || !rawUrl) return;
+      // A link the app has no screen for goes to the website it was written for, never to "not found" and the home screen.
+      if (plan.kind === 'browser') {
+        // Never open the same link twice in a row: if Android hands it back to the app, this must not become a loop.
+        const now = Date.now();
+        if (lastBrowserOpen.url === plan.url && now - lastBrowserOpen.at < 10_000) return;
+        lastBrowserOpen = { url: plan.url, at: now };
+        void WebBrowser.openBrowserAsync(plan.url).catch(() => undefined);
+        return;
       }
-      // Only intercept web deep-link aliases (/offers/*, /opportunities/*, /jobs/*, /bookings/{id}, /user/*)
-      // that Expo Router doesn't natively map to a file route.
-      const isAliasRoute = /^\/(?:offers|opportunities|jobs|user\/photographer\/opportunities)\/|^\/bookings\/[^/?#]+/i.test(
-        pathAndQuery,
-      );
-      if (!isAliasRoute) return;
+      const mapped = plan.href;
+      const pathAndQuery = incomingPath(rawUrl);
 
-      const mapped = webPathToAppHref(pathAndQuery);
-      if (!mapped) return;
-
-      if (useAuth.getState().status === 'authenticated') {
-        if (shouldNavigateToTarget(mapped)) {
-          router.push(mapped as Href);
-        }
-        const candMatch = mapped.match(/[?&]candidate=([^&#]+)/);
-        if (candMatch?.[1]) {
-          const cid = decodeURIComponent(candMatch[1]);
-          const wantsRing = /[?&]ring=1(?:&|$)/.test(pathAndQuery);
-          if (!wantsRing) {
-            void clearOfferNotifications(cid);
-          }
-          showIncomingOpportunity(cid, wantsRing ? 'ringing' : 'details');
-        }
-        const bookingMatch = pathAndQuery.match(/^\/bookings\/([^/?#]+)/i);
-        if (bookingMatch?.[1]) {
-          showIncomingRequest(decodeURIComponent(bookingMatch[1]));
-        }
-      } else {
+      if (plan.kind === 'pending') {
         void setPendingDestination(mapped);
+        return;
+      }
+      // Screens that need no account (public pages, the password reset) open at once when signed out.
+      if (!authenticated) {
+        router.push(mapped as Href);
+        return;
+      }
+      if (shouldNavigateToTarget(mapped)) {
+        router.push(mapped as Href);
+      }
+      const candMatch = mapped.match(/[?&]candidate=([^&#]+)/);
+      if (candMatch?.[1]) {
+        const cid = decodeURIComponent(candMatch[1]);
+        const wantsRing = /[?&]ring=1(?:&|$)/.test(pathAndQuery);
+        if (!wantsRing) {
+          void clearOfferNotifications(cid);
+        }
+        showIncomingOpportunity(cid, wantsRing ? 'ringing' : 'details');
+      }
+      const bookingMatch = pathAndQuery.match(/^\/bookings\/([^/?#]+)/i);
+      if (bookingMatch?.[1]) {
+        showIncomingRequest(decodeURIComponent(bookingMatch[1]));
       }
     };
 
@@ -356,6 +356,9 @@ function useProtectedRoute() {
     }
   }, [navigationState?.key, status, seen, termsAccepted, segments, router]);
 }
+
+/** The last link sent to the browser, so one that Android hands straight back to the app is never opened twice in a row. */
+let lastBrowserOpen = { url: '', at: 0 };
 
 export default function RootLayout() {
   const bootstrap = useAuth((s) => s.bootstrap);
