@@ -269,6 +269,15 @@ export async function tipStream(
 // anonymous-viewer endpoints so the mobile guest flow can validate an invite
 // token and join a free or pre-paid live stream the same way.
 
+/**
+ * The playable HLS address for a WebRTC address. The two share the same customer hash and live input id and differ only in
+ * the path, so the player can start the moment the stream is up. The invite token check answers with the WebRTC address
+ * only, which is why an HLS address was never there to find.
+ */
+export function hlsFromWhep(whepUrl: string | null | undefined): string | undefined {
+  return whepUrl && whepUrl.includes('/webRTC/play') ? whepUrl.replace('/webRTC/play', '/manifest/video.m3u8') : undefined;
+}
+
 export type ValidatedStreamToken = {
   valid: boolean;
   eventId?: string;
@@ -296,7 +305,7 @@ export async function validateStreamToken(
     eventId: str(d.eventId) ?? eventId,
     eventTitle: str(d.eventTitle),
     hasLiveStream: d.hasLiveStream === true,
-    hlsManifestUrl: str(d.hlsManifestUrl) ?? undefined,
+    hlsManifestUrl: str(d.hlsManifestUrl) ?? hlsFromWhep(str(d.whepUrl)),
     streamFee: num(d.streamFee),
     currencyCode: str(d.currencyAbbreviation),
     currencySymbol: str(d.currencySymbol),

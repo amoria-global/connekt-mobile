@@ -243,15 +243,37 @@ export default function PublicEventDetailScreen() {
 
   // Proof of purchase (web parity: anonymousViewer_{id} / groupCode_{id})
   const [viewerId, setViewerId] = useState<string | null>(null);
+  const [savedGroupCode, setSavedGroupCode] = useState<string | null>(null);
   useEffect(() => {
     Promise.all([storage.get(`anonymousViewer_${id}`), storage.get(`groupCode_${id}`)])
       .then(([v, g]) => {
         if (v) setViewerId(v);
-        else if (g) setViewerId(g);
+        else if (g) setSavedGroupCode(g);
       })
       .catch(() => {});
   }, [id]);
-  const hasPurchasedAccess = !!viewerId;
+  // A saved viewer id only says someone registered on this device: the payment screen saves it BEFORE the payment settles,
+  // so a viewer who backed out of paying still has one. Access is what the server says it is, never the saved id alone.
+  const [viewerPaid, setViewerPaid] = useState(false);
+  useEffect(() => {
+    if (!viewerId) {
+      setViewerPaid(false);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const r = await checkAnonymousAccessStatus(id, viewerId, await getDeviceId());
+        if (!cancelled) setViewerPaid(!!r.active);
+      } catch {
+        if (!cancelled) setViewerPaid(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [id, viewerId]);
+  const hasPurchasedAccess = viewerPaid || !!savedGroupCode;
 
   // Bookmarks
   const [isSaved, setIsSaved] = useState(false);
@@ -564,7 +586,8 @@ export default function PublicEventDetailScreen() {
 
 
   const status = deriveStatus(data);
-  const baseCta = buildCta(data, status, hasPurchasedAccess, viewerId, t);
+  // A group code travels in the viewer slot, as it always has.
+  const baseCta = buildCta(data, status, hasPurchasedAccess, viewerId ?? savedGroupCode, t);
   const cta =
     baseCta && baseCta.action === 'reminder'
       ? {
