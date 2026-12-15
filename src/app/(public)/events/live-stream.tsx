@@ -737,12 +737,17 @@ export default function PublicLiveStreamScreen() {
   // ── Event load ───────────────────────────────────────────────────────────
   const event = useAsync(useCallback(() => getPublicEventDetailed(id), [id]));
 
+  // The event is read once when the screen opens, so a viewer who arrived before the stream started never saw it start,
+  // and one who was watching never saw it end. The two facts that decide the screen are looked at again every 15 seconds,
+  // as the website does, and only replaced when one changed, so nothing that reads the event is disturbed by a refresh.
+  const [liveState, setLiveState] = useState<{ eventStatus?: string | null; streamStatus?: string | null } | null>(null);
+
   // Derived event status — kept verbatim with the web's gate (live, ended,
   // upcoming, cancelled).
   const status = useMemo(() => {
     const ev = event.data;
-    const raw = (ev?.eventStatus || '').toUpperCase();
-    const streamEnded = ev?.streamStatus === 'ended';
+    const raw = ((liveState ? liveState.eventStatus : ev?.eventStatus) || '').toUpperCase();
+    const streamEnded = (liveState ? liveState.streamStatus : ev?.streamStatus) === 'ended';
     const isLive = raw === 'ONGOING' && !streamEnded;
     const isEnded = raw === 'COMPLETED' || streamEnded;
     const isCancelled = raw === 'CANCELLED';
@@ -750,7 +755,30 @@ export default function PublicLiveStreamScreen() {
     const price = ev?.price ?? 0;
     const isPaid = streamFee > 0 || price > 0;
     return { isLive, isEnded, isCancelled, isPaid };
-  }, [event.data]);
+  }, [event.data, liveState]);
+
+  useEffect(() => {
+    if (status.isEnded || status.isCancelled) return;
+    let cancelled = false;
+    const tick = async () => {
+      try {
+        const d = await getPublicEventDetailed(id);
+        if (cancelled) return;
+        setLiveState((prev) =>
+          prev && prev.eventStatus === d.eventStatus && prev.streamStatus === d.streamStatus
+            ? prev
+            : { eventStatus: d.eventStatus, streamStatus: d.streamStatus },
+        );
+      } catch {
+        /* keep the last answer; the next tick tries again */
+      }
+    };
+    const handle = setInterval(tick, 15000);
+    return () => {
+      cancelled = true;
+      clearInterval(handle);
+    };
+  }, [id, status.isEnded, status.isCancelled]);
 
   // ── Stream + access state ────────────────────────────────────────────────
   const [manifestUrl, setManifestUrl] = useState<string | null>(null);
@@ -966,7 +994,7 @@ export default function PublicLiveStreamScreen() {
             // backend signal so we (and the user) can see what changed.
             if (!cancelled) {
               setTokenError(
-                "Backend returned hasAccess=false for this viewerId, even though it accepted you on the event page. Tell support which event id you're testing.",
+                "We couldn't confirm your access. Tap retry below or tap the back button to buy access.",
               );
             }
           }
@@ -990,15 +1018,19 @@ export default function PublicLiveStreamScreen() {
         try {
           const validation = await validateStreamToken(id, tk);
           if (cancelled) return;
-          if (validation.valid && validation.hlsManifestUrl) {
-            setManifestUrl(validation.hlsManifestUrl);
-            setAccessGranted(true);
-            await storage.set(`streamToken_${id}`, tk).catch(() => {});
-          } else if (validation.requiresPayment) {
+          if (validation.valid && validation.requiresPayment) {
             router.replace(`/events/join?id=${id}` as unknown as Href);
+          } else if (validation.valid) {
+            // A good code is enough to be let in. The address to play may not exist yet (the stream has not started), and
+            // the screen's own poll fills it in the moment it does.
+            if (validation.hlsManifestUrl) setManifestUrl(validation.hlsManifestUrl);
+            setAccessGranted(true);
+            setTokenError(null);
+            await storage.set(`streamToken_${id}`, tk).catch(() => {});
           }
-        } catch {
-          /* user can try again from the token card */
+        } catch (e) {
+          // A refused code says so; the person can type another from the token card.
+          if (!cancelled) setTokenError(isApiError(e) ? e.message : 'We could not check that code. Please try again.');
         } finally {
           if (!cancelled) setTokenBusy(false);
         }
