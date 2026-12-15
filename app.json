@@ -252,6 +252,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-15-album-code-messages",
+            "date": "2026-12-15",
+            "title": "Clearer messages when an album code does not open",
+            "items": [
+              {
+                "icon": "wifi-outline",
+                "title": "No more false \"invalid code\" messages",
+                "body": "If you have no signal or the server is busy, the app now says it could not reach Connekyt, instead of telling you your album code is wrong."
+              }
+            ]
+          },
+          {
             "id": "2026-12-15-links-open-the-right-screen",
             "date": "2026-12-15",
             "title": "Links from emails open the right screen on Android",
