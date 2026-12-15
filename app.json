@@ -252,6 +252,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-15-bookings-list-fixes",
+            "date": "2026-12-15",
+            "title": "Bookings list shows the right price and opens the right event",
+            "items": [
+              {
+                "icon": "cash-outline",
+                "title": "Booking prices in the right currency",
+                "body": "Each booking request now shows its price in the currency it was made in, instead of the default currency."
+              },
+              {
+                "icon": "calendar-outline",
+                "title": "Tapping a booking opens its event",
+                "body": "Tapping a booking request now opens that event, and the request shows who booked and when."
+              }
+            ]
+          },
+          {
             "id": "2026-12-15-links-open-the-right-screen",
             "date": "2026-12-15",
             "title": "Links from emails open the right screen on Android",
