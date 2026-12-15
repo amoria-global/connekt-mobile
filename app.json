@@ -252,6 +252,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-16-client-bookings-and-package-prices",
+            "date": "2026-12-16",
+            "title": "Your booking requests, and package prices that stay put",
+            "items": [
+              {
+                "icon": "calendar-outline",
+                "title": "Clients see their booking requests",
+                "body": "The Bookings screen now lists the requests you sent to photographers and their status, instead of always saying there are none."
+              },
+              {
+                "icon": "pricetag-outline",
+                "title": "Editing a package keeps its extra photo and video prices",
+                "body": "Saving a package from the app no longer resets the extra photo and extra video prices you set on the website."
+              }
+            ]
+          },
+          {
             "id": "2026-12-16-booking-and-gift-fixes",
             "date": "2026-12-16",
             "title": "Clearer booking, gift and photo purchase messages",

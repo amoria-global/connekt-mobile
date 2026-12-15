@@ -66,8 +66,12 @@ function mapBooking(r: Raw): Booking {
   };
 }
 
-export async function listBookings(): Promise<Booking[]> {
-  const res = await api.get<ApiEnvelope<Raw[]>>('/bookings');
+/**
+ * A photographer reads the requests sent to them (/bookings). A client or coordinator reads the requests they sent
+ * (/customer/bookings): /bookings answers a client with an empty list, so the screen always said "No bookings yet".
+ */
+export async function listBookings(asClient = false): Promise<Booking[]> {
+  const res = await api.get<ApiEnvelope<Raw[]>>(asClient ? '/customer/bookings' : '/bookings');
   const data = Array.isArray(res?.data) ? res.data : [];
   // Newest first: backend returns insertion-order so the photographer
   // had to scroll past stale requests to see fresh ones. Sort by

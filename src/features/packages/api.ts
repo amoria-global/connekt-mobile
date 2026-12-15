@@ -517,6 +517,15 @@ function buildPackagePayload(input: CreatePackageInput): Record<string, unknown>
   };
 }
 
+/**
+ * An update that does not name the extra photo and video prices leaves the saved ones alone. This editor has no field for
+ * them, and sending 0 used to wipe what the photographer set on the web.
+ */
+export function withoutExtraPrices(payload: Record<string, unknown>): Record<string, unknown> {
+  const { extraPhotoPrice: _photo, extraVideoPrice: _video, ...rest } = payload;
+  return rest;
+}
+
 export async function listPackages(): Promise<Package[]> {
   const res = await api.get<ApiEnvelope<Raw[]>>('/photographer/packages');
   // HTTP 200 with action 0 is a failed read. Without this it fell through to an empty list and read "No packages yet".
@@ -542,7 +551,7 @@ export async function createPackage(input: CreatePackageInput): Promise<Package>
 export async function updatePackage(id: string, input: CreatePackageInput): Promise<Package> {
   const res = await api.put<ApiEnvelope<Raw>>(
     `/photographer/packages/${encodeURIComponent(id)}`,
-    buildPackagePayload(input),
+    withoutExtraPrices(buildPackagePayload(input)),
   );
   if (res.action !== 1) {
     throw { status: 400, message: res.message || 'Could not save your changes.' } satisfies ApiError;
