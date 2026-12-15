@@ -252,6 +252,28 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-16-booking-and-gift-fixes",
+            "date": "2026-12-16",
+            "title": "Clearer booking, gift and photo purchase messages",
+            "items": [
+              {
+                "icon": "calendar-outline",
+                "title": "A taken date now says so",
+                "body": "If you try to book a photographer on a date that is already booked, the app now tells you the date is taken instead of a general failure message."
+              },
+              {
+                "icon": "close-circle-outline",
+                "title": "Declined bookings no longer look in progress",
+                "body": "A booking the photographer declined no longer shows the requested, accepted and completed steps as if it were still going ahead."
+              },
+              {
+                "icon": "images-outline",
+                "title": "Photos you already own",
+                "body": "If some photos in your basket are already yours, the app now says so and does not offer a payment retry. Nothing is charged."
+              }
+            ]
+          },
+          {
             "id": "2026-12-15-bookings-list-fixes",
             "date": "2026-12-15",
             "title": "Bookings list shows the right price and opens the right event",

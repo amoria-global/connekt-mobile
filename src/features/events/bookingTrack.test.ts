@@ -21,6 +21,7 @@ describe('bookingTrack', () => {
   it('cancelled and declined bookings have no track', () => {
     expect(bookingTrack({ status: 'CANCELLED' })).toBeNull();
     expect(bookingTrack({ bookingStatus: 'DECLINED' })).toBeNull();
+    expect(bookingTrack({ bookingStatus: 'REJECTED' })).toBeNull();
     expect(bookingTrack(undefined)).toBeNull();
   });
 });
