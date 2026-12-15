@@ -20,6 +20,7 @@ import { AddReferralCodeCard } from '@/features/referral/AddReferralCodeCard';
 import { useLocalSearchParams } from 'expo-router';
 import {
   NOTIFICATION_TOGGLES,
+  togglesFor,
   getPreferences,
   preferencesBase,
   setPreference,
@@ -127,7 +128,7 @@ export default function PreferencesScreen() {
         ) : (
           <>
             <Card style={styles.card}>
-              {NOTIFICATION_TOGGLES.map((toggleItem, i) => {
+              {togglesFor(isPhotographer).map((toggleItem, i) => {
                 let label = toggleItem.label;
                 let desc = toggleItem.description;
                 if (toggleItem.key === 'email_notifications') {

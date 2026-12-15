@@ -316,20 +316,11 @@ export async function getCustomerPendingPayments(): Promise<PendingPayment[]> {
 }
 
 export async function getCoordinatorPendingPayments(): Promise<PendingPayment[]> {
-  const res = await api.getOk<ApiEnvelope<Raw>>('/coordinator/payments?page=0&size=10');
-  const d = (res?.data ?? {}) as Raw;
-  const items: Raw[] = Array.isArray(d.content)
-    ? (d.content as Raw[])
-    : Array.isArray(d)
-      ? (d as unknown as Raw[])
-      : [];
-  return items
-    .filter((p) => {
-      const s = (str(p.status) ?? '').toUpperCase();
-      return s !== 'COMPLETED' && s !== 'SUCCESS';
-    })
-    .map(mapPendingPayment)
-    .filter((p) => p.id && isOwedObligation(p.paymentType));
+  // The server lists every open bill. This used to read the newest 10 payments and drop the settled ones, so a bill
+  // older than the 10 newest rows was never shown.
+  const res = await api.getOk<ApiEnvelope<Raw[]>>('/coordinator/payments/pending');
+  const data = Array.isArray(res?.data) ? res.data : [];
+  return data.map(mapPendingPayment).filter((p) => p.id && isOwedObligation(p.paymentType));
 }
 
 // ────── Recent activities + photographers (Client only) ───────────────────

@@ -1399,9 +1399,10 @@ export default function PublicLiveStreamScreen() {
         phone: status.isPaid ? (infoPhone?.digits ?? '') : '0000000000',
         deviceId: fingerprint,
       });
-      // Only PAID events gate on a real purchase. On a free event we
-      // register the person outright so they can comment immediately.
-      if (reg.needsPayment && status.isPaid) {
+      // The server decides whether this viewer must have paid. The event card only knows the default fee, so a free
+      // event with a paid rule for this viewer's country (or the reverse) used to be waved through as free here and
+      // then refused in chat as "Payment required".
+      if (reg.needsPayment) {
         setInfoError("We couldn't find a paid record for this email. Buy access to start.");
         return;
       }
