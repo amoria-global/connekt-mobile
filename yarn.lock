@@ -4244,6 +4244,11 @@ expo-task-manager@~57.0.21:
   dependencies:
     unimodules-app-loader "~57.0.2"
 
+expo-tracking-transparency@~57.0.2:
+  version "57.0.2"
+  resolved "https://registry.npmjs.org/expo-tracking-transparency/-/expo-tracking-transparency-57.0.2.tgz"
+  integrity sha512-y/36riXMU3ZmhftPUooPGInUldH6gSmsCFQQ8e39T9+g4PsICSI3pd7Pn4mLRFkhHF11bcTqXVa2o/kH5/CTVw==
+
 expo-updates-interface@~57.0.2:
   version "57.0.2"
   resolved "https://registry.npmjs.org/expo-updates-interface/-/expo-updates-interface-57.0.2.tgz"
@@ -7017,6 +7022,11 @@ react-native-drawer-layout@^4.2.2:
   dependencies:
     color "^4.2.3"
     use-latest-callback "^0.2.4"
+
+react-native-fbsdk-next@^13.4.3:
+  version "13.4.3"
+  resolved "https://registry.npmjs.org/react-native-fbsdk-next/-/react-native-fbsdk-next-13.4.3.tgz"
+  integrity sha512-xGymFmocik7/159i6x/bGx4AHuEk3MFMkVl4MlW7JDuN8LIpbGU76WljEOO+Ucdn248nDlo1EG//CXHMGxZTMg==
 
 react-native-gesture-handler@~2.32.0:
   version "2.32.0"
