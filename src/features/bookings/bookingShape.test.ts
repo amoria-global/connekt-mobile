@@ -51,3 +51,15 @@ describe('the bookings list screen', () => {
     expect(src).not.toContain('router.push(`/event/${b.id}` as never)');
   });
 });
+
+describe('which list a role reads', () => {
+  it('a client reads the requests they sent, a photographer the ones they received', async () => {
+    jest.resetModules();
+    const get = jest.fn().mockResolvedValue({ data: [] });
+    jest.doMock('@/api/client', () => ({ api: { get } }));
+    const { listBookings } = require('./api');
+    await listBookings(false);
+    await listBookings(true);
+    expect(get.mock.calls.map((c: unknown[]) => c[0])).toEqual(['/bookings', '/customer/bookings']);
+  });
+});

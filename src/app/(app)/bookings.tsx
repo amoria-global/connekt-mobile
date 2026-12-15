@@ -105,7 +105,7 @@ export default function BookingsScreen() {
   }, [tab, isPhotographer]);
 
   // Direct bookings
-  const { data, loading, error, refresh } = useAsync(useCallback(() => listBookings(), []));
+  const { data, loading, error, refresh } = useAsync(useCallback(() => listBookings(!isPhotographer), [isPhotographer]));
 
   // Hybrid opportunities
   const [opportunities, setOpportunities] = useState<PhotographerOpportunity[]>([]);
