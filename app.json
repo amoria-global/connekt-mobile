@@ -252,6 +252,48 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-16-profile-rebook-restore-and-prices",
+            "date": "2026-12-16",
+            "title": "Profile review, rebooking, restore and fair prices",
+            "items": [
+              {
+                "icon": "shield-checkmark-outline",
+                "title": "See where your profile stands",
+                "body": "Photographers now see whether their profile is being reviewed or needs changes, read the review note, and can send it for review from the app."
+              },
+              {
+                "icon": "swap-horizontal-outline",
+                "title": "Choose another photographer after a decline",
+                "body": "If a photographer declines your booking, pick another one from matched suggestions without typing your event again."
+              },
+              {
+                "icon": "archive-outline",
+                "title": "Restore an archived album in the app",
+                "body": "Photographers can pay to restore an archived album from the album screen, with one card instead of two."
+              },
+              {
+                "icon": "pricetag-outline",
+                "title": "Prices follow your region",
+                "body": "An event page and the group join screen now show the price for your region, including when it is free where you are."
+              },
+              {
+                "icon": "cash-outline",
+                "title": "More currencies for withdrawals and donations",
+                "body": "Euro, Kenyan, Ugandan and Tanzanian shillings are offered next to Rwandan francs and dollars whenever a live rate is available."
+              },
+              {
+                "icon": "share-outline",
+                "title": "Share a receipt or statement",
+                "body": "A payment screen can now share a receipt once paid, or a statement while something is still owed."
+              },
+              {
+                "icon": "create-outline",
+                "title": "Smaller fixes",
+                "body": "You can clear your phone or address, the booking form asks whether guests may invite others to send wishes, and buying from an archived album now says so instead of offering Try Again."
+              }
+            ]
+          },
+          {
             "id": "2026-12-16-guest-access-and-notification-settings",
             "date": "2026-12-16",
             "title": "Guest access, bills and notification settings",

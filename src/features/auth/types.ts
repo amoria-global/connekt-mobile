@@ -19,6 +19,10 @@ export type User = {
   profilePicture?: string;
   coverPicture?: string;
   profileCompletionPercentage?: number;
+  /** PENDING, APPROVED or REJECTED for a photographer or videographer; absent for everyone else. */
+  profileReviewStatus?: string;
+  /** What the review team asked to change, shown with a REJECTED status. */
+  reviewComment?: string;
   kycStatus?: string;
   address?: string;
   joinedFrom?: string;

@@ -11,3 +11,17 @@ describe('alreadyPurchasedIds', () => {
     expect(alreadyPurchasedIds(null)).toEqual([]);
   });
 });
+
+import { isAlbumArchivedRefusal } from './alreadyPurchased';
+
+describe('isAlbumArchivedRefusal', () => {
+  it('knows the code, and the plain message from an older server', () => {
+    expect(isAlbumArchivedRefusal({ body: { code: 'ALBUM_ARCHIVED' } })).toBe(true);
+    expect(isAlbumArchivedRefusal({ body: { errorCode: 'ALBUM_ARCHIVED' } })).toBe(true);
+    expect(isAlbumArchivedRefusal({ message: 'This album is archived' })).toBe(true);
+  });
+  it('is false for anything else', () => {
+    expect(isAlbumArchivedRefusal({ message: 'Payment failed' })).toBe(false);
+    expect(isAlbumArchivedRefusal(null)).toBe(false);
+  });
+});

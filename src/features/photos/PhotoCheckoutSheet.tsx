@@ -36,7 +36,7 @@ import { useAuth } from '@/store/auth';
 import { usePaymentEligibility } from '@/features/payments/usePaymentEligibility';
 import { getGeoPaymentStatus, type GeoPaymentStatus } from '@/features/payments/geo';
 import { startOutcomeUnknown, UNCONFIRMED_START_MESSAGE } from '@/features/payments/startOutcome';
-import { alreadyPurchasedIds } from './alreadyPurchased';
+import { alreadyPurchasedIds, isAlbumArchivedRefusal } from './alreadyPurchased';
 import { recordPurchaseUnlockCode } from './recordPurchase';
 import {
   isPlausibleMobile,
@@ -183,7 +183,9 @@ export function PhotoCheckoutSheet({
   const [unconfirmed, setUnconfirmed] = useState(false);
   // The server refused because the buyer already owns some of these photos. Nothing was charged and a retry is refused
   // the same way, so the sheet says so and offers no Try Again.
+  // Set when the refusal is final (the photos are already owned, or the album is archived): no Try Again is offered.
   const [alreadyOwned, setAlreadyOwned] = useState(false);
+  const [archivedAlbum, setArchivedAlbum] = useState(false);
   const [statusNote, setStatusNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -349,6 +351,12 @@ export function PhotoCheckoutSheet({
       if (paymentStarted && !gotRefid && startOutcomeUnknown(err)) {
         setUnconfirmed(true);
         setError(UNCONFIRMED_START_MESSAGE);
+        return;
+      }
+      if (isAlbumArchivedRefusal(err)) {
+        setArchivedAlbum(true);
+        setAlreadyOwned(true);
+        setError('This album has been archived, so its photos can no longer be bought. Close this and refresh the album.');
         return;
       }
       if (alreadyPurchasedIds(err).length > 0) {
@@ -664,7 +672,7 @@ export function PhotoCheckoutSheet({
               <View style={styles.statusWrap}>
                 <Ionicons name="close-circle" size={64} color={colors.error} />
                 <Text style={styles.statusTitle}>
-                  {unconfirmed ? 'Payment Not Confirmed Yet' : alreadyOwned ? 'You Already Own These' : 'Payment Not Completed'}
+                  {unconfirmed ? 'Payment Not Confirmed Yet' : archivedAlbum ? 'Album Archived' : alreadyOwned ? 'You Already Own These' : 'Payment Not Completed'}
                 </Text>
                 <Text style={styles.statusNote}>{error || 'The payment could not be processed.'}</Text>
                 <View style={styles.statusActions}>

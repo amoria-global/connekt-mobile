@@ -45,8 +45,11 @@ import { getKyc } from '@/features/kyc/api';
 import {
   fetchProfile,
   updateCoverPicture,
+  submitProfileForReview,
   updateProfilePicture,
 } from '@/features/profile/api';
+import * as WebBrowser from 'expo-web-browser';
+import { env } from '@/config/env';
 import { pickFromLibrary } from '@/services/imagePicker';
 import { isApiError, useAuth } from '@/store/auth';
 import { useAppUpdates } from '@/features/updates';
@@ -105,6 +108,24 @@ export default function ProfileScreen() {
   const initials = `${user?.firstName?.[0] ?? user?.email?.[0] ?? '?'}${user?.lastName?.[0] ?? ''}`.toUpperCase();
   const completion = user?.profileCompletionPercentage ?? null;
   const needsSetup = completion != null && completion < 100;
+  // A new profile starts PENDING whether or not it was ever sent, so "being reviewed" is only said for a complete one.
+  const reviewStatus = user?.profileReviewStatus;
+  const showReviewBanner =
+    isPhotographer && !isCollaboratorWorkspace && (reviewStatus === 'REJECTED' || (reviewStatus === 'PENDING' && completion != null && completion >= 100));
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const openProfileOnWeb = () => { void WebBrowser.openBrowserAsync(`${env.dashboardBaseUrl}/user/photographer/profile`); };
+  const onSubmitReview = async () => {
+    setSubmittingReview(true);
+    try {
+      await submitProfileForReview();
+      updateUser({ profileReviewStatus: 'PENDING', reviewComment: undefined });
+      Alert.alert(t('review_submit'), t('review_submit_done'));
+    } catch (e) {
+      Alert.alert(t('review_submit'), isApiError(e) ? e.message : 'Could not submit your profile.');
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
   const role = roleLabel(user?.customerType);
   const coverUri = user?.coverPicture;
   const kycStatus = user?.kycStatus;
@@ -153,6 +174,8 @@ export default function ProfileScreen() {
           if (profile.profileCompletionPercentage != null) {
             patch.profileCompletionPercentage = profile.profileCompletionPercentage;
           }
+          if (profile.profileReviewStatus != null) patch.profileReviewStatus = profile.profileReviewStatus;
+          patch.reviewComment = profile.reviewComment;
           if (kyc?.status) {
             patch.kycStatus = kyc.status;
           } else if (profile.kycStatus) {
@@ -392,6 +415,37 @@ export default function ProfileScreen() {
                 ))}
               </GlassCard>
             </View>
+          ) : null}
+
+          {/* ── Review status: a pending or rejected profile is not public yet, and a rejection says what to change ── */}
+          {showReviewBanner && user ? (
+            <GlassCard style={styles.setupBanner}>
+              <IconTile
+                icon={user.profileReviewStatus === 'REJECTED' ? 'alert-circle-outline' : 'time-outline'}
+                tone={user.profileReviewStatus === 'REJECTED' ? 'error' : 'pending'}
+                size="sm"
+              />
+              <View style={styles.setupBannerTextWrap}>
+                <Text style={styles.setupBannerTitle}>
+                  {t(user.profileReviewStatus === 'REJECTED' ? 'review_rejected_title' : 'review_pending_title')}
+                </Text>
+                <Text style={styles.setupBannerSub}>
+                  {t(user.profileReviewStatus === 'REJECTED' ? 'review_rejected_sub' : 'review_pending_sub')}
+                </Text>
+                {user.profileReviewStatus === 'REJECTED' && user.reviewComment ? (
+                  <Text style={styles.setupBannerSub}>{t('review_comment_label')}: {user.reviewComment}</Text>
+                ) : null}
+                <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm, flexWrap: 'wrap' }}>
+                  <GhostButton title={submittingReview ? '…' : t('review_submit')} onPress={() => void onSubmitReview()} disabled={submittingReview} />
+                  <GhostButton title={t('review_edit_web')} onPress={openProfileOnWeb} />
+                </View>
+              </View>
+            </GlassCard>
+          ) : null}
+
+          {/* An incomplete photographer profile cannot be finished in the app yet: say so and open it on the web. */}
+          {isPhotographer && needsSetup && !isCollaboratorWorkspace ? (
+            <GhostButton title={t('review_finish_web')} onPress={openProfileOnWeb} />
           ) : null}
 
           {/* ── Setup prompt ── */}

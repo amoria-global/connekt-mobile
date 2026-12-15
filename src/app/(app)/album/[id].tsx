@@ -40,6 +40,7 @@ import { Screen } from '@/components/ui/Screen';
 import { useRole } from '@/features/auth/role';
 import { digitalPurchasesEnabled } from '@/features/payments/policy';
 import { HandoffCheckoutSheet } from '@/features/payments/HandoffCheckoutSheet';
+import { GalleryRestoreSheet } from '@/features/gallery/GalleryRestoreSheet';
 import {
   addAlbumImages,
   deleteAlbum,
@@ -104,6 +105,7 @@ export default function AlbumDetailScreen() {
   );
 
   const [unlockOpen, setUnlockOpen] = useState(false);
+  const [restoreOpen, setRestoreOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [faceStatus, setFaceStatus] = useState<AlbumFaceStatus | null>(null);
   const [reportImageId, setReportImageId] = useState<string | null>(null);
@@ -345,13 +347,18 @@ export default function AlbumDetailScreen() {
   // Restoring is a payment, so the owner confirms the price and what they get before anything opens.
   const onUnlock = () => {
     if (!digitalPurchasesEnabled) return;
-    if (!data?.eventId) {
+    // An event album restores through the event's archive handoff; a standalone album through its own restore route.
+    const standalone = !data?.eventId;
+    if (standalone && !isPhotographer) {
       Alert.alert('Unavailable', 'This album cannot be restored right now.');
       return;
     }
-    Alert.alert(tr('Restore this album?'), restoreConfirmMessage(data.name || 'this album', archivePrice), [
+    Alert.alert(tr('Restore this album?'), restoreConfirmMessage(data?.name || 'this album', archivePrice), [
       { text: tr('Cancel'), style: 'cancel' },
-      { text: archivePrice ? `${tr('Restore')} · ${archivePrice}` : tr('Restore'), onPress: () => setUnlockOpen(true) },
+      {
+        text: archivePrice ? `${tr('Restore')} · ${archivePrice}` : tr('Restore'),
+        onPress: () => (standalone ? setRestoreOpen(true) : setUnlockOpen(true)),
+      },
     ]);
   };
 
@@ -658,11 +665,15 @@ export default function AlbumDetailScreen() {
                   <Ionicons name="lock-closed" size={26} color={colors.primary} />
                 </View>
                 <Text style={styles.lockedTitle}>{tr('This album is archived')}</Text>
-                <Text style={styles.lockedMsg}>{ownerArchivedMessage(data.lockedAt)}</Text>
-                <Button
-                  title={tr('Restore on web')}
-                  onPress={() => { void WebBrowser.openBrowserAsync(`${env.dashboardBaseUrl}/user/photographer/events`); }}
-                />
+                <Text style={styles.lockedMsg}>{ownerArchivedMessage(data.lockedAt, digitalPurchasesEnabled)}</Text>
+                {digitalPurchasesEnabled ? (
+                  <Button title={archivePrice ? `${tr('Restore')} · ${archivePrice}` : tr('Restore')} onPress={onUnlock} />
+                ) : (
+                  <Button
+                    title={tr('Restore on web')}
+                    onPress={() => { void WebBrowser.openBrowserAsync(`${env.dashboardBaseUrl}/user/photographer/events`); }}
+                  />
+                )}
               </View>
             ) : null}
 
@@ -723,8 +734,8 @@ export default function AlbumDetailScreen() {
               </Pressable>
             ) : null}
 
-            {/* Locked Archive Notice */}
-            {locked ? (
+            {/* Locked Archive Notice (the owner has their own card above, so never two) */}
+            {locked && !(isPhotographer && data?.locked && !data.isContent) ? (
               <View style={styles.lockedCard}>
                 <View style={styles.lockedIconBox}>
                   <Ionicons name="lock-closed" size={26} color={colors.primary} />
@@ -1014,6 +1025,14 @@ export default function AlbumDetailScreen() {
         targetType="PHOTO"
         subject={data?.photographer ?? data?.name}
         submit={submitPhotoReport}
+      />
+      <GalleryRestoreSheet
+        visible={restoreOpen}
+        onClose={() => setRestoreOpen(false)}
+        onSettled={() => void refresh()}
+        albumId={String(id)}
+        title={data?.name ?? 'Restore album'}
+        amountLabel={archivePrice ?? undefined}
       />
       <HandoffCheckoutSheet
         visible={unlockOpen}

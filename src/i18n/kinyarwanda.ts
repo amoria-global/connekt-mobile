@@ -13,6 +13,7 @@
  */
 
 import { chatShareEn } from './chatShare';
+import { reviewStatusEn } from './reviewStatus';
 import { exploreRw } from './explore';
 import { BASE_RW_EXTRA } from './base_rw_extra';
 import { batch1Rw, batch2Rw, batch3Rw } from './batch1_3_rw';
@@ -27,6 +28,7 @@ export const CORE_RW: Record<string, string> = {
   ...batch2Rw,
   ...batch3Rw,
   ...chatShareEn,
+  ...reviewStatusEn,
   ...exploreRw,
   ...batch4Rw,
   ...batch5Rw,

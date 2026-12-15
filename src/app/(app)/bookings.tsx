@@ -64,6 +64,7 @@ import { env } from '@/config/env';
 import { useSharedT } from '@/i18n/sharedStrings';
 import { useStackClearance } from '@/hooks/useScrollClearance';
 import { Sheet } from '@/components/ui/Sheet';
+import { RebookSheet } from '@/features/bookings/RebookSheet';
 
 type Tab = 'direct' | 'opportunities';
 
@@ -161,6 +162,7 @@ export default function BookingsScreen() {
   const [rejecting, setRejecting] = useState<Booking | null>(null);
   const [reason, setReason] = useState('');
   const [rescuingId, setRescuingId] = useState<string | null>(null);
+  const [rebooking, setRebooking] = useState<Booking | null>(null);
 
   const onAccept = (booking: Booking) => {
     Alert.alert(
@@ -442,6 +444,13 @@ export default function BookingsScreen() {
                         busy={rescuingId === b.eventId}
                         onPress={() => onRescueToHybrid(b.eventId!)}
                       />
+                      <ActionButton
+                        compact
+                        variant="primary"
+                        icon="swap-horizontal"
+                        label="Choose Another Photographer"
+                        onPress={() => setRebooking(b)}
+                      />
                     </View>
                   ) : null}
                 </Pressable>
@@ -497,6 +506,17 @@ export default function BookingsScreen() {
           )}
         </ScrollView>
       )}
+
+      {/* Choose another photographer after a decline */}
+      {rebooking?.eventId ? (
+        <RebookSheet
+          visible
+          eventId={rebooking.eventId}
+          eventTitle={rebooking.eventTitle}
+          onClose={() => setRebooking(null)}
+          onDone={() => void refresh()}
+        />
+      ) : null}
 
       {/* Reject reason modal */}
       <Sheet

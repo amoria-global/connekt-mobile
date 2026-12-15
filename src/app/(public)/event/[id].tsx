@@ -41,6 +41,8 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Screen } from '@/components/ui/Screen';
 import { RegionBlockedView } from '@/features/geopricing/RegionBlockedView';
+import { getEffectivePrice, type EffectivePrice } from '@/features/geopricing/api';
+import { applyEffectivePrice } from '@/features/geopricing/displayPrice';
 import { getPublicEventDetailed } from '@/features/events/api';
 import { canBuyEventTicket, canShowDigitalPrice, isInPersonEvent } from '@/features/payments/policy';
 import type { PublicEvent } from '@/features/events/types';
@@ -240,6 +242,16 @@ export default function PublicEventDetailScreen() {
   const { data, loading, error, refresh } = useAsync(
     useCallback(() => getPublicEventDetailed(id), [id]),
   );
+
+  // The price this viewer's place resolves to. A failed lookup leaves the event's default price on screen.
+  const [effectivePrice, setEffectivePrice] = useState<EffectivePrice | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    getEffectivePrice(id)
+      .then((p) => { if (!cancelled) setEffectivePrice(p); })
+      .catch(() => { if (!cancelled) setEffectivePrice(null); });
+    return () => { cancelled = true; };
+  }, [id]);
 
   // Proof of purchase (web parity: anonymousViewer_{id} / groupCode_{id})
   const [viewerId, setViewerId] = useState<string | null>(null);
@@ -585,9 +597,11 @@ export default function PublicEventDetailScreen() {
   }
 
 
-  const status = deriveStatus(data);
+  // The event as this viewer is priced: what the buy button, the badge and the price line all show.
+  const shown = applyEffectivePrice(data, effectivePrice);
+  const status = deriveStatus(shown);
   // A group code travels in the viewer slot, as it always has.
-  const baseCta = buildCta(data, status, hasPurchasedAccess, viewerId ?? savedGroupCode, t);
+  const baseCta = buildCta(shown, status, hasPurchasedAccess, viewerId ?? savedGroupCode, t);
   const cta =
     baseCta && baseCta.action === 'reminder'
       ? {
@@ -597,7 +611,7 @@ export default function PublicEventDetailScreen() {
           icon: (reminderOn ? 'notifications' : 'notifications-outline') as keyof typeof Ionicons.glyphMap,
         }
       : baseCta;
-  const price = priceLabel(data, t);
+  const price = priceLabel(shown, t);
   const desc = cleanEventDescription(data.description);
   const descTruncated = desc.length > DESC_LIMIT && !descExpanded;
   const descText = descTruncated ? `${desc.slice(0, DESC_LIMIT)}…` : desc;

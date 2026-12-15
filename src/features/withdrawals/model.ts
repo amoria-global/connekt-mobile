@@ -84,6 +84,11 @@ export type DisplayCurrency = { code: string; symbol: string; rate: number; deci
 export const KNOWN_CURRENCIES: DisplayCurrency[] = [
   { code: 'RWF', symbol: 'RF', rate: 0, decimals: 0 },
   { code: 'USD', symbol: '$', rate: 1, decimals: 2 },
+  // The same six currencies the web offers. Each is shown only while the backend supplies its rate (applyRates).
+  { code: 'EUR', symbol: '€', rate: 0, decimals: 2 },
+  { code: 'KES', symbol: 'KSh', rate: 0, decimals: 0 },
+  { code: 'UGX', symbol: 'USh', rate: 0, decimals: 0 },
+  { code: 'TZS', symbol: 'TSh', rate: 0, decimals: 0 },
 ];
 
 /** Used until /public/currencies/rates answers: USD only. */

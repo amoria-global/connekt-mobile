@@ -8,6 +8,7 @@ import { StatusPill } from '@/components/ui/StatusPill';
 import { spacing, radii, fontSize, fontWeight, makeStyles, useTheme, onFill } from '@/theme';
 import { formatDate } from '@/utils/format';
 import { acceptEventBooking, declineEventBooking } from './api';
+import { RebookSheet } from '@/features/bookings/RebookSheet';
 import type { EventItem } from './types';
 import { EVENT_COVER_PLACEHOLDER } from '@/utils/placeholders';
 import { useSharedT } from '@/i18n/sharedStrings';
@@ -45,8 +46,11 @@ export function EventCard({
   const { tr } = useSharedT();
   const isPhotog = variant === 'photographer';
   const [busy, setBusy] = useState<'accept' | 'decline' | null>(null);
+  const [rebookOpen, setRebookOpen] = useState(false);
   const bookingStatus = (event.bookingStatus ?? '').toUpperCase();
   const status = (event.status ?? '').toUpperCase();
+  // The photographer declined this client's request. The backend writes REJECTED; DECLINED is kept for older rows.
+  const declined = !isPhotog && (bookingStatus === 'REJECTED' || bookingStatus === 'DECLINED');
   const streamStatus = (event.streamStatus ?? '').toLowerCase();
   // "Album sent" → the completion flow is past the album hand-off.
   // Treated as: the event is completed AND the customer's completion
@@ -98,6 +102,31 @@ export function EventCard({
          *   • ACCEPTED + stream not ended → Go Live + Create Album
          *   • COMPLETED / AWAITING_REVIEW → "Album sent" chip.
          */}
+        {declined ? (
+          <View style={styles.ctaRow}>
+            <Pressable
+              style={[styles.cta, { backgroundColor: colors.primary }]}
+              onPress={(e) => {
+                e.stopPropagation();
+                setRebookOpen(true);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Declined by the photographer. Choose another photographer."
+            >
+              <Ionicons name="swap-horizontal" size={14} color={onFill} />
+              <Text style={styles.ctaText}>Declined · Choose another photographer</Text>
+            </Pressable>
+          </View>
+        ) : null}
+        {declined ? (
+          <RebookSheet
+            visible={rebookOpen}
+            eventId={event.id}
+            eventTitle={event.title}
+            onClose={() => setRebookOpen(false)}
+            onDone={() => onChanged?.()}
+          />
+        ) : null}
         {isPhotog ? (
           <View style={styles.ctaRow}>
             {isPending ? (

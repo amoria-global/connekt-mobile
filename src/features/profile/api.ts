@@ -32,6 +32,8 @@ export type ProfileSnapshot = {
   coverPicture?: string;
   profileCompletionPercentage?: number;
   kycStatus?: string;
+  profileReviewStatus?: string;
+  reviewComment?: string;
   joinedFrom?: string;
   rating?: number;
   completedEvents?: number;
@@ -102,6 +104,8 @@ function snapshotFromData(data: Record<string, unknown>): ProfileSnapshot {
           ? Number(completion)
           : undefined,
     kycStatus: typeof data.kycStatus === 'string' ? data.kycStatus : undefined,
+    profileReviewStatus: typeof data.profileReviewStatus === 'string' ? data.profileReviewStatus : undefined,
+    reviewComment: typeof data.reviewComment === 'string' ? data.reviewComment : undefined,
     joinedFrom:
       typeof data.joinedFrom === 'string'
         ? data.joinedFrom
@@ -184,7 +188,10 @@ export async function fetchProfile(role?: string): Promise<ProfileSnapshot> {
 export async function updateProfile(input: ProfileUpdate): Promise<void> {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(input)) {
-    if (v != null && v.trim() !== '') qs.append(k, v.trim());
+    if (v == null) continue;
+    // A phone or address the user emptied is sent empty so the server clears it. Dropping it left the old value behind.
+    // The name fields stay required, so an empty name is still left out.
+    if (v.trim() !== '' || k === 'phone' || k === 'address') qs.append(k, v.trim());
   }
   const res = await api.put<{ action?: number; message?: string }>(
     `/customer/profile?${qs.toString()}`,
@@ -307,4 +314,15 @@ export async function updateCoverPicture(
     status: 400,
     message: 'Cover uploaded but no image URL came back. Please try again.',
   } satisfies ApiError;
+}
+
+/**
+ * Send the photographer's or videographer's profile for review. The same call the web profile page makes at its last
+ * step. The profile is public only once the review approves it.
+ */
+export async function submitProfileForReview(): Promise<void> {
+  const res = await api.post<{ action?: number; message?: string }>('/photographer/submit-profile', undefined);
+  if (res?.action !== 1) {
+    throw { status: 400, message: res?.message || 'Could not submit your profile.' } satisfies ApiError;
+  }
 }
