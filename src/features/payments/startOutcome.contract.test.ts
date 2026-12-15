@@ -66,6 +66,6 @@ describe('every checkout asks the classifier before it brings the form back', ()
   it('the photo checkout shows the not confirmed view, which has no Try Again', () => {
     const src = read('src/features/photos/PhotoCheckoutSheet.tsx');
     expect(src).toMatch(/paymentStarted && !gotRefid && startOutcomeUnknown\(err\)\) \{\s*setUnconfirmed\(true\)/);
-    expect(src).toMatch(/\{unconfirmed \? null : \(/);
+    expect(src).toMatch(/\{unconfirmed \|\| alreadyOwned \? null : \(/);
   });
 });
