@@ -66,4 +66,6 @@ export const StorageKeys = {
   codeSignIn: 'auth.codeSignIn',
   /** Light or dark, from the Profile header's appearance button. Absent means Midnight Glass (dark). */
   themePreference: 'app.themePreference',
+  /** When this device last opened the profile setup by itself, and how often, per account (features/onboarding/setupNudge.ts). */
+  setupNudge: 'onboarding.setupNudge',
 } as const;

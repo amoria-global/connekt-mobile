@@ -230,7 +230,23 @@ export type ExtractedAiPackageDraft = {
   originalDescription: string;
   enhancedDescription: string;
   ingredients: string[];
+  /**
+   * Numbers the reader did not find in the document and filled with a typical value. The review step marks them
+   * "check this" so a guessed figure is never mistaken for one the brochure printed.
+   */
+  assumedFields?: AssumedField[];
 };
+
+export type AssumedField = 'durationHours' | 'includedPhotos' | 'includedVideos' | 'deliveryDays';
+
+const ASSUMED_FIELDS: readonly AssumedField[] = ['durationHours', 'includedPhotos', 'includedVideos', 'deliveryDays'];
+
+/** Keeps only the field names this app knows, so an unexpected server value cannot reach the screen. */
+export function readAssumedFields(raw: unknown): AssumedField[] {
+  if (!Array.isArray(raw)) return [];
+  const known = raw.filter((x): x is AssumedField => typeof x === 'string' && (ASSUMED_FIELDS as readonly string[]).includes(x));
+  return Array.from(new Set(known));
+}
 
 export type AiPackageExtractionResponse = {
   extractedPackages: ExtractedAiPackageDraft[];
@@ -1400,6 +1416,7 @@ function mapExtractedDraft(r: Raw, idx: number): ExtractedAiPackageDraft {
       cleanDescription(str(r.enhancedDescription) ?? str(r.description)) ||
       `${originalTitle}: ${ingredients.join(', ')}.`,
     ingredients: ingredients.length > 0 ? ingredients : [originalTitle],
+    assumedFields: readAssumedFields(r.assumedFields),
   };
 }
 
@@ -1408,7 +1425,9 @@ export async function extractPackagesWithAi(input: {
   rawText?: string;
   defaultServiceType?: ServiceType;
 }): Promise<AiPackageExtractionResponse> {
-  const existingPackages = await listPackages().catch(() => [] as Package[]);
+  // Start the list of existing packages now but do not wait for it: the upload below takes seconds and the two
+  // requests are independent, so waiting first only added a whole round trip before the reading began.
+  const existingPromise = listPackages().catch(() => [] as Package[]);
   const rawTextTrimmed = (input.rawText || '').trim();
   const docPolicies = extractPoliciesFromBrochureText(rawTextTrimmed);
 
@@ -1433,8 +1452,11 @@ export async function extractPackagesWithAi(input: {
     const res = await api.post<ApiEnvelope<Raw>>('/photographer/packages/ai-extract', form);
     const data = (res?.data ?? {}) as Raw;
     const rawExtracted = Array.isArray(data.extractedPackages) ? (data.extractedPackages as Raw[]) : [];
+    // The server explains an empty reading in plain words; show that rather than a generic message.
+    if (rawExtracted.length === 0 && res?.message && res.action !== 1) lastErrorMessage = String(res.message);
 
     if (rawExtracted.length > 0) {
+      const existingPackages = await existingPromise;
       const extractedPackages = applyPackageTierNamingPolicy(rawExtracted.map(mapExtractedDraft));
       const studioCount = extractedPackages.filter((p) => p.serviceType === 'STUDIO').length;
       const outdoorCount = extractedPackages.filter((p) => p.serviceType === 'OUTDOOR').length;
