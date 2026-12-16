@@ -252,6 +252,33 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-16-faster-packages",
+            "date": "2026-12-16",
+            "title": "Packages in less time",
+            "items": [
+              {
+                "icon": "flash-outline",
+                "title": "Your price list is read faster",
+                "body": "Choosing a brochure or photo of your prices now starts reading right away, shows what it is doing, and handles scanned PDFs that failed before."
+              },
+              {
+                "icon": "create-outline",
+                "title": "Typical values for new packages",
+                "body": "When you create a package by hand, hours, photos and delivery days start from typical values for the session and tier you pick, so you mostly enter the price."
+              },
+              {
+                "icon": "alert-circle-outline",
+                "title": "We tell you what we guessed",
+                "body": "If your price list does not say the hours, photos or delivery days, those numbers are marked so you can check them before publishing."
+              },
+              {
+                "icon": "checkmark-done-outline",
+                "title": "Finish your profile sooner",
+                "body": "If your profile is not complete, the app now opens the setup steps for you now and then, so you can finish in a few minutes."
+              }
+            ]
+          },
+          {
             "id": "2026-12-16-clearer-form-errors",
             "date": "2026-12-16",
             "title": "Clearer forms",
