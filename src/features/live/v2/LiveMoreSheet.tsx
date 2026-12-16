@@ -1,6 +1,6 @@
 /**
  * The More sheet on the live screen: Watch on TV, Share with QR code, Invite viewers (only when the host allows
- * invites), Refresh, Report stream. Video quality is not offered yet; picture in picture is not available for this
+ * invites), Refresh, Rate this stream, Report stream. Video quality is not offered yet; picture in picture is not available for this
  * player on phones, so it is left out rather than shown disabled.
  */
 import { memo } from 'react';
@@ -21,6 +21,7 @@ export const LiveMoreSheet = memo(function LiveMoreSheet({
   onInvite,
   onRefresh,
   onReport,
+  onRate,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -30,6 +31,7 @@ export const LiveMoreSheet = memo(function LiveMoreSheet({
   onInvite?: () => void;
   onRefresh?: () => void;
   onReport?: () => void;
+  onRate?: () => void;
 }) {
   const after = (fn: () => void) => () => {
     onClose();
@@ -40,6 +42,7 @@ export const LiveMoreSheet = memo(function LiveMoreSheet({
     { key: 'qr', icon: 'qr-code-outline', label: 'Share with QR code', hint: 'Link, QR, WhatsApp', onPress: after(onQr) },
     ...(onInvite ? [{ key: 'inv', icon: 'person-add-outline' as const, label: 'Invite viewers', hint: 'Allowed by the host', onPress: after(onInvite) }] : []),
     ...(onRefresh ? [{ key: 'ref', icon: 'refresh-outline' as const, label: 'Refresh stream', hint: 'Reconnect the video', onPress: after(onRefresh) }] : []),
+    ...(onRate ? [{ key: 'rate', icon: 'star-outline' as const, label: 'Rate this stream', hint: 'Tell the host how it went', onPress: after(onRate) }] : []),
     ...(onReport ? [{ key: 'rep', icon: 'flag-outline' as const, label: 'Report stream', hint: 'Tell us about a problem with this live', onPress: after(onReport) }] : []),
   ];
   return (

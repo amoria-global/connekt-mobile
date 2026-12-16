@@ -42,6 +42,7 @@ import { LiveQrCard } from '@/features/live/v2/LiveQrCard';
 import { WatchOnTvSheet } from '@/features/live/sections';
 import { useAuth } from '@/store/auth';
 import { ReportSheet } from '@/features/moderation/ReportSheet';
+import { RateStreamSheet } from '@/features/streams/RateStreamSheet';
 import { reportContent } from '@/features/moderation/api';
 import { buildStreamShareUrl } from '../utils';
 import { RoundButton } from '../components/LiveOverlay';
@@ -83,6 +84,7 @@ export default function LiveViewerScreen() {
   const v2 = useAppFlag('liveViewerV2', useAuth((a) => a.user?.email ?? null));
   const [v2Sheet, setV2Sheet] = useState<null | 'more' | 'qr' | 'tv'>(null);
   const [reportStreamOpen, setReportStreamOpen] = useState(false);
+  const [rateStreamOpen, setRateStreamOpen] = useState(false);
   const [tab, setTab] = useState<LiveTab>('live');
   const [ui, dispatch] = useReducer(uiReducer, initialUI);
   const [mode, setMode] = useState<ChatMode>('all');
@@ -305,6 +307,13 @@ export default function LiveViewerScreen() {
             onInvite={eventInfo?.allowWishInvites ? () => setTab('wishes') : undefined}
             onRefresh={pb.retry}
             onReport={() => setReportStreamOpen(true)}
+            onRate={() => setRateStreamOpen(true)}
+          />
+          <RateStreamSheet
+            visible={rateStreamOpen}
+            onClose={() => setRateStreamOpen(false)}
+            eventId={model.eventId}
+            subject={model.title}
           />
           <ReportSheet
             visible={reportStreamOpen}
