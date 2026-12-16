@@ -22,14 +22,14 @@
  * with a guaranteed `keyboardShouldPersistTaps`+`contentInsetAdjustmentBehavior`
  * so it's always reachable.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ReferralCodeField } from '@/features/referral/ReferralCodeField';
 import { referralStrings } from '@/features/referral/referral';
 import { Controller, useForm } from 'react-hook-form';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { z } from 'zod';
 import { Button } from '@/components/ui/Button';
 import { AuthGlassLayout } from '@/features/auth/AuthGlassLayout';
@@ -184,6 +184,12 @@ export default function SignupScreen() {
    */
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const TOTAL_STEPS = 3;
+  // The keyboard's return key walks the form: Next moves to the following field, Done on the last one of a step
+  // does what the button does.
+  const lastNameRef = useRef<TextInput>(null);
+  const usernameRef = useRef<TextInput>(null);
+  const emailRef = useRef<TextInput>(null);
+  const confirmRef = useRef<TextInput>(null);
 
   const {
     control,
@@ -294,6 +300,14 @@ export default function SignupScreen() {
     }
   };
 
+  const submitForm = () => {
+    // The Done key does what the button does, and the button is disabled until the password is acceptable.
+    if (!checks.strongEnough || !passwordsMatch || isSubmitting) return;
+    // Surface the phone error alongside the schema errors even when other fields fail RHF validation.
+    setPhoneError(phoneValue?.isValid ? null : 'Enter a valid phone number');
+    void handleSubmit(onSubmit)();
+  };
+
   // Web parity: Google sign-up is hidden for Photographer accounts because
   // photographers complete a 6-step onboarding wizard that the OAuth shortcut
   // skips (login.tsx:1230 — `signupUserType !== 'Photographer'`).
@@ -340,6 +354,8 @@ export default function SignupScreen() {
             textContentType="givenName"
             autoComplete="given-name"
             error={errors.firstName?.message}
+            returnKeyType="next"
+            onSubmitEditing={() => lastNameRef.current?.focus()}
           />
         </View>
         <View style={styles.col}>
@@ -351,6 +367,9 @@ export default function SignupScreen() {
             textContentType="familyName"
             autoComplete="family-name"
             error={errors.lastName?.message}
+            inputRef={lastNameRef}
+            returnKeyType="next"
+            onSubmitEditing={() => (role === 'Photographer' ? usernameRef : emailRef).current?.focus()}
           />
         </View>
       </View>
@@ -366,6 +385,9 @@ export default function SignupScreen() {
             autoComplete="nickname"
             maxLength={40}
             error={usernameError ?? undefined}
+            ref={usernameRef}
+            returnKeyType="next"
+            onSubmitEditing={() => emailRef.current?.focus()}
           />
           <Text style={styles.terms}>
             This is the name clients see on your card, in search, chats and bookings. Your real name stays on your profile page only.
@@ -383,6 +405,9 @@ export default function SignupScreen() {
         error={errors.email?.message}
         keyboardType="email-address"
         autoCapitalize="none"
+        inputRef={emailRef}
+        returnKeyType="done"
+        onSubmitEditing={() => void goNext()}
       />
 
       </>
@@ -414,6 +439,8 @@ export default function SignupScreen() {
           error={errors.password?.message}
           secureTextEntry
           autoCapitalize="none"
+          returnKeyType="next"
+          onSubmitEditing={() => confirmRef.current?.focus()}
         />
         {password && password.length > 0 ? (
           <StrengthMeter checks={checks} />
@@ -434,6 +461,9 @@ export default function SignupScreen() {
           error={errors.confirmPassword?.message}
           secureTextEntry
           autoCapitalize="none"
+          inputRef={confirmRef}
+          returnKeyType="done"
+          onSubmitEditing={submitForm}
         />
         {confirmPassword && confirmPassword.length > 0 ? (
           <MatchIndicator matches={passwordsMatch} strongEnough={checks.strongEnough} />
@@ -464,19 +494,14 @@ export default function SignupScreen() {
       </>
       ) : null}
 
-      {serverError ? <Text style={styles.serverError}>{serverError}</Text> : null}
+      {serverError ? <Text style={styles.serverError} accessibilityRole="alert" accessibilityLiveRegion="polite">{serverError}</Text> : null}
 
       {step < TOTAL_STEPS ? (
         <Button title={t('continueText')} onPress={goNext} />
       ) : (
         <Button
           title={t('createAccountBtn')}
-          onPress={() => {
-            // Surface the phone error alongside the schema errors even
-            // when other fields fail RHF validation.
-            setPhoneError(phoneValue?.isValid ? null : 'Enter a valid phone number');
-            void handleSubmit(onSubmit)();
-          }}
+          onPress={submitForm}
           loading={isSubmitting}
           disabled={!checks.strongEnough || !passwordsMatch}
         />
@@ -529,6 +554,9 @@ type FieldProps = {
   autoComplete?: React.ComponentProps<typeof Input>['autoComplete'];
   /** Locked when Google already supplied and verified the value. */
   editable?: boolean;
+  inputRef?: React.Ref<TextInput>;
+  returnKeyType?: 'next' | 'done';
+  onSubmitEditing?: () => void;
 };
 
 function Field({
@@ -543,6 +571,9 @@ function Field({
   textContentType,
   autoComplete,
   editable,
+  inputRef,
+  returnKeyType,
+  onSubmitEditing,
 }: FieldProps) {
   return (
     <Controller
@@ -563,6 +594,10 @@ function Field({
           textContentType={textContentType}
           autoComplete={autoComplete}
           editable={editable}
+          ref={inputRef}
+          returnKeyType={returnKeyType}
+          onSubmitEditing={onSubmitEditing}
+          blurOnSubmit={returnKeyType === 'done'}
         />
       )}
     />
@@ -613,7 +648,7 @@ function Bullet({ ok, label, bonus }: { ok: boolean; label: string; bonus?: bool
   const { colors } = useTheme();
   const styles = useStyles();
   return (
-    <View style={styles.bulletRow}>
+    <View style={styles.bulletRow} accessible accessibilityLabel={`${label}, ${ok ? 'done' : 'not yet'}`}>
       <Ionicons
         name={ok ? 'checkmark-circle' : 'ellipse-outline'}
         size={12}

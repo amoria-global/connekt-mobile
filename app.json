@@ -252,6 +252,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-16-clearer-form-errors",
+            "date": "2026-12-16",
+            "title": "Clearer forms",
+            "items": [
+              {
+                "icon": "alert-circle-outline",
+                "title": "Errors appear next to the field",
+                "body": "When a step of your profile setup needs something, the message now shows under the exact field and the screen scrolls to it, instead of a banner at the top."
+              },
+              {
+                "icon": "return-down-forward-outline",
+                "title": "Faster sign up with the keyboard",
+                "body": "On the sign up form the return key now moves to the next field, and Done on the last field continues, so you can finish without tapping each box."
+              }
+            ]
+          },
+          {
             "id": "2026-12-16-smoother-profile-setup",
             "date": "2026-12-16",
             "title": "A smoother profile setup",
