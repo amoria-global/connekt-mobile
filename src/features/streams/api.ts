@@ -248,21 +248,6 @@ export async function joinStream(id: string): Promise<string | undefined> {
   return str(d.hlsManifestUrl) ?? str(d.playbackUrl);
 }
 
-export type TipStreamPayload = {
-  amount: number;
-  currency?: string;
-  provider?: string;
-  phone?: string;
-};
-
-export async function tipStream(
-  id: string,
-  payload: number | TipStreamPayload,
-): Promise<void> {
-  const body = typeof payload === 'number' ? { amount: payload } : payload;
-  await api.post(`/streams/${encodeURIComponent(id)}/tip`, body);
-}
-
 // ────── Public stream access (guest / anonymous viewer flow) ──────────────
 //
 // Mirrors the web's `validateStreamToken` / `requestStreamAccess` /
