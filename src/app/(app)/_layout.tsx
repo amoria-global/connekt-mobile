@@ -239,6 +239,7 @@ export default function AppLayout() {
         <Stack.Screen name="notifications" options={{ title: t('notificationsTitle'), headerShown: false }} />
         <Stack.Screen name="find-my-photos" options={{ headerShown: false }} />
         <Stack.Screen name="edit-profile" options={{ title: t('navEditProfile') }} />
+        <Stack.Screen name="profile-setup" options={{ title: t('completeYourProfile') }} />
         <Stack.Screen name="preferences" options={{ title: t('navPreferences') }} />
         <Stack.Screen
           name="album/new"

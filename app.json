@@ -252,6 +252,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-16-quick-profile-setup",
+            "date": "2026-12-16",
+            "title": "Set up your photographer profile in a few taps",
+            "items": [
+              {
+                "icon": "sparkles-outline",
+                "title": "Finish your profile in the app",
+                "body": "Photographers can now complete the whole profile in the app: location, specialties, photos, a sample project and your experience."
+              },
+              {
+                "icon": "list-outline",
+                "title": "Pick instead of type",
+                "body": "Most fields are now lists you choose from, and the About, project and experience texts come pre-written for your specialty, so you only edit what you want to change."
+              }
+            ]
+          },
+          {
             "id": "2026-12-16-language-and-booking-checks",
             "date": "2026-12-16",
             "title": "One language everywhere, and clearer booking checks",
