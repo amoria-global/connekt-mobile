@@ -118,7 +118,7 @@ import { digitalPurchasesEnabled, giftsEnabled } from '@/features/payments/polic
 import { GiftCheckoutSheet } from '@/features/streams/gifting/GiftCheckoutSheet';
 import { useAsync } from '@/hooks/useAsync';
 import { ReportSheet } from '@/features/moderation/ReportSheet';
-import { reportContent, reportPublicChatMessage } from '@/features/moderation/api';
+import { reportContent, reportPublicChatMessage, reportPublicStream } from '@/features/moderation/api';
 import { useModeration } from '@/features/moderation/useModeration';
 import { isApiError, useAuth } from '@/store/auth';
 import { accountIdentity } from '@/features/events/guestIdentity';
@@ -1293,6 +1293,21 @@ export default function PublicLiveStreamScreen() {
    * Anonymous viewers report through the public endpoint (they have no token);
    * signed-in viewers use the authenticated one.
    */
+  // Reporting the stream itself (EVT-11). A viewer with an anonymous viewer record reports as that viewer; a signed-in
+  // user without one reports through their account; with neither the sheet's 401 branch asks them to sign in.
+  const [reportStreamOpen, setReportStreamOpen] = useState(false);
+  const submitStreamReport = useCallback(
+    async (reason: string, description: string) => {
+      if (viewerId) {
+        const fingerprint = await getDeviceId();
+        return reportPublicStream(id, viewerId, fingerprint, reason, description);
+      }
+      if (!signedIn) throw { status: 401, message: 'Sign in to report.' };
+      return reportContent('STREAM', id, reason, description);
+    },
+    [viewerId, signedIn, id],
+  );
+
   const submitChatReport = useCallback(
     async (reason: string, description: string) => {
       const chat = reportChat;
@@ -1878,6 +1893,7 @@ export default function PublicLiveStreamScreen() {
                 onTv={() => setV2Sheet('tv')}
                 onQr={() => setV2Sheet('qr')}
                 onInvite={guestWishes && event.data?.allowWishInvites ? () => setGuestTab('wishes') : undefined}
+                onReport={() => setReportStreamOpen(true)}
               />
               <LiveQrCard
                 visible={v2Sheet === 'qr'}
@@ -2252,6 +2268,15 @@ export default function PublicLiveStreamScreen() {
             gift={giftPay}
             eventTitle={eventTitle}
           />
+
+      {/* Report the stream itself (More sheet). */}
+      <ReportSheet
+        visible={reportStreamOpen}
+        onClose={() => setReportStreamOpen(false)}
+        targetType="STREAM"
+        subject={eventTitle}
+        submit={submitStreamReport}
+      />
 
       {/* Report a live-chat message (long-press a message to open). */}
       <ReportSheet

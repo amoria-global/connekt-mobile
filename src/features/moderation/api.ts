@@ -113,6 +113,29 @@ export async function reportPublicChatMessage(
   return res?.message || 'Report submitted.';
 }
 
+/**
+ * Report the live stream itself as an anonymous viewer (EVT-11). Same trust as the chat report: the viewerId and the device
+ * fingerprint the backend already holds for this event. Signed-in viewers use `reportContent('STREAM', ...)`.
+ */
+export async function reportPublicStream(
+  eventId: string,
+  viewerId: string,
+  deviceFingerprint: string,
+  reason: string,
+  description?: string,
+): Promise<string> {
+  const res = await api.post<ApiEnvelope<{ id: string }>>(`/public/events/${encodeURIComponent(eventId)}/report`, {
+    viewerId,
+    deviceFingerprint,
+    reason,
+    description: description?.trim() || '',
+  });
+  if (res?.action !== 1) {
+    throw { status: 400, message: res?.message || 'Could not submit report.' };
+  }
+  return res?.message || 'Report submitted.';
+}
+
 // ────── Blocking ──────────────────────────────────────────────────────────
 
 export type BlockedUser = {
