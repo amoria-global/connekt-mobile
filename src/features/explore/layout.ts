@@ -24,8 +24,9 @@ export function distribute(items: ExploreItem[], columns: number, colWidth: numb
 }
 
 /**
- * What a build may show. Store builds (digitalPurchasesEnabled false) never show a price, a Buy or cart control, or
- * any wording about buying elsewhere: viewers browse, watch previews, save and open what they already bought.
+ * What a build may show. With digitalPurchasesEnabled (on in app.json) a build shows prices, Buy and cart controls and the
+ * licence. A build with it switched off shows none of those and no wording about buying elsewhere: viewers browse, watch
+ * previews, save and open what they already bought.
  */
 export function capabilities(digitalPurchasesEnabled: boolean) {
   return {

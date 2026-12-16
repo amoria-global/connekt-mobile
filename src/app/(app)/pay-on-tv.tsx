@@ -5,8 +5,8 @@
  * The TV shows a QR encoding knockout's pay-to-watch page:
  *   https://connekyt.com/pay-to-watch?eventId=<id>&device=<TV deviceId>
  *
- * The app no longer collects payment details itself — digital purchases run on
- * the web (see features/payments/webCheckout.ts + policy.ts). So this screen:
+ * The app does not collect card or wallet details itself: payment goes through the
+ * web pay-to-watch page (see features/payments/webCheckout.ts + policy.ts). So this screen:
  *
  *   1. Scans the TV's QR → pulls out `eventId` + `device` (the *TV's*
  *      persisted anonymous-viewer id — NOT this phone's).
@@ -18,7 +18,8 @@
  *
  * The one rule that makes this work: the web checkout carries the TV's device
  * id from the QR, never getDeviceId() (this phone). On Android, digital
- * purchases are policy-gated off entirely (digitalPurchasesEnabled).
+ * purchases follow digitalPurchasesEnabled (ON in app.json); when it is off this screen only
+ * explains that buying is not available here.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, type Href } from 'expo-router';
@@ -283,9 +284,9 @@ function PayPanel({
             </View>
           </>
         ) : (
-          // Digital purchases are policy-gated off in the app on both stores.
-          // Say what isn't possible here and stop. Naming where else to buy is
-          // the steering both stores prohibit, so this copy must not do it.
+          // Only reached when digitalPurchasesEnabled is switched off (it is on in
+          // app.json today). Say what isn't possible here and stop, without naming
+          // where else to buy.
           <View style={styles.statusBox}>
             <Ionicons name="information-circle" size={22} color={colors.textMuted} />
             <Text style={styles.statusText}>

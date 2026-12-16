@@ -28,34 +28,69 @@ describe('in-person ticket exemption', () => {
 });
 
 /**
- * The store-billing gate.
+ * The digital-purchases switch.
  *
- * Neither store lets an app sell digital content through anything but its own
- * billing, and both forbid pointing the buyer somewhere else instead. Connekyt
- * can use neither: the merchant entity is in Rwanda, every price is dynamic
- * (per album, per event, per country, free-form gifts), and most of the money
- * is the photographer's or the creator's rather than ours.
- *
- * So the digital purchase surface is absent in the app on BOTH platforms, and
- * present on the web, where no store policy reaches.
- *
- * This file exists because the flag is one line and flipping it back would
- * look harmless in review. It is not harmless. It is App Store guideline 3.1.1
- * and Play's payments policy, and it decides whether the app ships at all.
+ * Owner decision (2026-11-28, confirmed 2026-12-16): digital purchases are ON in
+ * the app. The switch is `expo.extra.digitalPurchases` in app.json (it travels in
+ * every published update's manifest) or the build-time env var. Jest loads no
+ * manifest, so these tests load the policy module with and without the switch to
+ * pin both branches, and read app.json itself to pin the shipped value.
  */
+type Switches = { extra?: boolean; env?: boolean; os?: string };
+function loadPolicy({ extra, env, os = 'ios' }: Switches): typeof import('./policy') {
+  const flag = process.env.EXPO_PUBLIC_ENABLE_DIGITAL_PURCHASES;
+  let mod: typeof import('./policy') | undefined;
+  try {
+    if (env) process.env.EXPO_PUBLIC_ENABLE_DIGITAL_PURCHASES = 'true';
+    else delete process.env.EXPO_PUBLIC_ENABLE_DIGITAL_PURCHASES;
+    jest.isolateModules(() => {
+      jest.doMock('expo-constants', () => ({
+        __esModule: true,
+        default: { expoConfig: { extra: extra === undefined ? {} : { digitalPurchases: extra } } },
+      }));
+      jest.doMock('react-native', () => ({ Platform: { OS: os } }));
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      mod = require('./policy') as typeof import('./policy');
+    });
+  } finally {
+    jest.dontMock('expo-constants');
+    jest.dontMock('react-native');
+    if (flag !== undefined) process.env.EXPO_PUBLIC_ENABLE_DIGITAL_PURCHASES = flag;
+    else delete process.env.EXPO_PUBLIC_ENABLE_DIGITAL_PURCHASES;
+  }
+  return mod as typeof import('./policy');
+}
+
 describe('digitalPurchasesEnabled', () => {
-  it('is off on the platform these tests run as', () => {
-    // jest-expo runs as ios. This is the assertion that matters for the App
-    // Store: a build where this is true ships a purchase flow Apple rejects.
-    expect(Platform.OS).toBe('ios');
-    expect(digitalPurchasesEnabled).toBe(false);
+  it('is ON on native when app.json turns it on, which is how the app ships', () => {
+    const p = loadPolicy({ extra: true });
+    expect(p.digitalPurchasesEnabled).toBe(true);
+    expect(p.canShowDigitalPrice(false)).toBe(true);
+    expect(p.canBuyEventTicket({ location: 'Virtual livestream' })).toBe(true);
   });
 
-  it('is derived from the platform, never hardcoded true', () => {
-    // Guards against someone "temporarily" setting it to true to test a flow
-    // and leaving it that way.
-    expect(typeof digitalPurchasesEnabled).toBe('boolean');
-    expect(digitalPurchasesEnabled).toBe(Platform.OS === 'web');
+  it('is ON on the web whatever the switches say', () => {
+    expect(loadPolicy({ os: 'web' }).digitalPurchasesEnabled).toBe(true);
+  });
+
+  it('can still be switched OFF: with no switch on native it is false and the paid surface is absent', () => {
+    // The off branch is kept so the app can go back without a rewrite. It must stay
+    // coherent: no price, and only in-person tickets.
+    const p = loadPolicy({});
+    expect(p.digitalPurchasesEnabled).toBe(false);
+    expect(p.canShowDigitalPrice(false)).toBe(false);
+    expect(p.canShowDigitalPrice(true)).toBe(true);
+    expect(p.canBuyEventTicket({ location: 'Kigali Arena' })).toBe(true);
+    expect(p.canBuyEventTicket({ location: 'Virtual livestream' })).toBe(false);
+  });
+
+  it('is also turned on by the build-time env var', () => {
+    expect(loadPolicy({ env: true }).digitalPurchasesEnabled).toBe(true);
+  });
+
+  it('ignores anything but a literal true in the manifest', () => {
+    const p = loadPolicy({ extra: 'yes' as unknown as boolean });
+    expect(p.digitalPurchasesEnabled).toBe(false);
   });
 });
 
@@ -123,25 +158,13 @@ describe('canPayDeclarationHere', () => {
 });
 
 describe('canShowDigitalPrice', () => {
-  /**
-   * Found by running a release build, not by reading code. browse-photos
-   * showed "$2.03" on every photo after the buy button had been gated away,
-   * and explore-events and the event page both showed a stream fee the user
-   * could do nothing with.
-   *
-   * Hiding the button but keeping the price is the half-measure both stores
-   * see through, and it is also just a bad screen: a figure nobody can act on.
-   */
-  it('hides a paid price where digital purchases are gated off', () => {
+  it('shows a paid price wherever digital purchases are on, so a price always comes with a way to pay', () => {
     expect(canShowDigitalPrice(false)).toBe(digitalPurchasesEnabled);
-    expect(canShowDigitalPrice(false)).toBe(false); // ios
   });
 
-  it('always shows Free, on every platform', () => {
-    // "Free" is information about what the app can do, not an invitation to
-    // pay. Hiding it would make free events look paywalled, which costs the
-    // user something real and buys no compliance.
+  it('always shows Free, on every platform and in either state of the switch', () => {
     expect(canShowDigitalPrice(true)).toBe(true);
+    expect(loadPolicy({}).canShowDigitalPrice(true)).toBe(true);
   });
 });
 
@@ -163,23 +186,16 @@ describe('isOwedObligation', () => {
 });
 
 describe('digitalPurchasesEnabled in a release build', () => {
-  it('stays off on native even when NODE_ENV is not "test"', () => {
-    // The gate used to read `NODE_ENV !== 'test'`, which is true in every
-    // shipped build, so it was open everywhere except under jest.
+  it('is not decided by NODE_ENV: a production build with no switch is off, with the switch on', () => {
+    // The gate used to read `NODE_ENV !== 'test'`, so it was open in every shipped
+    // build and closed only under jest. It must now follow the switch alone.
     const before = process.env.NODE_ENV;
-    const flag = process.env.EXPO_PUBLIC_ENABLE_DIGITAL_PURCHASES;
     try {
       (process.env as Record<string, string>).NODE_ENV = 'production';
-      delete process.env.EXPO_PUBLIC_ENABLE_DIGITAL_PURCHASES;
-      jest.isolateModules(() => {
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        const fresh = require('./policy') as typeof import('./policy');
-        expect(fresh.digitalPurchasesEnabled).toBe(false);
-        expect(fresh.canShowDigitalPrice(false)).toBe(false);
-      });
+      expect(loadPolicy({}).digitalPurchasesEnabled).toBe(false);
+      expect(loadPolicy({ extra: true }).digitalPurchasesEnabled).toBe(true);
     } finally {
       (process.env as Record<string, string | undefined>).NODE_ENV = before;
-      if (flag !== undefined) process.env.EXPO_PUBLIC_ENABLE_DIGITAL_PURCHASES = flag;
     }
   });
 });
@@ -199,12 +215,11 @@ describe('isInPersonEvent with an attendanceMode', () => {
 });
 
 describe('giftsEnabled', () => {
-  it('is on for native builds while every other digital good stays off', () => {
-    // Owner decision 2026-10-12: gifts come back on iOS and Android. Nothing
-    // else is unlocked by it, so the store-billing gate still holds for the rest.
+  it('is on for native builds even where the digital-purchases switch is off', () => {
+    // Owner decision 2026-10-12: gifts are on on iOS and Android. They do not hang
+    // off the digital-purchases switch, so switching that off later keeps gifts.
     expect(giftsEnabled).toBe(true);
-    expect(digitalPurchasesEnabled).toBe(false);
-    expect(canShowDigitalPrice(false)).toBe(false);
+    expect(loadPolicy({}).giftsEnabled).toBe(true);
   });
 
   it('is what both viewer screens gate the gift button on', () => {
@@ -229,9 +244,10 @@ describe('giftsEnabled', () => {
 });
 
 describe('the app.json switch', () => {
-  it('is on in app.json (owner decision 2026-11-28) and off in jest, where no manifest is loaded', () => {
+  it('is on in app.json (owner decision 2026-11-28), and the policy turns on when a manifest carries it', () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    expect(require('../../../app.json').expo.extra.digitalPurchases).toBe(true);
-    expect(digitalPurchasesEnabled).toBe(false);
+    const extra = require('../../../app.json').expo.extra;
+    expect(extra.digitalPurchases).toBe(true);
+    expect(loadPolicy({ extra: extra.digitalPurchases }).digitalPurchasesEnabled).toBe(true);
   });
 });

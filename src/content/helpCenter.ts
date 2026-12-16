@@ -2,7 +2,7 @@
  * Help Center content, in English. One file so the index, the search and the category pages read the same words.
  * Facts here must match what the app does today. Where a number or a timing is decided by the server or the
  * provider (fees, review times, limits) the article says it is shown on screen instead of quoting a figure that can go stale.
- * Do not point people to the website to buy digital goods: the store rules for native builds forbid steering.
+ * Digital purchases are on in the app (features/payments/policy.ts), so describe buying as something done in the app.
  */
 import { obsStepsForArticle, qualityLines } from './liveGuide';
 import type { ComponentProps } from 'react';
