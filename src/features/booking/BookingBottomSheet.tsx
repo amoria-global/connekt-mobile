@@ -1,4 +1,5 @@
 import React, { forwardRef, useMemo, useState, useEffect, useRef } from 'react';
+import { DEFAULT_DEPOSIT_OPTION, depositPercent, type DepositOption } from './depositPlan';
 import { CurrencyFlag, CurrencyLabel } from '@/features/currency/CurrencyFlag';
 import { useCurrency } from '@/store/currency';
 import { StyleSheet, View, Text, TextInput, Pressable, Alert, Platform, Image, ActivityIndicator, Keyboard, InputAccessoryView } from 'react-native';
@@ -127,7 +128,7 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
     const [wishInvitesErr, setWishInvitesErr] = useState<string | null>(null);
 
     // Step 4 State
-    const [milestoneOption, setMilestoneOption] = useState<'full' | 'half' | 'seventy'>('full');
+    const [milestoneOption, setMilestoneOption] = useState<DepositOption>(DEFAULT_DEPOSIT_OPTION);
     const [displayCurrency, setDisplayCurrency] = useState<'RWF' | 'USD' | 'EUR' | 'KES' | 'UGX' | 'TZS'>('RWF');
     const [showCurrencyDropdown, setShowCurrencyDropdown] = useState(false);
     const [bookingSuccess, setBookingSuccess] = useState(false);
@@ -289,7 +290,7 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
         const toLocalDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
         const toLocalTime = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
         // Deposit mode → escrow percentage validated server-side (50/70/100).
-        const escrow = milestoneOption === 'full' ? 100 : milestoneOption === 'seventy' ? 70 : 50;
+        const escrow = depositPercent(milestoneOption);
 
         // 1) Create the event + PENDING booking + first payment declaration.
         const bookingRes = await bookingsApi.create({
@@ -367,7 +368,7 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
 
         const price = selectedPackage?.price;
         const cur = charged?.currency || selectedPackage?.currency;
-        const depositPct = milestoneOption === 'full' ? 100 : milestoneOption === 'half' ? 50 : 70;
+        const depositPct = depositPercent(milestoneOption);
         // The amount the server declared for this booking, when we have it; the percentage of the shown price is only
         // the fallback.
         const deposit = charged ? charged.amount : price != null ? (price * depositPct) / 100 : undefined;
