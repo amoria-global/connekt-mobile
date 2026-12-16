@@ -831,6 +831,20 @@
     "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
+    "path" : "/api/admin/customers/{id}/role",
+    "controller" : "AdminCustomerRoleApiController#role",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/customers/{id}/role",
+    "controller" : "AdminCustomerRoleApiController#change",
+    "body" : {
+      "type" : "ChangeRoleBody",
+      "properties" : [ "confirmActivity", "reason", "role" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "GET",
     "path" : "/api/admin/dashboard/stats",
     "controller" : "AdminDashboardApiController#stats"
   }, {
@@ -3458,6 +3472,14 @@
     "controller" : "CoordinatorController#getPhotographer",
     "pathVariables" : [ "photographerId" ]
   }, {
+    "method" : "POST",
+    "path" : "/api/remote/coordinator/photographers/{photographerId}/report",
+    "controller" : "CoordinatorController#reportPhotographer",
+    "body" : {
+      "type" : "Map"
+    },
+    "pathVariables" : [ "photographerId" ]
+  }, {
     "method" : "GET",
     "path" : "/api/remote/coordinator/preferences",
     "controller" : "CoordinatorController#getPreferences"
@@ -4492,31 +4514,6 @@
     "controller" : "NotificationController#markAsRead",
     "pathVariables" : [ "notificationId" ]
   }, {
-    "method" : "DELETE",
-    "path" : "/api/remote/customer/parental-controls",
-    "controller" : "ParentalControlController#disable",
-    "body" : {
-      "type" : "Map"
-    }
-  }, {
-    "method" : "GET",
-    "path" : "/api/remote/customer/parental-controls",
-    "controller" : "ParentalControlController#getStatus"
-  }, {
-    "method" : "PUT",
-    "path" : "/api/remote/customer/parental-controls",
-    "controller" : "ParentalControlController#setPin",
-    "body" : {
-      "type" : "Map"
-    }
-  }, {
-    "method" : "POST",
-    "path" : "/api/remote/customer/parental-controls/verify",
-    "controller" : "ParentalControlController#verify",
-    "body" : {
-      "type" : "Map"
-    }
-  }, {
     "method" : "GET",
     "path" : "/api/remote/customer/payments",
     "controller" : "ClientPaymentController#getPaymentHistory",
@@ -4677,6 +4674,10 @@
       "file" : true
     } ],
     "consumes" : [ "multipart/form-data" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/customer/profile/deletion-check",
+    "controller" : "CustomerProfileController#deletionCheck"
   }, {
     "method" : "GET",
     "path" : "/api/remote/customer/profile/display-currency",
@@ -7616,6 +7617,14 @@
     "method" : "POST",
     "path" : "/api/remote/public/events/{eventId}/reminder",
     "controller" : "EventReminderController#subscribeGuest",
+    "body" : {
+      "type" : "Map"
+    },
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/remote/public/events/{eventId}/report",
+    "controller" : "PublicRemoteController#reportPublicStream",
     "body" : {
       "type" : "Map"
     },
