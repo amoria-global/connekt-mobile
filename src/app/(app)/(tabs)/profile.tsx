@@ -445,14 +445,14 @@ export default function ProfileScreen() {
 
           {/* An incomplete photographer profile cannot be finished in the app yet: say so and open it on the web. */}
           {isPhotographer && needsSetup && !isCollaboratorWorkspace ? (
-            <GhostButton title={t('review_finish_web')} onPress={openProfileOnWeb} />
+            <GhostButton title={t('completeYourProfile')} onPress={() => router.push('/profile-setup' as Href)} />
           ) : null}
 
           {/* ── Setup prompt ── */}
           {needsSetup ? (
             <Pressable
               style={({ pressed }) => [styles.gutter, pressed && styles.pressed]}
-              onPress={() => router.push('/edit-profile' as Href)}
+              onPress={() => router.push((isPhotographer && !isCollaboratorWorkspace ? '/profile-setup' : '/edit-profile') as Href)}
               accessibilityRole="button"
               accessibilityLabel={`${t('completeYourProfile')}. ${t('profileCompletionSub', { count: completion })}`}
             >
