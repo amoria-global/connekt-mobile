@@ -78,6 +78,7 @@ export async function donate(input: {
   message?: string;
   paymentMethod?: 'MOBILE_MONEY' | 'CARD';
   eventId?: string;
+  idempotencyKey?: string;
 }): Promise<DonationCreated> {
   const effectiveCurrencyId = await currencyIdFor(input.currencyId || input.currencyCode);
   const code =
@@ -89,7 +90,9 @@ export async function donate(input: {
   if (input.message?.trim()) qs.append('message', input.message.trim());
   if (input.paymentMethod) qs.append('paymentMethod', input.paymentMethod);
   if (input.eventId) qs.append('eventId', input.eventId);
-  const res = await api.post<ApiEnvelope<Raw>>(`/donations?${qs.toString()}`, undefined);
+  const res = await api.post<ApiEnvelope<Raw>>(`/donations?${qs.toString()}`, undefined, {
+    headers: { 'Idempotency-Key': input.idempotencyKey || newIdempotencyKey() },
+  });
   if (res?.action !== 1) {
     throw { status: 400, message: res?.message || 'Could not submit your donation.' };
   }
@@ -111,6 +114,8 @@ export type PublicDonationInput = {
   message?: string;
   paymentMethod?: string;
   eventId?: string;
+  /** Replay handle: a deliberate retry of the same submit passes the same key and gets the first donation back. */
+  idempotencyKey?: string;
 };
 
 export type PublicDonationCreated = {
@@ -118,6 +123,11 @@ export type PublicDonationCreated = {
   amount?: number;
   status?: string;
 };
+
+/** One key per submit. The server replays the first pending donation for a repeated key, so a retry cannot leave a second row. */
+export function newIdempotencyKey(): string {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+}
 
 export async function createPublicDonation(
   input: PublicDonationInput,
@@ -138,7 +148,7 @@ export async function createPublicDonation(
   const res = await api.post<ApiEnvelope<Raw>>(
     `/public/donations?${qs.toString()}`,
     undefined,
-    { skipAuth: true },
+    { skipAuth: true, headers: { 'Idempotency-Key': input.idempotencyKey || newIdempotencyKey() } },
   );
   if (res?.action !== 1) {
     throw { status: 400, message: res?.message || 'Could not submit your donation.' };
