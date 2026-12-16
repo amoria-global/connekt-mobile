@@ -63,6 +63,7 @@ import { useCurrency } from '@/store/currency';
 import { env } from '@/config/env';
 import { useSharedT } from '@/i18n/sharedStrings';
 import { useStackClearance } from '@/hooks/useScrollClearance';
+import { DECLINE_REASON_CHIPS, declineReason } from '@/features/bookings/declineReason';
 import { Sheet } from '@/components/ui/Sheet';
 import { RebookSheet } from '@/features/bookings/RebookSheet';
 
@@ -161,6 +162,7 @@ export default function BookingsScreen() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<Booking | null>(null);
   const [reason, setReason] = useState('');
+  const [reasonChip, setReasonChip] = useState<string | null>(null);
   const [rescuingId, setRescuingId] = useState<string | null>(null);
   const [rebooking, setRebooking] = useState<Booking | null>(null);
 
@@ -190,16 +192,12 @@ export default function BookingsScreen() {
 
   const submitReject = async () => {
     if (!rejecting) return;
-    const trimmed = reason.trim();
-    if (!trimmed) {
-      Alert.alert('Reason required', 'Add a short note so the client knows why.');
-      return;
-    }
     setBusyId(rejecting.id);
     try {
-      await rejectBooking(rejecting.id, trimmed);
+      await rejectBooking(rejecting.id, declineReason(reasonChip, reason));
       setRejecting(null);
       setReason('');
+      setReasonChip(null);
       await refresh();
     } catch (e) {
       Alert.alert('Could not reject', isApiError(e) ? e.message : 'Please try again.');
@@ -522,17 +520,23 @@ export default function BookingsScreen() {
       <Sheet
         visible={!!rejecting}
         title="Reject booking"
-        subtitle={`Let ${rejecting?.clientName ?? 'the client'} know why so they can adjust their request.`}
+        subtitle={`A reason is optional, but it helps ${rejecting?.clientName ?? 'the client'} adjust their request.`}
         onClose={() => {
           setRejecting(null);
           setReason('');
+          setReasonChip(null);
         }}
         busy={!!rejecting && busyId === rejecting.id}
       >
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {DECLINE_REASON_CHIPS.map((r) => (
+              <Chip key={r} label={r} selected={reasonChip === r} onPress={() => setReasonChip(reasonChip === r ? null : r)} />
+            ))}
+          </View>
           <TextInput
             value={reason}
             onChangeText={setReason}
-            placeholder="e.g. Already booked that weekend."
+            placeholder="Add a note (optional)"
             placeholderTextColor={colors.textMuted}
             style={styles.input}
             multiline
@@ -542,7 +546,7 @@ export default function BookingsScreen() {
             title="Send rejection"
             onPress={submitReject}
             loading={busyId === rejecting?.id}
-            disabled={!reason.trim() || busyId === rejecting?.id}
+            disabled={busyId === rejecting?.id}
           />
       </Sheet>
 

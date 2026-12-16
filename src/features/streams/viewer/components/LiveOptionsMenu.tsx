@@ -13,7 +13,7 @@ type Props = {
   onGift: () => void;
 };
 
-/** Only actions the app already supports (no report/follow/block endpoints exist here). */
+/** Only actions the app already supports. Reporting the stream lives in the live screen's More sheet. */
 export const LiveOptionsMenu = memo(function LiveOptionsMenu(p: Props) {
   const run = (fn: () => void) => () => {
     p.onClose();

@@ -1,52 +1,52 @@
 /**
  * Whether digital goods can be purchased inside the app.
  *
- * They cannot, on either store. Google Play requires its own billing system
- * for digital content consumed in-app and forbids steering users to any other
- * payment method; Apple's guideline 3.1.1 says the same thing and its
- * anti-steering rule in 3.1.3 is narrower still. Connekyt cannot use either
- * store's billing:
+ * DECISION (owner, 2026-11-28, confirmed 2026-12-16): digital purchases are ON in
+ * the app, store builds included. Photo and album purchases, stream tickets,
+ * archive unlock, photobook extras, pay-on-TV and gifts all use the in-app
+ * XentriPay and PawaPay checkout. Every statement elsewhere in the repo (docs,
+ * store answers, comments) must match this. Flip the flag in `app.json` and every
+ * one of them has to change with it.
  *
- *  - Play merchant registration is not supported in Rwanda, so the account
- *    cannot sell in-app products or receive payouts at all. Apple's paid
- *    applications agreement has its own banking requirements for the same
- *    money.
- *  - Every price here is dynamic (photographers set per-album prices,
- *    organisers set per-event stream fees, gifts are free-form amounts, and
- *    GeoPriceResolver overrides prices per country). Both stores only support
- *    pre-declared products at fixed prices.
- *  - The money isn't ours to take a cut of — photographers already receive
- *    70% of a photo sale and creators 100% of a tip.
+ * The store-billing risk is known and accepted, not absent:
  *
- * So in the app these purchases are absent rather than redirected: linking out
- * to XentriPay would itself breach the anti-steering rule. (The Epic v. Google
- * injunction relaxed that rule in the US only, and only until Nov 2027. Apple's
- * equivalent US link entitlement is also narrow, and neither covers a worldwide
- * release.) Absent means absent: no price, no button, and no copy telling the
- * user where else to buy, since naming the alternative is the steering.
+ *  - Google Play requires its own billing for digital content consumed in the
+ *    app and restricts steering to other payment methods; Apple's guideline 3.1.1
+ *    says the same. Either store can ask us to change this or refuse an update.
+ *  - Connekyt cannot use either store's billing: Play merchant registration is
+ *    not supported in Rwanda, so the account cannot sell in-app products or
+ *    receive payouts, and Apple's paid applications agreement has its own banking
+ *    requirements for the same money.
+ *  - Every price here is dynamic (photographers set per-album prices, organisers
+ *    set per-event stream fees, gifts are free-form amounts, and GeoPriceResolver
+ *    overrides prices per country), while both stores only support pre-declared
+ *    products at fixed prices.
+ *  - The money isn't ours to take a cut of: photographers already receive 70% of
+ *    a photo sale and creators 100% of a tip.
  *
- * NOT gated, because both stores' payments policies exempt them:
- *  - photographer bookings — a real-world service (someone physically shoots
- *    your event)
- *  - donations
+ * Because the store answers are part of the decision, the Play Console "digital
+ * goods" answer, the App Review notes and the listing say that the app sells
+ * digital goods through local mobile money (see docs/PLAY_CONSOLE_ANSWERS.md and
+ * docs/STORE_LISTING.md). Never let those say otherwise.
  *
- * Users keep full access to content they already bought elsewhere; consuming
- * previously-purchased content is explicitly allowed. Free albums, free
- * streams, unlock codes, invite tokens and group codes are all unaffected.
+ * Always allowed, whatever the flag: photographer bookings (a real-world
+ * service) and donations. Users keep full access to content they already bought;
+ * free albums, free streams, unlock codes, invite tokens and group codes are
+ * unaffected.
  *
  * If the merchant entity ever moves to a country both stores support, revisit
- * the whole model before flipping this. A flag alone won't make the pricing or
- * the revenue splits compatible.
+ * the whole model. A flag alone won't make the pricing or the revenue splits
+ * compatible with store billing.
  *
- * Web is the only platform left true: connekyt.com is not a store binary and
- * neither policy reaches it.
+ * What the flag does when it is false (web is always true): paid prices and buy
+ * buttons are absent, with no copy telling the user where else to buy. That
+ * branch is kept so the app can be switched back without a rewrite.
  */
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
-// Native builds are OFF, release builds included. A `NODE_ENV !== 'test'` clause
-// used to sit here; it made this true in every shipped build and only false under
-// jest, which is how the store-billing gate described above was silently open.
+// A `NODE_ENV !== 'test'` clause used to sit here; it made this true in every shipped build and only false under
+// jest, so the value never reflected a decision. It is now an explicit switch.
 //
 // Owner decision 2026-11-28: on in the app. Two switches, either one turns it on: the build-time env var, and
 // `expo.extra.digitalPurchases` in app.json, which travels inside every published update's manifest and is read at

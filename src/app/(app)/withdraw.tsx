@@ -31,11 +31,13 @@ import {
   amountError,
   displayToUsd,
   donationPresets,
+  donationTooLarge,
   FALLBACK_CURRENCIES,
   floorTo,
   formatDisplay,
   orderSources,
   parseAmount,
+  receiveAfterDonation,
   totalWithdrawable,
   usdToDisplay,
   verificationCopy,
@@ -340,10 +342,17 @@ export default function WithdrawScreen() {
                 />
               ) : null}
               {donationDisplay > 0 ? (
-                <Row label={tr('Donation')} value={formatDisplay(donationDisplay, currency)} />
+                <Row label={tr('Donation')} value={`- ${formatDisplay(donationDisplay, currency)}`} />
+              ) : null}
+              {fee && donationTooLarge(usdToDisplay(fee.netAmount, currency), donationDisplay) ? (
+                <Text style={styles.muted}>{tr('Your donation must be less than what you receive. Go back and lower it.')}</Text>
               ) : null}
               {fee ? (
-                <Row strong label={tr('You receive')} value={formatDisplay(usdToDisplay(fee.netAmount, currency), currency)} />
+                <Row
+                  strong
+                  label={tr('You receive')}
+                  value={formatDisplay(receiveAfterDonation(usdToDisplay(fee.netAmount, currency), donationDisplay), currency)}
+                />
               ) : null}
             </View>
 

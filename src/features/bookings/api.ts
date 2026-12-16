@@ -110,10 +110,10 @@ export async function acceptBooking(id: string): Promise<void> {
   assertOk(res, 'Could not accept this booking. Please refresh and try again.');
 }
 
-export async function rejectBooking(id: string, reason: string): Promise<void> {
+export async function rejectBooking(id: string, reason?: string): Promise<void> {
   const res = await api.post<{ action?: number; message?: string }>(
     `/bookings/${encodeURIComponent(id)}/reject`,
-    { reason },
+    { reason: reason?.trim() || 'No reason provided' },
   );
   assertOk(res, 'Could not decline this booking. Please refresh and try again.');
 }

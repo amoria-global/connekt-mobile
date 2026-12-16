@@ -23,6 +23,7 @@ import { AUTH_BACKDROP } from '@/features/auth/backdrop';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ensureFaceConsent } from '@/features/privacy/consent';
 import { digitalPurchasesEnabled } from '@/features/payments/policy';
+import { FreeAlbumUnlockCard } from '@/features/photos/FreeAlbumUnlockCard';
 import {
   browsePhotosUrl,
 } from '@/features/payments/webCheckout';
@@ -300,6 +301,9 @@ export function FindMyPhotos() {
   // --- Invite code → album ---
   const [albumLoading, setAlbumLoading] = useState(false);
   const [albumError, setAlbumError] = useState<string | null>(null);
+  // The code a right-but-archived lookup was made with. Set only while the screen shows the archived refusal, so the
+  // unlock card (ALB-04) has something to quote and disappears the moment anything else happens.
+  const [archivedCode, setArchivedCode] = useState<string | null>(null);
   const [albumPhotos, setAlbumPhotos] = useState<AlbumPhotoItem[] | null>(null);
   const [albumTitle, setAlbumTitle] = useState('');
   const [albumPhotographerName, setAlbumPhotographerName] = useState('');
@@ -529,6 +533,7 @@ export function FindMyPhotos() {
     Keyboard.dismiss();
     setAlbumLoading(true);
     setAlbumError(null);
+    setArchivedCode(null);
     try {
       const data = await getAlbumByCode(trimmed);
       if (data.albumType === 'free' && data.accessMode === 'PUBLIC') {
@@ -558,9 +563,10 @@ export function FindMyPhotos() {
         setAlbumFilteredIds(null);
       }
     } catch (e) {
-      // A right code for an archived free album is not a wrong code: say what it is. The wording is neutral, with no
-      // pointer to pay anywhere, because native builds may not steer people to a purchase (features/payments/policy.ts).
+      // A right code for an archived free album is not a wrong code: say what it is. With digital purchases on, the
+      // unlock card under the message offers to pay the archive fee (ALB-04); otherwise the plain line is all there is.
       const why = albumLookupFailure(e);
+      if (why === 'archived') setArchivedCode(trimmed);
       setAlbumError(
         why === 'archived' ? t('fmp_errArchived')
           : why === 'tooMany' ? t('fmp_errTooManyTries')
@@ -1340,6 +1346,17 @@ export function FindMyPhotos() {
           />
 
           {albumError ? <Text style={styles.error}>{albumError}</Text> : null}
+          {archivedCode ? (
+            <FreeAlbumUnlockCard
+              code={archivedCode}
+              archived
+              onUnlocked={() => {
+                const c = archivedCode;
+                setArchivedCode(null);
+                handleAccessGallery(c);
+              }}
+            />
+          ) : null}
 
           {/* Secondary to "Find My Photos": one filled button per screen. */}
           <Pressable

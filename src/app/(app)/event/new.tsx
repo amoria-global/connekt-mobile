@@ -446,7 +446,7 @@ export default function NewEventScreen() {
     const feeMsg = priceNum > 0 ? priceError(String(priceNum), selectedCurrency, feeLimit) : null;
     // A private event is self-streamed and paid — it must charge at least the
     // minimum. Public events may be free, but a non-zero fee still can't be
-    // below the minimum. Non-coordinators ("the rest") have digital purchases disabled.
+    // below the minimum. 
     // Coordinators self-stream a private event under the same rule as clients.
     if (visibility === 'PRIVATE' && (priceNum <= 0 || feeMsg)) {
       const err = feeMsg ?? 'A private event needs a live stream fee.'; setServerError(err); Alert.alert('Live stream fee required', err);

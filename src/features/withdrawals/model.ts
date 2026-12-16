@@ -166,6 +166,20 @@ export function amountError(
   return null;
 }
 
+/**
+ * What the person receives once the fee and the donation are taken out (MNY-36). The server takes the donation from the
+ * payout, so "You receive" is the fee-adjusted net less the donation. Both are in the same (display) currency.
+ */
+export function receiveAfterDonation(netDisplay: number, donationDisplay: number): number {
+  const donation = donationDisplay > 0 ? donationDisplay : 0;
+  return Math.max(0, netDisplay - donation);
+}
+
+/** A donation must leave something to receive, or the server refuses the withdrawal. */
+export function donationTooLarge(netDisplay: number, donationDisplay: number): boolean {
+  return donationDisplay > 0 && donationDisplay >= netDisplay;
+}
+
 export function floorTo(n: number, decimals: number): number {
   const f = 10 ** decimals;
   return Math.floor(n * f) / f;

@@ -248,21 +248,6 @@ export async function joinStream(id: string): Promise<string | undefined> {
   return str(d.hlsManifestUrl) ?? str(d.playbackUrl);
 }
 
-export type TipStreamPayload = {
-  amount: number;
-  currency?: string;
-  provider?: string;
-  phone?: string;
-};
-
-export async function tipStream(
-  id: string,
-  payload: number | TipStreamPayload,
-): Promise<void> {
-  const body = typeof payload === 'number' ? { amount: payload } : payload;
-  await api.post(`/streams/${encodeURIComponent(id)}/tip`, body);
-}
-
 // ────── Public stream access (guest / anonymous viewer flow) ──────────────
 //
 // Mirrors the web's `validateStreamToken` / `requestStreamAccess` /
@@ -915,6 +900,8 @@ export async function initiateAuthenticatedGift(payload: {
   phone?: string;
   /** Operator id from the payment options (MTN, AIRTEL, MPESA, ...). */
   telecomProvider?: string;
+  /** Optional note shown to the host with the gift. */
+  message?: string;
 }): Promise<GiftInitiation> {
   const body: Record<string, unknown> = {
     eventId: payload.eventId,
@@ -922,6 +909,7 @@ export async function initiateAuthenticatedGift(payload: {
     currencyId: payload.currencyId,
     paymentMethod: payload.paymentMethod,
   };
+  if (payload.message?.trim()) body.message = payload.message.trim();
   if (payload.paymentMethod === 'MOBILE_MONEY') {
     body.phone = payload.phone ?? '';
     body.telecomProvider = payload.telecomProvider ?? '';

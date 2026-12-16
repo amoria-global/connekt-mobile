@@ -53,7 +53,6 @@ function buildEventPayload(input: CreateEventInput): Record<string, unknown> {
     eventVisibility: input.eventVisibility || 'PUBLIC',
     eventTags: input.tags && input.tags.length ? input.tags.join(',') : input.category,
     price: input.price ?? 0,
-    priceCurrency: input.currency || 'RWF',
     // The live-stream fee drives the viewer paywall and the "Stream entry"
     // label; send it as streamFee, not just price. Currency defaults to RWF
     // server-side when none is given.
@@ -174,7 +173,7 @@ export function mapEvent(r: RawEvent): EventItem {
 
     // Edit-form fields (web parity)
     price: num(r.price) ?? num(r.streamFee) ?? num(r.packagePrice),
-    currency: str(r.priceCurrency) ?? str(r.streamFeeCurrencyAbbreviation) ?? str(r.packageCurrencyAbbreviation),
+    currency: str(r.streamFeeCurrencyAbbreviation) ?? str(r.packageCurrencyAbbreviation) ?? str(r.priceCurrency),
     maxGuests: num(r.maxGuests),
     guestCount: num(r.guestCount) ?? num(r.confirmedGuests),
     organizer: str(r.eventOrganizer) ?? str(r.organizer),

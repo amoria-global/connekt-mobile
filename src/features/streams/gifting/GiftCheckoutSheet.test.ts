@@ -49,3 +49,15 @@ describe('buildAuthGiftRequest', () => {
     expect(r.phone).toBeUndefined();
   });
 });
+
+describe('gift message (EVT-13)', () => {
+  it('a public gift carries the note as giftMessage, and none when there is no note', () => {
+    expect(buildGiftRequest({ ...base, input: { card: true, message: 'Well played' } }).giftMessage).toBe('Well played');
+    expect(buildGiftRequest({ ...base, input: { card: true } })).not.toHaveProperty('giftMessage');
+  });
+  it('a signed-in gift carries the note as message', () => {
+    const r = buildAuthGiftRequest({ currencyId: 'c', eventId: 'e1', gift, input: { card: true, message: 'Well played' } });
+    expect(r.message).toBe('Well played');
+    expect(buildAuthGiftRequest({ currencyId: 'c', eventId: 'e1', gift, input: { card: true } })).not.toHaveProperty('message');
+  });
+});

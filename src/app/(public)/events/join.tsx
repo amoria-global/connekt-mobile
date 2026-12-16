@@ -3,10 +3,10 @@
  *
  * Web parity: knockout/app/pages/events/join-package.tsx
  *
- * Purchases now happen on the web: instead of the old in-app package
- * selection + payment funnel, the screen shows the per-person fee and a
- * single (policy-gated) "Buy access on connekyt.com" button that opens
- * the web join-package page. On Android nothing purchasable is shown.
+ * Purchases happen on the web: instead of an in-app package selection + payment
+ * funnel, the screen shows the per-person fee and a single "Buy access on
+ * connekyt.com" button that opens the web join-package page. The button follows
+ * digitalPurchasesEnabled (on in app.json); with it off nothing purchasable is shown.
  *
  * NEW (web parity additions):
  *   • "Have a group invite code?" redeem section below the package picker.

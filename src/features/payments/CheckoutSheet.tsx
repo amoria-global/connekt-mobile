@@ -48,7 +48,16 @@ import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 type Stage = 'form' | 'starting' | 'awaiting' | 'success' | 'failed' | 'unknown';
 type Tile = { id: string; name: string; provider: string; isCard: boolean };
 
-export type StartInput = { card: true } | { card: false; phone: string; telecomProvider: string };
+/** `message` is the optional note a sender typed (gifts only), already trimmed; absent when there is none. */
+export type StartInput =
+  | { card: true; message?: string }
+  | { card: false; phone: string; telecomProvider: string; message?: string };
+
+/** The trimmed note to send, or undefined when blank. */
+export function noteFrom(text: string): string | undefined {
+  const t = text.trim();
+  return t ? t.slice(0, 500) : undefined;
+}
 
 export function CheckoutSheet({
   visible,
@@ -61,6 +70,7 @@ export function CheckoutSheet({
   title,
   subtitle,
   amountLabel,
+  noteField,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -77,6 +87,8 @@ export function CheckoutSheet({
   subtitle?: string;
   /** Display only. The server decides what is charged. */
   amountLabel?: string;
+  /** When set, shows an optional note box and sends it with the start request (gifts). */
+  noteField?: { label: string; placeholder: string };
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
@@ -89,6 +101,7 @@ export function CheckoutSheet({
   const country = eligibility.country ?? '';
   const [methodId, setMethodId] = useState<string | null>(null);
   const [phone, setPhone] = useState('');
+  const [note, setNote] = useState('');
   const [stage, setStage] = useState<Stage>('form');
   const [error, setError] = useState<string | null>(null);
 
@@ -101,6 +114,7 @@ export function CheckoutSheet({
     setStage('form');
     setError(null);
     setPhone('');
+    setNote('');
     settledRef.current = false;
   }, [visible, resetKey]);
 
@@ -149,10 +163,16 @@ export function CheckoutSheet({
     setError(null);
     setStage('starting');
     try {
+      const message = noteField ? noteFrom(note) : undefined;
       const init = await start(
         selected.isCard
-          ? { card: true }
-          : { card: false, phone: formatPhoneE164(phone, country), telecomProvider: selected.provider },
+          ? { card: true, ...(message ? { message } : {}) }
+          : {
+              card: false,
+              phone: formatPhoneE164(phone, country),
+              telecomProvider: selected.provider,
+              ...(message ? { message } : {}),
+            },
       );
       setStage('awaiting');
       const poll = pollStatus(
@@ -264,6 +284,23 @@ export function CheckoutSheet({
                 ) : (
                   <Text style={styles.note}>{tr('You will enter your card details on the secure gateway page.')}</Text>
                 )}
+
+                {noteField && selected ? (
+                  <>
+                    <Text style={styles.label}>{tr(noteField.label)}</Text>
+                    <TextInput
+                      value={note}
+                      onChangeText={setNote}
+                      placeholder={tr(noteField.placeholder)}
+                      placeholderTextColor={colors.textMuted}
+                      maxLength={500}
+                      multiline
+                      editable={stage === 'form' || stage === 'failed'}
+                      style={[styles.input, { minHeight: 64, textAlignVertical: 'top' }]}
+                      accessibilityLabel={tr(noteField.label)}
+                    />
+                  </>
+                ) : null}
 
                 {error ? (
                   <View style={[styles.notice, { backgroundColor: colors.errorBg }]}>

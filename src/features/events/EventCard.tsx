@@ -167,7 +167,7 @@ export function EventCard({
                         style: 'destructive',
                         onPress: () => {
                           setBusy('decline');
-                          declineEventBooking(event.id, 'Not available')
+                          declineEventBooking(event.id)
                             .then(() => onChanged?.())
                             .catch((err) => Alert.alert(tr('Try again'), isApiError(err) && err.message ? err.message : tr('Try again')))
                             .finally(() => setBusy(null));

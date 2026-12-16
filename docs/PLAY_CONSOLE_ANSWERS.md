@@ -75,7 +75,7 @@ Category: **Social / Communication** (the app has user-to-user chat and UGC).
 | Users can interact / communicate with each other | **Yes** — live stream chat and direct messages |
 | Users can share user-generated content | **Yes** — photos, live video, chat |
 | Can users share their physical location with others? | **No** — no location is collected |
-| Does the app allow purchase of digital goods? | **No** on Android — digital purchases are disabled on this platform (`src/features/payments/policy.ts`). Bookings (a real-world service) and donations remain. |
+| Does the app allow purchase of digital goods? | **Yes.** Photo and album downloads, paid live-stream access, archive unlock, photobook extras and gifts are bought in the app and paid with local mobile money (MTN MoMo, Airtel Money) and cards through our own gateway, not Google Play Billing. Photographer bookings (a real-world service) and donations are also in the app. Owner decision 2026-11-28 (`src/features/payments/policy.ts`); keep this answer in step with `app.json` `digitalPurchases`. |
 | Does the app contain or promote user-generated content that is unmoderated? | **No** — in-app reporting and blocking ship on every UGC surface |
 
 Expected outcome: **Teen / PEGI 12**-equivalent, driven by online interaction

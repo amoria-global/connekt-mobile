@@ -24,44 +24,42 @@ shared sheet for the JWT-gated payments and one poller for all of them.
 Still on the connekyt.com checkout: group stream packages, and a gift from a
 viewer who has not registered yet (the web page registers one).
 
-## Digital goods are OFF on native builds, except tickets to in-person events
+## Digital purchases are ON in the app
 
-`digitalPurchasesEnabled` (`src/features/payments/policy.ts`) is true only on web
-or with `EXPO_PUBLIC_ENABLE_DIGITAL_PURCHASES=true`. Gifts, photo purchases,
-archive unlock, photobook extras, pay-on-TV and stream-only tickets are built and
-absent in store builds: no price, no button, no copy pointing elsewhere (Play
-billing, App Store 3.1.1, anti-steering, no Play merchant registration in Rwanda,
-dynamic prices). Bookings and donations are exempt and always on.
+Owner decision 2026-11-28, confirmed 2026-12-16. `digitalPurchasesEnabled`
+(`src/features/payments/policy.ts`) is true on web, and on native when
+`expo.extra.digitalPurchases` is true in `app.json` (it is) or
+`EXPO_PUBLIC_ENABLE_DIGITAL_PURCHASES=true`. Photo and album purchases, stream
+tickets, archive unlock, photobook extras, pay-on-TV and gifts all take payment in
+the app through the XentriPay and PawaPay checkout. Bookings and donations are
+never gated.
 
-**Gifts are the second exception (owner decision 2026-10-12).** `giftsEnabled` is true in every build, so viewers see the gift button on the live screens; hosts never do. The store-billing risk above is accepted for gifts only.
+The store-billing risk is accepted knowingly: Google Play and Apple require their
+own billing for digital content consumed in the app (Play policy, App Store 3.1.1),
+and either store can ask for a change. Connekyt cannot use store billing today:
+Play merchant registration is not supported in Rwanda, every price is dynamic, and
+the money is mostly the photographer's or creator's. Because of that, the Play
+Console "digital goods" answer, the App Review notes and the listing all say that
+the app sells digital goods through local mobile money (`docs/PLAY_CONSOLE_ANSWERS.md`,
+`docs/STORE_LISTING.md`). A declared answer that differs from what the app does is
+the thing that gets an app pulled, so any change to the flag must change those
+three at the same time.
 
-**One exception: a ticket to an in-person event.** Both stores exempt tickets
-consumed outside the app (Apple 3.1.3(e), Google's physical goods and services
-rule), so `canBuyEventTicket` allows the in-app XentriPay and PawaPay checkout
-when `isInPersonEvent` is true. The live stream is one way to attend, not the
-product, and the copy says so ("Event ticket (includes live stream)").
+**Gifts** (`giftsEnabled`, owner decision 2026-10-12) are on in every build and do
+not depend on the flag, so switching digital purchases off later keeps gifts.
 
-How an event is classified:
-- The backend stores the organizer's attestation as `attendanceMode`
-  (`IN_PERSON`, `HYBRID`, `STREAM_ONLY`) with `attendance_attested_at`, set by the
-  "Guests can attend in person at this venue" checkbox on event creation.
-- A physical claim with no real venue is saved as `STREAM_ONLY` by the server.
-- Events with no stored claim get a mode derived from the venue text, so old
-  events and old clients keep working. Online-sounding venues ("Online", "Zoom",
-  "TBD") are never in person.
-- The app trusts the server's `attendanceMode` first and only falls back to the
-  venue text when it is absent.
+**The off branch still exists** so the app can go back without a rewrite: with the
+flag false there is no price, no buy button and no copy pointing elsewhere, and only
+tickets to in-person events can be bought (`canBuyEventTicket`, `isInPersonEvent`;
+Apple 3.1.3(e) and Google's physical goods and services rule). The server's
+`attendanceMode` (`IN_PERSON`, `HYBRID`, `STREAM_ONLY`, set by the organizer's
+"Guests can attend in person at this venue" checkbox) decides, with the venue text as
+the fallback for old events.
 
-Stream-only paid events stay gated on native: buyers use web, a group code, or
-"Verify access". Do not widen `canBuyEventTicket` to cover them. No wording makes
-this risk-free, so a lawyer should sign off on the Apple 3.1.3(e) and Google
-readings and the store listing should use the same "event ticket" wording.
-
-Do not loosen the flag to ship a feature. A `NODE_ENV !== 'test'` clause once made
-it true in every shipped build and false only under jest, so the gate was open
-while its own test passed. A test now pins it off for a production `NODE_ENV`.
-If the merchant entity moves to a country both stores support, revisit the whole
-model, not just the flag.
+Do not tie the flag to `NODE_ENV`: that once made it true in every shipped build and
+false only under jest. `policy.test.ts` pins both states of the switch and the shipped
+`app.json` value. If the merchant entity moves to a country both stores support,
+revisit the whole model, not just the flag.
 
 ## Rules
 

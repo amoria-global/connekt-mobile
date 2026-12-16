@@ -1,5 +1,7 @@
 # Connekyt — Google Play Console Submission Guide
 
+> **Status 2026-12-16:** this guide is a point-in-time analysis. The owner decided (2026-11-28, confirmed 2026-12-16) to keep digital purchases ON in the app and pay through local mobile money, accepting the Play Billing risk described in section 8 and below. The Play Console answers in `docs/PLAY_CONSOLE_ANSWERS.md` now say the app sells digital goods. Where this guide says digital purchases are gated off or must be, the decision above wins.
+
 > Generated from repository analysis of `connekt-mobile` (Expo SDK 54 / React Native 0.81, managed workflow). Every value below is inferred from the source, `app.json`, `eas.json`, and `package.json`. Items that **cannot** be determined from the repo are called out as **[NEEDS INPUT]** rather than guessed.
 
 ---
