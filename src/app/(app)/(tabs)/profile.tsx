@@ -550,6 +550,7 @@ export default function ProfileScreen() {
             {activeTab === 'settings' && (
               <GlassCard style={styles.listCard}>
                 {isPhotographer && !isCollaboratorWorkspace ? <ServiceAreaRow /> : null}
+                {isPhotographer && !isCollaboratorWorkspace ? <AvailabilityRow /> : null}
                 <MenuRow
                   icon="globe-outline"
                   label={t('languagePreference')}
@@ -850,6 +851,15 @@ const useStyles = makeStyles((c) => ({
   deleteLinkRow: { alignItems: 'center', paddingVertical: spacing.md, minHeight: 44, justifyContent: 'center' },
   deleteLinkText: { fontFamily: fonts.medium, fontSize: 14, color: c.error },
 }));
+
+/** Profile settings row for a photographer's weekly availability (BKG-19). */
+function AvailabilityRow() {
+  const router = useRouter();
+  const { tr } = useSharedT();
+  return (
+    <MenuRow icon="time-outline" label={tr('Availability')} hint={tr('Days and hours you take bookings')} onPress={() => router.push('/availability' as Href)} />
+  );
+}
 
 /** Profile settings row for a photographer's service area: where they appear on the map, or that they are not on it. */
 function ServiceAreaRow() {
