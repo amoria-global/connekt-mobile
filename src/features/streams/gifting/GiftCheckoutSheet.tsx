@@ -34,6 +34,7 @@ export function buildGiftRequest(args: {
     currencyId,
     giftCode: gift.code,
     paymentMethod: input.card ? 'CARD' : 'MOMO',
+    ...(input.message ? { giftMessage: input.message } : {}),
     ...(input.card
       ? {}
       : {
@@ -58,6 +59,7 @@ export function buildAuthGiftRequest(args: {
     giftCode: gift.code,
     currencyId,
     paymentMethod: input.card ? 'CARD' : 'MOBILE_MONEY',
+    ...(input.message ? { message: input.message } : {}),
     ...(input.card ? {} : { phone: input.phone, telecomProvider: input.telecomProvider }),
   };
 }
@@ -106,6 +108,7 @@ export function GiftCheckoutSheet({
       title={`${gift.emoji} ${gift.name}`}
       subtitle={eventTitle}
       amountLabel={formatGiftUsd(gift.amountUsd)}
+      noteField={{ label: 'Add a message (optional)', placeholder: 'Say something nice' }}
     />
   );
 }

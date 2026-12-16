@@ -200,6 +200,8 @@ export const SHARED_STRINGS: Record<string, { fr: string; es: string }> = {
   'Account holder name': { fr: 'Nom du titulaire du compte', es: 'Nombre del titular de la cuenta' },
   'Name on the bank account': { fr: 'Nom figurant sur le compte bancaire', es: 'Nombre en la cuenta bancaria' },
   'Pay with': { fr: 'Payer avec', es: 'Pagar con' },
+  'Add a message (optional)': { fr: 'Ajouter un message (facultatif)', es: 'Añadir un mensaje (opcional)' },
+  'Say something nice': { fr: 'Dites quelque chose de gentil', es: 'Di algo bonito' },
   'You will enter your card details on the secure gateway page.': { fr: 'Vous saisirez les détails de votre carte sur la page sécurisée.', es: 'Ingresarás los datos de tu tarjeta en la página segura.' },
   'Cards': { fr: 'Cartes bancaires', es: 'Tarjetas' },
   'AMOUNT TO PAY': { fr: 'MONTANT À PAYER', es: 'MONTO A PAGAR' },
