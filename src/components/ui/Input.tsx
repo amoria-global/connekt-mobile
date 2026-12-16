@@ -63,6 +63,8 @@ export const Input = forwardRef<TextInput, Props>(function Input(
           // name VoiceOver and TalkBack announce it as an unlabelled field.
           // Declared BEFORE {...rest} so a screen can still override it.
           accessibilityLabel={translatedLabel}
+          // The error is read with the field, so a screen reader user hears what is wrong where they are.
+          accessibilityHint={error ? tr(error) : undefined}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);
@@ -89,7 +91,7 @@ export const Input = forwardRef<TextInput, Props>(function Input(
           </Pressable>
         ) : null}
       </View>
-      {error ? <Text style={styles.error}>{tr(error)}</Text> : null}
+      {error ? <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">{tr(error)}</Text> : null}
     </View>
   );
 });

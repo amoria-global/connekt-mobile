@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { AccessibilityInfo, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
 import { Input } from '@/components/ui/Input';
 import { Screen } from '@/components/ui/Screen';
-import { ActionButton, Card, Chip, ErrorNotice, SectionHeader } from '@/features/photographer/kit';
+import { ActionButton, Card, Chip, ErrorNotice, SectionHeader, SkeletonCard } from '@/features/photographer/kit';
 import {
   addExperience, addProject, fetchPresence, fetchSuggestions, listCategories, listCityNames,
   saveImportantDetails, uploadPhoto, type Category, type SummaryPresence,
@@ -70,6 +70,7 @@ export default function ProfileSetupScreen() {
   const [expEndYear, setExpEndYear] = useState('');
   const [expDescription, setExpDescription] = useState('');
   const [sent, setSent] = useState(false);
+  const [resumed, setResumed] = useState(false);
 
   const lastAuto = useRef<Record<string, string>>({});
 
@@ -86,6 +87,12 @@ export default function ProfileSetupScreen() {
         setAddress((a) => a || pres.address);
         setAbout((a) => a || pres.about);
         setSpecialtyIds((l) => (l.length ? l : pres.specialtyIds));
+        // Resume where they left off: details are saved once the specialties step is done, then each later step.
+        if (pres.specialtyIds.length >= 2) {
+          const at = !pres.hasProfilePhoto ? 2 : !pres.hasProject ? 3 : !pres.hasExperience ? 4 : 5;
+          setStep(at);
+          setResumed(true);
+        }
         setLoadError(null);
         setLoading(false);
       })
@@ -222,12 +229,24 @@ export default function ProfileSetupScreen() {
     } catch (e) { fail(e, 'Could not send your profile.'); } finally { setBusy(false); }
   };
 
+  // Say where the person is whenever the step changes, and read each error aloud, since a banner alone is silent on iOS.
+  useEffect(() => {
+    if (!loading) AccessibilityInfo.announceForAccessibility(tr(`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`));
+  }, [step, loading, tr]);
+  useEffect(() => {
+    if (error) AccessibilityInfo.announceForAccessibility(tr(error));
+  }, [error, tr]);
+
   const years = useMemo(() => recentYears(new Date().getFullYear(), 15), []);
 
   if (loading) {
     return (
       <Screen>
-        <View style={styles.center}><ActivityIndicator color={colors.link} /></View>
+        <View style={styles.scroll}>
+          <SkeletonCard height={56} />
+          <SkeletonCard height={180} />
+          <SkeletonCard height={120} />
+        </View>
       </Screen>
     );
   }
@@ -258,6 +277,10 @@ export default function ProfileSetupScreen() {
             {STEPS.map((s, i) => <View key={s} style={[styles.dot, i <= step && styles.dotOn]} />)}
           </View>
           <SectionHeader flush title={tr(`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`)} />
+          {step === 0 ? (
+            <Text style={styles.hint}>{tr('About 3 minutes. Most answers are pre-filled for you to confirm, and your progress is saved, so you can leave and come back.')}</Text>
+          ) : null}
+          {resumed && step > 1 ? <Text style={styles.hint}>{tr('Welcome back. We saved your earlier answers, so you continue where you left off.')}</Text> : null}
           {error ? <ErrorNotice flush message={tr(error)} /> : null}
 
           <Card style={styles.card}>
@@ -267,6 +290,7 @@ export default function ProfileSetupScreen() {
                 <SuggestSelect label="Where do you work?" required value={address} onChange={setAddress}
                   options={workingAreaOptions(city)} placeholder="Choose your working area" typePlaceholder="e.g. Kigali, Rwanda" />
                 <Input label="Instagram (optional)" value={instagram} onChangeText={setInstagram} autoCapitalize="none" autoCorrect={false}
+                  autoComplete="off" textContentType="none" keyboardType="url" returnKeyType="next"
                   placeholder="@yourstudio or instagram.com/yourstudio" />
                 <Text style={styles.label}>{tr('Business type *')}</Text>
                 <View style={styles.chips}>
@@ -275,8 +299,8 @@ export default function ProfileSetupScreen() {
                 </View>
                 {!freelancer ? (
                   <>
-                    <Input label="Company name *" value={companyName} onChangeText={setCompanyName} placeholder="e.g. Studio Kigali Ltd" />
-                    <Input label="TIN (Tax Identification Number) *" value={tin} onChangeText={setTin} keyboardType="number-pad" placeholder="e.g. 123456789" />
+                    <Input label="Company name *" value={companyName} onChangeText={setCompanyName} autoComplete="organization" textContentType="organizationName" returnKeyType="next" placeholder="e.g. Studio Kigali Ltd" />
+                    <Input label="TIN (Tax Identification Number) *" value={tin} onChangeText={setTin} keyboardType="number-pad" autoComplete="off" textContentType="none" returnKeyType="done" placeholder="e.g. 123456789" />
                   </>
                 ) : null}
               </>
