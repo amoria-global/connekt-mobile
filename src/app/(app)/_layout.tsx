@@ -15,6 +15,9 @@ import { InAppNotificationWatcher } from '@/features/notifications/InAppNotifica
 import { BookingRequestCallNotifier } from '@/features/bookings/BookingRequestCallNotifier';
 import { showIncomingRequest } from '@/features/bookings/incomingRequests';
 import { useRole } from '@/features/auth/role';
+import { nextNudgeState, parseNudgeState, shouldOpenSetup } from '@/features/onboarding/setupNudge';
+import { storage, StorageKeys } from '@/services/storage';
+import { useAuth } from '@/store/auth';
 import { isBlockedInSharedWorkspace } from '@/features/workspace/model';
 import { WorkspaceChip } from '@/features/workspace/WorkspaceChip';
 import { WorkspacePicker } from '@/features/workspace/WorkspacePicker';
@@ -28,7 +31,7 @@ import { fonts, useTheme } from '@/theme';
 import { HeaderHelpButton } from '@/components/help/HeaderHelpButton';
 import { Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Platform, View } from 'react-native';
 
 function extractCandidateIdFromLink(raw?: unknown): string | undefined {
@@ -58,6 +61,29 @@ export default function AppLayout() {
   useEffect(() => {
     if (hydrated && mayHaveWorkspaces) void refreshWorkspaces();
   }, [hydrated, mayHaveWorkspaces, refreshWorkspaces]);
+  // A photographer who signs in with an unfinished profile is taken to the profile setup once (see setupNudge.ts),
+  // instead of waiting for them to find the banner on the Profile tab.
+  const completion = useAuth((s) => s.user?.profileCompletionPercentage);
+  const customerId = useAuth((s) => s.user?.customerId);
+  const nudgeChecked = useRef(false);
+  useEffect(() => {
+    if (nudgeChecked.current || customerId == null || completion == null) return;
+    nudgeChecked.current = true;
+    const key = `${StorageKeys.setupNudge}.${String(customerId)}`;
+    void (async () => {
+      try {
+        const previous = parseNudgeState(await storage.get(key));
+        const now = Date.now();
+        if (shouldOpenSetup({ isPhotographer, isCollaboratorWorkspace, completion, pathname, state: previous, now })) {
+          await storage.set(key, JSON.stringify(nextNudgeState(previous, now)));
+          router.push('/profile-setup');
+        }
+      } catch {
+        // Storage can be unavailable; the banner on the Profile tab is still there.
+      }
+    })();
+  }, [completion, customerId, isPhotographer, isCollaboratorWorkspace, pathname, router]);
+
   // Money, account and notification screens are not part of a shared workspace: a deep link or a stale route goes home.
   useEffect(() => {
     if (isShared && isBlockedInSharedWorkspace(pathname, isCollaboratorWorkspace)) router.replace('/');

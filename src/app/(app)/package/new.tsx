@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Modal,
   Platform,
@@ -44,6 +44,8 @@ import {
   type PackageFeatureItem,
   type ServiceType,
 } from '@/features/packages/api';
+import { assumedNote, countWithAssumed, readingStage, withoutAssumed } from '@/features/packages/assumed';
+import { retarget, typicalPackage } from '@/features/packages/typical';
 import { useErrors } from '@/features/errors/useErrors';
 import { listCurrencies } from '@/features/reference/api';
 import { tp } from '@/i18n/plural';
@@ -189,17 +191,24 @@ export default function NewPackageScreen() {
   const [manualPriceUnit, setManualPriceUnit] = useState<string>(
     edit?.priceUnit ?? (manualServiceType === 'STUDIO' ? 'per session' : 'per event'),
   );
+  // A new package starts from the typical package for its session and tier, so only the price is left to type.
+  const startPreset = useMemo(
+    () => typicalPackage(manualServiceType, edit?.name ?? 'Diamond'),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+  const lastPreset = useRef(startPreset);
   const [manualDurationHours, setManualDurationHours] = useState<string>(
-    edit?.durationHours != null ? String(edit.durationHours) : manualServiceType === 'STUDIO' ? '2' : '8',
+    edit?.durationHours != null ? String(edit.durationHours) : String(startPreset.durationHours),
   );
   const [manualDeliveryDays, setManualDeliveryDays] = useState<string>(
-    edit?.deliveryDays != null ? String(edit.deliveryDays) : manualServiceType === 'STUDIO' ? '3' : '7',
+    edit?.deliveryDays != null ? String(edit.deliveryDays) : String(startPreset.deliveryDays),
   );
   const [manualIncludedPhotos, setManualIncludedPhotos] = useState<string>(
-    edit?.includedPhotos != null ? String(edit.includedPhotos) : manualServiceType === 'STUDIO' ? '50' : '300',
+    edit?.includedPhotos != null ? String(edit.includedPhotos) : String(startPreset.includedPhotos),
   );
   const [manualIncludedVideos, setManualIncludedVideos] = useState<string>(
-    edit?.includedVideos != null ? String(edit.includedVideos) : manualServiceType === 'STUDIO' ? '0' : '1',
+    edit?.includedVideos != null ? String(edit.includedVideos) : String(startPreset.includedVideos),
   );
   const [manualHasLiveStream, setManualHasLiveStream] = useState<boolean>(
     edit?.hasLiveStream ?? false,
@@ -252,9 +261,7 @@ export default function NewPackageScreen() {
       .filter((f) => f.isIncluded !== false)
       .map((f) => f.featureName);
     if (fromFeatures.length > 0) return fromFeatures;
-    return manualServiceType === 'STUDIO'
-      ? ['2 hours indoor studio session', '50 edited high-resolution photos', 'Delivery within 3 days']
-      : ['8 hours outdoor event coverage', '300+ edited high-resolution photos', 'Delivery within 7 days'];
+    return startPreset.items;
   });
   const [newItemText, setNewItemText] = useState('');
   const [manualSubmitting, setManualSubmitting] = useState(false);
@@ -271,7 +278,8 @@ export default function NewPackageScreen() {
     const res = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsMultipleSelection: true,
-      quality: 0.85,
+      // A photo of a price list needs to be readable, not print quality; a lighter file uploads and reads sooner.
+      quality: 0.6,
     });
     if (res.canceled || !res.assets?.length) return;
     const added: PickedBrochureFile[] = res.assets.map((a, idx) => {
@@ -298,7 +306,8 @@ export default function NewPackageScreen() {
     }
     const res = await ImagePicker.launchCameraAsync({
       mediaTypes: ['images'],
-      quality: 0.85,
+      // A photo of a price list needs to be readable, not print quality; a lighter file uploads and reads sooner.
+      quality: 0.6,
     });
     if (res.canceled || !res.assets?.length) return;
     const a = res.assets[0];
@@ -440,11 +449,47 @@ export default function NewPackageScreen() {
     }
   };
 
+  // Choosing another session or tier moves the numbers and the included lines to that tier's typical package,
+  // but only the ones the photographer has not changed. Editing an existing package never does this.
+  const followTypical = (session: ServiceType, tier: string) => {
+    if (isEditing) return;
+    const next = typicalPackage(session, tier);
+    const moved = retarget(
+      {
+        durationHours: manualDurationHours,
+        includedPhotos: manualIncludedPhotos,
+        includedVideos: manualIncludedVideos,
+        deliveryDays: manualDeliveryDays,
+        items: manualItems,
+      },
+      lastPreset.current,
+      next,
+    );
+    lastPreset.current = next;
+    setManualDurationHours(moved.durationHours);
+    setManualIncludedPhotos(moved.includedPhotos);
+    setManualIncludedVideos(moved.includedVideos);
+    setManualDeliveryDays(moved.deliveryDays);
+    setManualItems(moved.items);
+  };
+
+  // How long the reader has been working, to show what it is doing instead of a spinner with no words.
+  const [waitSeconds, setWaitSeconds] = useState(0);
+  useEffect(() => {
+    if (!extracting) return;
+    const startedAt = Date.now();
+    const timer = setInterval(() => setWaitSeconds(Math.floor((Date.now() - startedAt) / 1000)), 1000);
+    return () => {
+      clearInterval(timer);
+      setWaitSeconds(0);
+    };
+  }, [extracting]);
+
   // ───────── Draft Helpers in Step 2 (Organize & Review) ─────────
   const updateDraftItem = useCallback(
     (tempId: string, patch: Partial<ExtractedAiPackageDraft>, reApplyPolicy = false) => {
       setExtractedDrafts((prev) => {
-        const next = prev.map((d) => (d.tempId === tempId ? { ...d, ...patch } : d));
+        const next = prev.map((d) => (d.tempId === tempId ? { ...d, ...withoutAssumed(d, patch) } : d));
         return reApplyPolicy ? applyPackageTierNamingPolicy(next) : next;
       });
     },
@@ -1563,7 +1608,7 @@ export default function NewPackageScreen() {
                 {serverError ? <Text style={styles.serverError}>{serverError}</Text> : null}
 
                 <Button
-                  title={extracting ? 'Uploading...' : 'Upload'}
+                  title={extracting ? readingStage(waitSeconds) : 'Read my packages'}
                   onPress={handleRunAiExtract}
                   loading={extracting}
                 />
@@ -1588,6 +1633,12 @@ export default function NewPackageScreen() {
                     { key: 'OUTDOOR', label: `Outdoor ${outdoorDrafts.length}` },
                   ]}
                 />
+
+                {countWithAssumed(extractedDrafts) > 0 ? (
+                  <Text style={styles.assumedSummary}>
+                    {`${countWithAssumed(extractedDrafts)} of ${extractedDrafts.length} packages have numbers we filled in because the file did not state them. They are marked below. Open a package to change them.`}
+                  </Text>
+                ) : null}
 
                 {/* Extracted Package Cards for Active Session */}
                 {activeSessionDrafts.length === 0 ? (
@@ -1632,6 +1683,12 @@ export default function NewPackageScreen() {
                         </View>
                         {item.originalTitle && item.originalTitle !== item.packageName ? (
                           <Text style={styles.originalTitleHint}>{`Brochure name: ${item.originalTitle}`}</Text>
+                        ) : null}
+                        {assumedNote(item.assumedFields) ? (
+                          <View style={styles.assumedNote} accessible accessibilityRole="alert">
+                            <Ionicons name="alert-circle-outline" size={16} color={colors.warning} />
+                            <Text style={styles.assumedNoteText}>{assumedNote(item.assumedFields)}</Text>
+                          </View>
                         ) : null}
 
                         {/* Key summary (only what the brochure states): the same icon rows as the Opportunity card */}
@@ -2106,6 +2163,7 @@ export default function NewPackageScreen() {
                 onChange={(v) => {
                   setManualServiceType(v);
                   setManualPriceUnit(v === 'STUDIO' ? 'per session' : 'per event');
+                  followTypical(v, useCustomTitle ? '' : manualTier);
                 }}
                 options={[
                   { label: 'Indoor (Studio session)', value: 'STUDIO' },
@@ -2118,7 +2176,12 @@ export default function NewPackageScreen() {
             <View style={styles.group}>
               <View style={styles.rowBetween}>
                 <Text style={styles.label}>2. Select Package Title</Text>
-                <Pressable onPress={() => setUseCustomTitle((v) => !v)}>
+                <Pressable
+                  onPress={() => {
+                    followTypical(manualServiceType, useCustomTitle ? manualTier : '');
+                    setUseCustomTitle((v) => !v);
+                  }}
+                >
                   <Text style={styles.linkText}>
                     {useCustomTitle ? 'Select Tier' : 'Custom Title'}
                   </Text>
@@ -2132,7 +2195,10 @@ export default function NewPackageScreen() {
                     return (
                       <Pressable
                         key={tierItem}
-                        onPress={() => setManualTier(tierItem)}
+                        onPress={() => {
+                          setManualTier(tierItem);
+                          followTypical(manualServiceType, tierItem);
+                        }}
                         style={[styles.chip, active && styles.chipActive]}
                         accessibilityRole="button"
                         accessibilityState={{ selected: active }}
@@ -2822,6 +2888,23 @@ const useStyles = makeStyles((c) => ({
   },
   originalTitleHint: {
     fontSize: 11,
+    color: c.textMuted,
+  },
+  assumedNote: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+    padding: spacing.sm,
+    borderRadius: radii.md,
+    backgroundColor: c.warningSoft,
+  },
+  assumedNoteText: {
+    flex: 1,
+    fontSize: fontSize.sm,
+    color: c.warning,
+  },
+  assumedSummary: {
+    fontSize: fontSize.sm,
     color: c.textMuted,
   },
   pricePillPurple: {

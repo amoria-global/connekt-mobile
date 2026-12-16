@@ -478,3 +478,47 @@ describe('extractPackagesWithAi delivery line', () => {
     expect(res.extractedDeliveryPolicy).not.toMatch(/not specified|brochure/i);
   });
 });
+
+describe('extractPackagesWithAi reading speed and honesty', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('keeps which numbers the reader guessed so the review can mark them', async () => {
+    jest.spyOn(api, 'get').mockResolvedValue({ action: 1, data: [] } as never);
+    jest.spyOn(api, 'post').mockResolvedValueOnce({
+      action: 1,
+      data: {
+        extractedPackages: [
+          { packageName: 'Gold', serviceType: 'OUTDOOR', price: 900000, assumedFields: ['includedPhotos', 'nonsense'], ingredients: ['Coverage'] },
+        ],
+      },
+    } as never);
+    const res = await extractPackagesWithAi({ rawText: 'x' });
+    expect(res.extractedPackages[0].assumedFields).toEqual(['includedPhotos']);
+  });
+
+  it('starts the upload without waiting for the existing package list', async () => {
+    let releaseList: (v: unknown) => void = () => {};
+    jest.spyOn(api, 'get').mockImplementation(() => new Promise((r) => (releaseList = r)) as never);
+    const post = jest.spyOn(api, 'post').mockResolvedValueOnce({
+      action: 1,
+      data: { extractedPackages: [{ packageName: 'Gold', serviceType: 'OUTDOOR', price: 1, ingredients: ['x'] }] },
+    } as never);
+    const pending = extractPackagesWithAi({ rawText: 'x' });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(post).toHaveBeenCalledTimes(1);
+    releaseList({ action: 1, data: [] });
+    await expect(pending).resolves.toBeTruthy();
+  });
+
+  it('shows the reader its own plain explanation when nothing was found', async () => {
+    jest.spyOn(api, 'get').mockResolvedValue({ action: 1, data: [] } as never);
+    jest.spyOn(api, 'post').mockResolvedValueOnce({
+      action: 0,
+      message: 'We could not find any packages with prices in that file. Try a clearer photo.',
+      data: { extractedPackages: [] },
+    } as never);
+    await expect(extractPackagesWithAi({ rawText: 'x' })).rejects.toMatchObject({
+      message: expect.stringContaining('could not find any packages'),
+    });
+  });
+});
