@@ -105,6 +105,20 @@ describe('profile setup wizard', () => {
     expect(m.saveImportantDetails).not.toHaveBeenCalled();
   });
 
+  it('resumes at the first unfinished step when details are already saved', async () => {
+    m.fetchPresence.mockResolvedValue({
+      address: 'Kigali', about: 'x', specialtyIds: ['w', 'p'], hasProfilePhoto: true, hasProject: false, hasExperience: false, packageCount: 0,
+    });
+    const r = await mount();
+    expect(has(r.root, 'Step 4 of 6')).toBe(true);
+    expect(has(r.root, 'Welcome back')).toBe(true);
+  });
+
+  it('says how long it takes before the first question', async () => {
+    const r = await mount();
+    expect(has(r.root, 'About 3 minutes')).toBe(true);
+  });
+
   it('shows a retry when the profile cannot be loaded', async () => {
     m.fetchPresence.mockRejectedValueOnce({ status: 500, message: 'Server is down' });
     const r = await mount();

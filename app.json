@@ -252,6 +252,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-16-smoother-profile-setup",
+            "date": "2026-12-16",
+            "title": "A smoother profile setup",
+            "items": [
+              {
+                "icon": "play-forward-outline",
+                "title": "Pick up where you left off",
+                "body": "If you stop part way through setting up your photographer profile, the app now takes you back to the first step you have not finished."
+              },
+              {
+                "icon": "accessibility-outline",
+                "title": "Easier with a screen reader",
+                "body": "Each step is announced as you move through the profile setup, and form errors are now read out next to the field they belong to."
+              }
+            ]
+          },
+          {
             "id": "2026-12-16-quick-profile-setup",
             "date": "2026-12-16",
             "title": "Set up your photographer profile in a few taps",
