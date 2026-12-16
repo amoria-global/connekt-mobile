@@ -902,6 +902,9 @@ export async function initiateAuthenticatedGift(payload: {
   telecomProvider?: string;
   /** Optional note shown to the host with the gift. */
   message?: string;
+  /** The buyer's chosen country (two letters) and, for a card, the app return link (MNY-23). */
+  country?: string;
+  redirectUrl?: string;
 }): Promise<GiftInitiation> {
   const body: Record<string, unknown> = {
     eventId: payload.eventId,
@@ -910,6 +913,8 @@ export async function initiateAuthenticatedGift(payload: {
     paymentMethod: payload.paymentMethod,
   };
   if (payload.message?.trim()) body.message = payload.message.trim();
+  if (payload.country) body.country = payload.country;
+  if (payload.paymentMethod === 'CARD' && payload.redirectUrl) body.redirectUrl = payload.redirectUrl;
   if (payload.paymentMethod === 'MOBILE_MONEY') {
     body.phone = payload.phone ?? '';
     body.telecomProvider = payload.telecomProvider ?? '';

@@ -1,4 +1,12 @@
-import { CARD_FAILED_GRACE_MS, interpretStatus, pollHandoff, pollStatus } from './nativeCheckout';
+import {
+  CARD_FAILED_GRACE_MS,
+  initiateHandoffPayment,
+  interpretStatus,
+  PAYMENT_RETURN_LINK,
+  pollHandoff,
+  pollStatus,
+  routingFields,
+} from './nativeCheckout';
 
 jest.mock('@/api/client', () => ({ api: { post: jest.fn(), get: jest.fn() } }));
 jest.mock('@/features/photos/api', () => ({ getPublicPaymentStatus: jest.fn() }));
@@ -66,5 +74,40 @@ describe('pollStatus', () => {
     poll.cancel();
     await expect(poll.done).resolves.toBe('unknown');
     expect(read).not.toHaveBeenCalled();
+  });
+});
+
+describe('routingFields (MNY-23)', () => {
+  it('sends the chosen country as two capital letters, and nothing else odd', () => {
+    expect(routingFields({ country: 'ke' })).toEqual({ country: 'KE' });
+    expect(routingFields({ country: ' rw ' })).toEqual({ country: 'RW' });
+    expect(routingFields({ country: '' })).toEqual({});
+    expect(routingFields({ country: 'Rwanda' })).toEqual({});
+    expect(routingFields({ country: 'R1' })).toEqual({});
+    expect(routingFields({})).toEqual({});
+  });
+  it('sends only the app return link as a redirect, never another url', () => {
+    expect(routingFields({ redirectUrl: PAYMENT_RETURN_LINK })).toEqual({ redirectUrl: 'connekt://payment-callback' });
+    expect(routingFields({ redirectUrl: 'https://evil.example' })).toEqual({});
+  });
+});
+
+describe('initiateHandoffPayment sends the buyer country and the return link (MNY-23)', () => {
+  const { api } = require('@/api/client') as { api: { post: jest.Mock } };
+  beforeEach(() => api.post.mockReset());
+  it('card carries both', async () => {
+    api.post.mockResolvedValue({ action: 1, data: { refid: 'R', paymentUrl: 'https://pay/x' } });
+    await initiateHandoffPayment('tok', { card: true, country: 'KE', redirectUrl: PAYMENT_RETURN_LINK });
+    expect(api.post.mock.calls[0][1]).toEqual({ paymentMethod: 'CARD', country: 'KE', redirectUrl: PAYMENT_RETURN_LINK });
+  });
+  it('mobile money carries the country but no redirect', async () => {
+    api.post.mockResolvedValue({ action: 1, data: { refid: 'R' } });
+    await initiateHandoffPayment('tok', { card: false, phone: '254712345678', telecomProvider: 'MPESA', country: 'KE' });
+    expect(api.post.mock.calls[0][1]).toEqual({ paymentMethod: 'MOBILE_MONEY', phone: '254712345678', telecomProvider: 'MPESA', country: 'KE' });
+  });
+  it('sends neither when the sheet had none, so nothing changes for old callers', async () => {
+    api.post.mockResolvedValue({ action: 1, data: { refid: 'R' } });
+    await initiateHandoffPayment('tok', { card: true });
+    expect(api.post.mock.calls[0][1]).toEqual({ paymentMethod: 'CARD' });
   });
 });

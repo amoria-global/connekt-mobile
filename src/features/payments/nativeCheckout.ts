@@ -18,6 +18,28 @@ import type { HandoffType } from './webCheckout';
 type Raw = Record<string, unknown>;
 type Envelope = { action?: number; message?: string; data?: Raw };
 
+/**
+ * The link the backend is allowed to send a card buyer back to (RedirectUrlPolicy, exact match). The in-app browser
+ * closes when it is reached. It carries no data, so a custom scheme is safe here.
+ */
+export const PAYMENT_RETURN_LINK = 'connekt://payment-callback';
+
+/** What a start adds so the gateway route follows the buyer's choice: their country, and where a card returns to. */
+export type Routing = { country?: string; redirectUrl?: string };
+
+/**
+ * The routing fields to put on a start request. The country is sent only as two letters (the sheet's own ISO code),
+ * and the redirect only when it is exactly the app return link, so a bad value can never reach the server. Absent
+ * fields are omitted, never sent as null.
+ */
+export function routingFields(input: Routing): Routing {
+  const out: Routing = {};
+  const c = typeof input.country === 'string' ? input.country.trim().toUpperCase() : '';
+  if (/^[A-Z]{2}$/.test(c)) out.country = c;
+  if (input.redirectUrl === PAYMENT_RETURN_LINK) out.redirectUrl = PAYMENT_RETURN_LINK;
+  return out;
+}
+
 export type HandoffRef = { type: HandoffType; declarationId?: string; eventId?: string };
 
 export type InitiatedHandoff = { refid: string; paymentUrl?: string };
@@ -38,16 +60,22 @@ export async function mintHandoffToken(ref: HandoffRef): Promise<string> {
 
 /**
  * Start the charge. Card sends no phone; mobile money sends the E.164 digits and
- * the provider id. Deliberately no country or redirect url: the web receiver
- * sends neither and the gateway route must not change.
+ * the provider id. It also sends the country the buyer chose on the sheet and,
+ * for a card, the app return link (MNY-23), so the route follows the buyer's
+ * choice and the in-app browser can close. Both are omitted when not given.
  */
 export async function initiateHandoffPayment(
   token: string,
-  input: { card: true } | { card: false; phone: string; telecomProvider: string },
+  input: ({ card: true } | { card: false; phone: string; telecomProvider: string }) & Routing,
 ): Promise<InitiatedHandoff> {
   const body = input.card
-    ? { paymentMethod: 'CARD' }
-    : { paymentMethod: 'MOBILE_MONEY', phone: input.phone, telecomProvider: input.telecomProvider };
+    ? { paymentMethod: 'CARD', ...routingFields(input) }
+    : {
+        paymentMethod: 'MOBILE_MONEY',
+        phone: input.phone,
+        telecomProvider: input.telecomProvider,
+        ...routingFields({ country: input.country }),
+      };
   const res = await api.post<Envelope>(`/public/payments/handoff/${encodeURIComponent(token)}/initiate`, body, {
     skipAuth: true,
   });

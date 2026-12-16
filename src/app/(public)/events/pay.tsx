@@ -19,7 +19,7 @@
  *      • Auto-unlocks and navigates directly into /events/live-stream on success.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { pollStatus } from '@/features/payments/nativeCheckout';
+import { PAYMENT_RETURN_LINK, pollStatus } from '@/features/payments/nativeCheckout';
 import { startOutcomeUnknown } from '@/features/payments/startOutcome';
 import { Redirect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { canBuyEventTicket, isInPersonEvent } from '@/features/payments/policy';
@@ -287,6 +287,8 @@ function EventPaymentInner() {
         paymentMethod,
         telecomProvider: paymentMethod === 'MOBILE_MONEY' ? telecomProvider : undefined,
         currencyId: feeCurrencyCode,
+        // A card returns to the app link, which the backend allows exactly, so the in-app browser closes (MNY-23).
+        ...(paymentMethod === 'CARD' ? { redirectUrl: PAYMENT_RETURN_LINK } : {}),
       };
 
       const res = await initiateAnonymousPayment(id, payload);
@@ -296,7 +298,7 @@ function EventPaymentInner() {
         // start a second charge; polling settles the result.
         setStage('awaiting');
         if (res.refid) startPolling(res.refid, viewerId, true);
-        await WebBrowser.openAuthSessionAsync(res.paymentUrl, 'connekt://payment-callback');
+        await WebBrowser.openAuthSessionAsync(res.paymentUrl, PAYMENT_RETURN_LINK);
       } else if (res.refid) {
         // Mobile money: start polling USSD status
         setRefid(res.refid);
