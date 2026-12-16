@@ -253,6 +253,8 @@ export type AlbumCardData =
       coverImage?: string;
       photographerName?: string;
       shareSlug?: string;
+      /** Where the card opens, chosen by the server by album type (ALB-01). Older servers omit it. */
+      shareUrl?: string;
       thumbnails: string[];
     };
 
@@ -361,6 +363,7 @@ export async function getAlbumCard(albumId: string): Promise<AlbumCardData> {
     coverImage: normalizeImageUrl(str(d.coverImage)),
     photographerName: str(d.photographerName),
     shareSlug: str(d.shareSlug),
+    shareUrl: str(d.shareUrl),
     thumbnails: Array.isArray(d.thumbnails)
       ? (d.thumbnails as unknown[]).map((u) => normalizeImageUrl(String(u))).filter((u): u is string => !!u)
       : [],

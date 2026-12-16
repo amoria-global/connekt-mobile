@@ -164,6 +164,9 @@ function AlbumPickerBody({
         </Text>
       ) : null}
       {selected.length ? (
+        <Text style={styles.accessNote}>{t('chat_share_access_note', { name })}</Text>
+      ) : null}
+      {selected.length ? (
         <TextInput
           style={styles.note}
           placeholder={t('chat_note_placeholder')}
@@ -382,4 +385,5 @@ const useStyles = makeStyles((c) => ({
     backgroundColor: c.background,
   },
   problem: { color: c.error, fontSize: fontSize.sm, fontFamily: fonts.medium },
+  accessNote: { color: c.textMuted, fontSize: 12, fontFamily: fonts.regular },
 }));

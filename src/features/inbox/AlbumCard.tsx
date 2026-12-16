@@ -9,6 +9,7 @@ import { browsePhotosUrl } from '@/features/payments/webCheckout';
 import { useLanguage } from '@/store/language';
 import { fonts, fontSize, makeStyles, radii, spacing, useTheme } from '@/theme';
 import { getAlbumCard, type AlbumCardData } from './api';
+import { cardOpenUrl } from './cardUrl';
 
 const BADGE_TONE: Record<'PAID' | 'PRIVATE' | 'FREE', ChipTone> = { PAID: 'primary', PRIVATE: 'pending', FREE: 'success' };
 
@@ -68,7 +69,10 @@ function AlbumCardBody({ albumId, mine }: { albumId: string; mine: boolean }) {
 
   const open = () => {
     if (mine) router.push({ pathname: '/album/[id]', params: { id: albumId } });
-    else if (card.shareSlug) void Linking.openURL(albumShareUrl(card.shareSlug));
+    else {
+      const url = cardOpenUrl(card, albumShareUrl);
+      if (url) void Linking.openURL(url);
+    }
   };
   const thumbs = card.thumbnails.length >= 3 ? card.thumbnails.slice(0, 3) : [];
   const photos = card.photoCount === 1 ? t('chat_photo_one') : t('chat_photos', { n: card.photoCount });
