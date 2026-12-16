@@ -53,7 +53,7 @@ async function mount() {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  m.listCategories.mockResolvedValue([{ id: 'w', name: 'Wedding' }, { id: 'p', name: 'Portrait' }]);
+  m.listCategories.mockResolvedValue([{ id: 'p', name: 'Portrait' }, { id: 'w', name: 'Wedding' }]);
   m.listCityNames.mockResolvedValue(['Kigali']);
   m.fetchSuggestions.mockResolvedValue({
     defaultKey: 'Default',
@@ -81,6 +81,7 @@ describe('profile setup wizard', () => {
     await pressText(r.root, 'Continue');
     expect(has(r.root, 'Step 2 of 6')).toBe(true);
 
+    // Picked second in the list, first in the order: the first pick leads, not the list order.
     await pressText(r.root, 'Wedding');
     await pressText(r.root, 'Portrait');
     await pressText(r.root, 'English');

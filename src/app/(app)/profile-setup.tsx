@@ -99,7 +99,8 @@ export default function ProfileSetupScreen() {
   const retry = () => { setLoading(true); setAttempt((n) => n + 1); };
 
   const chosenNames = useMemo(
-    () => categories.filter((c) => specialtyIds.includes(c.id)).map((c) => c.name),
+    // In the order the photographer picked them, so the first pick leads the suggestions.
+    () => specialtyIds.map((id) => categories.find((c) => c.id === id)?.name).filter((n): n is string => !!n),
     [categories, specialtyIds],
   );
   const set = useMemo(() => setFor(payload, chosenNames), [payload, chosenNames]);
