@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Input } from '@/components/ui/Input';
 import { Sheet } from '@/components/ui/Sheet';
@@ -11,8 +11,12 @@ import { fonts, makeStyles, radii, spacing, useTheme } from '@/theme';
  * With no options (the suggestions did not load) it is a plain text box, so nobody is stuck.
  */
 export function SuggestSelect({
-  label, value, onChange, options, placeholder, typePlaceholder, required,
+  label, value, onChange, options, placeholder, typePlaceholder, required, error, fieldRef,
 }: {
+  /** What is wrong with this field, shown under it and read with it. */
+  error?: string;
+  /** Receives the field so the screen can scroll to it and focus it. */
+  fieldRef?: (node: View | TextInput | null) => void;
   label: string;
   value: string;
   onChange: (v: string) => void;
@@ -29,16 +33,18 @@ export function SuggestSelect({
   const shown = required ? `${label} *` : label;
 
   if (options.length === 0) {
-    return <Input label={shown} value={value} onChangeText={onChange} placeholder={typePlaceholder} />;
+    return <Input ref={fieldRef} label={shown} value={value} onChangeText={onChange} placeholder={typePlaceholder} error={error} />;
   }
   const custom = typing || (value !== '' && !options.includes(value));
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>{tr(shown)}</Text>
       <Pressable
-        style={styles.field}
+        ref={custom ? undefined : fieldRef}
+        style={[styles.field, !!error && styles.fieldBad]}
         onPress={() => setOpen(true)}
         accessibilityRole="button"
+        accessibilityHint={error ? tr(error) : undefined}
         accessibilityLabel={`${tr(label)}: ${value || tr(placeholder ?? 'Choose one')}`}
       >
         <Text style={[styles.fieldText, !value && styles.placeholder]} numberOfLines={1}>
@@ -47,8 +53,9 @@ export function SuggestSelect({
         <Ionicons name="chevron-down" size={16} color={colors.textMuted} />
       </Pressable>
       {custom ? (
-        <Input value={value} onChangeText={onChange} placeholder={typePlaceholder ?? 'Type it here'} autoFocus={typing && value === ''} />
+        <Input ref={fieldRef} value={value} onChangeText={onChange} placeholder={typePlaceholder ?? 'Type it here'} autoFocus={typing && value === ''} error={error} />
       ) : null}
+      {error && !custom ? <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">{tr(error)}</Text> : null}
       <Sheet visible={open} title={tr(label)} onClose={() => setOpen(false)}>
         {options.map((o) => (
           <Pressable
@@ -77,8 +84,10 @@ export function SuggestSelect({
 
 /** A text box with tap-to-use suggestion chips. The text stays editable. */
 export function SuggestText({
-  label, value, onChange, suggestions, placeholder, required, optional, minHint,
+  label, value, onChange, suggestions, placeholder, required, optional, minHint, error, fieldRef,
 }: {
+  error?: string;
+  fieldRef?: (node: TextInput | null) => void;
   label: string;
   value: string;
   onChange: (v: string) => void;
@@ -116,10 +125,10 @@ export function SuggestText({
               );
             })}
           </View>
-          <Input value={value} onChangeText={onChange} placeholder={placeholder} multiline numberOfLines={4} style={styles.multi} />
+          <Input ref={fieldRef} value={value} onChangeText={onChange} placeholder={placeholder} multiline numberOfLines={4} style={styles.multi} error={error} />
         </>
       ) : (
-        <Input label={shown} value={value} onChangeText={onChange} placeholder={placeholder} multiline numberOfLines={4} style={styles.multi} />
+        <Input ref={fieldRef} label={shown} value={value} onChangeText={onChange} placeholder={placeholder} multiline numberOfLines={4} style={styles.multi} error={error} />
       )}
       {minHint ? <Text style={styles.hint}>{`${value.trim().length} / ${minHint} ${tr('minimum')}`}</Text> : null}
     </View>
@@ -135,6 +144,8 @@ const useStyles = makeStyles((c) => ({
     paddingHorizontal: spacing.md, borderRadius: radii.md, borderWidth: 1, borderColor: c.stroke,
   },
   fieldText: { flex: 1, color: c.text, fontSize: 15, fontFamily: fonts.regular },
+  fieldBad: { borderColor: c.error },
+  error: { color: c.error, fontSize: 12, fontFamily: fonts.regular },
   placeholder: { color: c.textMuted },
   row: {
     minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm,

@@ -105,6 +105,29 @@ describe('profile setup wizard', () => {
     expect(m.saveImportantDetails).not.toHaveBeenCalled();
   });
 
+  it('puts the message under the offending field, not in the top banner, and clears it when the field changes', async () => {
+    m.listCityNames.mockResolvedValue([]);
+    const r = await mount();
+    await pressText(r.root, 'Continue');
+    await pressText(r.root, 'Wedding');
+    await pressText(r.root, 'Continue');
+    const alerts = r.root.findAll((n) => n.props.accessibilityRole === 'alert' && typeof n.type === 'string' || n.props.accessibilityRole === 'alert');
+    const msg = alerts.find((n) => n.findAllByType(Text).some((t) => [t.props.children].flat().join('').includes('at least two specialties')) || [n.props.children].flat().join('').includes('at least two specialties'));
+    expect(msg).toBeDefined();
+    // one message on screen, not a banner and a field message
+    expect(texts(r.root).filter((t) => t.includes('Please select at least two specialties')).length).toBe(1);
+    await pressText(r.root, 'Portrait');
+    expect(has(r.root, 'Please select at least two specialties')).toBe(false);
+  });
+
+  it('names the field that needs attention for the first-step city check', async () => {
+    const r = await mount();
+    await pressText(r.root, 'Continue');
+    const hinted = r.root.findAll((n) => typeof n.props.accessibilityHint === 'string' && n.props.accessibilityHint.includes('choose the city'));
+    expect(hinted.length).toBeGreaterThan(0);
+    expect(texts(r.root).filter((t) => t.includes('Please choose the city you are based in')).length).toBe(1);
+  });
+
   it('resumes at the first unfinished step when details are already saved', async () => {
     m.fetchPresence.mockResolvedValue({
       address: 'Kigali', about: 'x', specialtyIds: ['w', 'p'], hasProfilePhoto: true, hasProject: false, hasExperience: false, packageCount: 0,

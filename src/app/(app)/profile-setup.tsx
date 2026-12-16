@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { AccessibilityInfo, findNodeHandle, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
 import { Input } from '@/components/ui/Input';
@@ -42,6 +42,18 @@ export default function ProfileSetupScreen() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // An error tied to one field: shown under it, announced, and the field is scrolled to and focused.
+  // `value` is what the field held when it failed, so the message goes away by itself once the person changes it.
+  const [fieldError, setFieldError] = useState<{ key: string; message: string; value: string } | null>(null);
+  const scrollRef = useRef<ScrollView>(null);
+  const bodyRef = useRef<View>(null);
+  // Where each field registered itself, so an error can scroll to it and focus it. Kept in state, not a ref, because
+  // the registering callbacks are handed to the fields while rendering.
+  const [registry] = useState(() => {
+    const nodes: Record<string, unknown> = {};
+    return { nodes, reg: (key: string) => (n: unknown) => { nodes[key] = n; } };
+  });
+  const reg = registry.reg;
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [cities, setCities] = useState<string[]>([]);
@@ -147,22 +159,46 @@ export default function ProfileSetupScreen() {
     if (img) put(img);
   };
 
+  const valueOf = (key: string): string => ({
+    city, address, instagram, company: companyName, tin, specialties: specialtyIds.join(','), languages: languages.join(','),
+    photo: profilePhoto?.uri ?? '', projTitle, projDescription, expPosition, expCompany, expDescription,
+  } as Record<string, string>)[key] ?? '';
+  const shownFieldError = fieldError && fieldError.value === valueOf(fieldError.key) ? fieldError : null;
+  const errorFor = (key: string) => (shownFieldError?.key === key ? shownFieldError.message : undefined);
+  const focusField = (key: string) => {
+    const node = registry.nodes[key] as (TextInput & View) | null | undefined;
+    if (!node) return;
+    try {
+      if (bodyRef.current && typeof node.measureLayout === 'function') {
+        node.measureLayout(bodyRef.current, (_x, y) => scrollRef.current?.scrollTo({ y: Math.max(0, y - 24), animated: true }), () => undefined);
+      }
+      if (typeof node.focus === 'function' && 'isFocused' in node) node.focus();
+      else { const tag = findNodeHandle(node as never); if (tag) AccessibilityInfo.setAccessibilityFocus(tag); }
+    } catch { /* focus is a convenience, the message is already on screen */ }
+  };
+  const invalid = (key: string, message: string) => {
+    setError(null);
+    setFieldError({ key, message, value: valueOf(key) });
+    setTimeout(() => focusField(key), 0);
+  };
+
   const fail = (e: unknown, fallback: string) => setError(isApiError(e) ? e.message : fallback);
 
   const next = async () => {
     setError(null);
+    setFieldError(null);
     if (step === 0) {
-      if (!city && cities.length > 0) return setError('Please choose the city you are based in');
-      if (!address.trim()) return setError('Please choose where you work');
+      if (!city && cities.length > 0) return invalid('city', 'Please choose the city you are based in');
+      if (!address.trim()) return invalid('address', 'Please choose where you work');
       const ig = instagram.trim().replace(/^@/, '');
-      if (ig && !INSTAGRAM.test(ig)) return setError('That Instagram does not look right. Use @yourname or instagram.com/yourname, or leave it empty.');
-      if (!freelancer && !companyName.trim()) return setError('Please enter your company name');
-      if (!freelancer && !tin.trim()) return setError('Please enter your TIN number');
+      if (ig && !INSTAGRAM.test(ig)) return invalid('instagram', 'That Instagram does not look right. Use @yourname or instagram.com/yourname, or leave it empty.');
+      if (!freelancer && !companyName.trim()) return invalid('company', 'Please enter your company name');
+      if (!freelancer && !tin.trim()) return invalid('tin', 'Please enter your TIN number');
       return setStep(1);
     }
     if (step === 1) {
-      if (specialtyIds.length < 2) return setError('Please select at least two specialties');
-      if (languages.length === 0) return setError('Please select at least one spoken language');
+      if (specialtyIds.length < 2) return invalid('specialties', 'Please select at least two specialties');
+      if (languages.length === 0) return invalid('languages', 'Please select at least one spoken language');
       setBusy(true);
       try {
         const ig = instagram.trim().replace(/^@/, '');
@@ -179,7 +215,7 @@ export default function ProfileSetupScreen() {
       return;
     }
     if (step === 2) {
-      if (!profilePhoto && !presence?.hasProfilePhoto) return setError('Please add a profile photo');
+      if (!profilePhoto && !presence?.hasProfilePhoto) return invalid('photo', 'Please add a profile photo');
       setBusy(true);
       try {
         if (profilePhoto) { await uploadPhoto('profile', profilePhoto); setProfilePhoto(null); setPresence((p) => (p ? { ...p, hasProfilePhoto: true } : p)); }
@@ -189,8 +225,8 @@ export default function ProfileSetupScreen() {
       return;
     }
     if (step === 3) {
-      if (!projTitle.trim()) return setError('Please choose a project title');
-      if (projDescription.trim().length < 10) return setError('Please write a short description of the project');
+      if (!projTitle.trim()) return invalid('projTitle', 'Please choose a project title');
+      if (projDescription.trim().length < 10) return invalid('projDescription', 'Please write a short description of the project');
       setBusy(true);
       try {
         if (!presence?.hasProject) {
@@ -202,9 +238,9 @@ export default function ProfileSetupScreen() {
       return;
     }
     if (step === 4) {
-      if (!expPosition.trim()) return setError('Please choose your role');
-      if (!expCompany.trim()) return setError('Please choose where you worked');
-      if (expDescription.trim().length < 50) return setError('Please write at least a short paragraph (50+ characters) about this role');
+      if (!expPosition.trim()) return invalid('expPosition', 'Please choose your role');
+      if (!expCompany.trim()) return invalid('expCompany', 'Please choose where you worked');
+      if (expDescription.trim().length < 50) return invalid('expDescription', 'Please write at least a short paragraph (50+ characters) about this role');
       setBusy(true);
       try {
         if (!presence?.hasExperience) {
@@ -236,6 +272,10 @@ export default function ProfileSetupScreen() {
   useEffect(() => {
     if (error) AccessibilityInfo.announceForAccessibility(tr(error));
   }, [error, tr]);
+  const fieldMessage = shownFieldError?.message;
+  useEffect(() => {
+    if (fieldMessage) AccessibilityInfo.announceForAccessibility(tr(fieldMessage));
+  }, [fieldMessage, tr]);
 
   const years = useMemo(() => recentYears(new Date().getFullYear(), 15), []);
 
@@ -272,7 +312,8 @@ export default function ProfileSetupScreen() {
   return (
     <Screen>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scrollRef} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          <View ref={bodyRef} collapsable={false} style={styles.body}>
           <View accessibilityRole="progressbar" accessibilityLabel={`${tr('Step')} ${step + 1} / ${STEPS.length}`} style={styles.dots}>
             {STEPS.map((s, i) => <View key={s} style={[styles.dot, i <= step && styles.dotOn]} />)}
           </View>
@@ -286,12 +327,14 @@ export default function ProfileSetupScreen() {
           <Card style={styles.card}>
             {step === 0 ? (
               <>
-                <SuggestSelect label="City you are based in" required value={city} onChange={pickCity} options={cities} placeholder="Choose your city" />
+                <SuggestSelect label="City you are based in" required value={city} onChange={pickCity} options={cities} placeholder="Choose your city"
+                  error={errorFor('city')} fieldRef={reg('city')} />
                 <SuggestSelect label="Where do you work?" required value={address} onChange={setAddress}
-                  options={workingAreaOptions(city)} placeholder="Choose your working area" typePlaceholder="e.g. Kigali, Rwanda" />
+                  options={workingAreaOptions(city)} placeholder="Choose your working area" typePlaceholder="e.g. Kigali, Rwanda"
+                  error={errorFor('address')} fieldRef={reg('address')} />
                 <Input label="Instagram (optional)" value={instagram} onChangeText={setInstagram} autoCapitalize="none" autoCorrect={false}
                   autoComplete="off" textContentType="none" keyboardType="url" returnKeyType="next"
-                  placeholder="@yourstudio or instagram.com/yourstudio" />
+                  placeholder="@yourstudio or instagram.com/yourstudio" error={errorFor('instagram')} ref={reg('instagram')} />
                 <Text style={styles.label}>{tr('Business type *')}</Text>
                 <View style={styles.chips}>
                   <Chip label="Freelancer" selected={freelancer} onPress={() => setFreelancer(true)} />
@@ -299,8 +342,8 @@ export default function ProfileSetupScreen() {
                 </View>
                 {!freelancer ? (
                   <>
-                    <Input label="Company name *" value={companyName} onChangeText={setCompanyName} autoComplete="organization" textContentType="organizationName" returnKeyType="next" placeholder="e.g. Studio Kigali Ltd" />
-                    <Input label="TIN (Tax Identification Number) *" value={tin} onChangeText={setTin} keyboardType="number-pad" autoComplete="off" textContentType="none" returnKeyType="done" placeholder="e.g. 123456789" />
+                    <Input label="Company name *" value={companyName} onChangeText={setCompanyName} autoComplete="organization" textContentType="organizationName" returnKeyType="next" placeholder="e.g. Studio Kigali Ltd" error={errorFor('company')} ref={reg('company')} />
+                    <Input label="TIN (Tax Identification Number) *" value={tin} onChangeText={setTin} keyboardType="number-pad" autoComplete="off" textContentType="none" returnKeyType="done" placeholder="e.g. 123456789" error={errorFor('tin')} ref={reg('tin')} />
                   </>
                 ) : null}
               </>
@@ -309,17 +352,19 @@ export default function ProfileSetupScreen() {
             {step === 1 ? (
               <>
                 <Text style={styles.label}>{tr('Specialties * (pick at least two)')}</Text>
-                <View style={styles.chips}>
+                <View ref={reg('specialties')} collapsable={false} accessible={false} style={styles.chips}>
                   {categories.map((c) => (
                     <Chip key={c.id} label={c.name} selected={specialtyIds.includes(c.id)} onPress={() => setSpecialtyIds((l) => toggle(l, c.id))} />
                   ))}
                 </View>
+                {errorFor('specialties') ? <Text style={styles.fieldError} accessibilityRole="alert">{tr(errorFor('specialties') as string)}</Text> : null}
                 <Text style={styles.label}>{tr('Languages you speak * (pick at least one)')}</Text>
-                <View style={styles.chips}>
+                <View ref={reg('languages')} collapsable={false} style={styles.chips}>
                   {LANGUAGES.map((l) => (
                     <Chip key={l.code} label={l.label} selected={languages.includes(l.code)} onPress={() => setLanguages((x) => toggle(x, l.code))} />
                   ))}
                 </View>
+                {errorFor('languages') ? <Text style={styles.fieldError} accessibilityRole="alert">{tr(errorFor('languages') as string)}</Text> : null}
                 <SuggestText label="About you" optional value={about} onChange={setAbout} suggestions={set.about}
                   placeholder="Tell clients about your experience and style" />
               </>
@@ -328,7 +373,10 @@ export default function ProfileSetupScreen() {
             {step === 2 ? (
               <>
                 <Text style={styles.label}>{tr('Profile photo *')}</Text>
-                {photoTile(profilePhoto, !!presence?.hasProfilePhoto, () => void pick(setProfilePhoto), 'Choose a profile photo')}
+                <View ref={reg('photo')} collapsable={false}>
+                  {photoTile(profilePhoto, !!presence?.hasProfilePhoto, () => void pick(setProfilePhoto), 'Choose a profile photo')}
+                </View>
+                {errorFor('photo') ? <Text style={styles.fieldError} accessibilityRole="alert">{tr(errorFor('photo') as string)}</Text> : null}
                 <Text style={styles.label}>{tr('Cover photo (optional)')}</Text>
                 {photoTile(coverPhoto, false, () => void pick(setCoverPhoto, 0.8), 'Choose a cover photo')}
               </>
@@ -340,10 +388,12 @@ export default function ProfileSetupScreen() {
               ) : (
                 <>
                   <SuggestSelect label="Project title" required value={projTitle} onChange={setProjTitle}
-                    options={set.projectTitles} placeholder="Choose a project" typePlaceholder="e.g. Bella & Eric's Wedding" />
+                    options={set.projectTitles} placeholder="Choose a project" typePlaceholder="e.g. Bella & Eric's Wedding"
+                    error={errorFor('projTitle')} fieldRef={reg('projTitle')} />
                   <SuggestSelect label="Year" required value={projYear} onChange={setProjYear} options={years} placeholder="Choose the year" />
                   <SuggestText label="Description" required value={projDescription} onChange={setProjDescription}
-                    suggestions={set.projectDescriptions} placeholder="What was the brief? Where was it?" />
+                    suggestions={set.projectDescriptions} placeholder="What was the brief? Where was it?"
+                    error={errorFor('projDescription')} fieldRef={reg('projDescription')} />
                   <Text style={styles.label}>{tr('Cover image (optional)')}</Text>
                   {photoTile(projImage, false, () => void pick(setProjImage, 0.8), 'Choose a cover image')}
                 </>
@@ -356,14 +406,17 @@ export default function ProfileSetupScreen() {
               ) : (
                 <>
                   <SuggestSelect label="Role / position" required value={expPosition} onChange={setExpPosition}
-                    options={set.experienceRoles} placeholder="Choose your role" typePlaceholder="e.g. Lead Photographer" />
+                    options={set.experienceRoles} placeholder="Choose your role" typePlaceholder="e.g. Lead Photographer"
+                    error={errorFor('expPosition')} fieldRef={reg('expPosition')} />
                   <SuggestSelect label="Company / studio" required value={expCompany} onChange={setExpCompany}
-                    options={payload?.experienceCompanies ?? []} placeholder="Choose where you worked" typePlaceholder="e.g. Studio Kigali" />
+                    options={payload?.experienceCompanies ?? []} placeholder="Choose where you worked" typePlaceholder="e.g. Studio Kigali"
+                    error={errorFor('expCompany')} fieldRef={reg('expCompany')} />
                   <SuggestSelect label="Location" value={expLocation} onChange={setExpLocation} options={cities} placeholder="Choose a city" typePlaceholder="e.g. Kigali, Rwanda" />
                   <SuggestSelect label="From year (optional)" value={expStartYear} onChange={setExpStartYear} options={years} placeholder="Choose a year" />
                   <SuggestSelect label="To year (optional, empty if you still work there)" value={expEndYear} onChange={setExpEndYear} options={years} placeholder="Choose a year" />
                   <SuggestText label="What did you do?" required value={expDescription} onChange={setExpDescription}
-                    suggestions={set.experienceDescriptions} minHint={50} placeholder="Describe the work, kinds of shoots, scale, results" />
+                    suggestions={set.experienceDescriptions} minHint={50} placeholder="Describe the work, kinds of shoots, scale, results"
+                    error={errorFor('expDescription')} fieldRef={reg('expDescription')} />
                 </>
               )
             ) : null}
@@ -388,11 +441,12 @@ export default function ProfileSetupScreen() {
               )
             ) : null}
           </Card>
+          </View>
         </ScrollView>
 
         <View style={styles.footer}>
           {step > 0 && !sent ? (
-            <ActionButton label="Back" variant="tertiary" disabled={busy} onPress={() => { setError(null); setStep(step - 1); }} />
+            <ActionButton label="Back" variant="tertiary" disabled={busy} onPress={() => { setError(null); setFieldError(null); setStep(step - 1); }} />
           ) : null}
           {sent ? (
             <ActionButton label="Done" variant="primary" onPress={() => router.replace('/(tabs)/profile' as Href)} />
@@ -410,7 +464,9 @@ export default function ProfileSetupScreen() {
 const useStyles = makeStyles((c) => ({
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  scroll: { paddingVertical: spacing.md, gap: spacing.md, paddingBottom: spacing.xl },
+  scroll: { paddingVertical: spacing.md, paddingBottom: spacing.xl },
+  body: { gap: spacing.md },
+  fieldError: { color: c.error, fontSize: 12, fontFamily: fonts.semibold },
   dots: { flexDirection: 'row', gap: 6, paddingHorizontal: spacing.lg },
   dot: { flex: 1, height: 4, borderRadius: 2, backgroundColor: c.stroke },
   dotOn: { backgroundColor: c.link },
