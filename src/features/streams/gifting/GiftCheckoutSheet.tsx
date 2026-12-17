@@ -7,6 +7,7 @@
  * exists only because the request type requires one.
  */
 import { CheckoutSheet, type StartInput } from '@/features/payments/CheckoutSheet';
+import { PAYMENT_RETURN_LINK, routingFields } from '@/features/payments/nativeCheckout';
 import { currencyIdFor } from '@/features/reference/api';
 import { initiateAuthenticatedGift, initiatePublicGift, type GiftCatalogItem } from '@/features/streams/api';
 import { formatGiftUsd } from '@/features/streams/gifting/GiftOverlay';
@@ -36,7 +37,9 @@ export function buildGiftRequest(args: {
     paymentMethod: input.card ? 'CARD' : 'MOMO',
     ...(input.message ? { giftMessage: input.message } : {}),
     ...(input.card
-      ? {}
+      ? input.redirectUrl === PAYMENT_RETURN_LINK
+        ? { redirectUrl: PAYMENT_RETURN_LINK }
+        : {}
       : {
           phone: input.phone,
           telecomProvider: input.telecomProvider,
@@ -61,6 +64,7 @@ export function buildAuthGiftRequest(args: {
     paymentMethod: input.card ? 'CARD' : 'MOBILE_MONEY',
     ...(input.message ? { message: input.message } : {}),
     ...(input.card ? {} : { phone: input.phone, telecomProvider: input.telecomProvider }),
+    ...routingFields({ country: input.country, redirectUrl: input.card ? input.redirectUrl : undefined }),
   };
 }
 

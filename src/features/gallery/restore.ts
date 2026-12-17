@@ -1,11 +1,11 @@
 /**
  * Restoring an archived standalone (paid or free) album. The server sets the price; nothing about the amount is sent.
  * Owner only. The route is the one the web dashboard pays through (`/photographer/albums/{id}/restore-payment`), so a
- * restore started here and one started there are the same payment. Like the handoff start, it sends no country and no
- * redirect url, so the gateway route does not change.
+ * restore started here and one started there are the same payment. It forwards the buyer's chosen country and, for a
+ * card, the app return link (MNY-23).
  */
 import { api } from '@/api/client';
-import type { InitiatedHandoff } from '@/features/payments/nativeCheckout';
+import { routingFields, type InitiatedHandoff, type Routing } from '@/features/payments/nativeCheckout';
 
 type Envelope = {
   action?: number;
@@ -16,11 +16,16 @@ type Envelope = {
 
 export async function startGalleryRestore(
   albumId: string,
-  input: { card: true } | { card: false; phone: string; telecomProvider: string },
+  input: ({ card: true } | { card: false; phone: string; telecomProvider: string }) & Routing,
 ): Promise<InitiatedHandoff> {
   const body = input.card
-    ? { paymentMethod: 'CARD' }
-    : { paymentMethod: 'MOBILE_MONEY', phone: input.phone, telecomProvider: input.telecomProvider };
+    ? { paymentMethod: 'CARD', ...routingFields(input) }
+    : {
+        paymentMethod: 'MOBILE_MONEY',
+        phone: input.phone,
+        telecomProvider: input.telecomProvider,
+        ...routingFields({ country: input.country }),
+      };
   const res = await api.post<Envelope>(`/photographer/albums/${encodeURIComponent(albumId)}/restore-payment`, body);
   const refid = res?.data?.refid;
   if (res?.action !== 1 || typeof refid !== 'string' || !refid) {

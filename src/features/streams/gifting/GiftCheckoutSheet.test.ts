@@ -61,3 +61,24 @@ describe('gift message (EVT-13)', () => {
     expect(buildAuthGiftRequest({ currencyId: 'c', eventId: 'e1', gift, input: { card: true } })).not.toHaveProperty('message');
   });
 });
+
+describe('gift requests carry the buyer country and the return link (MNY-23)', () => {
+  it('signed-in card: country and return link', () => {
+    const r = buildAuthGiftRequest({ currencyId: 'c', eventId: 'e1', gift, input: { card: true, country: 'KE', redirectUrl: 'connekt://payment-callback' } });
+    expect(r).toEqual(expect.objectContaining({ country: 'KE', redirectUrl: 'connekt://payment-callback' }));
+  });
+  it('signed-in mobile money: country, no redirect', () => {
+    const r = buildAuthGiftRequest({ currencyId: 'c', eventId: 'e1', gift, input: { card: false, phone: '254712345678', telecomProvider: 'MPESA', country: 'KE' } });
+    expect(r.country).toBe('KE');
+    expect(r.redirectUrl).toBeUndefined();
+  });
+  it('viewer card: return link', () => {
+    const r = buildGiftRequest({ ...base, input: { card: true, redirectUrl: 'connekt://payment-callback' } });
+    expect(r.redirectUrl).toBe('connekt://payment-callback');
+  });
+  it('sends neither when the sheet had none', () => {
+    const r = buildAuthGiftRequest({ currencyId: 'c', eventId: 'e1', gift, input: { card: true } });
+    expect(r).not.toHaveProperty('country');
+    expect(r).not.toHaveProperty('redirectUrl');
+  });
+});

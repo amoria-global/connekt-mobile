@@ -48,3 +48,17 @@ describe('the owner of an archived album (ALB-03)', () => {
     expect(src).toContain('locked && !(isPhotographer && data?.locked && !data.isContent)');
   });
 });
+
+describe('startGalleryRestore routing (MNY-23)', () => {
+  beforeEach(() => post.mockReset());
+  it('forwards the chosen country and the return link on a card', async () => {
+    post.mockResolvedValue({ action: 1, data: { refid: 'R3', paymentUrl: 'https://pay/y' } });
+    await startGalleryRestore('a', { card: true, country: 'UG', redirectUrl: 'connekt://payment-callback' });
+    expect(post.mock.calls[0][1]).toEqual({ paymentMethod: 'CARD', country: 'UG', redirectUrl: 'connekt://payment-callback' });
+  });
+  it('forwards only the country on mobile money', async () => {
+    post.mockResolvedValue({ action: 1, data: { refid: 'R4' } });
+    await startGalleryRestore('a', { card: false, phone: '256700000000', telecomProvider: 'MTN', country: 'UG' });
+    expect(post.mock.calls[0][1]).toEqual({ paymentMethod: 'MOBILE_MONEY', phone: '256700000000', telecomProvider: 'MTN', country: 'UG' });
+  });
+});
