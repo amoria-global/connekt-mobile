@@ -70,3 +70,12 @@ describe('startFreeAlbumUnlock (ALB-04)', () => {
     await expect(startFreeAlbumUnlock('A', { card: true })).rejects.toMatchObject({ body: { code: 'IN_PROGRESS' } });
   });
 });
+
+describe('startFreeAlbumUnlock routing (MNY-23)', () => {
+  beforeEach(() => post.mockReset());
+  it('forwards the chosen country and the return link on a card', async () => {
+    post.mockResolvedValue({ action: 1, data: { refid: 'R5', paymentUrl: 'https://pay/z' } });
+    await startFreeAlbumUnlock('ABC123', { card: true, country: 'TZ', redirectUrl: 'connekt://payment-callback' });
+    expect(post.mock.calls[0][1]).toEqual({ code: 'ABC123', paymentMethod: 'CARD', country: 'TZ', redirectUrl: 'connekt://payment-callback' });
+  });
+});

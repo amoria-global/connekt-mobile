@@ -5,7 +5,7 @@
  * what to show. Like the other native starts, it sends no country and no redirect url, so the gateway route does not change.
  */
 import { api } from '@/api/client';
-import type { InitiatedHandoff } from '@/features/payments/nativeCheckout';
+import { routingFields, type InitiatedHandoff, type Routing } from '@/features/payments/nativeCheckout';
 
 export type FreeAlbumUnlockQuote = { fee: number; currency: string };
 
@@ -39,11 +39,17 @@ export async function getFreeAlbumUnlockQuote(code: string): Promise<FreeAlbumUn
 
 export async function startFreeAlbumUnlock(
   code: string,
-  input: { card: true } | { card: false; phone: string; telecomProvider: string },
+  input: ({ card: true } | { card: false; phone: string; telecomProvider: string }) & Routing,
 ): Promise<InitiatedHandoff> {
   const body = input.card
-    ? { code: code.trim(), paymentMethod: 'CARD' }
-    : { code: code.trim(), paymentMethod: 'MOBILE_MONEY', phone: input.phone, telecomProvider: input.telecomProvider };
+    ? { code: code.trim(), paymentMethod: 'CARD', ...routingFields(input) }
+    : {
+        code: code.trim(),
+        paymentMethod: 'MOBILE_MONEY',
+        phone: input.phone,
+        telecomProvider: input.telecomProvider,
+        ...routingFields({ country: input.country }),
+      };
   const res = await api.post<StartEnvelope>('/public/albums/free/unlock-payment', body, { skipAuth: true });
   const refid = res?.data?.refid;
   if (res?.action !== 1 || typeof refid !== 'string' || !refid) {

@@ -35,8 +35,11 @@ import { usePaymentEligibility } from '@/features/payments/usePaymentEligibility
 import { formatPhoneE164, isPlausibleMobile, phoneHintForCountry } from '@/features/payments/formatPhone';
 import { getPublicPaymentStatus } from '@/features/photos/api';
 import {
+  PAYMENT_RETURN_LINK,
   pollStatus,
+  routingFields,
   type InitiatedHandoff,
+  type Routing,
   type StatusRead,
 } from '@/features/payments/nativeCheckout';
 import { startOutcomeUnknown } from '@/features/payments/startOutcome';
@@ -50,8 +53,8 @@ type Tile = { id: string; name: string; provider: string; isCard: boolean };
 
 /** `message` is the optional note a sender typed (gifts only), already trimmed; absent when there is none. */
 export type StartInput =
-  | { card: true; message?: string }
-  | { card: false; phone: string; telecomProvider: string; message?: string };
+  | ({ card: true; message?: string } & Routing)
+  | ({ card: false; phone: string; telecomProvider: string; message?: string } & Routing);
 
 /** The trimmed note to send, or undefined when blank. */
 export function noteFrom(text: string): string | undefined {
@@ -164,14 +167,18 @@ export function CheckoutSheet({
     setStage('starting');
     try {
       const message = noteField ? noteFrom(note) : undefined;
+      // The country the buyer chose here goes to the server (MNY-23), and a card returns to the app link so the
+      // in-app browser closes by itself.
+      const routing = routingFields({ country, redirectUrl: selected.isCard ? PAYMENT_RETURN_LINK : undefined });
       const init = await start(
         selected.isCard
-          ? { card: true, ...(message ? { message } : {}) }
+          ? { card: true, ...(message ? { message } : {}), ...routing }
           : {
               card: false,
               phone: formatPhoneE164(phone, country),
               telecomProvider: selected.provider,
               ...(message ? { message } : {}),
+              ...routing,
             },
       );
       setStage('awaiting');
@@ -182,7 +189,7 @@ export function CheckoutSheet({
       cancelPoll.current = poll.cancel;
       if (selected.isCard && init.paymentUrl) {
         // The gateway page collects the card. Polling carries on underneath.
-        await WebBrowser.openBrowserAsync(init.paymentUrl).catch(() => undefined);
+        await WebBrowser.openAuthSessionAsync(init.paymentUrl, PAYMENT_RETURN_LINK).catch(() => undefined);
       }
       const outcome = await poll.done;
       if (outcome === 'success') {

@@ -252,6 +252,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-17-card-checkout-return",
+            "date": "2026-12-17",
+            "title": "Smoother card payments",
+            "items": [
+              {
+                "icon": "card-outline",
+                "title": "Card payments return to the app",
+                "body": "After you pay by card, the payment page now closes by itself and brings you back to the app."
+              },
+              {
+                "icon": "globe-outline",
+                "title": "Your chosen country is used",
+                "body": "When you pick a country at checkout, your payment now follows that choice."
+              }
+            ]
+          },
+          {
             "id": "2026-12-16-account-safety-and-hours",
             "date": "2026-12-16",
             "title": "Safer accounts, set your hours, rate streams",
