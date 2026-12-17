@@ -2,7 +2,7 @@
   "expo": {
     "name": "Connekyt",
     "slug": "connekt-mobile",
-    "version": "2.5.1",
+    "version": "2.6.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "connekt",
@@ -251,6 +251,14 @@
       "router": {},
       "releaseNotes": {
         "releases": [
+          {
+            "id": "2026-12-17-ad-measurement",
+            "date": "2026-12-17",
+            "title": "Your privacy choice on iPhone",
+            "items": [
+              { "icon": "shield-checkmark-outline", "title": "You choose about ad measurement", "body": "On iPhone the app now asks once whether it may measure which adverts brought you to Connekyt. Say no and everything works the same. Our privacy policy explains what is shared." }
+            ]
+          },
           {
             "id": "2026-12-17-card-checkout-return",
             "date": "2026-12-17",
