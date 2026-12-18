@@ -252,6 +252,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-18-share-wish-clips",
+            "date": "2026-12-18",
+            "title": "Share your wish clips",
+            "items": [
+              {
+                "icon": "share-social-outline",
+                "title": "Share wish clips from the app",
+                "body": "Each finished wish clip now has a Share button next to Download, so you can send the video straight to WhatsApp, a client or any other app."
+              }
+            ]
+          },
+          {
             "id": "2026-12-18-festive-lights",
             "date": "2026-12-18",
             "title": "A brighter festive season",
