@@ -252,6 +252,14 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-18-festive-lights",
+            "date": "2026-12-18",
+            "title": "A brighter festive season",
+            "items": [
+              { "icon": "sparkles-outline", "title": "Twinkling lights and snow", "body": "A string of colourful lights, holly and falling snow crystals now decorate the app, and they show clearly in both dark and light mode." }
+            ]
+          },
+          {
             "id": "2026-12-17-card-checkout-return",
             "date": "2026-12-17",
             "title": "Smoother card payments",
