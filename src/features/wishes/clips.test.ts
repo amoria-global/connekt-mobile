@@ -1,4 +1,4 @@
-import { anyRendering, fileName, loadClips, mapClips, shuffleClips, sizeLabel, startClip } from './clips';
+import { anyRendering, fileName, loadClips, mapClips, shareClip, shuffleClips, sizeLabel, startClip } from './clips';
 
 const mockGet = jest.fn();
 const mockPost = jest.fn();
@@ -6,7 +6,13 @@ jest.mock('@/api/client', () => ({ api: { get: (...a: unknown[]) => mockGet(...a
 jest.mock('@/config/env', () => ({ env: { apiBaseUrl: 'https://api.test/api/remote' } }));
 jest.mock('@/services/storage', () => ({ storage: { get: jest.fn(async () => 't') }, StorageKeys: { authToken: 'token' } }));
 
-beforeEach(() => { mockGet.mockReset(); mockPost.mockReset(); });
+const mockDownload = jest.fn();
+const mockShareAsync = jest.fn();
+const mockSharingAvailable = jest.fn();
+jest.mock('expo-file-system/legacy', () => ({ cacheDirectory: 'file:///cache/', downloadAsync: (...a: unknown[]) => mockDownload(...a) }));
+jest.mock('expo-sharing', () => ({ isAvailableAsync: () => mockSharingAvailable(), shareAsync: (...a: unknown[]) => mockShareAsync(...a) }));
+
+beforeEach(() => { mockGet.mockReset(); mockPost.mockReset(); mockDownload.mockReset(); mockShareAsync.mockReset(); mockSharingAvailable.mockReset(); });
 
 describe('wish clips on the wire', () => {
   it('maps the status into two clips with both formats', () => {
@@ -44,5 +50,23 @@ describe('wish clips on the wire', () => {
   it('labels sizes', () => {
     expect(sizeLabel(7_340_032)).toBe('7.0 MB');
     expect(sizeLabel(0)).toBe('');
+  });
+
+  it('shares a clip: downloads it with the sign-in header, then opens the share sheet with the video', async () => {
+    mockDownload.mockResolvedValue({ status: 200, uri: 'file:///cache/ben-wish-clip-1-landscape.mp4' });
+    mockSharingAvailable.mockResolvedValue(true);
+    await expect(shareClip('e1', 'Ben', 1, 'landscape')).resolves.toBe('shared');
+    expect(mockDownload.mock.calls[0][0]).toBe('https://api.test/api/remote/photographer/events/e1/wish-clips/1/landscape/download');
+    expect(mockDownload.mock.calls[0][2]).toEqual({ headers: { Authorization: 'Bearer t' } });
+    expect(mockShareAsync).toHaveBeenCalledWith('file:///cache/ben-wish-clip-1-landscape.mp4', expect.objectContaining({ mimeType: 'video/mp4' }));
+  });
+  it('does not open the share sheet when the download fails or the phone cannot share', async () => {
+    mockDownload.mockResolvedValue({ status: 404, uri: 'x' });
+    await expect(shareClip('e1', 'Ben', 1, 'portrait')).rejects.toThrow('Could not download this clip');
+    expect(mockShareAsync).not.toHaveBeenCalled();
+    mockDownload.mockResolvedValue({ status: 200, uri: 'file:///cache/a.mp4' });
+    mockSharingAvailable.mockResolvedValue(false);
+    await expect(shareClip('e1', 'Ben', 1, 'portrait')).resolves.toBe('unavailable');
+    expect(mockShareAsync).not.toHaveBeenCalled();
   });
 });

@@ -99,12 +99,10 @@ export function fileName(title: string, clip: number, format: ClipFormat): strin
 }
 
 export type SaveResult = 'photos' | 'shared' | 'denied';
+export type ShareResult = 'shared' | 'unavailable';
 
-/**
- * Downloads the MP4 with the sign-in header and puts it in the photo library. When photo access is refused it opens
- * the share sheet instead, so the host can still keep the file. Throws with a message when the download fails.
- */
-export async function saveClip(eventId: string, title: string, clip: number, format: ClipFormat): Promise<SaveResult> {
+/** Downloads the MP4 into the cache with the sign-in header and returns its local uri. Throws when it fails. */
+async function downloadClip(eventId: string, title: string, clip: number, format: ClipFormat): Promise<string> {
   const { cacheDirectory, downloadAsync } = require('expo-file-system/legacy') as typeof import('expo-file-system/legacy'); // eslint-disable-line @typescript-eslint/no-require-imports
   const token = await storage.get(StorageKeys.authToken);
   const uri = `${cacheDirectory ?? ''}${fileName(title, clip, format)}`;
@@ -112,11 +110,32 @@ export async function saveClip(eventId: string, title: string, clip: number, for
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   if (res.status !== 200) throw new Error('Could not download this clip. Please try again.');
+  return res.uri;
+}
+
+/**
+ * Downloads the MP4 and opens the phone's share sheet, so the host can send the video straight to WhatsApp, a client
+ * or any other app. Returns 'unavailable' when the phone has no share sheet.
+ */
+export async function shareClip(eventId: string, title: string, clip: number, format: ClipFormat): Promise<ShareResult> {
+  const uri = await downloadClip(eventId, title, clip, format);
+  const Sharing: typeof import('expo-sharing') = require('expo-sharing'); // eslint-disable-line @typescript-eslint/no-require-imports
+  if (!(await Sharing.isAvailableAsync())) return 'unavailable';
+  await Sharing.shareAsync(uri, { mimeType: 'video/mp4', UTI: 'public.mpeg-4', dialogTitle: 'Share your wish clip' });
+  return 'shared';
+}
+
+/**
+ * Downloads the MP4 with the sign-in header and puts it in the photo library. When photo access is refused it opens
+ * the share sheet instead, so the host can still keep the file. Throws with a message when the download fails.
+ */
+export async function saveClip(eventId: string, title: string, clip: number, format: ClipFormat): Promise<SaveResult> {
+  const uri = await downloadClip(eventId, title, clip, format);
   const MediaLibrary: typeof import('expo-media-library') = require('expo-media-library'); // eslint-disable-line @typescript-eslint/no-require-imports
   try {
     const { status } = await MediaLibrary.requestPermissionsAsync(true);
     if (status === 'granted') {
-      await MediaLibrary.Asset.create(res.uri);
+      await MediaLibrary.Asset.create(uri);
       return 'photos';
     }
   } catch {
@@ -124,7 +143,7 @@ export async function saveClip(eventId: string, title: string, clip: number, for
   }
   const Sharing: typeof import('expo-sharing') = require('expo-sharing'); // eslint-disable-line @typescript-eslint/no-require-imports
   if (await Sharing.isAvailableAsync()) {
-    await Sharing.shareAsync(res.uri, { mimeType: 'video/mp4', dialogTitle: 'Save your wish clip' });
+    await Sharing.shareAsync(uri, { mimeType: 'video/mp4', dialogTitle: 'Save your wish clip' });
     return 'shared';
   }
   return 'denied';
