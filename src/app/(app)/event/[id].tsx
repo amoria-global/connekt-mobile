@@ -26,6 +26,7 @@ import {
   resumeEvent,
   unpublishEvent,
 } from '@/features/events/api';
+import { ListingNote } from '@/features/events/ListingNotice';
 import { EventQrSheet } from '@/features/events/EventQrSheet';
 import { getEventStatus } from '@/features/events/eventStatus';
 import { EventOverflowMenu } from '@/features/hosting/EventOverflowMenu';
@@ -153,7 +154,7 @@ export default function EventDetailScreen() {
     }
     Alert.alert(
       tr('b3_evdet_publish_title'),
-      'It becomes visible to everyone on connekyt.com, and guests can find and join it.',
+      'Your link, QR code and wishes work right away. Our team checks the event before its card shows on the public events page.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -570,6 +571,8 @@ ${SHARE_BASE.replace('view-event?id=', 'live-stream?eventId=')}${id}&token=${enc
             ) : null}
           </View>
         </View>
+
+        {ev ? <ListingNote event={ev} /> : null}
 
         {cleanDesc ? <Text style={styles.desc}>{cleanDesc}</Text> : null}
 
