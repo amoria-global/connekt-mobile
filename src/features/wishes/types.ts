@@ -30,6 +30,10 @@ export type WishPage = { items: Wish[]; page: number; totalPages: number; total:
 
 export const MAX_WISH_TEXT = 500;
 export const MAX_WISH_VIDEO_SECONDS = 90;
-/** Shown right above the send step of a video wish: the viewer is told where the clip may end up. */
+/**
+ * The label of the checkbox a sender ticks before a video wish goes. The backend stores this exact sentence with the
+ * time as proof of consent, so it must stay identical to EventWishService.VIDEO_CONSENT_TEXT.
+ */
 export const WISH_VIDEO_CONSENT =
-  "Your video may be used, or shown together with other footage from this event, on the host's social media pages as one of the event's memories shared with them. By sending it you agree.";
+  "I agree that my video may be used, or shown together with other footage from this event, on the host's social media pages as one of the event's memories shared with them.";
+export const WISH_VIDEO_CONSENT_MISSING = 'Please tick the box to agree before sending your video.';

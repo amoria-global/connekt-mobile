@@ -1095,6 +1095,8 @@ export async function sendEventVideoWish(
     via?: 'invite';
     /** Clip length in whole seconds; the server refuses more than 60. */
     durationSeconds?: number;
+    /** The sender ticked the agreement that the clip may appear on the host's social media; the server records it. */
+    consent?: boolean;
     video: { uri: string; name?: string; mimeType?: string };
   },
 ): Promise<void> {
@@ -1108,6 +1110,7 @@ export async function sendEventVideoWish(
   form.append('deviceFingerprint', await getDeviceId());
   form.append('visibility', data.visibility ?? 'private');
   if (data.via) form.append('via', data.via);
+  if (data.consent === true) form.append('consent', 'true');
   if (data.durationSeconds && data.durationSeconds > 0) form.append('duration', String(Math.ceil(data.durationSeconds)));
   if (data.message?.trim()) form.append('message', data.message.trim());
   const res = await api.post<ApiEnvelope<Raw>>(

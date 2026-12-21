@@ -3,7 +3,7 @@
  * and the wording of the counters. Visibility has no default: the sender picks public or private before sending.
  */
 import type { Identity } from '@/features/events/guestIdentity';
-import { MAX_WISH_TEXT, MAX_WISH_VIDEO_SECONDS, type WishVisibility } from './types';
+import { MAX_WISH_TEXT, MAX_WISH_VIDEO_SECONDS, WISH_VIDEO_CONSENT_MISSING, type WishVisibility } from './types';
 
 export type ComposerDraft = {
   kind: 'text' | 'video';
@@ -13,9 +13,11 @@ export type ComposerDraft = {
   /** Video only: the clip's length in seconds, null while unknown, and whether a clip is attached. */
   durationSeconds: number | null;
   hasVideo: boolean;
+  /** Video only: the sender ticked the agreement that the clip may appear on the host's social media. */
+  consent?: boolean;
 };
 
-export type ComposerErrors = Partial<Record<'name' | 'message' | 'visibility' | 'video', string>>;
+export type ComposerErrors = Partial<Record<'name' | 'message' | 'visibility' | 'video' | 'consent', string>>;
 
 /** `account` is set for a signed-in person, who is never asked for a name. A wish needs a name and no email. */
 export function validateDraft(draft: ComposerDraft, account: Identity | null): ComposerErrors {
@@ -32,6 +34,7 @@ export function validateDraft(draft: ComposerDraft, account: Identity | null): C
       errors.video = `A video wish can be at most ${MAX_WISH_VIDEO_SECONDS} seconds.`;
     }
     if (draft.message.length > MAX_WISH_TEXT) errors.message = `Keep it under ${MAX_WISH_TEXT} characters.`;
+    if (draft.consent !== true) errors.consent = WISH_VIDEO_CONSENT_MISSING;
   }
   if (!draft.visibility) errors.visibility = 'Choose who can see your wish.';
   return errors;

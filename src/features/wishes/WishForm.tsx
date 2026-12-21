@@ -16,7 +16,8 @@ import { WishSuggestions, useWishSuggestions } from './WishSuggestions';
 import { applySuggestion } from './suggestions';
 import { storage } from '@/services/storage';
 import { pickShortVideo } from '@/features/streams/pickShortVideo';
-import { MAX_WISH_VIDEO_SECONDS, WISH_VIDEO_CONSENT } from '@/features/wishes/types';
+import { MAX_WISH_VIDEO_SECONDS, WISH_VIDEO_CONSENT_MISSING } from '@/features/wishes/types';
+import { VideoConsentCheck } from '@/features/wishes/VideoConsentCheck';
 import { isApiError, useAuth } from '@/store/auth';
 import { useLanguage } from '@/store/language';
 import { fontSize, fontWeight, makeStyles, radii, spacing, useTheme } from '@/theme';
@@ -33,6 +34,7 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
   const [wishError, setWishError] = useState<string | null>(null);
   const [wishSuccess, setWishSuccess] = useState<string | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
+  const [videoConsent, setVideoConsent] = useState(false);
   const cardSent = useRef(false);
   const suggestions = useWishSuggestions(eventId);
   const draftKey = `wishDraft:${eventId}`;
@@ -87,13 +89,17 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
   const onSendVideoWish = async () => {
     const who = wishIdentity();
     if (!who) return;
+    if (!videoConsent) {
+      setWishError(WISH_VIDEO_CONSENT_MISSING);
+      return;
+    }
     setWishError(null);
     setWishSuccess(null);
     try {
       const video = await pickShortVideo(MAX_WISH_VIDEO_SECONDS);
       if (!video) return;
       setWishVideoBusy(true);
-      await sendEventVideoWish(eventId, { ...who, message: wishMessage, video, ...(variant === 'page' ? { via: 'invite' as const } : {}) });
+      await sendEventVideoWish(eventId, { ...who, message: wishMessage, video, consent: true, ...(variant === 'page' ? { via: 'invite' as const } : {}) });
       setWishSuccess('Your video wish was sent to the event organizer!');
       setWishMessage('');
       if (!account) void saveGuestName(who.name);
@@ -175,9 +181,13 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
           <Text style={styles.successText}>{wishSuccess}</Text>
         </View>
       ) : null}
-      <Text style={styles.consent} accessibilityRole="text" testID="video-consent">
-        {`Before you record a video: ${WISH_VIDEO_CONSENT}`}
-      </Text>
+      <VideoConsentCheck
+        checked={videoConsent}
+        onChange={(v) => {
+          setVideoConsent(v);
+          if (v) setWishError(null);
+        }}
+      />
       {page ? (
         <>
           {send}
@@ -247,7 +257,6 @@ const useStyles = makeStyles((c) =>
       borderColor: c.accent,
       paddingHorizontal: spacing.md,
     },
-    consent: { color: c.textMuted, fontSize: fontSize.xs, lineHeight: 17 },
     videoText: { color: c.accent, fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
     note: { fontSize: fontSize.xs, color: c.textMuted },
     fieldLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: c.text },
