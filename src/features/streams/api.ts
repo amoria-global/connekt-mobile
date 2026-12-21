@@ -1081,7 +1081,7 @@ export async function sendEventWish(
 }
 
 /**
- * Send a pre-event video wish (at most one minute, see pickShortVideo).
+ * Send a pre-event video wish (at most 90 seconds, see MAX_WISH_VIDEO_SECONDS).
  * Web: POST /api/remote/public/events/{id}/wishes/video, multipart with name, video, deviceFingerprint and an
  * optional message, visibility and duration. Accepted until the event ends (PUBLISHED, UPCOMING or ONGOING).
  */

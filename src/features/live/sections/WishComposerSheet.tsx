@@ -14,7 +14,7 @@ import { WishSuggestions, useWishSuggestions } from '@/features/wishes/WishSugge
 import { applySuggestion } from '@/features/wishes/suggestions';
 import { pickShortVideo, type PickedVideo } from '@/features/streams/pickShortVideo';
 import { canSend, formatClock, remainingChars, sentNotice, validateDraft, type ComposerDraft } from '@/features/wishes/composer';
-import { MAX_WISH_TEXT, MAX_WISH_VIDEO_SECONDS, type WishVisibility } from '@/features/wishes/types';
+import { MAX_WISH_TEXT, MAX_WISH_VIDEO_SECONDS, WISH_VIDEO_CONSENT, type WishVisibility } from '@/features/wishes/types';
 
 function ClipPreview({ uri }: { uri: string }) {
   const styles = useStyles();
@@ -93,7 +93,7 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
   const choose = async () => {
     setError(null);
     try {
-      const picked = await pickShortVideo();
+      const picked = await pickShortVideo(MAX_WISH_VIDEO_SECONDS);
       if (!picked) return;
       if (picked.durationSeconds && picked.durationSeconds > MAX_WISH_VIDEO_SECONDS) {
         setClip(null);
@@ -219,6 +219,12 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
       </View>
 
       <VisibilityChoice value={visibility} onChange={setVisibility} error={shown('visibility')} />
+
+      {kind === 'video' ? (
+        <Text style={styles.meta} testID="video-consent">
+          {WISH_VIDEO_CONSENT}
+        </Text>
+      ) : null}
 
       {error ? (
         <Text style={styles.error} accessibilityLiveRegion="polite">

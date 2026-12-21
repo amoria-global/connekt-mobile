@@ -252,6 +252,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-21-video-wish-90s",
+            "date": "2026-12-21",
+            "title": "Longer video wishes",
+            "items": [
+              {
+                "icon": "videocam-outline",
+                "title": "Video wishes up to 90 seconds",
+                "body": "You now have up to 90 seconds to record or upload a video wish. Before you send one, we tell you that the host may share it with other event footage on their social media pages."
+              }
+            ]
+          },
+          {
             "id": "2026-12-18-share-wish-clips",
             "date": "2026-12-18",
             "title": "Share your wish clips",
