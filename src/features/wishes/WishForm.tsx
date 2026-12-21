@@ -16,6 +16,7 @@ import { WishSuggestions, useWishSuggestions } from './WishSuggestions';
 import { applySuggestion } from './suggestions';
 import { storage } from '@/services/storage';
 import { pickShortVideo } from '@/features/streams/pickShortVideo';
+import { MAX_WISH_VIDEO_SECONDS, WISH_VIDEO_CONSENT } from '@/features/wishes/types';
 import { isApiError, useAuth } from '@/store/auth';
 import { useLanguage } from '@/store/language';
 import { fontSize, fontWeight, makeStyles, radii, spacing, useTheme } from '@/theme';
@@ -89,7 +90,7 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
     setWishError(null);
     setWishSuccess(null);
     try {
-      const video = await pickShortVideo();
+      const video = await pickShortVideo(MAX_WISH_VIDEO_SECONDS);
       if (!video) return;
       setWishVideoBusy(true);
       await sendEventVideoWish(eventId, { ...who, message: wishMessage, video, ...(variant === 'page' ? { via: 'invite' as const } : {}) });
@@ -120,12 +121,12 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
       disabled={wishVideoBusy || wishBusy}
       hitSlop={{ top: 4, bottom: 4 }}
       accessibilityRole="button"
-      accessibilityLabel="Record a 1 minute video wish"
+      accessibilityLabel="Record a 90 second video wish"
       accessibilityState={{ busy: wishVideoBusy }}
     >
       {wishVideoBusy ? <ActivityIndicator size="small" color={colors.accent} /> : <Ionicons name="videocam-outline" size={16} color={colors.accent} />}
       <Text style={styles.videoText} numberOfLines={1}>
-        {wishVideoBusy ? 'Sending your video…' : page ? 'Record a 1-minute video wish' : 'Video · 1 min'}
+        {wishVideoBusy ? 'Sending your video…' : page ? 'Record a 90-second video wish' : 'Video · 90 sec'}
       </Text>
     </Pressable>
   );
@@ -174,6 +175,9 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
           <Text style={styles.successText}>{wishSuccess}</Text>
         </View>
       ) : null}
+      <Text style={styles.consent} accessibilityRole="text" testID="video-consent">
+        {`Before you record a video: ${WISH_VIDEO_CONSENT}`}
+      </Text>
       {page ? (
         <>
           {send}
@@ -185,7 +189,7 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
           {video}
         </View>
       )}
-      <Text style={styles.note}>{page ? 'With a video, your message becomes its caption. Videos can be up to 1 minute.' : 'With a video, your message becomes its caption.'}</Text>
+      <Text style={styles.note}>{page ? 'With a video, your message becomes its caption. Videos can be up to 90 seconds.' : 'With a video, your message becomes its caption.'}</Text>
       {cardOpen ? (
         <WishCardFlow
           eventId={eventId}
@@ -243,6 +247,7 @@ const useStyles = makeStyles((c) =>
       borderColor: c.accent,
       paddingHorizontal: spacing.md,
     },
+    consent: { color: c.textMuted, fontSize: fontSize.xs, lineHeight: 17 },
     videoText: { color: c.accent, fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
     note: { fontSize: fontSize.xs, color: c.textMuted },
     fieldLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: c.text },

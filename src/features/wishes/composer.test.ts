@@ -29,12 +29,13 @@ describe('validateDraft', () => {
     expect(canSend(validateDraft({ ...base, message: 'x'.repeat(500) }, null))).toBe(true);
   });
 
-  it('requires a clip of at most 60 seconds for a video wish, and the caption is optional', () => {
+  it('requires a clip of at most 90 seconds for a video wish, and the caption is optional', () => {
     const v: ComposerDraft = { ...base, kind: 'video', message: '', hasVideo: true, durationSeconds: 42 };
     expect(canSend(validateDraft(v, null))).toBe(true);
     expect(validateDraft({ ...v, hasVideo: false }, null).video).toBeDefined();
-    expect(validateDraft({ ...v, durationSeconds: 61 }, null).video).toContain('60');
-    expect(canSend(validateDraft({ ...v, durationSeconds: 60 }, null))).toBe(true);
+    expect(validateDraft({ ...v, durationSeconds: 91 }, null).video).toContain('90');
+    expect(canSend(validateDraft({ ...v, durationSeconds: 61 }, null))).toBe(true);
+    expect(canSend(validateDraft({ ...v, durationSeconds: 90 }, null))).toBe(true);
     expect(canSend(validateDraft({ ...v, durationSeconds: null }, null))).toBe(true);
   });
 });
