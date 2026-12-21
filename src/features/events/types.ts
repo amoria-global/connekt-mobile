@@ -93,6 +93,10 @@ export type EventItem = {
   startTime?: string;
   endTime?: string;
   published?: boolean;
+  /** PENDING | APPROVED | REJECTED: whether staff let this published event's card onto the public events page. */
+  listingStatus?: string;
+  /** Why staff declined the card, shown to the owner. */
+  listingReviewNote?: string;
   /**
    * Booking lifecycle: PENDING | ACCEPTED | DECLINED | CANCELLED.
    * Surfaced so the photographer-facing event-detail page can show
