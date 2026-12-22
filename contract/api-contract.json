@@ -1662,9 +1662,9 @@
     "controller" : "AdminSecurityApiController#getActiveSessions"
   }, {
     "method" : "POST",
-    "path" : "/api/admin/security/sessions/{sessionId}/invalidate",
+    "path" : "/api/admin/security/sessions/{ref}/invalidate",
     "controller" : "AdminSecurityApiController#invalidateSession",
-    "pathVariables" : [ "sessionId" ]
+    "pathVariables" : [ "ref" ]
   }, {
     "method" : "POST",
     "path" : "/api/admin/settings/currencies",
@@ -1832,7 +1832,7 @@
     "controller" : "AdminStaffWriteApiController#edit",
     "body" : {
       "type" : "EditStaff",
-      "properties" : [ "email", "enabled", "name", "phone" ]
+      "properties" : [ "code", "email", "enabled", "name", "phone" ]
     },
     "pathVariables" : [ "id" ]
   }, {
@@ -3963,33 +3963,6 @@
     } ]
   }, {
     "method" : "POST",
-    "path" : "/api/remote/customer/events/facial-recognition",
-    "controller" : "EventRemoteController#facialRecognitionPublic",
-    "parts" : [ {
-      "name" : "selfie",
-      "required" : true,
-      "file" : true
-    }, {
-      "name" : "inviteCode",
-      "required" : false
-    } ],
-    "consumes" : [ "multipart/form-data" ]
-  }, {
-    "method" : "POST",
-    "path" : "/api/remote/customer/events/facial-recognition-match",
-    "controller" : "EventRemoteController#facialRecognitionMatch",
-    "params" : [ {
-      "name" : "inviteCode",
-      "required" : true
-    } ],
-    "parts" : [ {
-      "name" : "image",
-      "required" : true,
-      "file" : true
-    } ],
-    "consumes" : [ "multipart/form-data" ]
-  }, {
-    "method" : "POST",
     "path" : "/api/remote/customer/events/join",
     "controller" : "EventRemoteController#joinEvent",
     "body" : {
@@ -5091,33 +5064,6 @@
       "name" : "search",
       "required" : false
     } ]
-  }, {
-    "method" : "POST",
-    "path" : "/api/remote/events/facial-recognition",
-    "controller" : "EventRemoteController#facialRecognitionPublic",
-    "parts" : [ {
-      "name" : "selfie",
-      "required" : true,
-      "file" : true
-    }, {
-      "name" : "inviteCode",
-      "required" : false
-    } ],
-    "consumes" : [ "multipart/form-data" ]
-  }, {
-    "method" : "POST",
-    "path" : "/api/remote/events/facial-recognition-match",
-    "controller" : "EventRemoteController#facialRecognitionMatch",
-    "params" : [ {
-      "name" : "inviteCode",
-      "required" : true
-    } ],
-    "parts" : [ {
-      "name" : "image",
-      "required" : true,
-      "file" : true
-    } ],
-    "consumes" : [ "multipart/form-data" ]
   }, {
     "method" : "GET",
     "path" : "/api/remote/events/hybrid-draft",
@@ -7497,6 +7443,14 @@
       "properties" : [ "email", "fullName", "message", "phone", "subject" ]
     }
   }, {
+    "method" : "POST",
+    "path" : "/api/remote/public/csp-report",
+    "controller" : "CspReportController#report",
+    "body" : {
+      "type" : "byte[]",
+      "properties" : [ ]
+    }
+  }, {
     "method" : "GET",
     "path" : "/api/remote/public/currencies",
     "controller" : "PublicRemoteController#listCurrencies"
@@ -8066,6 +8020,55 @@
     "pathVariables" : [ "refid" ]
   }, {
     "method" : "GET",
+    "path" : "/api/remote/public/photographers/cards",
+    "controller" : "PublicRemoteController#photographerCards",
+    "params" : [ {
+      "name" : "page",
+      "required" : false
+    }, {
+      "name" : "size",
+      "required" : false
+    }, {
+      "name" : "search",
+      "required" : false
+    }, {
+      "name" : "category",
+      "required" : false
+    }, {
+      "name" : "location",
+      "required" : false
+    }, {
+      "name" : "minPrice",
+      "required" : false
+    }, {
+      "name" : "maxPrice",
+      "required" : false
+    }, {
+      "name" : "minRating",
+      "required" : false
+    }, {
+      "name" : "availableOn",
+      "required" : false
+    }, {
+      "name" : "service",
+      "required" : false
+    }, {
+      "name" : "sort",
+      "required" : false
+    }, {
+      "name" : "priceCurrency",
+      "required" : false
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/public/photographers/cards/options",
+    "controller" : "PublicRemoteController#photographerCardOptions"
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/public/photographers/cards/packages",
+    "controller" : "PublicRemoteController#photographerCardPackages"
+  }, {
+    "method" : "GET",
     "path" : "/api/remote/public/photographers/list",
     "controller" : "PublicRemoteController#listOfPhotographers",
     "params" : [ {
@@ -8218,14 +8221,6 @@
     "method" : "GET",
     "path" : "/api/remote/public/referral/validate",
     "controller" : "ReferralController#validatePublic",
-    "params" : [ {
-      "name" : "code",
-      "required" : true
-    } ]
-  }, {
-    "method" : "GET",
-    "path" : "/api/remote/public/resolve-code",
-    "controller" : "PublicRemoteController#resolveCode",
     "params" : [ {
       "name" : "code",
       "required" : true

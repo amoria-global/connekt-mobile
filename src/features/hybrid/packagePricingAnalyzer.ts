@@ -483,22 +483,12 @@ export async function fetchAllPlatformPackagesForPricing(
   const seenIds = new Set<string>();
 
   try {
-    const res = await api.get<ApiEnvelope<{ content?: Record<string, any>[] }>>(
-      '/public/photographers/list?page=0&size=100&sortBy=createdAt&sortDir=desc',
-    );
-    const photographers = Array.isArray(res.data?.content) ? res.data.content : [];
-    for (const p of photographers) {
-      const pName =
-        [p?.firstName, p?.lastName].filter(Boolean).join(' ').trim() ||
-        p?.businessName ||
-        'Verified Photographer';
-      const pkgs = Array.isArray(p?.packages) ? p.packages : [];
-      for (const rawPkg of pkgs) {
-        const parsed = parseRawPackage(rawPkg, pName, clientCurrency, currencies);
-        if (parsed && !seenIds.has(parsed.id)) {
-          seenIds.add(parsed.id);
-          collected.push(parsed);
-        }
+    const res = await api.get<ApiEnvelope<Record<string, any>[]>>('/public/photographers/cards/packages');
+    for (const rawPkg of Array.isArray(res.data) ? res.data : []) {
+      const parsed = parseRawPackage(rawPkg, rawPkg?.photographerName || 'Photographer', clientCurrency, currencies);
+      if (parsed && !seenIds.has(parsed.id)) {
+        seenIds.add(parsed.id);
+        collected.push(parsed);
       }
     }
   } catch {

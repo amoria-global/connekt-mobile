@@ -373,7 +373,7 @@ export default function PhotographerProfileScreen() {
             if (w > 0) setHeaderWidth(w);
           }}
         >
-          <CoverCarousel images={carouselImages} width={headerWidth} />
+          <CoverCarousel images={carouselImages} width={headerWidth} auto />
           
           <LinearGradient
             colors={['rgba(0,0,0,0.15)', 'rgba(0,0,0,0.65)', 'rgba(0,0,0,0.95)']}

@@ -8,7 +8,7 @@
  */
 import { api, requireOk } from '@/api/client';
 import { env } from '@/config/env';
-import { listPhotographers } from '@/features/photographers/api';
+import { searchPhotographers, type Photographer } from '@/features/photographers/api';
 import { listClients } from '@/features/clients/api';
 import { storage, StorageKeys } from '@/services/storage';
 import { useAuth } from '@/store/auth';
@@ -402,6 +402,22 @@ export async function getUnreadCount(): Promise<number> {
  * /coordinator/photographers + public photographers directory).
  * Returns real creators with valid backend UUIDs.
  */
+const creatorContact = (p: Photographer): ChatContact => ({
+  id: String(p.id),
+  name: p.name || 'Creator',
+  avatar: normalizeChatImageUrl(p.avatar),
+  category: p.category || 'Photography',
+  isBooked: false,
+  isVerified: p.isVerified,
+});
+
+/** Any photographer on the platform by name, town or kind of work, for the New message search. */
+export async function searchChatCreators(term: string): Promise<ChatContact[]> {
+  const { items } = await searchPhotographers({ search: term, size: 30 });
+  return items.map(creatorContact);
+}
+
+/** The people someone already works with, then a first page of the directory. The search box finds everyone else. */
 export async function listChatContacts(userRole?: string): Promise<ChatContact[]> {
   const isPhotographer = userRole?.toLowerCase() === 'photographer';
   const isCoordinator = userRole?.toLowerCase().includes('coordinator');
@@ -409,7 +425,7 @@ export async function listChatContacts(userRole?: string): Promise<ChatContact[]
   if (isPhotographer) {
     const [clientsRes, publicPros] = await Promise.allSettled([
       listClients(),
-      listPhotographers(),
+      searchPhotographers({ size: 30 }).then((p) => p.items),
     ]);
 
     const contacts: ChatContact[] = [];
@@ -437,14 +453,7 @@ export async function listChatContacts(userRole?: string): Promise<ChatContact[]
         const id = String(p.id ?? '');
         if (id && !seenIds.has(id.toLowerCase())) {
           seenIds.add(id.toLowerCase());
-          contacts.push({
-            id,
-            name: p.name || 'Creator',
-            avatar: normalizeChatImageUrl(p.avatar),
-            category: p.category || (p.specialties && p.specialties[0]) || 'Photography',
-            isBooked: false,
-            isVerified: p.isVerified,
-          });
+          contacts.push(creatorContact(p));
         }
       }
     }
@@ -458,7 +467,7 @@ export async function listChatContacts(userRole?: string): Promise<ChatContact[]
 
   const [bookedRes, publicPros] = await Promise.allSettled([
     api.get<ApiEnvelope<Raw[]> | Raw[]>(bookedEndpoint),
-    listPhotographers(),
+    searchPhotographers({ size: 30 }).then((p) => p.items),
   ]);
 
   const contacts: ChatContact[] = [];
@@ -502,14 +511,7 @@ export async function listChatContacts(userRole?: string): Promise<ChatContact[]
       const id = String(p.id ?? '');
       if (id && !seenIds.has(id.toLowerCase())) {
         seenIds.add(id.toLowerCase());
-        contacts.push({
-          id,
-          name: p.name || 'Creator',
-          avatar: normalizeChatImageUrl(p.avatar),
-          category: p.category || (p.specialties && p.specialties[0]) || 'Photography',
-          isBooked: false,
-          isVerified: p.isVerified,
-        });
+        contacts.push(creatorContact(p));
       }
     }
   }

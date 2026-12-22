@@ -3,20 +3,20 @@ import TestRenderer, { act, type ReactTestInstance } from 'react-test-renderer';
 import { Text, TextInput } from 'react-native';
 
 import { GlobalSearchModal } from '@/components/GlobalSearchModal';
-import { listPhotographers, listSpecialties } from '@/features/photographers/api';
+import { searchPhotographers, listSpecialties } from '@/features/photographers/api';
 import { listPublicEventsDetailed } from '@/features/events/api';
 import '@/test/autoUnmount';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-jest.mock('@/features/photographers/api', () => ({ listPhotographers: jest.fn(), listSpecialties: jest.fn() }));
+jest.mock('@/features/photographers/api', () => ({ searchPhotographers: jest.fn(), listSpecialties: jest.fn() }));
 jest.mock('@/features/events/api', () => ({ listPublicEventsDetailed: jest.fn() }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('@/services/storage', () => ({ storage: { get: jest.fn(async () => null), set: jest.fn(async () => {}), remove: jest.fn(async () => {}) } }));
 
-const mockPhotogs = listPhotographers as jest.Mock;
+const mockPhotogs = searchPhotographers as jest.Mock;
 const mockEvents = listPublicEventsDetailed as jest.Mock;
 const mockSpecialties = listSpecialties as jest.Mock;
 const flat = (node: ReactTestInstance): string =>
@@ -46,7 +46,7 @@ beforeEach(() => {
 describe('global search failure states', () => {
   it('a failed events request is "unavailable" with a retry, not "No results found"', async () => {
     mockSpecialties.mockResolvedValue(['Weddings']); // a matching category is still something to show, so the notice is a banner
-    mockPhotogs.mockResolvedValue([]);
+    mockPhotogs.mockResolvedValue({ items: [], total: 0, totalPages: 0 });
     mockEvents.mockRejectedValue(new Error('offline'));
     const text = flat((await open('wedding')).root);
     expect(text).toContain('could not be loaded');
@@ -54,7 +54,7 @@ describe('global search failure states', () => {
   });
 
   it('with nothing at all to show, a failure is the full "unavailable" panel with a retry', async () => {
-    mockPhotogs.mockResolvedValue([]);
+    mockPhotogs.mockResolvedValue({ items: [], total: 0, totalPages: 0 });
     mockEvents.mockRejectedValue(new Error('offline'));
     const text = flat((await open('zzz')).root);
     expect(text).toContain('Search is unavailable right now');
@@ -71,7 +71,7 @@ describe('global search failure states', () => {
   });
 
   it('a successful empty answer still says no results', async () => {
-    mockPhotogs.mockResolvedValue([]);
+    mockPhotogs.mockResolvedValue({ items: [], total: 0, totalPages: 0 });
     mockEvents.mockResolvedValue({ content: [] });
     const text = flat((await open('zzz')).root);
     expect(text).toContain('No results found');
@@ -79,7 +79,7 @@ describe('global search failure states', () => {
   });
 
   it('Try again re-runs the search and recovers', async () => {
-    mockPhotogs.mockResolvedValue([]);
+    mockPhotogs.mockResolvedValue({ items: [], total: 0, totalPages: 0 });
     mockEvents.mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ content: [] });
     const r = await open('zzz');
     const retry = r.root.findAll((n) => n.props?.accessibilityLabel === 'Try again' && typeof n.props.onPress === 'function')[0];
@@ -94,7 +94,7 @@ describe('global search failure states', () => {
   });
 
   it('a slow answer for an older term does not overwrite the newer one', async () => {
-    mockPhotogs.mockResolvedValue([]);
+    mockPhotogs.mockResolvedValue({ items: [], total: 0, totalPages: 0 });
     let slow!: (v: unknown) => void;
     mockEvents
       .mockImplementationOnce(() => new Promise((res) => { slow = res; }))
@@ -116,7 +116,7 @@ describe('global search failure states', () => {
 
 describe('explore by category', () => {
   it('offers the specialties the backend returns, plus Live Streams, and no category of its own', async () => {
-    mockPhotogs.mockResolvedValue([]);
+    mockPhotogs.mockResolvedValue({ items: [], total: 0, totalPages: 0 });
     mockEvents.mockResolvedValue({ content: [], totalPages: 0, totalElements: 0 });
     mockSpecialties.mockResolvedValue(['Drone Work', 'Newborn']);
     const text = flat((await open('')).root);
@@ -128,7 +128,7 @@ describe('explore by category', () => {
   });
 
   it('offers only Live Streams when the specialties cannot be read, rather than a guessed list', async () => {
-    mockPhotogs.mockResolvedValue([]);
+    mockPhotogs.mockResolvedValue({ items: [], total: 0, totalPages: 0 });
     mockEvents.mockResolvedValue({ content: [], totalPages: 0, totalElements: 0 });
     mockSpecialties.mockRejectedValue(new Error('offline'));
     const text = flat((await open('')).root);

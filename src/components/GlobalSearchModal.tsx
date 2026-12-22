@@ -30,7 +30,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { listPhotographers, listSpecialties, type Photographer } from '@/features/photographers/api';
+import { searchPhotographers, listSpecialties, type Photographer } from '@/features/photographers/api';
 import { listPublicEventsDetailed } from '@/features/events/api';
 import { isEventLive, type PublicEvent } from '@/features/events/types';
 import { storage } from '@/services/storage';
@@ -92,12 +92,6 @@ export function GlobalSearchModal({ visible, onClose, initialQuery = '' }: Globa
   useEffect(() => {
     if (!visible) return;
 
-    // Fetch photographer directory once for instant fuzzy searching
-    setDirectoryFailed(false);
-    listPhotographers()
-      .then((list) => setPhotographers(list))
-      .catch(() => setDirectoryFailed(true));
-
     // The categories offered under "Explore by Category" are the platform's own; if they cannot be read, only Live Streams is offered.
     listSpecialties()
       .then((names) => setSpecialtyNames(names))
@@ -146,7 +140,9 @@ export function GlobalSearchModal({ visible, onClose, initialQuery = '' }: Globa
     const term = query.trim();
     if (!term) {
       setEventResults([]);
+      setPhotographers([]);
       setEventsFailed(false);
+      setDirectoryFailed(false);
       setLoading(false);
       return;
     }
@@ -155,18 +151,17 @@ export function GlobalSearchModal({ visible, onClose, initialQuery = '' }: Globa
     // Only the newest term may write: a slow answer for "wed" must not replace the results for "wedding".
     let current = true;
     const timer = setTimeout(async () => {
-      try {
-        const res = await listPublicEventsDetailed({ search: term, size: 8 });
-        if (!current) return;
-        setEventResults(res.content || []);
-        setEventsFailed(false);
-      } catch {
-        if (!current) return;
-        setEventResults([]);
-        setEventsFailed(true);
-      } finally {
-        if (current) setLoading(false);
-      }
+      // Each half stands on its own: one failing leaves the other's results on screen.
+      const [events, people] = await Promise.allSettled([
+        listPublicEventsDetailed({ search: term, size: 8 }),
+        searchPhotographers({ search: term, size: 8 }),
+      ]);
+      if (!current) return;
+      setEventResults(events.status === 'fulfilled' ? events.value.content || [] : []);
+      setEventsFailed(events.status === 'rejected');
+      setPhotographers(people.status === 'fulfilled' ? people.value.items : []);
+      setDirectoryFailed(people.status === 'rejected');
+      setLoading(false);
     }, 280);
 
     return () => {
@@ -175,19 +170,7 @@ export function GlobalSearchModal({ visible, onClose, initialQuery = '' }: Globa
     };
   }, [query, retryTick]);
 
-  // Filter photographers in memory based on query
-  const filteredPhotographers = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    if (!term) return [];
-    return photographers
-      .filter((p) => {
-        const name = (p.name || '').toLowerCase();
-        const cat = (p.category || '').toLowerCase();
-        const loc = (p.location || '').toLowerCase();
-        return name.includes(term) || cat.includes(term) || loc.includes(term);
-      })
-      .slice(0, 8);
-  }, [photographers, query]);
+  const filteredPhotographers = photographers;
 
   const popularStyles = useMemo(
     () =>

@@ -51,7 +51,7 @@ import type { EventItem } from '@/features/events/types';
 import {
   bookmarkPhotographer,
   listBookmarkedPhotographers,
-  listPhotographers,
+  searchPhotographers,
   unbookmarkPhotographer,
 } from '@/features/photographers/api';
 import { PhotographerCard } from '@/features/photographers/PhotographerCard';
@@ -207,7 +207,7 @@ export function ClientHome() {
   const analytics = useAsync(useCallback(() => getCustomerAnalytics(), []));
   const events = useAsync(useCallback(() => listEvents(), []));
   const activities = useAsync(useCallback(() => getCustomerRecentActivities(8), []));
-  const photographers = useAsync(useCallback(() => listPhotographers(), []));
+  const photographers = useAsync(useCallback(() => searchPhotographers({ size: PREVIEW_LIMIT }).then((p) => p.items), []));
   const pending = useAsync(useCallback(() => getCustomerPendingPayments(), []));
   const wallet = useAsync(useCallback(() => getWallet(), []));
   // The balance, the spending figures and what is due are fetched again every 10 seconds, each showing a loading mark.
