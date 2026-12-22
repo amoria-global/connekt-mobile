@@ -8,7 +8,8 @@ import {
   bookmarkPhotographer,
   inviteCoordinatorPhotographer,
   listBookmarkedPhotographers,
-  listPhotographers,
+  photographerFilterOptions,
+  searchPhotographers,
   listSpecialties,
   unbookmarkPhotographer,
   type Photographer,
@@ -66,69 +67,6 @@ function normalizeTerm(str: string): string {
 
 function getStem(term: string): string {
   return term.endsWith('s') && term.length > 3 ? term.slice(0, -1) : term;
-}
-
-function matchesCategory(p: Photographer, targetCategory: string): boolean {
-  if (!targetCategory || targetCategory === ALL_CATEGORIES) return true;
-
-  const targetNorm = normalizeTerm(targetCategory);
-  const targetStem = getStem(targetNorm);
-
-  const candidateStrings = [
-    p.category,
-    ...(p.specialties ?? []),
-  ].filter((s): s is string => typeof s === 'string' && s.trim().length > 0);
-
-  const isTarget = (keyword: string) => targetNorm.includes(keyword) || targetStem.includes(keyword);
-
-  return candidateStrings.some((c) => {
-    const norm = normalizeTerm(c);
-    const stem = getStem(norm);
-
-    // Exact or stem match
-    if (norm === targetNorm || stem === targetStem) return true;
-    // Substring containment
-    if (norm.includes(targetStem) || targetNorm.includes(stem)) return true;
-
-    // Semantic client-need expansions
-    if (isTarget('drone') || isTarget('aerial')) {
-      if (norm.includes('drone') || norm.includes('aerial') || norm.includes('mavic')) return true;
-    }
-    if (isTarget('video') || isTarget('film')) {
-      if (norm.includes('video') || norm.includes('film') || norm.includes('cinemat') || norm.includes('stream')) return true;
-    }
-    if (isTarget('wedding')) {
-      if (norm.includes('wedding') || norm.includes('bridal') || norm.includes('couple') || norm.includes('marriage') || norm.includes('introduction') || norm.includes('kuhingira')) return true;
-    }
-    if (isTarget('family')) {
-      if (norm.includes('family') || norm.includes('maternity') || norm.includes('newborn') || norm.includes('baby') || norm.includes('kids') || norm.includes('children')) return true;
-    }
-    if (isTarget('corporate')) {
-      if (norm.includes('corporate') || norm.includes('business') || norm.includes('conference') || norm.includes('executive') || norm.includes('headshot')) return true;
-    }
-    if (isTarget('portrait')) {
-      if (norm.includes('portrait') || norm.includes('headshot') || norm.includes('glamour') || norm.includes('model')) return true;
-    }
-    if (isTarget('commercial')) {
-      if (norm.includes('commercial') || norm.includes('product') || norm.includes('realestate') || norm.includes('food') || norm.includes('brand')) return true;
-    }
-    if (isTarget('event')) {
-      if (norm.includes('event') || norm.includes('festival') || norm.includes('party') || norm.includes('concert') || norm.includes('gala')) return true;
-    }
-    if (isTarget('birthday')) {
-      if (norm.includes('birthday') || norm.includes('party') || norm.includes('anniversary')) return true;
-    }
-
-    return false;
-  });
-}
-
-function matchesLocation(pLocation?: string, targetLocation?: string): boolean {
-  if (!targetLocation || targetLocation === ALL_LOCATIONS) return true;
-  if (!pLocation) return false;
-  const pNorm = normalizeTerm(pLocation);
-  const tNorm = normalizeTerm(targetLocation);
-  return pNorm.includes(tNorm) || tNorm.includes(pNorm);
 }
 
 function getCategoryIcon(cat: string): keyof typeof Ionicons.glyphMap {
@@ -235,7 +173,32 @@ export default function PhotographersScreen() {
   const [inviteMessage, setInviteMessage] = useState('');
   const [inviteSubmitting, setInviteSubmitting] = useState(false);
 
-  const { data, loading, error, refresh } = useAsync(useCallback(() => listPhotographers(), []));
+  // The page belongs to the filters it was chosen under, so changing a filter starts again at the first page.
+  const filterKey = [query.trim(), category, location, price, rating, sort].join('|');
+  const [chosenPage, setChosenPage] = useState({ key: filterKey, page: 0 });
+  const currentPage = chosenPage.key === filterKey ? chosenPage.page : 0;
+  const bucket = PRICE_BUCKETS.find((b) => b.label === price);
+  const { data, loading, error, refresh } = useAsync(() =>
+    searchPhotographers({
+      search: query.trim(),
+      category: category === ALL_CATEGORIES ? undefined : category,
+      location: location === ALL_LOCATIONS ? undefined : location,
+      minPrice: bucket?.min,
+      maxPrice: bucket?.max,
+      minRating: RATING_OPTIONS.find((o) => o.label === rating)?.min || undefined,
+      sort,
+      page: currentPage,
+      size: ITEMS_PER_PAGE,
+    }),
+  );
+  const asked = useRef(`${filterKey}#${currentPage}`);
+  useEffect(() => {
+    const now = `${filterKey}#${currentPage}`;
+    if (asked.current === now) return; // the first load runs by itself
+    asked.current = now;
+    void refresh();
+  }, [filterKey, currentPage, refresh]);
+  const directory = useAsync(useCallback(() => photographerFilterOptions(), []));
   // Categories are the platform's specialties plus whatever the directory itself uses; cities come from the directory only.
   const specialties = useAsync(useCallback(() => listSpecialties(), []));
 
@@ -266,13 +229,7 @@ export default function PhotographersScreen() {
   );
 
   const categoryOptions = useMemo(() => {
-    const dynamicSet = new Set<string>();
-    (data ?? []).forEach((p) => {
-      if (p.category && p.category.trim()) dynamicSet.add(p.category.trim());
-      (p.specialties ?? []).forEach((s) => {
-        if (s && s.trim()) dynamicSet.add(s.trim());
-      });
-    });
+    const dynamicSet = new Set<string>(directory.data?.categories ?? []);
 
     const list: string[] = [ALL_CATEGORIES, ...(specialties.data ?? [])];
 
@@ -295,29 +252,9 @@ export default function PhotographersScreen() {
     });
 
     return list;
-  }, [data, specialties.data]);
+  }, [directory.data, specialties.data]);
 
-  const locationOptions = useMemo(() => {
-    const set = new Set<string>();
-    (data ?? []).forEach((p) => {
-      if (p.location && p.location.trim()) set.add(p.location.trim());
-    });
-
-    const list: string[] = [ALL_LOCATIONS];
-
-    set.forEach((loc) => {
-      const locNorm = normalizeTerm(loc);
-      const alreadyPresent = list.some((existing) => {
-        const exNorm = normalizeTerm(existing);
-        return exNorm === locNorm || exNorm.includes(locNorm) || locNorm.includes(exNorm);
-      });
-      if (!alreadyPresent) {
-        list.push(loc);
-      }
-    });
-
-    return list;
-  }, [data]);
+  const locationOptions = useMemo(() => [ALL_LOCATIONS, ...(directory.data?.locations ?? [])], [directory.data]);
 
   const priceOptions = useMemo(() => {
     return [ALL_PRICES, ...PRICE_BUCKETS.map((b) => b.label)];
@@ -331,47 +268,7 @@ export default function PhotographersScreen() {
     if (!priceOptions.includes(price)) setPrice(ALL_PRICES);
   }, [categoryOptions, locationOptions, priceOptions, category, location, price]);
 
-  const filtered = useMemo(() => {
-    if (!data) return [];
-    const q = query.trim().toLowerCase();
-    const bucket = PRICE_BUCKETS.find((b) => b.label === price);
-    const minRating = RATING_OPTIONS.find((o) => o.label === rating)?.min ?? 0;
-
-    const rows = data.filter((p) => {
-      if (q) {
-        const nameHit = p.name.toLowerCase().includes(q);
-        const catHit = (p.category ?? '').toLowerCase().includes(q);
-        const locHit = (p.location ?? '').toLowerCase().includes(q);
-        const specialtyHit = (p.specialties ?? []).some((s) =>
-          s.toLowerCase().includes(q),
-        );
-        const smartMatch = matchesCategory(p, q);
-
-        if (!nameHit && !catHit && !locHit && !specialtyHit && !smartMatch) {
-          return false;
-        }
-      }
-
-      if (!matchesCategory(p, category)) return false;
-      if (!matchesLocation(p.location, location)) return false;
-
-      if (bucket) {
-        if (typeof p.startingPrice !== 'number') return false;
-        if (p.startingPrice < bucket.min || p.startingPrice >= bucket.max) return false;
-      }
-
-      if (minRating > 0 && (p.rating ?? 0) < minRating) return false;
-      return true;
-    });
-
-    return rows.sort((a, b) => {
-      if (sort === 'name') return a.name.localeCompare(b.name);
-      if (sort === 'price') {
-        return (a.startingPrice ?? Infinity) - (b.startingPrice ?? Infinity);
-      }
-      return (b.rating ?? 0) - (a.rating ?? 0);
-    });
-  }, [data, query, category, location, price, rating, sort]);
+  const total = data?.total ?? 0;
 
   const activeFilterCount =
     (inputQuery.trim() || query.trim() ? 1 : 0) +
@@ -387,29 +284,19 @@ export default function PhotographersScreen() {
     setLocation(ALL_LOCATIONS);
     setPrice(ALL_PRICES);
     setRating(ALL_RATINGS);
-    setCurrentPage(0);
   };
 
   // Pagination State & Senior Dev Scroll Management
-  const [currentPage, setCurrentPage] = useState(0);
   const flatListRef = useRef<FlatList<Photographer>>(null);
 
-  // Reset to first page on any query, filter, or sorting change
-  useEffect(() => {
-    setCurrentPage(0);
-  }, [query, category, location, price, rating, sort]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+  const totalPages = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages - 1);
 
-  const pagedPhotographers = useMemo(() => {
-    const start = safePage * ITEMS_PER_PAGE;
-    return filtered.slice(start, start + ITEMS_PER_PAGE);
-  }, [filtered, safePage]);
+  const pagedPhotographers = data?.items ?? [];
 
   const goToPage = (pageIndex: number) => {
     const target = Math.max(0, Math.min(pageIndex, totalPages - 1));
-    setCurrentPage(target);
+    setChosenPage({ key: filterKey, page: target });
     flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
   };
 
@@ -723,8 +610,8 @@ export default function PhotographersScreen() {
       {/* Results Header Strip */}
       <View style={styles.resultsStrip}>
         <Text style={styles.resultsText}>
-          <Text style={styles.resultsCount}>{filtered.length}</Text>{' '}
-          {filtered.length === 1 ? 'photographer' : 'photographers'} found
+          <Text style={styles.resultsCount}>{total}</Text>{' '}
+          {total === 1 ? 'photographer' : 'photographers'} found
           {totalPages > 1 ? ` · Page ${safePage + 1} of ${totalPages}` : ''}
         </Text>
 
@@ -739,17 +626,17 @@ export default function PhotographersScreen() {
   );
 
   const renderFooter = () => {
-    if (filtered.length === 0) return null;
+    if (total === 0) return null;
 
     const startItem = safePage * ITEMS_PER_PAGE + 1;
-    const endItem = Math.min((safePage + 1) * ITEMS_PER_PAGE, filtered.length);
+    const endItem = Math.min((safePage + 1) * ITEMS_PER_PAGE, total);
 
     if (totalPages <= 1) {
       return (
         <View style={styles.listFooter}>
           <View style={styles.listFooterLine} />
           <Text style={styles.listFooterText}>
-            Showing all {filtered.length} photographers
+            Showing all {total} photographers
           </Text>
           <View style={styles.listFooterLine} />
         </View>
@@ -789,7 +676,7 @@ export default function PhotographersScreen() {
         {/* Result summary text */}
         <Text style={styles.pagerInfoText}>
           {tr('b2_photogsShowing')} <Text style={styles.pagerBoldText}>{startItem}–{endItem}</Text> of{' '}
-          <Text style={styles.pagerBoldText}>{filtered.length}</Text> {tr('b2_photogsPhotographersWord')}
+          <Text style={styles.pagerBoldText}>{total}</Text> {tr('b2_photogsPhotographersWord')}
         </Text>
 
         {/* Pager controls row */}
@@ -902,7 +789,7 @@ export default function PhotographersScreen() {
             <SkeletonCard height={110} />
             <SkeletonCard height={110} />
           </View>
-        ) : error && !data?.length ? (
+        ) : error && !loading ? (
           <View style={styles.centered}>
             <Ionicons name="cloud-offline-outline" size={40} color={colors.textMuted} />
             <Text style={styles.errorText}>{error}</Text>

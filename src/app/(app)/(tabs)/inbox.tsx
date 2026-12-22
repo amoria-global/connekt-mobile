@@ -9,6 +9,7 @@ import { TopBar, useTopBarHeight } from '@/components/topbar/TopBar';
 import {
   listConversations,
   listChatContacts,
+  searchChatCreators,
   markConversationRead,
   type Conversation,
   type ChatContact,
@@ -109,6 +110,19 @@ export default function InboxScreen() {
     void loadContacts();
   }, [loadContacts]);
 
+  // The list holds the people someone works with and a first page of creators. Typing also asks the server, so anyone can be found.
+  const [foundCreators, setFoundCreators] = useState<ChatContact[]>([]);
+  useEffect(() => {
+    const term = contactSearchQuery.trim();
+    setFoundCreators([]);
+    if (term.length < 2) return;
+    let current = true;
+    const timer = setTimeout(() => {
+      searchChatCreators(term).then((found) => { if (current) setFoundCreators(found); }).catch(() => {});
+    }, 280);
+    return () => { current = false; clearTimeout(timer); };
+  }, [contactSearchQuery]);
+
   // Filter contacts inside New Message modal
   const filteredContacts = useMemo(() => {
     let list = contacts;
@@ -122,9 +136,13 @@ export default function InboxScreen() {
           c.name.toLowerCase().includes(q) ||
           (c.category && c.category.toLowerCase().includes(q))
       );
+      if (contactScope !== 'BOOKED') {
+        const listed = new Set(contacts.map((c) => c.id.toLowerCase()));
+        list = [...list, ...foundCreators.filter((c) => !listed.has(c.id.toLowerCase()))];
+      }
     }
     return list;
-  }, [contacts, contactScope, contactSearchQuery]);
+  }, [contacts, contactScope, contactSearchQuery, foundCreators]);
 
   const existingChatIds = useMemo(
     () => new Set(baseConversations.map((c) => c.partnerId || c.id)),

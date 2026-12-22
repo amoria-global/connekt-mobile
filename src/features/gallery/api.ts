@@ -375,6 +375,7 @@ export async function createEventAlbum(input: {
   description?: string;
   category?: string;
   images?: PickedImage[];
+  onProgress?: (done: number, total: number) => void;
 }): Promise<AlbumCreateResult> {
   const res = await postAlbum('/photographer/albums', {
     title: input.title.trim(),
@@ -382,10 +383,7 @@ export async function createEventAlbum(input: {
     category: input.category,
     eventId: input.eventId,
   });
-  if (input.images && input.images.length > 0) {
-    await addAlbumImages(res.id, input.images);
-  }
-  return res;
+  return finishAlbum(res, input.images ?? [], undefined, input);
 }
 
 export async function createPaidAlbum(input: {
@@ -399,6 +397,7 @@ export async function createPaidAlbum(input: {
   images?: PickedImage[];
   /** Lets the screen say what is happening: the photos go up first, then publishing indexes them. */
   onStage?: (stage: 'uploading' | 'publishing') => void;
+  onProgress?: (done: number, total: number) => void;
 }): Promise<AlbumCreateResult> {
   const res = await postAlbum('/photographer/albums/paid', {
     title: input.title.trim(),
@@ -409,20 +408,7 @@ export async function createPaidAlbum(input: {
     pricePerImage: input.pricePerImage,
     currencyId: input.currencyId,
   });
-  if (input.images && input.images.length > 0) {
-    input.onStage?.('uploading');
-    await addAlbumImages(res.id, input.images);
-  }
-  input.onStage?.('publishing');
-  // A paid personal album is published to Find My Photos as soon as its photos are up, so buyers can search it.
-  // The album exists either way. A failure is returned, never swallowed: the screen shows it with "Retry publishing"
-  // (publish only, no re-upload), so an album never silently stays invisible.
-  try {
-    const pub = await publishAlbumToFaceSearch(res.id, { pricePerImage: input.pricePerImage, currencyId: input.currencyId });
-    return { ...res, inviteCode: pub.inviteCode ?? res.inviteCode, published: true, facesIndexed: pub.facesIndexed, indexing: pub.indexing };
-  } catch (e) {
-    return { ...res, publishFailure: describePublishFailure(e) };
-  }
+  return finishAlbum(res, input.images ?? [], { pricePerImage: input.pricePerImage, currencyId: input.currencyId }, input);
 }
 
 export async function createFreeAlbum(input: {
@@ -439,6 +425,7 @@ export async function createFreeAlbum(input: {
   pricePerExtraImage?: string;
   currencyId?: string;
   images?: PickedImage[];
+  onProgress?: (done: number, total: number) => void;
 }): Promise<AlbumCreateResult> {
   const fields: Record<string, string | undefined> = {
     title: input.title.trim(),
@@ -465,13 +452,9 @@ export async function createFreeAlbum(input: {
       /* the album still exists; the photographer can resend from detail */
     }
   }
-  if (input.images && input.images.length > 0) {
-    await addAlbumImages(res.id, input.images);
-  }
-  return res;
+  return finishAlbum(res, input.images ?? [], undefined, input);
 }
 
-/** Adds more photos to an existing album. */
 /**
  * Switch a free album between private (access code, optionally emailed to one person) and public (the link alone).
  * The server replaces the code or link, so the previous one stops working at once, and returns the new one.
@@ -492,23 +475,71 @@ export async function changeFreeAlbumAccess(
   return { accessCode: str(d.accessCode), recipientEmail: str(d.recipientEmail) };
 }
 
-export async function addAlbumImages(albumId: string, images: PickedImage[]): Promise<void> {
-  for (const img of images) {
-    const form = new FormData();
-    await appendFile(form, 'file', img);
-    const res = await api.post<ApiEnvelope<Raw>>(
-      `/photographer/albums/${encodeURIComponent(albumId)}/images`,
-      form,
-    );
-    // Per-photo refusals (below the delivery minimum, unsupported file, album
-    // full) come back as HTTP 200 with action:0. Ignoring them meant an album
-    // was created, reported as a success, and contained nothing.
-    if (res?.action !== 1) {
-      throw {
-        status: 400,
-        message: res?.message || 'One of the photos could not be uploaded.',
-      } satisfies ApiError;
+export type PhotoUpload = { sent: PickedImage[]; failed: { image: PickedImage; message: string }[] };
+
+/** Sends photos one at a time and says which ones did not make it. One refused photo never stops the others. */
+export async function addAlbumImages(
+  albumId: string,
+  images: PickedImage[],
+  onProgress?: (done: number, total: number) => void,
+): Promise<PhotoUpload> {
+  const out: PhotoUpload = { sent: [], failed: [] };
+  for (const [i, img] of images.entries()) {
+    onProgress?.(i, images.length);
+    try {
+      const form = new FormData();
+      await appendFile(form, 'file', img);
+      const res = await api.post<ApiEnvelope<Raw>>(`/photographer/albums/${encodeURIComponent(albumId)}/images`, form);
+      // A refused photo (too small, unsupported, album full) comes back as HTTP 200 with action 0.
+      if (res?.action === 1) out.sent.push(img);
+      else out.failed.push({ image: img, message: res?.message || 'One of the photos could not be uploaded.' });
+    } catch (e) {
+      out.failed.push({ image: img, message: (e as ApiError)?.message || 'The connection dropped while sending this photo.' });
     }
+  }
+  return out;
+}
+
+export type AlbumPublishTerms = { pricePerImage: string; currencyId: string };
+
+/** The album exists, but some of its photos did not go up. Carries what is needed to finish that same album. */
+export class AlbumPhotosMissing extends Error {
+  constructor(
+    readonly album: AlbumCreateResult,
+    readonly upload: PhotoUpload,
+    readonly terms?: AlbumPublishTerms,
+  ) {
+    super(upload.failed[0]?.message ?? 'Some photos were not uploaded.');
+  }
+}
+
+type FinishOptions = { onStage?: (stage: 'uploading' | 'publishing') => void; onProgress?: (done: number, total: number) => void };
+
+/**
+ * Puts photos into an album that already exists and, for a paid one, publishes it. Used right after creating an album and again
+ * by "Try again", which passes only the photos that are missing, so a second album is never made.
+ */
+export async function finishAlbum(
+  album: AlbumCreateResult,
+  images: PickedImage[],
+  terms?: AlbumPublishTerms,
+  opts: FinishOptions = {},
+): Promise<AlbumCreateResult> {
+  if (images.length > 0) {
+    opts.onStage?.('uploading');
+    const upload = await addAlbumImages(album.id, images, opts.onProgress);
+    if (upload.failed.length > 0) throw new AlbumPhotosMissing(album, upload, terms);
+  }
+  if (!terms) return album;
+  opts.onStage?.('publishing');
+  // A paid personal album is published to Find My Photos as soon as its photos are up, so buyers can search it.
+  // The album exists either way. A failure is returned, never swallowed: the screen shows it with "Retry publishing"
+  // (publish only, no re-upload), so an album never silently stays invisible.
+  try {
+    const pub = await publishAlbumToFaceSearch(album.id, terms);
+    return { ...album, inviteCode: pub.inviteCode ?? album.inviteCode, published: true, facesIndexed: pub.facesIndexed, indexing: pub.indexing };
+  } catch (e) {
+    return { ...album, publishFailure: describePublishFailure(e) };
   }
 }
 
