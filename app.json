@@ -252,6 +252,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-22-chat-video-90s-consent",
+            "date": "2026-12-22",
+            "title": "Longer video messages in the live chat",
+            "items": [
+              {
+                "icon": "videocam-outline",
+                "title": "Up to 90 seconds",
+                "body": "A video message in the live chat can now run up to 90 seconds. Before the camera opens you tick a box to agree that the host may use it, or show it with other footage from the event, on their social media pages."
+              }
+            ]
+          },
+          {
             "id": "2026-12-22-video-wish-consent",
             "date": "2026-12-22",
             "title": "Your say on video wishes",

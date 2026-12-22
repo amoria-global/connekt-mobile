@@ -64,6 +64,8 @@ import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { pickShortVideo } from '@/features/streams/pickShortVideo';
+import { ChatVideoConsentModal } from '@/features/live/sections/ChatVideoConsentModal';
+import { MAX_WISH_VIDEO_SECONDS } from '@/features/wishes/types';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { HlsPlayer } from '@/features/streams/HlsPlayer';
 import { StreamWatermark } from '@/features/streams/StreamWatermark';
@@ -841,6 +843,7 @@ export default function PublicLiveStreamScreen() {
   const [chatDraft, setChatDraft] = useState('');
   const [chatSending, setChatSending] = useState(false);
   const [videoSending, setVideoSending] = useState(false);
+  const [videoConsentOpen, setVideoConsentOpen] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
   const [floatingEmoji, setFloatingEmoji] = useState<FloatEmoji[]>([]);
   // TikTok-style overlay controls: collapse the feed to just its header, or
@@ -1532,9 +1535,16 @@ export default function PublicLiveStreamScreen() {
     }
   };
 
-  // Record (or pick) a clip of at most one minute and post it as a video message, the mobile form of the web's
-  // "Send 1-min video message". A signed-in account is never asked for its name and email (see ensureViewerId).
-  const onSendVideoWish = async () => {
+  // Record (or pick) a clip of at most 90 seconds and post it as a video message, the mobile form of the web's
+  // "Send video message". The sender first ticks the agreement that the video may appear on the host's social media
+  // pages (ChatVideoConsentModal); the server stores that as proof. A signed-in account is never asked for its name
+  // and email (see ensureViewerId).
+  const onSendVideoWish = () => setVideoConsentOpen(true);
+
+  const sendVideoAfterConsent = async () => {
+    setVideoConsentOpen(false);
+    // iOS cannot present the camera while the modal is still sliding away.
+    await new Promise((resolve) => setTimeout(resolve, MODAL_HANDOFF_MS));
     const vId = await ensureViewerId();
     if (!vId) {
       setChatError(
@@ -1547,11 +1557,15 @@ export default function PublicLiveStreamScreen() {
     }
     setChatError(null);
     try {
-      const video = await pickShortVideo();
+      const video = await pickShortVideo(MAX_WISH_VIDEO_SECONDS);
       if (!video) return;
+      if (video.durationSeconds && video.durationSeconds > MAX_WISH_VIDEO_SECONDS) {
+        setChatError(`That clip is longer than ${MAX_WISH_VIDEO_SECONDS} seconds. A video message can be at most ${MAX_WISH_VIDEO_SECONDS} seconds.`);
+        return;
+      }
       setVideoSending(true);
       const fingerprint = await getDeviceId();
-      const videoPayload = { viewerId: vId, deviceFingerprint: fingerprint, video, content: chatDraft.trim() || undefined };
+      const videoPayload = { viewerId: vId, deviceFingerprint: fingerprint, video, content: chatDraft.trim() || undefined, consent: true };
       try {
         await sendPublicVideoChat(id, videoPayload);
       } catch (e) {
@@ -2213,6 +2227,7 @@ export default function PublicLiveStreamScreen() {
             onConfirm={onConfirmGift}
           />
           {renderInfoModal(infoModalOpen && chatFullscreen)}
+          <ChatVideoConsentModal visible={videoConsentOpen && chatFullscreen} onCancel={() => setVideoConsentOpen(false)} onConfirm={sendVideoAfterConsent} />
           <GiftCheckoutSheet
             visible={!!giftPay && chatFullscreen}
             onClose={() => setGiftPay(null)}
@@ -2246,6 +2261,7 @@ export default function PublicLiveStreamScreen() {
       </Sheet>
 
       {renderInfoModal(infoModalOpen && !chatFullscreen)}
+      <ChatVideoConsentModal visible={videoConsentOpen && !chatFullscreen} onCancel={() => setVideoConsentOpen(false)} onConfirm={sendVideoAfterConsent} />
 
       {/* Gift tray — catalog-driven picker; picking a gift hands off to the
           web checkout with that gift preselected. No in-app payment
