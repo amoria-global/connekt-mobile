@@ -3,6 +3,9 @@ import TestRenderer, { act, type ReactTestInstance } from 'react-test-renderer';
 import { Text } from 'react-native';
 
 import { AddAccountSheet } from './AddAccountSheet';
+import { PhoneInput } from '@/components/ui/PhoneInput';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 
 /**
  * The Add payment account sheet over a FAKE reference API, once per country.
@@ -21,7 +24,6 @@ jest.mock('@/features/reference/api', () => ({
 jest.mock('./api', () => ({
   addPaymentAccount: jest.fn(),
   listBanks: jest.fn().mockResolvedValue([]),
-  validateMobileAccount: jest.fn(),
 }));
 jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context'),
@@ -56,6 +58,27 @@ describe('add payment account by country', () => {
     expect(t).toContain('Mobile Money');
     expect(t).toContain('MTN MoMo');
     expect(t).toContain('Bank');
+  });
+
+  it('mobile money asks for the holder name before anything is saved', async () => {
+    mockDetect.mockResolvedValue('RW');
+    mockOptions.mockResolvedValue({ country: 'RW', supportsCard: true, operators: [{ id: 'MTN', name: 'MTN', type: 'MOBILE_MONEY' }] });
+    const { addPaymentAccount } = jest.requireMock('./api') as { addPaymentAccount: jest.Mock };
+    addPaymentAccount.mockReset().mockResolvedValue({ id: 'a1' });
+    const root = (await mount()).root;
+    const phone = root.findByType(PhoneInput);
+    await act(async () => { phone.props.onChange({ digits: '250788000000', isValid: true, iso2: 'RW' }); });
+    const save = () => root.findAllByType(Button).find((b) => b.props.title === 'Save account')!;
+    await act(async () => { await save().props.onPress(); });
+    expect(text(root)).toContain('Enter the account holder name.');
+    expect(addPaymentAccount).not.toHaveBeenCalled();
+
+    const name = root.findAllByType(Input).find((i) => i.props.label === 'Account holder name')!;
+    await act(async () => { name.props.onChangeText(' Jane Doe '); });
+    await act(async () => { await save().props.onPress(); });
+    expect(addPaymentAccount).toHaveBeenCalledWith('Photographer', expect.objectContaining({
+      methodType: 'MOBILE_MONEY', accountName: 'Jane Doe', accountNumber: '250788000000',
+    }));
   });
 
   it('another country: no Mobile Money, Bank only, with a plain note', async () => {

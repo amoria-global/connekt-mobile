@@ -2254,6 +2254,15 @@
     },
     "pathVariables" : [ "id" ]
   }, {
+    "method" : "POST",
+    "path" : "/api/admin/withdrawal-methods/{id}/confirm",
+    "controller" : "AdminMoreWritesApiController#confirmMethod",
+    "body" : {
+      "type" : "ConfirmBody",
+      "properties" : [ "accountEnding", "note", "ownerName" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
     "method" : "GET",
     "path" : "/api/admin/withdrawals",
     "controller" : "AdminWithdrawalApiController#list",
@@ -5536,6 +5545,14 @@
       "required" : false
     } ]
   }, {
+    "method" : "POST",
+    "path" : "/api/remote/explore/owned",
+    "controller" : "ExploreAccountController#owned",
+    "body" : {
+      "type" : "OwnedRequest",
+      "properties" : [ "ids" ]
+    }
+  }, {
     "method" : "GET",
     "path" : "/api/remote/explore/purchases",
     "controller" : "ExploreAccountController#purchases"
@@ -5866,20 +5883,6 @@
       "required" : true
     }, {
       "name" : "remarks",
-      "required" : false
-    } ]
-  }, {
-    "method" : "POST",
-    "path" : "/api/remote/payments/xentripay/callback",
-    "controller" : "XentriPayPaymentController#handleCallback",
-    "body" : {
-      "type" : "Map"
-    },
-    "params" : [ {
-      "name" : "providedSecret",
-      "required" : false
-    }, {
-      "name" : "providedXentriKey",
       "required" : false
     } ]
   }, {
@@ -8515,48 +8518,9 @@
       "required" : false
     } ]
   }, {
-    "method" : "POST",
-    "path" : "/api/remote/withdrawals/xentripay/process",
-    "controller" : "XentriPayWithdrawalController#processWithdrawal",
-    "body" : {
-      "type" : "ProcessWithdrawalRequest",
-      "properties" : [ "donationAmount", "photographerTransactionId" ]
-    }
-  }, {
     "method" : "GET",
     "path" : "/api/remote/withdrawals/xentripay/providers",
     "controller" : "XentriPayWithdrawalController#getProviders"
-  }, {
-    "method" : "POST",
-    "path" : "/api/remote/withdrawals/xentripay/set-provider-id",
-    "controller" : "XentriPayWithdrawalController#setProviderId",
-    "body" : {
-      "type" : "SetProviderIdRequest",
-      "properties" : [ "providerId", "withdrawalMethodId" ]
-    }
-  }, {
-    "method" : "POST",
-    "path" : "/api/remote/withdrawals/xentripay/validate-account",
-    "controller" : "XentriPayWithdrawalController#validateAccount",
-    "body" : {
-      "type" : "ValidateAccountRequest",
-      "properties" : [ "withdrawalMethodId" ]
-    }
-  }, {
-    "method" : "POST",
-    "path" : "/api/remote/withdrawals/xentripay/validate-account-details",
-    "controller" : "XentriPayWithdrawalController#validateAccountDetails",
-    "params" : [ {
-      "name" : "accountNumber",
-      "required" : true
-    }, {
-      "name" : "bankId",
-      "required" : true
-    } ]
-  }, {
-    "method" : "GET",
-    "path" : "/api/remote/withdrawals/xentripay/wallet-balance",
-    "controller" : "XentriPayWithdrawalController#getWalletBalance"
   }, {
     "method" : "POST",
     "path" : "/api/v1/auth/apple",

@@ -1,4 +1,4 @@
-import { mapAccount, maskAccountNumber, MOBILE_PROVIDER, resolveMobileName, withdrawalMethodsPath } from './model';
+import { mapAccount, maskAccountNumber, MOBILE_PROVIDER, withdrawalMethodsPath } from './model';
 
 /**
  * Saved payment accounts, mirrored from the web dashboard's Preferences >
@@ -56,24 +56,6 @@ describe('MOBILE_PROVIDER', () => {
   });
 });
 
-describe('resolveMobileName', () => {
-  it('keeps the typed name when the network returned none', () => {
-    expect(resolveMobileName(' Jane Doe ', '')).toEqual({ name: 'Jane Doe', needsConfirm: false });
-  });
-
-  it('saves the registered name when nothing or the same name was typed', () => {
-    expect(resolveMobileName('', 'JANE DOE')).toEqual({ name: 'JANE DOE', needsConfirm: false });
-    expect(resolveMobileName('jane doe', 'JANE DOE')).toEqual({ name: 'JANE DOE', needsConfirm: false });
-  });
-
-  it('asks before saving when the names differ, then saves the registered one', () => {
-    expect(resolveMobileName('John Roe', 'JANE DOE')).toEqual({ name: 'JANE DOE', needsConfirm: true });
-  });
-
-  it('returns an empty name when there is neither, so the form asks for one', () => {
-    expect(resolveMobileName('  ', '')).toEqual({ name: '', needsConfirm: false });
-  });
-});
 
 describe('maskAccountNumber', () => {
   it('shows only the last four digits', () => {

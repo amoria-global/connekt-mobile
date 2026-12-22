@@ -109,13 +109,13 @@ describe('mobile payment accounts against the backend contract', () => {
     expect(wanted.filter((c) => !matches(c))).toEqual([]);
   });
 
-  it('the provider list and the name lookup exist', () => {
+  it('the provider list exists and no name lookup is called', () => {
     // The withdrawal-methods calls start with a template hole and are checked
     // per role above; keep the literal xentripay ones.
     const calls = callsIn('src/features/paymentAccounts/api.ts').filter((c) => c.path.includes('/xentripay/'));
     const paths = calls.map((c) => `${c.method} ${c.path}`);
     expect(paths).toContain('GET /api/remote/withdrawals/xentripay/providers');
-    expect(paths).toContain('POST /api/remote/withdrawals/xentripay/validate-account-details');
+    expect(paths.filter((p) => p.includes('validate-account'))).toEqual([]);
     expect(calls.filter((c) => !matches(c))).toEqual([]);
   });
 });
