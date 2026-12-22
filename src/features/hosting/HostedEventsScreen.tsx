@@ -24,6 +24,7 @@ import { bucketOf, type HostedBucket } from './hostFlow';
 import { NotAvailable } from './HostEventScreen';
 import { EventOverflowMenu } from './EventOverflowMenu';
 import { publishActionFor } from './publishFlow';
+import { ListingChip } from '@/features/events/ListingNotice';
 
 const TABS: { value: HostedBucket; label: string }[] = [
   { value: 'upcoming', label: 'Upcoming' },
@@ -122,6 +123,7 @@ function HostedRow({ event, now, onOpen, onLive, onChanged }: { event: EventItem
             <View style={styles.badges}>
               <StatusChip label={label} tone={tone} dot={status === 'LIVE'} />
               {unpublished ? <StatusChip label="Unpublished" tone="pending" /> : null}
+              <ListingChip event={event} />
             </View>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />

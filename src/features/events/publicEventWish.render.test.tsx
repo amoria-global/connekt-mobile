@@ -4,12 +4,13 @@ import { Text } from 'react-native';
 
 import PublicEventScreen from '@/app/(public)/event/[id]';
 import '@/test/autoUnmount';
+import { WISH_VIDEO_CONSENT } from '@/features/wishes/types';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 /**
  * The guest event screen as a scanner meets it. Three things are pinned: a scan from a QR code opens the short version first
- * (what, when, where, one action) with the rest one tap away; an upcoming event takes a text or a 1-minute video wish; and a
+ * (what, when, where, one action) with the rest one tap away; an upcoming event takes a text or a 90-second video wish; and a
  * signed-in user is sent as their account, never asked for a name and an email again.
  */
 const mockSendWish = jest.fn();
@@ -173,15 +174,26 @@ describe('wishes on an upcoming event', () => {
     expect(mockSendWish).not.toHaveBeenCalled();
   });
 
-  it('offers a 1 minute video wish, records it, and sends it with the caption and the identity', async () => {
+  it('offers a 90 second video wish, asks the sender to tick where the clip may appear, records it, and sends it with the caption and the identity', async () => {
     const video = { uri: 'file:///wish.mp4', name: 'wish.mp4', mimeType: 'video/mp4' };
     mockPick.mockResolvedValue(video);
     const r = await mount();
-    expect(flat(r.root)).toContain('Video · 1 min');
+    expect(flat(r.root)).toContain('Video · 90 sec');
+    expect(flat(r.root)).toContain("on the host's social media pages as one of the event's memories shared with them");
+    expect(mockPick).not.toHaveBeenCalled();
     await type(r, /name/i, 'Aline');
     await type(r, /message|wish/i, 'Best wishes');
-    await press(r, 'Record a 1 minute video wish');
-    expect(mockSendVideoWish).toHaveBeenCalledWith('e1', { name: 'Aline', message: 'Best wishes', video });
+    // unticked by default: nothing is recorded or sent, and the sender is told why
+    expect(r.root.findByProps({ accessibilityLabel: WISH_VIDEO_CONSENT }).props.accessibilityState).toEqual({ checked: false });
+    await press(r, 'Record a 90 second video wish');
+    expect(flat(r.root)).toContain('Please tick the box to agree before sending your video.');
+    expect(mockPick).not.toHaveBeenCalled();
+    expect(mockSendVideoWish).not.toHaveBeenCalled();
+    await press(r, WISH_VIDEO_CONSENT);
+    expect(r.root.findByProps({ accessibilityLabel: WISH_VIDEO_CONSENT }).props.accessibilityState).toEqual({ checked: true });
+    await press(r, 'Record a 90 second video wish');
+    expect(mockPick).toHaveBeenCalledWith(90);
+    expect(mockSendVideoWish).toHaveBeenCalledWith('e1', { name: 'Aline', message: 'Best wishes', video, consent: true });
     expect(flat(r.root)).toContain('Your video wish was sent to the event organizer!');
   });
 
@@ -189,7 +201,7 @@ describe('wishes on an upcoming event', () => {
     mockPick.mockResolvedValue(null);
     const r = await mount();
     await type(r, /name/i, 'Aline');
-    await press(r, 'Record a 1 minute video wish');
+    await press(r, 'Record a 90 second video wish');
     expect(mockSendVideoWish).not.toHaveBeenCalled();
   });
 
@@ -198,7 +210,8 @@ describe('wishes on an upcoming event', () => {
     mockSendVideoWish.mockRejectedValue({ status: 400, message: 'The event is now live. Please join the stream to send messages.' });
     const r = await mount();
     await type(r, /name/i, 'Aline');
-    await press(r, 'Record a 1 minute video wish');
+    await press(r, WISH_VIDEO_CONSENT);
+    await press(r, 'Record a 90 second video wish');
     expect(flat(r.root)).toContain('The event is now live.');
     expect(flat(r.root)).not.toContain('Your video wish was sent');
   });
@@ -220,8 +233,9 @@ describe('a signed-in user', () => {
     const video = { uri: 'file:///wish.mp4', name: 'wish.mp4', mimeType: 'video/mp4' };
     mockPick.mockResolvedValue(video);
     const r = await mount();
-    await press(r, 'Record a 1 minute video wish');
-    expect(mockSendVideoWish).toHaveBeenCalledWith('e1', { name: 'Joseph Maranatha', message: '', video });
+    await press(r, WISH_VIDEO_CONSENT);
+    await press(r, 'Record a 90 second video wish');
+    expect(mockSendVideoWish).toHaveBeenCalledWith('e1', { name: 'Joseph Maranatha', message: '', video, consent: true });
   });
 });
 
@@ -241,7 +255,7 @@ describe('Wish invites on the event page', () => {
     const r = await mount();
     const text = flat(r.root);
     expect(text).toContain('Wishes & memories');
-    expect(text).toContain('Video · 1 min');
+    expect(text).toContain('Video · 90 sec');
     expect(text).not.toContain('Invite loved ones');
     expect(text).not.toContain('Send my wish');
     expect(text).not.toContain("Some of the people you love can't be here.");
@@ -284,6 +298,6 @@ describe('the event page cards', () => {
     expect(text).toContain('Save QR');
     expect(r.root.findAll((n) => n.props?.accessibilityLabel === 'QR code for wish link').length).toBeGreaterThan(0);
     await press(r, 'Send my wish');
-    expect(flat(r.root)).toContain('Video · 1 min');
+    expect(flat(r.root)).toContain('Video · 90 sec');
   });
 });

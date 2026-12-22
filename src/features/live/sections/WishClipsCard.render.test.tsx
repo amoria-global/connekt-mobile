@@ -10,12 +10,14 @@ import '@/test/autoUnmount';
 const mockLoad = jest.fn();
 const mockStart = jest.fn();
 const mockSave = jest.fn();
+const mockShare = jest.fn();
 const mockShuffle = jest.fn();
 jest.mock('@/features/wishes/clips', () => ({
   ...jest.requireActual('@/features/wishes/clips'),
   loadClips: (...a: unknown[]) => mockLoad(...a),
   startClip: (...a: unknown[]) => mockStart(...a),
   saveClip: (...a: unknown[]) => mockSave(...a),
+  shareClip: (...a: unknown[]) => mockShare(...a),
   shuffleClips: (...a: unknown[]) => mockShuffle(...a),
 }));
 
@@ -43,7 +45,7 @@ async function mount() {
   return r;
 }
 
-beforeEach(() => { mockLoad.mockReset(); mockStart.mockReset(); mockSave.mockReset(); mockShuffle.mockReset(); });
+beforeEach(() => { mockLoad.mockReset(); mockStart.mockReset(); mockSave.mockReset(); mockShare.mockReset(); mockShuffle.mockReset(); });
 
 describe('WishClipsCard', () => {
   it('shows both clips, a download for a ready format and create or retry for the others', async () => {
@@ -53,6 +55,8 @@ describe('WishClipsCard', () => {
     expect(text(r)).toContain('Clip 2');
     expect(text(r)).toContain('90 seconds');
     expect(byLabel(r, 'Download landscape clip')).toBeDefined();
+    expect(byLabel(r, 'Share landscape clip')).toBeDefined();
+    expect(byLabel(r, 'Share portrait clip')).toBeUndefined();
     expect(byLabel(r, 'Create portrait clip')).toBeDefined();
     expect(byLabel(r, 'Try again portrait clip')).toBeDefined();
     expect(text(r)).toContain('Pick new random cards');
@@ -76,6 +80,26 @@ describe('WishClipsCard', () => {
     await act(async () => { byLabel(r, 'Download landscape clip')!.props.onPress(); });
     expect(mockSave).toHaveBeenCalledWith('e1', 'Ben & Raya', 1, 'landscape');
     expect(text(r)).toContain('Saved to your photos');
+  });
+
+  it('shares a ready clip through the phone share sheet', async () => {
+    mockLoad.mockResolvedValue(state());
+    mockShare.mockResolvedValue('shared');
+    const r = await mount();
+    await act(async () => { byLabel(r, 'Share landscape clip')!.props.onPress(); });
+    expect(mockShare).toHaveBeenCalledWith('e1', 'Ben & Raya', 1, 'landscape');
+    expect(mockSave).not.toHaveBeenCalled();
+  });
+
+  it('says so when the phone cannot share, and when the download fails', async () => {
+    mockLoad.mockResolvedValue(state());
+    mockShare.mockResolvedValueOnce('unavailable');
+    const r = await mount();
+    await act(async () => { byLabel(r, 'Share landscape clip')!.props.onPress(); });
+    expect(text(r)).toContain('Sharing is not available on this phone');
+    mockShare.mockRejectedValueOnce(new Error('Could not download this clip. Please try again.'));
+    await act(async () => { byLabel(r, 'Share landscape clip')!.props.onPress(); });
+    expect(text(r)).toContain('Could not download this clip');
   });
 
   it('shows the server message when making a clip fails', async () => {

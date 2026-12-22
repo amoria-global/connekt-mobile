@@ -12,6 +12,7 @@ import { isApiError } from '@/store/auth';
 import { RebookSheet } from '@/features/bookings/RebookSheet';
 import type { EventItem } from './types';
 import { EVENT_COVER_PLACEHOLDER } from '@/utils/placeholders';
+import { ListingChip } from './ListingNotice';
 import { useSharedT } from '@/i18n/sharedStrings';
 
 
@@ -80,6 +81,7 @@ export function EventCard({
       <View style={styles.scrim} pointerEvents="none" />
       <View style={styles.overlayTop}>
         {event.status ? <StatusPill status={event.status} /> : null}
+        {!isPhotog ? <ListingChip event={event} /> : null}
       </View>
 
       <View style={styles.body}>

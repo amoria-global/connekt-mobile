@@ -419,7 +419,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
           p('You can send a message to the celebrant even if you cannot be there. Open the event link, go to Wishes and Memories and tap Send your wishes.'),
           steps([
             'Enter your name. An email is not needed.',
-            'Write a message of up to 500 characters, or record a video of up to 60 seconds.',
+            'Write a message of up to 500 characters, or record a video of up to 90 seconds.',
             'Choose whether your wish is public or private. Public wishes appear on the wishes wall after the host approves them. Private wishes go only to the host.',
             'Send it. Wishes are accepted until the event ends.',
           ]),

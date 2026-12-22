@@ -53,6 +53,14 @@ describe('video wish', () => {
     expect(Object.fromEntries((mockPost.mock.calls[0][1] as FakeForm).parts)).toMatchObject({ visibility: 'public', duration: '42' });
   });
 
+  it('sends consent=true only when the sender agreed, so the backend can record it', async () => {
+    await sendEventVideoWish('e1', { name: 'Aline', consent: true, video });
+    expect(Object.fromEntries((mockPost.mock.calls[0][1] as FakeForm).parts)).toMatchObject({ consent: 'true' });
+    mockPost.mockClear();
+    await sendEventVideoWish('e1', { name: 'Aline', video });
+    expect((mockPost.mock.calls[0][1] as FakeForm).parts.map(([k]) => k)).not.toContain('consent');
+  });
+
   it('leaves the caption out when there is none', async () => {
     await sendEventVideoWish('e1', { name: 'Aline', message: '  ', video });
     expect((mockPost.mock.calls[0][1] as FakeForm).parts.map(([k]) => k)).not.toContain('message');
