@@ -38,6 +38,8 @@ import { Alert } from '@/components/ui/dialog';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen } from '@/components/ui/Screen';
 import {
+  AlbumPhotosMissing,
+  finishAlbum,
   createEventAlbum,
   createFreeAlbum,
   createPaidAlbum,
@@ -245,7 +247,10 @@ export default function NewAlbumScreen() {
     setImages((prev) => prev.filter((x) => x.uri !== uri));
   };
 
-  const onSubmit = async () => {
+  // Set once the album exists but some photos are missing. From then on the button finishes that album and never makes another.
+  const unfinished = useRef<{ album: AlbumCreateResult; terms?: AlbumPhotosMissing['terms']; sent: Set<string> } | null>(null);
+
+  const onSubmit = async (withoutTheRest = false) => {
     setError(null);
     setFieldErrors({});
     if (!title.trim()) {
@@ -282,15 +287,21 @@ export default function NewAlbumScreen() {
         : 'Creating album…',
     );
 
+    const onProgress = (done: number, total: number) => setUploadStatus(`Uploading photo ${done + 1} of ${total}…`);
     try {
       let result: AlbumCreateResult;
-      if (mode === 'event' && selectedEvent) {
+      const begun = unfinished.current;
+      if (begun) {
+        const left = withoutTheRest ? [] : images.filter((i) => !begun.sent.has(i.uri));
+        result = await finishAlbum(begun.album, left, begun.terms, { onProgress });
+      } else if (mode === 'event' && selectedEvent) {
         result = await createEventAlbum({
           eventId: selectedEvent.id,
           title: title.trim(),
           description: description.trim() || undefined,
           category: category.trim() || undefined,
           images,
+          onProgress,
         });
       } else if (personalType === 'PAID') {
         result = await createPaidAlbum({
@@ -302,6 +313,7 @@ export default function NewAlbumScreen() {
           pricePerImage: price,
           currencyId,
           images,
+          onProgress,
           onStage: (stage) =>
             setUploadStatus(
               stage === 'publishing'
@@ -322,9 +334,11 @@ export default function NewAlbumScreen() {
           pricePerExtraImage: freeAccess === 'PRIVATE' ? extraPrice || undefined : undefined,
           currencyId: freeAccess === 'PRIVATE' && extraPrice ? currencyId : undefined,
           images,
+          onProgress,
         });
       }
 
+      unfinished.current = null;
       if (personalType === 'FREE' && mode === 'personal' && result.accessCode) {
         const body = freeAccess === 'PUBLIC'
           ? 'This album is public. Anyone with its link can view and download the photos, no code needed. Share the link from the album page.'
@@ -348,7 +362,21 @@ export default function NewAlbumScreen() {
         router.replace(`/album/${result.id}` as Href);
       }
     } catch (e) {
-      const shown = showError(e, { intent: 'validate' }, { onRetry: onSubmit, where: 'album.create' });
+      if (e instanceof AlbumPhotosMissing) {
+        const sent = unfinished.current?.sent ?? new Set<string>();
+        e.upload.sent.forEach((i) => sent.add(i.uri));
+        unfinished.current = { album: e.album, terms: e.terms, sent };
+        Alert.alert(
+          `${images.filter((i) => sent.has(i.uri)).length} of ${images.length} photos uploaded`,
+          `Your album is saved. ${e.message} Try again sends only the missing photos.`,
+          [
+            { text: 'Continue without them', style: 'cancel', onPress: () => void onSubmit(true) },
+            { text: 'Try again', onPress: () => void onSubmit() },
+          ],
+        );
+        return;
+      }
+      const shown = showError(e, { intent: 'validate' }, { onRetry: () => void onSubmit(), where: 'album.create' });
       if (shown.kind === 'field') {
         if (shown.field && (FORM_FIELDS as string[]).includes(shown.field)) showFieldError(shown.field as FormField, shown.message);
         else setError(shown.message);
@@ -846,7 +874,7 @@ export default function NewAlbumScreen() {
           </Pressable>
           <Pressable
             style={[styles.btn, styles.create, (submitting || !canCreate) && styles.btnDisabled]}
-            onPress={onSubmit}
+            onPress={() => void onSubmit()}
             disabled={submitting || !canCreate}
           >
             {submitting ? (

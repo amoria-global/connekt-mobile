@@ -157,12 +157,23 @@ export default function AlbumDetailScreen() {
 
   const onAddPhotos = async () => {
     const imgs = await pickMultipleFromLibrary(40, { policy: 'delivery' });
-    if (!imgs.length) return;
+    if (imgs.length) await sendPhotos(imgs);
+  };
+
+  const sendPhotos = async (imgs: Parameters<typeof addAlbumImages>[1]) => {
     setBusy('add');
     try {
-      await addAlbumImages(id, imgs);
+      const { sent, failed } = await addAlbumImages(id, imgs);
       await refresh();
-      Alert.alert('Upload complete', `${imgs.length} photo${imgs.length === 1 ? '' : 's'} added to the album.`);
+      if (failed.length === 0) {
+        Alert.alert('Upload complete', `${imgs.length} photo${imgs.length === 1 ? '' : 's'} added to the album.`);
+      } else {
+        // Only the missing ones are sent again; the others are already in the album.
+        Alert.alert(`${sent.length} of ${imgs.length} photos added`, failed[0].message, [
+          { text: 'Not now', style: 'cancel' },
+          { text: 'Try again', onPress: () => void sendPhotos(failed.map((f) => f.image)) },
+        ]);
+      }
     } catch (err) {
       Alert.alert('Upload failed', isApiError(err) ? err.message : 'Please try again.');
     } finally {
