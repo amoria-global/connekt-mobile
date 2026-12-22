@@ -252,6 +252,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-22-payout-account-saves",
+            "date": "2026-12-22",
+            "title": "Adding a payout account works again",
+            "items": [
+              {
+                "icon": "wallet-outline",
+                "title": "Save your mobile money account",
+                "body": "Enter your number and the name registered on it, and the account is saved straight away. If you change a payout account later, our team confirms it with you before any money is sent."
+              },
+              {
+                "icon": "share-social-outline",
+                "title": "Album links that open",
+                "body": "Sharing an album now sends a link that opens it. An album that is not published yet asks you to publish it first."
+              }
+            ]
+          },
+          {
             "id": "2026-12-22-project-picture",
             "date": "2026-12-22",
             "title": "A picture for every project",

@@ -176,13 +176,8 @@ export default function AlbumDetailScreen() {
       setShareOpen(true);
       return;
     }
-    const title = data?.name || 'Album';
-    const url = `https://connekyt.com/user/gallery/album?id=${id}`;
-    Share.share({
-      title,
-      message: `Check out "${title}" on Connekyt:\n${url}`,
-      url,
-    }).catch(() => {});
+    // No code yet means there is no page to open. It used to share an address that does not exist.
+    Alert.alert('Nothing to share yet', 'Publish this album first. Then you can share a link that opens it.');
   };
 
   const onDelete = () => {

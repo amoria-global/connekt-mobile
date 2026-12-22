@@ -874,16 +874,7 @@ export default function PublicEventDetailScreen() {
             </View>
           ) : null}
 
-          {/* Replay and trust notes, the same as the web ticket card */}
-          {!status.isCompleted && !status.isCancelled ? (
-            <View style={styles.replayRow} testID="replay-note">
-              <Ionicons name="refresh-circle-outline" size={20} color={colors.primary} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.replayTitle}>48-hour replay</Text>
-                <Text style={styles.replayBody}>Re-watch the full event for two days after it ends, no extra charge.</Text>
-              </View>
-            </View>
-          ) : null}
+          {/* Trust notes, the same as the web ticket card */}
           {!status.isCompleted && !status.isCancelled ? (
             <View style={styles.trustRow} testID="trust-row">
               <View style={styles.trustItem}>
@@ -1350,19 +1341,6 @@ const useStyles = makeStyles((c, e) => ({
     marginTop: 2,
   },
   feeNote: { color: c.textMuted, fontSize: fontSize.xs, fontWeight: fontWeight.semibold, letterSpacing: 0.5, marginTop: 2 },
-  replayRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    backgroundColor: c.surface,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: c.borderSoft,
-    padding: spacing.md,
-    marginTop: spacing.md,
-  },
-  replayTitle: { color: c.text, fontSize: fontSize.sm, fontWeight: fontWeight.bold },
-  replayBody: { color: c.textMuted, fontSize: fontSize.xs, marginTop: 2 },
   trustRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.lg, marginTop: spacing.md },
   trustItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   trustText: { color: c.textMuted, fontSize: fontSize.xs, fontWeight: fontWeight.medium },
