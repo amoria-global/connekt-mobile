@@ -1,8 +1,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-jest.mock('react-native-webview', () => ({ WebView: () => null }));
-import { pageJson } from './DirectBookingMapView';
+import { pageJson } from './pageJson';
 
 describe('names on the map stay text', () => {
   it('cannot close the script tag, and read back the same', () => {
