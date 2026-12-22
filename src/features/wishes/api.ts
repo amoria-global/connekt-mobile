@@ -31,6 +31,7 @@ export function mapWish(r: Raw): Wish {
     visibility: String(r.visibility ?? '').toLowerCase() === 'public' ? 'public' : 'private',
     status: status === 'approved' || status === 'hidden' ? (status as WishStatus) : 'pending',
     createdAt: text(r.createdAt),
+    consentAt: text(r.consentAt),
     mine: r.mine === true,
   };
 }
@@ -72,6 +73,13 @@ export async function listHostWishes(eventId: string): Promise<Wish[]> {
   const res = await api.get<ApiEnvelope<Raw[]>>(`/photographer/events/${encodeURIComponent(eventId)}/wishes`);
   if (res?.action !== 1) fail(res, 'Could not load the wishes.');
   return (Array.isArray(res.data) ? res.data : []).map(mapWish).filter((w) => w.id);
+}
+
+/** The video messages viewers sent in the live chat of an event the signed-in person hosts, with who agreed. */
+export async function listHostChatVideos(eventId: string): Promise<Wish[]> {
+  const res = await api.get<ApiEnvelope<Raw[]>>(`/photographer/events/${encodeURIComponent(eventId)}/chat-videos`);
+  if (res?.action !== 1) fail(res, 'Could not load the video messages.');
+  return (Array.isArray(res.data) ? res.data : []).map(mapWish).filter((w) => w.id && w.videoUrl);
 }
 
 export async function moderateWish(eventId: string, wishId: string, status: 'approved' | 'hidden'): Promise<Wish> {
