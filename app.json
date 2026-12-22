@@ -252,6 +252,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-23-faster-photographers",
+            "date": "2026-12-23",
+            "title": "Faster browsing and safer uploads",
+            "items": [
+              {
+                "icon": "flash-outline",
+                "title": "Photographers open quickly",
+                "body": "Search, filters and prices now cover every photographer, and pages use far less data. Swipe a card to see more photos."
+              },
+              {
+                "icon": "cloud-upload-outline",
+                "title": "Uploads that finish",
+                "body": "If some photos do not upload, your album is kept. Try again sends only the missing photos."
+              }
+            ]
+          },
+          {
             "id": "2026-12-22-payout-account-saves",
             "date": "2026-12-22",
             "title": "Adding a payout account works again",
@@ -297,8 +314,16 @@
             "date": "2026-12-22",
             "title": "Events page approval",
             "items": [
-              { "icon": "shield-checkmark-outline", "title": "Our team checks events before they are listed", "body": "When you publish an event, its card joins the public events page once our team approves it. Your link, QR code and wishes work right away." },
-              { "icon": "time-outline", "title": "See where your event stands", "body": "Your event shows Under review, On events page or Not on events page, and a declined event tells you the reason." }
+              {
+                "icon": "shield-checkmark-outline",
+                "title": "Our team checks events before they are listed",
+                "body": "When you publish an event, its card joins the public events page once our team approves it. Your link, QR code and wishes work right away."
+              },
+              {
+                "icon": "time-outline",
+                "title": "See where your event stands",
+                "body": "Your event shows Under review, On events page or Not on events page, and a declined event tells you the reason."
+              }
             ]
           },
           {
@@ -354,7 +379,11 @@
             "date": "2026-12-18",
             "title": "A brighter festive season",
             "items": [
-              { "icon": "sparkles-outline", "title": "Twinkling lights and snow", "body": "A string of colourful lights, holly and falling snow crystals now decorate the app, and they show clearly in both dark and light mode." }
+              {
+                "icon": "sparkles-outline",
+                "title": "Twinkling lights and snow",
+                "body": "A string of colourful lights, holly and falling snow crystals now decorate the app, and they show clearly in both dark and light mode."
+              }
             ]
           },
           {
@@ -362,7 +391,11 @@
             "date": "2026-12-17",
             "title": "Your privacy choice on iPhone",
             "items": [
-              { "icon": "shield-checkmark-outline", "title": "You choose about ad measurement", "body": "On iPhone the app now asks once whether it may measure which adverts brought you to Connekyt. Say no and everything works the same. Our privacy policy explains what is shared." }
+              {
+                "icon": "shield-checkmark-outline",
+                "title": "You choose about ad measurement",
+                "body": "On iPhone the app now asks once whether it may measure which adverts brought you to Connekyt. Say no and everything works the same. Our privacy policy explains what is shared."
+              }
             ]
           },
           {
@@ -387,11 +420,31 @@
             "date": "2026-12-16",
             "title": "Safer accounts, set your hours, rate streams",
             "items": [
-              { "icon": "calendar-outline", "title": "Set your weekly hours", "body": "Photographers can now choose which days and hours they take bookings from the Profile tab." },
-              { "icon": "star-outline", "title": "Rate a live stream", "body": "Open More while watching a stream to leave a star rating and an optional note." },
-              { "icon": "flag-outline", "title": "Report a stream", "body": "Anyone watching, signed in or not, can now report a stream that breaks the rules." },
-              { "icon": "shield-checkmark-outline", "title": "Clear reasons before you delete an account", "body": "If your wallet, a booking, a payment, a stream or an escrow is still open, we tell you why deletion is blocked and link you to each place to finish it." },
-              { "icon": "chatbubble-ellipses-outline", "title": "Shared album links open correctly", "body": "An album sent in chat now opens the right page, with its access code, for event and private albums too." }
+              {
+                "icon": "calendar-outline",
+                "title": "Set your weekly hours",
+                "body": "Photographers can now choose which days and hours they take bookings from the Profile tab."
+              },
+              {
+                "icon": "star-outline",
+                "title": "Rate a live stream",
+                "body": "Open More while watching a stream to leave a star rating and an optional note."
+              },
+              {
+                "icon": "flag-outline",
+                "title": "Report a stream",
+                "body": "Anyone watching, signed in or not, can now report a stream that breaks the rules."
+              },
+              {
+                "icon": "shield-checkmark-outline",
+                "title": "Clear reasons before you delete an account",
+                "body": "If your wallet, a booking, a payment, a stream or an escrow is still open, we tell you why deletion is blocked and link you to each place to finish it."
+              },
+              {
+                "icon": "chatbubble-ellipses-outline",
+                "title": "Shared album links open correctly",
+                "body": "An album sent in chat now opens the right page, with its access code, for event and private albums too."
+              }
             ]
           },
           {
