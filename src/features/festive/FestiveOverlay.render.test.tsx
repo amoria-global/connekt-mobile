@@ -7,6 +7,8 @@ import '@/test/autoUnmount';
 
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 47, bottom: 34, left: 0, right: 0 }) }));
 let mockReduced = false;
+let mockDark = true;
+jest.mock('@/theme', () => ({ useTheme: () => ({ isDark: mockDark }) }));
 jest.mock('@/hooks/useReducedMotion', () => ({ useReducedMotion: () => mockReduced }));
 
 import { FestiveOverlay } from './FestiveOverlay';
@@ -22,6 +24,7 @@ function mount(now: Date) {
 describe('FestiveOverlay', () => {
   beforeEach(() => {
     mockReduced = false;
+    mockDark = true;
   });
 
   it('draws nothing outside the festive season', () => {
@@ -43,5 +46,13 @@ describe('FestiveOverlay', () => {
     mockReduced = true;
     const r = mount(new Date(2026, 12 - 1, 25));
     expect(r.root.findByProps({ testID: 'festive-overlay' })).toBeTruthy();
+  });
+
+  it('draws in both the dark and the light scheme', () => {
+    for (const dark of [true, false]) {
+      mockDark = dark;
+      const r = mount(new Date(2026, 11, 18));
+      expect(r.root.findByProps({ testID: 'festive-overlay' })).toBeTruthy();
+    }
   });
 });

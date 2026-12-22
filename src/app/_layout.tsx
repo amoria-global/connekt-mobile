@@ -53,6 +53,7 @@ import { AppPreloader } from '@/components/ui/AppPreloader';
 import { GlobalHelpButton } from '@/components/help/GlobalHelpButton';
 import { ErrorHost } from '@/components/ui/ErrorHost';
 import { restoreClassicIconWhenFestiveEnds } from '@/utils/seasonalIcon';
+import { startMetaAppEvents } from '@/features/analytics/meta';
 
 // Keep native splash screen visible while fonts and auth bootstrap resolve
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -395,6 +396,12 @@ export default function RootLayout() {
   useEffect(() => {
     SplashScreen.hideAsync().catch(() => {});
   }, []);
+
+  // Meta App Events (install and open measurement). Started after the preloader so the iPhone tracking question appears
+  // over the app, not over the video; does nothing on builds without the SDK.
+  useEffect(() => {
+    if (preloaderDone) void startMetaAppEvents();
+  }, [preloaderDone]);
 
   // Apply the global Inter default on web mount and once the Google Font has
   // loaded — `applyDefaultFont` is a no-op on native.

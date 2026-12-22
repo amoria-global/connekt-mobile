@@ -167,6 +167,8 @@ export function mapEvent(r: RawEvent): EventItem {
     // ONGOING/LIVE event reported itself as published — the detail screen then
     // offered "Unpublish" and gave the owner no way to publish at all.
     published: bool(r.published) || bool(r.isPublished),
+    listingStatus: str(r.listingStatus),
+    listingReviewNote: str(r.listingReviewNote),
     bookingStatus: str(r.bookingStatus),
     streamStatus: str(r.streamStatus),
     createdAt: str(r.createdAt) ?? str(r.bookingDate) ?? str(r.requestedAt) ?? str(r.updatedAt),

@@ -719,9 +719,9 @@ export async function sendPublicStreamReaction(
   }
 }
 
-// ────── Public video message (1-min video wish in live chat) ─────────────
+// ────── Public video message (90 s video message in live chat) ─────────────
 //
-// Web parity: knockout's "Send 1-min video message" button posts a
+// Web parity: knockout's "Send video message" button posts a
 // recorded clip to POST /public/events/{id}/chats/video (multipart).
 // Backend (PublicRemoteController.sendPublicVideoChat) requires the same
 // paid-viewer identity as text chat: viewerId + deviceFingerprint, plus
@@ -734,8 +734,10 @@ export async function sendPublicVideoChat(
   payload: {
     viewerId: string;
     deviceFingerprint: string;
-    video: { uri: string; name?: string; mimeType?: string };
+    video: { uri: string; name?: string; mimeType?: string; durationSeconds?: number };
     content?: string;
+    /** True when the sender ticked the agreement; the server stores it as proof. Nothing is sent when absent. */
+    consent?: boolean;
   },
 ): Promise<PublicStreamChat | null> {
   const form = new FormData();
@@ -748,6 +750,8 @@ export async function sendPublicVideoChat(
   form.append('viewerId', payload.viewerId);
   form.append('deviceFingerprint', payload.deviceFingerprint);
   if (payload.content?.trim()) form.append('content', payload.content.trim());
+  if (payload.video.durationSeconds && payload.video.durationSeconds > 0) form.append('duration', String(payload.video.durationSeconds));
+  if (payload.consent) form.append('consent', 'true');
 
   const res = await api.post<ApiEnvelope<Raw>>(
     `/public/events/${encodeURIComponent(eventId)}/chats/video`,
@@ -1081,7 +1085,7 @@ export async function sendEventWish(
 }
 
 /**
- * Send a pre-event video wish (at most one minute, see pickShortVideo).
+ * Send a pre-event video wish (at most 90 seconds, see MAX_WISH_VIDEO_SECONDS).
  * Web: POST /api/remote/public/events/{id}/wishes/video, multipart with name, video, deviceFingerprint and an
  * optional message, visibility and duration. Accepted until the event ends (PUBLISHED, UPCOMING or ONGOING).
  */
@@ -1095,6 +1099,8 @@ export async function sendEventVideoWish(
     via?: 'invite';
     /** Clip length in whole seconds; the server refuses more than 60. */
     durationSeconds?: number;
+    /** The sender ticked the agreement that the clip may appear on the host's social media; the server records it. */
+    consent?: boolean;
     video: { uri: string; name?: string; mimeType?: string };
   },
 ): Promise<void> {
@@ -1108,6 +1114,7 @@ export async function sendEventVideoWish(
   form.append('deviceFingerprint', await getDeviceId());
   form.append('visibility', data.visibility ?? 'private');
   if (data.via) form.append('via', data.via);
+  if (data.consent === true) form.append('consent', 'true');
   if (data.durationSeconds && data.durationSeconds > 0) form.append('duration', String(Math.ceil(data.durationSeconds)));
   if (data.message?.trim()) form.append('message', data.message.trim());
   const res = await api.post<ApiEnvelope<Raw>>(
