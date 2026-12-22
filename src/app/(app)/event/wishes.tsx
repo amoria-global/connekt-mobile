@@ -10,8 +10,8 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HostWishInvitesRow } from '@/features/wishes/HostWishInvitesRow';
-import { EventHeader, InviteOthers, ModerationQueue } from '@/features/live/sections';
-import { useHostWishes } from '@/features/wishes/useWishFeed';
+import { ChatVideoList, EventHeader, InviteOthers, ModerationQueue } from '@/features/live/sections';
+import { useHostChatVideos, useHostWishes } from '@/features/wishes/useWishFeed';
 import { WishVideoModal } from '@/features/live/sections/WishVideoModal';
 import { WishClipsCard } from '@/features/live/sections/WishClipsCard';
 import { Toast, useToast } from '@/features/streams/studio/Toast';
@@ -26,6 +26,7 @@ export default function EventWishesScreen() {
   const insets = useSafeAreaInsets();
   const { toast, show } = useToast();
   const hostWishes = useHostWishes(id);
+  const chatVideos = useHostChatVideos(id);
   const [playing, setPlaying] = useState<Wish | null>(null);
   const name = title || 'Event';
   const none = hostWishes.state === 'ready' && hostWishes.wishes.length === 0;
@@ -54,6 +55,7 @@ export default function EventWishesScreen() {
             onRetry={hostWishes.reload}
             onPlay={setPlaying}
           />
+          <ChatVideoList state={chatVideos.state} videos={chatVideos.videos} onRetry={chatVideos.reload} onPlay={setPlaying} />
           {none ? <Text style={s.hint}>No wishes yet. Share the wish link so guests can send theirs.</Text> : null}
           <HostWishInvitesRow eventId={id} />
           <InviteOthers eventId={id} title={name} prominent />

@@ -15,5 +15,6 @@ export { WatchOnTv, WatchOnTvSheet } from './WatchOnTv';
 export { PrivacyNote, PRIVACY_NOTE_TEXT } from './PrivacyNote';
 export { WishesFeed, type FeedState } from './WishesFeed';
 export { ModerationQueue } from './ModerationQueue';
+export { ChatVideoList } from './ChatVideoList';
 export { WishesPanel } from './WishesPanel';
 export { LiveChat } from '@/features/streams/viewer/components/LiveChat';

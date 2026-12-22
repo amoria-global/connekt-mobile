@@ -775,6 +775,9 @@
     "params" : [ {
       "name" : "lock",
       "required" : false
+    }, {
+      "name" : "reason",
+      "required" : false
     } ]
   }, {
     "method" : "GET",
@@ -787,6 +790,39 @@
       "name" : "includeTestData",
       "required" : false
     } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/customers/{customerId}/notes",
+    "controller" : "AdminCustomerNotesApiController#list",
+    "pathVariables" : [ "customerId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/customers/{customerId}/notes",
+    "controller" : "AdminCustomerNotesApiController#add",
+    "body" : {
+      "type" : "NoteBody",
+      "properties" : [ "body", "pinned" ]
+    },
+    "pathVariables" : [ "customerId" ]
+  }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/customers/{customerId}/notes/{noteId}",
+    "controller" : "AdminCustomerNotesApiController#remove",
+    "pathVariables" : [ "customerId", "noteId" ]
+  }, {
+    "method" : "PATCH",
+    "path" : "/api/admin/customers/{customerId}/notes/{noteId}",
+    "controller" : "AdminCustomerNotesApiController#pin",
+    "body" : {
+      "type" : "NoteBody",
+      "properties" : [ "body", "pinned" ]
+    },
+    "pathVariables" : [ "customerId", "noteId" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/customers/{customerId}/timeline",
+    "controller" : "AdminCustomerTimelineApiController#timeline",
+    "pathVariables" : [ "customerId" ]
   }, {
     "method" : "DELETE",
     "path" : "/api/admin/customers/{id}",
@@ -868,6 +904,17 @@
       "name" : "liveStream",
       "required" : false
     }, {
+      "name" : "listing",
+      "required" : false
+    }, {
+      "name" : "includeTestData",
+      "required" : false
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/events/listing-counts",
+    "controller" : "AdminEventApiController#listingCounts",
+    "params" : [ {
       "name" : "includeTestData",
       "required" : false
     } ]
@@ -993,6 +1040,19 @@
     "body" : {
       "type" : "SetModeRequest",
       "properties" : [ "mode" ]
+    },
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/events/{eventId}/listing/approve",
+    "controller" : "AdminEventApiController#approveListing",
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/events/{eventId}/listing/reject",
+    "controller" : "AdminEventApiController#rejectListing",
+    "body" : {
+      "type" : "Map"
     },
     "pathVariables" : [ "eventId" ]
   }, {
@@ -1556,6 +1616,24 @@
     }, {
       "name" : "draw",
       "required" : false
+    }, {
+      "name" : "q",
+      "required" : false
+    }, {
+      "name" : "action",
+      "required" : false
+    }, {
+      "name" : "entityType",
+      "required" : false
+    }, {
+      "name" : "entityId",
+      "required" : false
+    }, {
+      "name" : "from",
+      "required" : false
+    }, {
+      "name" : "to",
+      "required" : false
     } ]
   }, {
     "method" : "GET",
@@ -1574,6 +1652,10 @@
     "method" : "GET",
     "path" : "/api/admin/security/overview-stats",
     "controller" : "AdminSecurityApiController#getOverviewStats"
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/security/risk-watch",
+    "controller" : "AdminRiskWatchApiController#overview"
   }, {
     "method" : "GET",
     "path" : "/api/admin/security/sessions/all",
@@ -4114,6 +4196,27 @@
     "pathVariables" : [ "eventId" ]
   }, {
     "method" : "POST",
+    "path" : "/api/remote/customer/events/{eventId}/chats/video",
+    "controller" : "EventRemoteController#sendStreamVideoChat",
+    "pathVariables" : [ "eventId" ],
+    "params" : [ {
+      "name" : "content",
+      "required" : false
+    }, {
+      "name" : "duration",
+      "required" : false
+    }, {
+      "name" : "consent",
+      "required" : false
+    } ],
+    "parts" : [ {
+      "name" : "video",
+      "required" : true,
+      "file" : true
+    } ],
+    "consumes" : [ "multipart/form-data" ]
+  }, {
+    "method" : "POST",
     "path" : "/api/remote/customer/events/{eventId}/confirm-completion",
     "controller" : "EventRemoteController#confirmCompletion",
     "body" : {
@@ -5248,6 +5351,27 @@
     "pathVariables" : [ "eventId" ]
   }, {
     "method" : "POST",
+    "path" : "/api/remote/events/{eventId}/chats/video",
+    "controller" : "EventRemoteController#sendStreamVideoChat",
+    "pathVariables" : [ "eventId" ],
+    "params" : [ {
+      "name" : "content",
+      "required" : false
+    }, {
+      "name" : "duration",
+      "required" : false
+    }, {
+      "name" : "consent",
+      "required" : false
+    } ],
+    "parts" : [ {
+      "name" : "video",
+      "required" : true,
+      "file" : true
+    } ],
+    "consumes" : [ "multipart/form-data" ]
+  }, {
+    "method" : "POST",
     "path" : "/api/remote/events/{eventId}/confirm-completion",
     "controller" : "EventRemoteController#confirmCompletion",
     "body" : {
@@ -6350,6 +6474,11 @@
     "method" : "POST",
     "path" : "/api/remote/photographer/events/{eventId}/accept",
     "controller" : "PhotographerDashboardController#acceptEvent",
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/photographer/events/{eventId}/chat-videos",
+    "controller" : "EventWishController#chatVideos",
     "pathVariables" : [ "eventId" ]
   }, {
     "method" : "POST",
@@ -7563,6 +7692,12 @@
     }, {
       "name" : "content",
       "required" : false
+    }, {
+      "name" : "duration",
+      "required" : false
+    }, {
+      "name" : "consent",
+      "required" : false
     } ],
     "parts" : [ {
       "name" : "video",
@@ -7744,6 +7879,9 @@
       "required" : false
     }, {
       "name" : "duration",
+      "required" : false
+    }, {
+      "name" : "consent",
       "required" : false
     }, {
       "name" : "via",

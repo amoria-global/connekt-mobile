@@ -1,7 +1,7 @@
 import { inflateSync } from 'zlib';
 import { bytesToBase64, qrPngBytes, wishLink } from './qrPng';
 import { buildBrandedQr } from '@/features/qr/brandedQr';
-import { hideOwnWish, listHostWishes, listWishes, mapWish, moderateWish } from './api';
+import { hideOwnWish, listHostChatVideos, listHostWishes, listWishes, mapWish, moderateWish } from './api';
 
 const mockGet = jest.fn();
 const mockPost = jest.fn();
@@ -70,6 +70,21 @@ describe('wish mapping and calls', () => {
     await expect(listWishes('e1')).rejects.toMatchObject({ message: 'Nope' });
     mockPost.mockResolvedValue({ action: 0, message: 'Not yours' });
     await expect(hideOwnWish('e1', 'w1')).rejects.toMatchObject({ message: 'Not yours' });
+  });
+
+  it('reads the host chat-videos route, keeps who agreed and drops rows with no video', async () => {
+    mockGet.mockResolvedValue({ action: 1, data: [
+      { id: 'c1', type: 'VIDEO', authorName: 'Uwase', videoUrl: 'https://x/a.mp4', duration: '42', consentAt: '2026-12-22T10:00:00' },
+      { id: 'c2', type: 'VIDEO', videoUrl: 'https://x/b.mp4' },
+      { id: 'c3', type: 'TEXT', authorName: 'No video' },
+    ] });
+    const list = await listHostChatVideos('e 1');
+    expect(mockGet).toHaveBeenCalledWith('/photographer/events/e%201/chat-videos');
+    expect(list.map((v) => v.id)).toEqual(['c1', 'c2']);
+    expect(list[0]).toMatchObject({ authorName: 'Uwase', durationSeconds: 42, consentAt: '2026-12-22T10:00:00' });
+    expect(list[1].consentAt).toBeUndefined();
+    mockGet.mockResolvedValue({ action: 0, message: 'Only the host can see the video messages for this event' });
+    await expect(listHostChatVideos('e1')).rejects.toMatchObject({ message: 'Only the host can see the video messages for this event' });
   });
 
   it('hides a wish by device and moderates through the host routes', async () => {
