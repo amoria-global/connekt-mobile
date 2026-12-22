@@ -22,6 +22,8 @@ export type Wish = {
   visibility: WishVisibility;
   status: WishStatus;
   createdAt?: string;
+  /** When the sender agreed the video may be used on the host's social media pages. Only the host's lists carry it. */
+  consentAt?: string;
   /** Sent from this device, so it can be hidden by its sender. */
   mine: boolean;
 };

@@ -161,7 +161,7 @@ export default function ProfileSetupScreen() {
 
   const valueOf = (key: string): string => ({
     city, address, instagram, company: companyName, tin, specialties: specialtyIds.join(','), languages: languages.join(','),
-    photo: profilePhoto?.uri ?? '', projTitle, projDescription, expPosition, expCompany, expDescription,
+    photo: profilePhoto?.uri ?? '', projImage: projImage?.uri ?? '', projTitle, projDescription, expPosition, expCompany, expDescription,
   } as Record<string, string>)[key] ?? '';
   const shownFieldError = fieldError && fieldError.value === valueOf(fieldError.key) ? fieldError : null;
   const errorFor = (key: string) => (shownFieldError?.key === key ? shownFieldError.message : undefined);
@@ -227,6 +227,8 @@ export default function ProfileSetupScreen() {
     if (step === 3) {
       if (!projTitle.trim()) return invalid('projTitle', 'Please choose a project title');
       if (projDescription.trim().length < 10) return invalid('projDescription', 'Please write a short description of the project');
+      // a project is judged by its picture, so staff cannot approve one without it
+      if (!projImage && !presence?.hasProject) return invalid('projImage', 'Please add a picture of the project');
       setBusy(true);
       try {
         if (!presence?.hasProject) {
@@ -394,8 +396,11 @@ export default function ProfileSetupScreen() {
                   <SuggestText label="Description" required value={projDescription} onChange={setProjDescription}
                     suggestions={set.projectDescriptions} placeholder="What was the brief? Where was it?"
                     error={errorFor('projDescription')} fieldRef={reg('projDescription')} />
-                  <Text style={styles.label}>{tr('Cover image (optional)')}</Text>
-                  {photoTile(projImage, false, () => void pick(setProjImage, 0.8), 'Choose a cover image')}
+                  <Text style={styles.label}>{tr('Project picture *')}</Text>
+                  <View ref={reg('projImage')} collapsable={false}>
+                    {photoTile(projImage, false, () => void pick(setProjImage, 0.8), 'Choose a project picture')}
+                  </View>
+                  {errorFor('projImage') ? <Text style={styles.fieldError} accessibilityRole="alert">{tr(errorFor('projImage') as string)}</Text> : null}
                 </>
               )
             ) : null}

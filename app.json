@@ -252,6 +252,30 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-22-project-picture",
+            "date": "2026-12-22",
+            "title": "A picture for every project",
+            "items": [
+              {
+                "icon": "image-outline",
+                "title": "Add a picture of your project",
+                "body": "When you set up your profile, each project now needs a picture of the work, so our team can review it and clients can see it on your profile."
+              }
+            ]
+          },
+          {
+            "id": "2026-12-22-chat-video-who-agreed",
+            "date": "2026-12-22",
+            "title": "See who agreed to share their video",
+            "items": [
+              {
+                "icon": "checkmark-circle-outline",
+                "title": "Agreement on every video",
+                "body": "On your event wishes screen, each video wish now says whether its sender agreed it may be shared on your social media pages, and a new list shows the same for videos sent in the live chat."
+              }
+            ]
+          },
+          {
             "id": "2026-12-22-events-page-approval",
             "date": "2026-12-22",
             "title": "Events page approval",

@@ -6,6 +6,7 @@ import { formatClock } from '@/features/wishes/composer';
 import type { Wish } from '@/features/wishes/types';
 import type { FeedState } from './WishesFeed';
 import { PillButton, SectionCard, SkelBlock, StateNote } from './shared';
+import { consentLine } from './consentLine';
 
 const statusText = (w: Wish) =>
   w.visibility === 'private' ? 'Private, only you see it' : w.status === 'approved' ? 'Approved, shown in the feed' : w.status === 'hidden' ? 'Hidden' : 'Waiting for your decision';
@@ -64,6 +65,11 @@ export const ModerationQueue = memo(function ModerationQueue({
                 {w.type === 'video' ? `Video wish${w.durationSeconds ? ` (${formatClock(w.durationSeconds)})` : ''}${w.message && w.message !== '[Video Wish]' ? `: ${w.message}` : ''}` : w.message}
               </Text>
               )}
+              {w.type === 'video' ? (
+                <Text style={s.status} testID="consent-state">
+                  {consentLine(w)}
+                </Text>
+              ) : null}
               <View style={s.actions}>
                 {w.type === 'video' ? <PillButton label="Watch" icon="play" onPress={() => onPlay(w)} /> : null}
                 {w.type === 'video' && w.videoStatus === 'PROCESSING' ? <Text style={s.status}>Preparing the video for every device…</Text> : null}
