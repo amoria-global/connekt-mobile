@@ -3,7 +3,7 @@
  * good list in place and set `state` to 'error' only when there is nothing to show.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { hideOwnWish, listHostWishes, listWishes, moderateWish } from './api';
+import { hideOwnWish, listHostChatVideos, listHostWishes, listWishes, moderateWish } from './api';
 import type { Wish } from './types';
 
 type State = 'loading' | 'error' | 'ready';
@@ -75,6 +75,36 @@ export function useWishFeed(eventId: string) {
   );
 
   return { wishes, state, total, allowInvites, hasMore: page + 1 < totalPages, reload: load, loadMore, hideOwn };
+}
+
+/** The host's list of live chat videos. Read only. */
+export function useHostChatVideos(eventId: string) {
+  const [videos, setVideos] = useState<Wish[]>([]);
+  const [state, setState] = useState<State>('loading');
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => void (live.current = false);
+  }, []);
+
+  const load = useCallback(async () => {
+    if (!eventId) return;
+    try {
+      const list = await listHostChatVideos(eventId);
+      if (!live.current) return;
+      setVideos(list);
+      setState('ready');
+    } catch {
+      if (live.current) setState((s) => (s === 'ready' ? s : 'error'));
+    }
+  }, [eventId]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
+
+  return { videos, state, reload: load };
 }
 
 export function useHostWishes(eventId: string) {
