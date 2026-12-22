@@ -45,10 +45,10 @@ import { createEvent, getEvent, listEventCategories, updateEvent, uploadEventPho
 import { HandoffCheckoutSheet } from '@/features/payments/HandoffCheckoutSheet';
 import {
   getPhotographer,
-  listPhotographers,
   type Photographer,
   type PhotographerPackage,
 } from '@/features/photographers/api';
+import { usePhotographerPages } from '@/features/photographers/usePhotographerPages';
 import { useAsync } from '@/hooks/useAsync';
 import { pickFromLibrary, type PickedImage } from '@/services/imagePicker';
 import { isApiError, useAuth } from '@/store/auth';
@@ -170,9 +170,7 @@ export default function NewEventScreen() {
   const [pkgLoading, setPkgLoading] = useState(false);
 
   const categories = useAsync(useCallback(() => listEventCategories(), []));
-  const photographers = useAsync(
-    useCallback(() => (isBooking ? Promise.resolve([] as Photographer[]) : listPhotographers()), [isBooking]),
-  );
+  const photographers = usePhotographerPages(!isBooking);
 
   const {
     control,
@@ -1027,12 +1025,14 @@ export default function NewEventScreen() {
             </View>
 
             {pickerStep === 'photographer' ? (
-              photographers.loading && !photographers.data ? (
+              photographers.loading && photographers.items.length === 0 ? (
                 <ActivityIndicator color={colors.primary} style={styles.pickerLoader} />
               ) : (
                 <FlatList
-                  data={photographers.data ?? []}
+                  data={photographers.items}
                   keyExtractor={(p) => p.id}
+                  onEndReached={() => void photographers.loadMore()}
+                  onEndReachedThreshold={0.6}
                   contentContainerStyle={styles.pickerList}
                   ListEmptyComponent={<Text style={styles.pickerEmpty}>{tr('b3_evnew_no_photogs')}</Text>}
                   renderItem={({ item }) => (

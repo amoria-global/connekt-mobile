@@ -8,7 +8,7 @@ import {
 } from './api';
 import { api } from '@/api/client';
 import { listClients } from '@/features/clients/api';
-import { listPhotographers } from '@/features/photographers/api';
+import { searchPhotographers } from '@/features/photographers/api';
 import { useAuth } from '@/store/auth';
 
 jest.mock('@/api/client', () => ({
@@ -24,7 +24,7 @@ jest.mock('@/features/clients/api', () => ({
 }));
 
 jest.mock('@/features/photographers/api', () => ({
-  listPhotographers: jest.fn(),
+  searchPhotographers: jest.fn(),
 }));
 
 describe('Inbox Chat API Client', () => {
@@ -164,7 +164,7 @@ describe('Inbox Chat API Client', () => {
           bookings: 2,
         },
       ]);
-      (listPhotographers as jest.Mock).mockResolvedValueOnce([
+      (searchPhotographers as jest.Mock).mockResolvedValueOnce({ items: [
         {
           id: 'photo-1',
           name: 'Bob Peer',
@@ -172,7 +172,7 @@ describe('Inbox Chat API Client', () => {
           category: 'Wedding',
           isVerified: true,
         },
-      ]);
+      ] });
 
       const contacts = await listChatContacts('Photographer');
       expect(contacts).toHaveLength(2);
@@ -197,7 +197,7 @@ describe('Inbox Chat API Client', () => {
           },
         ],
       });
-      (listPhotographers as jest.Mock).mockResolvedValueOnce([
+      (searchPhotographers as jest.Mock).mockResolvedValueOnce({ items: [
         {
           id: 'booked-pro-1',
           name: 'Pro Charlie',
@@ -209,7 +209,7 @@ describe('Inbox Chat API Client', () => {
           avatar: '/uploads/diana.jpg',
           category: 'Event',
         },
-      ]);
+      ] });
 
       const contacts = await listChatContacts('Client');
       expect(contacts.length).toBeGreaterThanOrEqual(2);

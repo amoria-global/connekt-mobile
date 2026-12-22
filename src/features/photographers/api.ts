@@ -160,30 +160,62 @@ export async function listSpecialties(): Promise<string[]> {
   return out;
 }
 
-export async function listPhotographers(): Promise<Photographer[]> {
-  // Walk every page — fetching only the first 50 hid the rest of the
-  // directory (the screen paginates over whatever this returns).
-  const size = 100;
-  const all: any[] = [];
-  for (let page = 0; page < 50; page++) {
-    // A refused page answers HTTP 200 with action:0; read as an empty page it said "no photographers".
-    const res = requireOk(
-      await api.get<ApiEnvelope<any>>(`/public/photographers/list?page=${page}&size=${size}`),
-    );
-    const rows = Array.isArray(res?.data?.content)
-      ? res.data.content
-      : Array.isArray(res?.data)
-        ? res.data
-        : [];
-    all.push(...rows);
-    const totalPages = res?.data?.totalPages;
-    if (typeof totalPages === 'number') {
-      if (page + 1 >= totalPages) break;
-    } else if (rows.length < size) {
-      break;
-    }
-  }
-  return all.map(mapPhotographer).filter((p: Photographer) => p.id);
+function mapCard(r: Raw): Photographer {
+  const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length > 0) : []);
+  const specialties = list(r.specialties);
+  const cover = str(r.cover);
+  const pictures = list(r.pictures);
+  return {
+    id: String(r.id ?? ''),
+    name: str(r.name) ?? 'Photographer',
+    avatar: str(r.avatar),
+    coverImage: cover,
+    images: pictures.length > 0 ? pictures : cover ? [cover] : [],
+    rating: num(r.rating),
+    reviewCount: num(r.reviewCount) ?? 0,
+    completedJobs: num(r.completedEvents) ?? 0,
+    location: str(r.city),
+    category: specialties[0],
+    specialties,
+    startingPrice: num(r.startingPrice),
+    startingPriceCurrency: str(r.currency),
+    currentStatus: str(r.currentStatus) ?? 'available',
+    isVerified: r.verified === true,
+  };
+}
+
+export type PhotographerSearch = {
+  search?: string;
+  category?: string;
+  location?: string;
+  /** In US dollars, whatever currency a photographer prices in. */
+  minPrice?: number;
+  maxPrice?: number;
+  minRating?: number;
+  sort?: 'rating' | 'price' | 'name';
+  page?: number;
+  size?: number;
+};
+export type PhotographerPage = { items: Photographer[]; total: number; totalPages: number };
+
+/** One page of the photographer directory. The server searches, filters and sorts, so nothing more than the page is downloaded. */
+export async function searchPhotographers(q: PhotographerSearch = {}): Promise<PhotographerPage> {
+  const params = Object.entries(q)
+    .filter(([, v]) => v !== undefined && v !== '' && v !== Infinity)
+    .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`);
+  // A refused page answers HTTP 200 with action:0; read as an empty page it said "no photographers".
+  const res = requireOk(await api.get<ApiEnvelope<Raw>>(`/public/photographers/cards${params.length ? `?${params.join('&')}` : ''}`));
+  const d = ((res as { data?: Raw })?.data ?? {}) as Raw;
+  const rows = Array.isArray(d.content) ? (d.content as Raw[]) : [];
+  return { items: rows.map(mapCard).filter((p) => p.id), total: num(d.totalElements) ?? rows.length, totalPages: num(d.totalPages) ?? 1 };
+}
+
+/** The categories and towns that at least one photographer in the directory has. */
+export async function photographerFilterOptions(): Promise<{ categories: string[]; locations: string[] }> {
+  const res = requireOk(await api.get<ApiEnvelope<Raw>>('/public/photographers/cards/options'));
+  const d = ((res as { data?: Raw })?.data ?? {}) as Raw;
+  const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+  return { categories: list(d.categories), locations: list(d.locations) };
 }
 
 export async function getPhotographer(id: string): Promise<PhotographerDetail> {

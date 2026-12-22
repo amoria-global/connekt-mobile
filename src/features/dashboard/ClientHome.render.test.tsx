@@ -107,7 +107,7 @@ function serve(routes: Routes) {
     events: ok([]),
     pending: ok([]),
     activities: ok([]),
-    photographers: ok([]),
+    photographers: ok({ content: [] }),
     bookmarks: ok([]),
     trends: ok({}),
     performance: ok([]),
@@ -128,7 +128,7 @@ function serve(routes: Routes) {
             ? r.events
             : path.startsWith('/customer/payments/pending')
               ? r.pending
-              : path.startsWith('/public/photographers/list')
+              : path.startsWith('/public/photographers/cards')
                 ? r.photographers
                 : path.startsWith('/customer/photographers/bookmarks')
                   ? r.bookmarks
@@ -314,7 +314,7 @@ describe('client home as rendered', () => {
   });
 
   it('opens a featured photographer, and a bookmark that fails is put back', async () => {
-    serve({ photographers: ok([{ id: 'ph1', name: 'Eric M' }]) });
+    serve({ photographers: ok({ content: [{ id: 'ph1', name: 'Eric M' }] }) });
     mockPost.mockRejectedValue(new Error('offline'));
     const r = await mount();
     expect(flat(r.root)).toContain('Eric M');
