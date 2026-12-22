@@ -3,11 +3,9 @@
  * The two top choices match every payment sheet: Mobile Money opens the networks.
  *
  * Same steps as the web's "Add account" modal (preferences.tsx):
- *   - mobile money: a valid phone number, then a XentriPay name lookup; when
- *     the typed holder name differs from the registered one, confirm before
- *     saving under the registered name;
- *   - bank: bank, account number and holder name, no lookup (the backend
- *     skips validation for banks too).
+ *   - mobile money: a valid phone number and the holder's name;
+ *   - bank: bank, account number and holder name.
+ * No provider can look a name up, so it is typed. Staff confirm a changed account with its owner before it is paid.
  * The first account saved becomes the default.
  */
 import { useEffect, useMemo, useState } from 'react';
@@ -24,7 +22,6 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Alert } from '@/components/ui/dialog';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
@@ -39,8 +36,8 @@ import { CountrySelectModal } from '@/features/payments/CountrySelectModal';
 import { paymentCountryName } from '@/features/payments/countries';
 import { usePaymentEligibility } from '@/features/payments/usePaymentEligibility';
 import { flagEmoji } from '@/components/ui/PhoneInput';
-import { addPaymentAccount, listBanks, validateMobileAccount, type Bank } from './api';
-import { MOBILE_PROVIDER, resolveMobileName, type AccountKind, type PaymentAccount } from './model';
+import { addPaymentAccount, listBanks, type Bank } from './api';
+import { MOBILE_PROVIDER, type AccountKind, type PaymentAccount } from './model';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 import { glassTile } from '@/components/ui/GlassCard';
 
@@ -84,7 +81,7 @@ export function AddAccountSheet({ visible, role, hasAccounts, defaultPhoneIso2 =
   const [banksError, setBanksError] = useState<string | null>(null);
   const [pickingBank, setPickingBank] = useState(false);
   const [bankQuery, setBankQuery] = useState('');
-  const [busy, setBusy] = useState<'validating' | 'saving' | null>(null);
+  const [busy, setBusy] = useState<'saving' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const reset = () => {
@@ -152,44 +149,16 @@ export function AddAccountSheet({ visible, role, hasAccounts, defaultPhoneIso2 =
     }
 
     if (!phone?.digits || !phone.isValid) return setError('Enter a valid phone number.');
+    if (!holderName.trim()) return setError('Enter the account holder name.');
     const provider = MOBILE_PROVIDER[kind];
-
-    setBusy('validating');
-    let registered: string;
-    try {
-      registered = await validateMobileAccount(phone.digits, provider.bankId);
-    } catch (e) {
-      setBusy(null);
-      return setError(
-        isApiError(e) ? e.message : 'We could not verify this number. Check it and try again.',
-      );
-    }
-
-    const { name, needsConfirm } = resolveMobileName(holderName, registered);
-    if (!name) {
-      setBusy(null);
-      return setError('Enter the account holder name.');
-    }
-    const input = {
-      methodType: 'MOBILE_MONEY' as const,
-      accountName: name,
+    return save({
+      methodType: 'MOBILE_MONEY',
+      accountName: holderName.trim(),
       accountNumber: phone.digits,
       bankName: provider.bankName,
       isDefault,
       country: phone.iso2 || 'RW',
-    };
-
-    if (!needsConfirm) return save(input);
-
-    setBusy(null);
-    Alert.alert(
-      'Different name on this number',
-      `This number is registered to ${registered}, not ${holderName.trim()}. Payouts go to the registered name, so the account will be saved as ${registered}.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: `Save as ${registered}`, onPress: () => save(input) },
-      ],
-    );
+    });
   };
 
   const isMobile = kind !== 'bank';
@@ -340,7 +309,7 @@ export function AddAccountSheet({ visible, role, hasAccounts, defaultPhoneIso2 =
                     onChange={setPhone}
                   />
                   <Input
-                    label="Account holder name (optional)"
+                    label="Account holder name"
                     placeholder="As registered with your network"
                     value={holderName}
                     onChangeText={setHolderName}
@@ -349,7 +318,7 @@ export function AddAccountSheet({ visible, role, hasAccounts, defaultPhoneIso2 =
                   <View style={styles.note}>
                     <Ionicons name="shield-checkmark-outline" size={16} color={colors.primary} />
                     <Text style={styles.noteText}>
-                      We check the number with your network and save it under the name registered to it.
+                      Use the name registered with your network. Payouts to a different name can be delayed.
                     </Text>
                   </View>
                 </>
@@ -394,7 +363,7 @@ export function AddAccountSheet({ visible, role, hasAccounts, defaultPhoneIso2 =
               ) : null}
 
               <Button
-                title={busy === 'validating' ? 'Checking number…' : busy === 'saving' ? 'Saving…' : 'Save account'}
+                title={busy === 'saving' ? 'Saving…' : 'Save account'}
                 onPress={onSubmit}
                 loading={busy !== null}
                 disabled={busy !== null}

@@ -64,30 +64,6 @@ export async function deletePaymentAccount(role: Role | undefined, id: string): 
   ensureOk(res, 'Could not remove this account.');
 }
 
-/**
- * Look a mobile money number up with XentriPay. Returns the name the network
- * has on file ('' when it has none). Throws with the backend's message when
- * the lookup itself fails.
- *
- * `valid: false` only means XentriPay returned no name (the backend's
- * ValidateAccountResponseDTO.isValid is "registeredName is non-blank"). The web
- * still saves then, under the typed name, which is what lets non-RW numbers
- * that pay out through PawaPay be added, so this does not reject it either.
- */
-export async function validateMobileAccount(accountNumber: string, bankId: string): Promise<string> {
-  const q = new URLSearchParams({ accountNumber, bankId });
-  const res = await api.post<ApiEnvelope<{ registeredName?: string; valid?: boolean }>>(
-    `/withdrawals/xentripay/validate-account-details?${q.toString()}`,
-  );
-  if (res?.action !== 1 || !res.data) {
-    throw {
-      status: 400,
-      message: res?.message || 'We could not verify this number. Check it and try again.',
-    } satisfies ApiError;
-  }
-  return res.data.registeredName ?? '';
-}
-
 export type Bank = { id: string; name: string };
 
 export async function listBanks(): Promise<Bank[]> {

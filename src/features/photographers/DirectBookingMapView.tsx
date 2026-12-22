@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { pageJson } from './pageJson';
 import {
   ActivityIndicator,
   Image,
@@ -301,7 +302,14 @@ export function DirectBookingMapView({
     var clientLat = ${client.latitude};
     var clientLng = ${client.longitude};
     var radiusKm = ${radiusKm};
-    var photographers = ${JSON.stringify(photographers)};
+    var photographers = ${pageJson(photographers)};
+
+    // Names and addresses are typed by people. They go into the page as text, never as markup.
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
+    }
+    function picture(u) { return /^https?:/i.test(u || '') ? esc(u) : FALLBACK; }
+    var FALLBACK = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80';
 
     var map = L.map('map', {
       zoomControl: false,
@@ -319,7 +327,7 @@ export function DirectBookingMapView({
       html: '<div class="radar-container">' +
               '<div class="radar-pulse"></div>' +
               '<div class="radar-dot"></div>' +
-              '<div class="radar-label">📍 ' + ${JSON.stringify(client.message || 'You are here')} + '</div>' +
+              '<div class="radar-label">📍 ' + esc(${pageJson(client.message || 'You are here')}) + '</div>' +
             '</div>',
       iconSize: [44, 44],
       iconAnchor: [22, 22]
@@ -342,13 +350,13 @@ export function DirectBookingMapView({
 
     photographers.forEach(function(p) {
       var priceLabel = 'from ' + (p.startingPrice ? p.startingPrice.toLocaleString() : '100,000') + ' ' + (p.currency || 'RWF');
-      var avatarSrc = p.profilePicture || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80';
+      var avatarSrc = picture(p.profilePicture);
       var ratingLabel = p.rating ? '★ ' + p.rating.toFixed(1) : '';
 
-      var markerHtml = '<div class="pro-marker" id="marker-' + p.photographerId + '">' +
+      var markerHtml = '<div class="pro-marker" id="marker-' + esc(p.photographerId) + '">' +
         '<div class="pro-pill">' +
-          '<img class="pro-avatar" src="' + avatarSrc + '" onerror="this.src=\\'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80\\'" />' +
-          '<span class="pro-price">' + priceLabel + '</span>' +
+          '<img class="pro-avatar" src="' + avatarSrc + '" />' +
+          '<span class="pro-price">' + esc(priceLabel) + '</span>' +
           (ratingLabel ? '<span class="pro-rating">' + ratingLabel + '</span>' : '') +
         '</div>' +
         '<div class="pro-arrow"></div>' +
@@ -421,6 +429,7 @@ export function DirectBookingMapView({
       <WebView
         ref={webViewRef}
         originWhitelist={['*']}
+        onShouldStartLoadWithRequest={(r) => r.url.startsWith(env.webBaseUrl) || r.url.startsWith('about:')}
         source={{ html: htmlContent, baseUrl: env.webBaseUrl }}
         style={styles.webview}
         javaScriptEnabled

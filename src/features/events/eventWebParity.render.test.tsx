@@ -112,12 +112,11 @@ describe('web parity on the event screen', () => {
     expect(mockSetReminder).toHaveBeenCalledTimes(1);
   });
 
-  it('a free event says nothing needs buying and carries the replay and trust notes', async () => {
+  it('a free event says nothing needs buying and carries the trust notes, with no replay promise', async () => {
     const r = await mount();
     const text = flat(r.root);
     expect(text).toContain('No purchase required');
-    expect(text).toContain('48-hour replay');
-    expect(text).toContain('Re-watch the full event for two days after it ends');
+    expect(text).not.toMatch(/replay|re-watch/i); // browser and phone broadcasts are not recorded
     expect(byId(r, 'trust-row').length).toBeGreaterThan(0);
     expect(text).toContain('24/7 support');
   });
@@ -129,10 +128,9 @@ describe('web parity on the event screen', () => {
     expect(flat(r.root)).not.toContain('No purchase required');
   });
 
-  it('an ended event shows neither the replay note nor the trust row', async () => {
+  it('an ended event does not show the trust row', async () => {
     mockEventExtra = { eventStatus: 'COMPLETED' };
     const r = await mount();
-    expect(byId(r, 'replay-note')).toHaveLength(0);
     expect(byId(r, 'trust-row')).toHaveLength(0);
     expect(byId(r, 'topbar-get-notified')).toHaveLength(0);
   });

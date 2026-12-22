@@ -75,24 +75,6 @@ export const MOBILE_PROVIDER: Record<'mtn' | 'airtel', { bankId: string; bankNam
   airtel: { bankId: '63514', bankName: 'Airtel Rwanda' },
 };
 
-/**
- * Decide which name to save after XentriPay has looked the number up, the
- * same way the web does:
- *   - no registered name came back: keep what the user typed;
- *   - the user typed nothing, or the same name: save the registered one;
- *   - the names differ: ask first, and on confirm save the registered name,
- *     because that is the name the payout network will pay out to.
- */
-export function resolveMobileName(
-  entered: string,
-  registered: string,
-): { name: string; needsConfirm: boolean } {
-  const e = entered.trim();
-  const r = registered.trim();
-  if (!r) return { name: e, needsConfirm: false };
-  if (!e || e.toLowerCase() === r.toLowerCase()) return { name: r, needsConfirm: false };
-  return { name: r, needsConfirm: true };
-}
 
 /** Last four digits for list rows, "•••• 3456". */
 export function maskAccountNumber(n: string): string {
