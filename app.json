@@ -260,6 +260,11 @@
                 "icon": "wallet-outline",
                 "title": "Save your mobile money account",
                 "body": "Enter your number and the name registered on it, and the account is saved straight away. If you change a payout account later, our team confirms it with you before any money is sent."
+              },
+              {
+                "icon": "share-social-outline",
+                "title": "Album links that open",
+                "body": "Sharing an album now sends a link that opens it. An album that is not published yet asks you to publish it first."
               }
             ]
           },
