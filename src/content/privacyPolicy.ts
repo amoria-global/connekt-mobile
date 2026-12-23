@@ -49,8 +49,33 @@ We maintain records of all communications conducted through our platform to ensu
 7. Location Information
 With your explicit permission, we may collect precise or approximate location data from your device. This information helps us provide location-based services such as matching you with nearby photographers or clients, suggesting local creative professionals, displaying relevant search results based on geography, and enhancing the accuracy of event planning features. You can control location permissions through your device settings or app preferences at any time. Location data is used solely to improve your experience and is never shared with third parties for marketing purposes without your consent.
 
-8. Facial Recognition & Biometric Data
-Amoria Connekyt offers an optional face-search feature that helps you find photos of yourself across event galleries. If you choose to opt in and take a selfie, we process that selfie as biometric (face) data solely to match it against event photos and surface pictures that appear to include you. This processing happens only with your explicit consent. Your face data is never used for advertising, is not sold or shared with third parties, and is not used for any purpose other than helping you find your own photos. You can withdraw consent at any time, and your face data is deleted on request or when you delete your account. If you do not opt in, no facial-recognition processing takes place.
+8. Facial Recognition and Face Data
+Face data is sensitive. We collect it only for the features described in this section, only when you choose to use a feature that needs it, and we never use it for advertising, for profiling, or to identify you anywhere else. We do not sell face data and we do not use it to train any model.
+
+8.1 What face data we collect
+(a) Find My Photos selfie: if you choose to search event albums for photos of yourself, you take or select a selfie.
+(b) Faces in event photos: when photos of an event or a paid album are published with face search, each face in those photos is converted into a face vector. A face vector is a set of numbers that describes the geometry of a face. It is not a photo and cannot be turned back into one.
+(c) Identity verification selfie: photographers and coordinators who receive payouts verify their identity with a selfie and photos of a government ID. While you take the selfie, the app runs a liveness check on your device (for example, turning your head). The frames captured for that check are not kept.
+(d) Withdrawal confirmation selfie: some withdrawals ask you for a new selfie so we can confirm the request is yours.
+
+8.2 How we use face data
+(a) Your Find My Photos selfie is compared with the face vectors of the event you choose, or of all published events. Anyone can use this search, without an account and free of charge. It searches published events only, never private events or private albums, and it returns only matching photos. It does not return names, contact details or account information.
+(b) Face vectors from event photos are used only to answer those searches.
+(c) Your identity verification selfie is reviewed by authorized Connekyt staff together with your ID to verify your identity, and it is the reference your withdrawal selfie is compared with.
+(d) Your withdrawal confirmation selfie is compared with your identity verification selfie to confirm the withdrawal is yours.
+
+8.3 Who processes face data
+Face matching is performed by Amazon Web Services (AWS) Rekognition in the AWS US East (N. Virginia) region, acting as our service provider. Identity verification images are stored in a private, encrypted Cloudflare R2 storage bucket that only our servers and authorized staff can access. We do not share face data with any other third party. We disclose it to authorities only where the law requires it, as described in Data Sharing and Disclosure.
+
+8.4 Where face data is stored and how long we keep it
+(a) Find My Photos selfie: not stored and not logged. It is used only while the search runs and is deleted when the results are returned. It is not added to any face collection.
+(b) Face vectors from event photos: stored in an AWS Rekognition collection for that event or album. When a photo is deleted, its face vectors are deleted too. When the event or album is deleted, its whole collection is deleted. If the deletion cannot be completed at once, we retry it until it succeeds.
+(c) Identity verification selfie and ID images: stored in our private storage while your account is active, because withdrawals are confirmed against them. They are replaced when you submit verification again and permanently deleted when you delete your account in the app (Profile, then Delete account) or ask us to delete them.
+(d) Withdrawal confirmation selfie: not stored. It is compared and discarded immediately.
+(e) Liveness check frames: not stored.
+
+8.5 Your choices
+Face search is optional, and you can browse albums without it. Identity verification is needed only to receive payouts. You can withdraw your consent, ask what face data we hold about you, or ask us to delete it at any time by emailing privacy@amoriaglobal.com, and we will act on your request within 30 days. If you appear in an event album and object to face search processing of your image, email us and we will handle your request within 30 days under the rights described in Your Rights and Choices.
 
 9. Live Broadcast Data (Self-Streaming)
 When you use our self-streaming feature to broadcast your own live video (for example, a self-streamed private event), we process your live camera and microphone feed in order to transmit the broadcast to your intended audience. This live media is delivered through our media and streaming provider (Cloudflare Stream). You control when a broadcast starts and stops.

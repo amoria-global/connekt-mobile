@@ -414,7 +414,7 @@ export default function HomeScreen() {
         kpi('Bonuses', formatPrice(analyticsPhotog.bonuses, wallet.data?.currency), 'gift-outline', colors.success, trends.bonuses, '/transactions'),
         kpi(
           'Ratings',
-          `${(analyticsPhotog.averageRating ?? 5).toFixed(1)}/5`,
+          analyticsPhotog.averageRating ? `${analyticsPhotog.averageRating.toFixed(1)}/5` : 'New',
           'star-outline',
           colors.primaryLight,
           trends.rating,
