@@ -60,8 +60,9 @@ excluded from `ownsEvents` and would show a permanently empty Events tab.
 **Does your app contain ads?** → **Yes.**
 
 `src/features/streams/StreamAdOverlay.tsx` renders first-party sponsor ads over
-live streams. No third-party ad SDK and **no Advertising ID** is collected, so
-this does not trigger Families Ads requirements or an ad-ID data disclosure.
+live streams. Since 2.6.0 the app also carries the Meta App Events SDK, which measures which of our own adverts led to an
+install. It shows no ads. It does use the **Advertising ID** on Android, so the Advertising ID declaration in Play Console is
+**Yes** (purposes: analytics, advertising or marketing), corrected on 2026-12-17.
 
 ---
 
@@ -127,18 +128,18 @@ content — none of it appropriate to target minors.
 | Other personal info | Yes | No | App functionality, Identity verification | KYC ID type + number |
 | Purchase history | Yes | No | App functionality | bookings, donations |
 | In-app messages | Yes | No | App functionality | live chat, direct messages |
-| Device or other IDs | Yes | No | App functionality | Expo push token |
-| App interactions | Yes | No | App functionality | navigation, photo search |
+| Device or other IDs | Yes | Yes (Meta) | App functionality, Analytics, Advertising or marketing | Expo push token, Advertising ID |
+| Crash logs, Diagnostics | Yes | No | App functionality, Analytics | error reports sent to Sentry; check that the live form lists them |
+| App interactions | Yes | Yes (Meta) | App functionality, Analytics, Advertising or marketing | navigation, photo search |
 
-For every row above: collection is **required** (not optional), and none of it
-is used for advertising or marketing.
+For every row above: collection is **required** (not optional). Only the two rows marked Meta are used for advertising
+measurement; nothing else is.
 
 ### Declare as NOT collected
 
 Location (precise and approximate), Contacts, Calendar, Web browsing history,
 Health and fitness, SMS or call logs, Installed apps, Financial info other than
-purchase history, **Advertising ID**, Crash logs / diagnostics / analytics
-(there is no analytics or crash-reporting SDK in `package.json`).
+purchase history.
 
 ### Sensitive call-outs
 

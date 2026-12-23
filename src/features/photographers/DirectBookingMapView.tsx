@@ -308,8 +308,12 @@ export function DirectBookingMapView({
     function esc(v) {
       return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
     }
-    function picture(u) { return /^https?:/i.test(u || '') ? esc(u) : FALLBACK; }
-    var FALLBACK = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80';
+    // Initials for somebody without a picture. It used to be a stock photo of a stranger.
+    function initials(n) {
+      var l = String(n || '').trim().split(/\\s+/).slice(0, 2).map(function (w) { return Array.from(w)[0] || ''; }).join('').toUpperCase() || '?';
+      return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="${colors.primary}"/><text x="40" y="51" font-family="sans-serif" font-size="30" font-weight="700" fill="${colors.textOnPrimary}" text-anchor="middle">' + esc(l) + '</text></svg>');
+    }
+    function picture(u, n) { return /^https?:/i.test(u || '') ? esc(u) : initials(n); }
 
     var map = L.map('map', {
       zoomControl: false,
@@ -349,9 +353,10 @@ export function DirectBookingMapView({
     var currentActiveId = null;
 
     photographers.forEach(function(p) {
-      var priceLabel = 'from ' + (p.startingPrice ? p.startingPrice.toLocaleString() : '100,000') + ' ' + (p.currency || 'RWF');
-      var avatarSrc = picture(p.profilePicture);
-      var ratingLabel = p.rating ? '★ ' + p.rating.toFixed(1) : '';
+      // No priced package means no price to show. An invented one used to stand in.
+      var priceLabel = p.startingPrice ? 'from ' + p.startingPrice.toLocaleString() + ' ' + (p.currency || 'RWF') : 'Ask for a price';
+      var avatarSrc = picture(p.profilePicture, p.fullName);
+      var ratingLabel = p.rating && p.reviewCount > 0 ? '★ ' + p.rating.toFixed(1) : '';
 
       var markerHtml = '<div class="pro-marker" id="marker-' + esc(p.photographerId) + '">' +
         '<div class="pro-pill">' +
@@ -507,14 +512,13 @@ export function DirectBookingMapView({
           </Pressable>
 
           <View style={styles.cardHeader}>
-            <Image
-              source={{
-                uri:
-                  selectedPhotographer.profilePicture ||
-                  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
-              }}
-              style={styles.cardAvatar}
-            />
+            {selectedPhotographer.profilePicture ? (
+              <Image source={{ uri: selectedPhotographer.profilePicture }} style={styles.cardAvatar} />
+            ) : (
+              <View style={[styles.cardAvatar, styles.cardInitials]}>
+                <Text style={styles.cardInitialsText}>{selectedPhotographer.fullName.trim().charAt(0).toUpperCase() || '?'}</Text>
+              </View>
+            )}
             <View style={styles.cardInfo}>
               <View style={styles.nameRow}>
                 <Text style={styles.cardName} numberOfLines={2}>
@@ -524,9 +528,11 @@ export function DirectBookingMapView({
                   <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
                 )}
               </View>
-              <Text style={styles.cardBiz} numberOfLines={2}>
-                {selectedPhotographer.businessName || 'Verified Creative Studio'}
-              </Text>
+              {selectedPhotographer.businessName ? (
+                <Text style={styles.cardBiz} numberOfLines={2}>
+                  {selectedPhotographer.businessName}
+                </Text>
+              ) : null}
               <View style={styles.metaRow}>
                 <View style={styles.distanceBadge}>
                   <Ionicons name="location" size={11} color={colors.active} />
@@ -535,13 +541,16 @@ export function DirectBookingMapView({
                       `${selectedPhotographer.distanceKm} km away`}
                   </Text>
                 </View>
-                <View style={styles.ratingBadge}>
-                  <Ionicons name="star" size={11} color={colors.pending} />
-                  <Text style={styles.ratingText}>
-                    {selectedPhotographer.rating.toFixed(1)} (
-                    {selectedPhotographer.reviewCount})
-                  </Text>
-                </View>
+                {selectedPhotographer.reviewCount > 0 ? (
+                  <View style={styles.ratingBadge}>
+                    <Ionicons name="star" size={11} color={colors.pending} />
+                    <Text style={styles.ratingText}>
+                      {selectedPhotographer.rating.toFixed(1)} ({selectedPhotographer.reviewCount})
+                    </Text>
+                  </View>
+                ) : (
+                  <Text style={styles.ratingText}>{tr('No reviews yet')}</Text>
+                )}
               </View>
             </View>
           </View>
@@ -562,10 +571,9 @@ export function DirectBookingMapView({
             <View>
               <Text style={styles.priceLabel}>{tr('Starting from')}</Text>
               <Text style={styles.priceVal}>
-                {formatPrice(
-                  selectedPhotographer.startingPrice,
-                  selectedPhotographer.currency,
-                )}
+                {selectedPhotographer.startingPrice
+                  ? formatPrice(selectedPhotographer.startingPrice, selectedPhotographer.currency)
+                  : tr('Ask for a price')}
               </Text>
             </View>
 
@@ -754,6 +762,8 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
     gap: 12,
   },
+  cardInitials: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
+  cardInitialsText: { color: colors.textOnPrimary, fontSize: 20, fontWeight: '700' },
   cardAvatar: {
     width: 52,
     height: 52,

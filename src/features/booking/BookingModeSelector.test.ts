@@ -104,7 +104,9 @@ describe('BookingModeSelector', () => {
   describe('package data analysis (best 3 packages per selected item & currency conversion)', () => {
     it('selects the best 3 packages for each selected item and computes summation and average', () => {
       const analysis = analyzePackagesForDraft(DEFAULT_OFFER_DRAFT, 480, [], 'RWF');
-      expect(analysis.totalPackagesSearched).toBeGreaterThanOrEqual(8);
+      // no real package is loaded here: the estimate comes from the price guide and says so, never from an invented studio
+      expect(analysis.totalPackagesSearched).toBe(0);
+      expect(new Set(analysis.selectedItemsAnalysis.flatMap((i) => i.bestThreePackages.map((b) => b.photographerName)))).toEqual(new Set(['Price guide']));
       expect(analysis.selectedItemsAnalysis.length).toBeGreaterThanOrEqual(3);
       for (const item of analysis.selectedItemsAnalysis) {
         expect(item.bestThreePackages.length).toBe(3);
