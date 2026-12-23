@@ -252,6 +252,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-23-real-prices",
+            "date": "2026-12-23",
+            "title": "Only real prices and ratings",
+            "items": [
+              {
+                "icon": "pricetag-outline",
+                "title": "What you see is what was set",
+                "body": "The map says Ask for a price when a photographer has not set one, and new photographers show as New until somebody reviews them."
+              },
+              {
+                "icon": "shield-checkmark-outline",
+                "title": "Clearer privacy policy",
+                "body": "The section about face search now explains exactly how it works and what is kept."
+              }
+            ]
+          },
+          {
             "id": "2026-12-23-video-agreement-last",
             "date": "2026-12-23",
             "title": "Sending a video is simpler",

@@ -2812,7 +2812,9 @@ export function BookingModeSelector({
                   </Text>
                 </View>
                 <Text style={styles.pkgMetaText}>
-                  {`${packageAnalysis.totalPackagesSearched} ${tr('packages searched')} · ${clientCurrency}`}
+                  {packageAnalysis.totalPackagesSearched > 0
+                    ? `${packageAnalysis.totalPackagesSearched} ${tr('packages searched')} · ${clientCurrency}`
+                    : `${tr('Price guide')} · ${clientCurrency}`}
                 </Text>
               </View>
 
