@@ -15,9 +15,9 @@ import { WishCardFlow } from './WishCardFlow';
 import { WishSuggestions, useWishSuggestions } from './WishSuggestions';
 import { applySuggestion } from './suggestions';
 import { storage } from '@/services/storage';
-import { pickShortVideo } from '@/features/streams/pickShortVideo';
-import { MAX_WISH_VIDEO_SECONDS, WISH_VIDEO_CONSENT_MISSING } from '@/features/wishes/types';
-import { VideoConsentCheck } from '@/features/wishes/VideoConsentCheck';
+import { pickShortVideo, type PickedVideo } from '@/features/streams/pickShortVideo';
+import { MAX_WISH_VIDEO_SECONDS } from '@/features/wishes/types';
+import { VideoConsentModal } from '@/features/wishes/VideoConsentModal';
 import { isApiError, useAuth } from '@/store/auth';
 import { useLanguage } from '@/store/language';
 import { fontSize, fontWeight, makeStyles, radii, spacing, useTheme } from '@/theme';
@@ -34,7 +34,8 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
   const [wishError, setWishError] = useState<string | null>(null);
   const [wishSuccess, setWishSuccess] = useState<string | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
-  const [videoConsent, setVideoConsent] = useState(false);
+  /** A recorded video waiting for the last step: the agreement. Nothing is sent before it. */
+  const [readyVideo, setReadyVideo] = useState<PickedVideo | null>(null);
   const cardSent = useRef(false);
   const suggestions = useWishSuggestions(eventId);
   const draftKey = `wishDraft:${eventId}`;
@@ -89,15 +90,26 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
   const onSendVideoWish = async () => {
     const who = wishIdentity();
     if (!who) return;
-    if (!videoConsent) {
-      setWishError(WISH_VIDEO_CONSENT_MISSING);
-      return;
-    }
     setWishError(null);
     setWishSuccess(null);
     try {
       const video = await pickShortVideo(MAX_WISH_VIDEO_SECONDS);
       if (!video) return;
+      if (video.durationSeconds && video.durationSeconds > MAX_WISH_VIDEO_SECONDS) {
+        setWishError(`That clip is too long. A video wish can be at most ${MAX_WISH_VIDEO_SECONDS} seconds.`);
+        return;
+      }
+      setReadyVideo(video);
+    } catch {
+      setWishError('Could not open the camera or your library. Please try again.');
+    }
+  };
+  const onAgreeAndSend = async () => {
+    const video = readyVideo;
+    setReadyVideo(null);
+    const who = wishIdentity();
+    if (!who || !video) return;
+    try {
       setWishVideoBusy(true);
       await sendEventVideoWish(eventId, { ...who, message: wishMessage, video, consent: true, ...(variant === 'page' ? { via: 'invite' as const } : {}) });
       setWishSuccess('Your video wish was sent to the event organizer!');
@@ -181,13 +193,6 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
           <Text style={styles.successText}>{wishSuccess}</Text>
         </View>
       ) : null}
-      <VideoConsentCheck
-        checked={videoConsent}
-        onChange={(v) => {
-          setVideoConsent(v);
-          if (v) setWishError(null);
-        }}
-      />
       {page ? (
         <>
           {send}
@@ -200,6 +205,7 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
         </View>
       )}
       <Text style={styles.note}>{page ? 'With a video, your message becomes its caption. Videos can be up to 90 seconds.' : 'With a video, your message becomes its caption.'}</Text>
+      <VideoConsentModal visible={!!readyVideo} onAgree={onAgreeAndSend} onCancel={() => setReadyVideo(null)} cancelLabel="Don't send" />
       {cardOpen ? (
         <WishCardFlow
           eventId={eventId}

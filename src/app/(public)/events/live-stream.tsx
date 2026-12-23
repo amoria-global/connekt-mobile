@@ -63,8 +63,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { pickShortVideo } from '@/features/streams/pickShortVideo';
-import { ChatVideoConsentModal } from '@/features/live/sections/ChatVideoConsentModal';
+import { pickShortVideo, type PickedVideo } from '@/features/streams/pickShortVideo';
+import { VideoConsentModal } from '@/features/wishes/VideoConsentModal';
 import { MAX_WISH_VIDEO_SECONDS } from '@/features/wishes/types';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { HlsPlayer } from '@/features/streams/HlsPlayer';
@@ -843,7 +843,8 @@ export default function PublicLiveStreamScreen() {
   const [chatDraft, setChatDraft] = useState('');
   const [chatSending, setChatSending] = useState(false);
   const [videoSending, setVideoSending] = useState(false);
-  const [videoConsentOpen, setVideoConsentOpen] = useState(false);
+  /** A recorded video message waiting for the last step: the agreement. Nothing is sent before it. */
+  const [readyVideo, setReadyVideo] = useState<PickedVideo | null>(null);
   const [chatError, setChatError] = useState<string | null>(null);
   const [floatingEmoji, setFloatingEmoji] = useState<FloatEmoji[]>([]);
   // TikTok-style overlay controls: collapse the feed to just its header, or
@@ -1536,15 +1537,10 @@ export default function PublicLiveStreamScreen() {
   };
 
   // Record (or pick) a clip of at most 90 seconds and post it as a video message, the mobile form of the web's
-  // "Send video message". The sender first ticks the agreement that the video may appear on the host's social media
-  // pages (ChatVideoConsentModal); the server stores that as proof. A signed-in account is never asked for its name
+  // "Send video message". Once the video is ready, the last step asks the sender to agree that it may appear on the host's
+  // social media pages (VideoConsentModal); the server stores that as proof. A signed-in account is never asked for its name
   // and email (see ensureViewerId).
-  const onSendVideoWish = () => setVideoConsentOpen(true);
-
-  const sendVideoAfterConsent = async () => {
-    setVideoConsentOpen(false);
-    // iOS cannot present the camera while the modal is still sliding away.
-    await new Promise((resolve) => setTimeout(resolve, MODAL_HANDOFF_MS));
+  const onSendVideoWish = async () => {
     const vId = await ensureViewerId();
     if (!vId) {
       setChatError(
@@ -1563,7 +1559,20 @@ export default function PublicLiveStreamScreen() {
         setChatError(`That clip is longer than ${MAX_WISH_VIDEO_SECONDS} seconds. A video message can be at most ${MAX_WISH_VIDEO_SECONDS} seconds.`);
         return;
       }
-      setVideoSending(true);
+      setReadyVideo(video);
+    } catch {
+      setChatError('Could not open the camera or your library. Please try again.');
+    }
+  };
+
+  const sendAgreedVideo = async () => {
+    const video = readyVideo;
+    setReadyVideo(null);
+    if (!video) return;
+    setVideoSending(true);
+    try {
+      const vId = await ensureViewerId();
+      if (!vId) throw new Error('no viewer');
       const fingerprint = await getDeviceId();
       const videoPayload = { viewerId: vId, deviceFingerprint: fingerprint, video, content: chatDraft.trim() || undefined, consent: true };
       try {
@@ -2227,7 +2236,7 @@ export default function PublicLiveStreamScreen() {
             onConfirm={onConfirmGift}
           />
           {renderInfoModal(infoModalOpen && chatFullscreen)}
-          <ChatVideoConsentModal visible={videoConsentOpen && chatFullscreen} onCancel={() => setVideoConsentOpen(false)} onConfirm={sendVideoAfterConsent} />
+          <VideoConsentModal visible={!!readyVideo && chatFullscreen} onAgree={sendAgreedVideo} onCancel={() => setReadyVideo(null)} cancelLabel="Don't send" />
           <GiftCheckoutSheet
             visible={!!giftPay && chatFullscreen}
             onClose={() => setGiftPay(null)}
@@ -2261,7 +2270,7 @@ export default function PublicLiveStreamScreen() {
       </Sheet>
 
       {renderInfoModal(infoModalOpen && !chatFullscreen)}
-      <ChatVideoConsentModal visible={videoConsentOpen && !chatFullscreen} onCancel={() => setVideoConsentOpen(false)} onConfirm={sendVideoAfterConsent} />
+      <VideoConsentModal visible={!!readyVideo && !chatFullscreen} onAgree={sendAgreedVideo} onCancel={() => setReadyVideo(null)} cancelLabel="Don't send" />
 
       {/* Gift tray — catalog-driven picker; picking a gift hands off to the
           web checkout with that gift preselected. No in-app payment

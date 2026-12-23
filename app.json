@@ -252,6 +252,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-23-video-agreement-last",
+            "date": "2026-12-23",
+            "title": "Sending a video is simpler",
+            "items": [
+              {
+                "icon": "videocam-outline",
+                "title": "Record first, agree last",
+                "body": "Record your video wish or chat video straight away. The agreement about the host's social media pages now comes as the last step, just before it is sent."
+              }
+            ]
+          },
+          {
             "id": "2026-12-23-faster-photographers",
             "date": "2026-12-23",
             "title": "Faster browsing and safer uploads",
