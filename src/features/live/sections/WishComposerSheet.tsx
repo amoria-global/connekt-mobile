@@ -15,7 +15,7 @@ import { applySuggestion } from '@/features/wishes/suggestions';
 import { pickShortVideo, type PickedVideo } from '@/features/streams/pickShortVideo';
 import { canSend, formatClock, remainingChars, sentNotice, validateDraft, type ComposerDraft } from '@/features/wishes/composer';
 import { MAX_WISH_TEXT, MAX_WISH_VIDEO_SECONDS, type WishVisibility } from '@/features/wishes/types';
-import { VideoConsentCheck } from '@/features/wishes/VideoConsentCheck';
+import { VideoConsentModal } from '@/features/wishes/VideoConsentModal';
 
 function ClipPreview({ uri }: { uri: string }) {
   const styles = useStyles();
@@ -77,7 +77,7 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
-  const [consent, setConsent] = useState(false);
+  const [asking, setAsking] = useState(false);
   const cardSent = useRef(false);
   const suggestions = useWishSuggestions(kind === 'text' ? eventId : '');
 
@@ -88,7 +88,7 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
     });
   }, [account]);
 
-  const draft: ComposerDraft = { kind, name, message, visibility, durationSeconds: clip?.durationSeconds ?? null, hasVideo: !!clip, consent };
+  const draft: ComposerDraft = { kind, name, message, visibility, durationSeconds: clip?.durationSeconds ?? null, hasVideo: !!clip };
   const errors = validateDraft(draft, account);
   const ready = canSend(errors);
 
@@ -108,20 +108,26 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
     }
   };
 
-  const send = async () => {
+  const send = () => {
     setTried(true);
     if (!ready || !visibility) return;
-    const who = { name: (account?.name ?? name).trim() };
     // A text wish is now a designed card: choose a design, preview, send (WishCardFlow)
     if (kind === 'text') {
       cardSent.current = false;
       setCardOpen(true);
       return;
     }
+    setAsking(true); // a video asks for the agreement last, then goes
+  };
+
+  const deliver = async () => {
+    setAsking(false);
+    if (!clip || !visibility) return;
+    const who = { name: (account?.name ?? name).trim() };
     setBusy(true);
     setError(null);
     try {
-      await sendEventVideoWish(eventId, { ...who, message, visibility, durationSeconds: clip?.durationSeconds, consent, video: clip! });
+      await sendEventVideoWish(eventId, { ...who, message, visibility, durationSeconds: clip.durationSeconds, consent: true, video: clip });
       if (!account) void saveGuestName(who.name);
       setSent(sentNotice(visibility));
       onSent?.();
@@ -222,9 +228,8 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
 
       <VisibilityChoice value={visibility} onChange={setVisibility} error={shown('visibility')} />
 
-      {kind === 'video' ? (
-        <VideoConsentCheck checked={consent} onChange={setConsent} error={shown('consent')} />
-      ) : null}
+      {/* inside the sheet, so iOS can show it above the sheet */}
+      <VideoConsentModal visible={asking} onAgree={deliver} onCancel={() => setAsking(false)} />
 
       {error ? (
         <Text style={styles.error} accessibilityLiveRegion="polite">

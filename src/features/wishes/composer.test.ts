@@ -30,23 +30,13 @@ describe('validateDraft', () => {
   });
 
   it('requires a clip of at most 90 seconds for a video wish, and the caption is optional', () => {
-    const v: ComposerDraft = { ...base, kind: 'video', message: '', hasVideo: true, durationSeconds: 42, consent: true };
+    const v: ComposerDraft = { ...base, kind: 'video', message: '', hasVideo: true, durationSeconds: 42 };
     expect(canSend(validateDraft(v, null))).toBe(true);
     expect(validateDraft({ ...v, hasVideo: false }, null).video).toBeDefined();
     expect(validateDraft({ ...v, durationSeconds: 91 }, null).video).toContain('90');
     expect(canSend(validateDraft({ ...v, durationSeconds: 61 }, null))).toBe(true);
     expect(canSend(validateDraft({ ...v, durationSeconds: 90 }, null))).toBe(true);
     expect(canSend(validateDraft({ ...v, durationSeconds: null }, null))).toBe(true);
-  });
-});
-
-describe('video consent', () => {
-  it('will not send a video until the sender ticked the agreement, and a text wish never asks', () => {
-    const v: ComposerDraft = { ...base, kind: 'video', message: '', hasVideo: true, durationSeconds: 42 };
-    expect(validateDraft(v, null).consent).toContain('tick the box');
-    expect(canSend(validateDraft({ ...v, consent: false }, null))).toBe(false);
-    expect(canSend(validateDraft({ ...v, consent: true }, null))).toBe(true);
-    expect(validateDraft(base, null).consent).toBeUndefined();
   });
 });
 

@@ -174,27 +174,39 @@ describe('wishes on an upcoming event', () => {
     expect(mockSendWish).not.toHaveBeenCalled();
   });
 
-  it('offers a 90 second video wish, asks the sender to tick where the clip may appear, records it, and sends it with the caption and the identity', async () => {
+  it('offers a 90 second video wish, records it, asks for the agreement last, and only then sends it with the caption and the identity', async () => {
     const video = { uri: 'file:///wish.mp4', name: 'wish.mp4', mimeType: 'video/mp4' };
     mockPick.mockResolvedValue(video);
     const r = await mount();
+    const asked = () => r.root.findAll((n) => n.props?.testID === 'video-consent').length > 0;
     expect(flat(r.root)).toContain('Video · 90 sec');
-    expect(flat(r.root)).toContain("on the host's social media pages as one of the event's memories shared with them");
-    expect(mockPick).not.toHaveBeenCalled();
+    expect(asked()).toBe(false);
     await type(r, /name/i, 'Aline');
     await type(r, /message|wish/i, 'Best wishes');
-    // unticked by default: nothing is recorded or sent, and the sender is told why
-    expect(r.root.findByProps({ accessibilityLabel: WISH_VIDEO_CONSENT }).props.accessibilityState).toEqual({ checked: false });
-    await press(r, 'Record a 90 second video wish');
-    expect(flat(r.root)).toContain('Please tick the box to agree before sending your video.');
-    expect(mockPick).not.toHaveBeenCalled();
-    expect(mockSendVideoWish).not.toHaveBeenCalled();
-    await press(r, WISH_VIDEO_CONSENT);
-    expect(r.root.findByProps({ accessibilityLabel: WISH_VIDEO_CONSENT }).props.accessibilityState).toEqual({ checked: true });
     await press(r, 'Record a 90 second video wish');
     expect(mockPick).toHaveBeenCalledWith(90);
+    expect(asked()).toBe(true);
+    expect(flat(r.root)).toContain(WISH_VIDEO_CONSENT);
+    expect(mockSendVideoWish).not.toHaveBeenCalled();
+    await press(r, 'Agree and send');
+    expect(mockSendVideoWish).toHaveBeenCalledTimes(1);
     expect(mockSendVideoWish).toHaveBeenCalledWith('e1', { name: 'Aline', message: 'Best wishes', video, consent: true });
+    expect(asked()).toBe(false);
     expect(flat(r.root)).toContain('Your video wish was sent to the event organizer!');
+  });
+
+  it("sends nothing on Don't send, and refuses a clip over 90 seconds before asking", async () => {
+    mockPick.mockResolvedValue({ uri: 'file:///w.mp4', name: 'w.mp4', mimeType: 'video/mp4', durationSeconds: 60 });
+    const r = await mount();
+    await type(r, /name/i, 'Aline');
+    await press(r, 'Record a 90 second video wish');
+    await press(r, "Don't send");
+    expect(r.root.findAll((n) => n.props?.testID === 'video-consent')).toHaveLength(0);
+    mockPick.mockResolvedValue({ uri: 'file:///l.mp4', name: 'l.mp4', mimeType: 'video/mp4', durationSeconds: 120 });
+    await press(r, 'Record a 90 second video wish');
+    expect(flat(r.root)).toContain('at most 90 seconds');
+    expect(r.root.findAll((n) => n.props?.testID === 'video-consent')).toHaveLength(0);
+    expect(mockSendVideoWish).not.toHaveBeenCalled();
   });
 
   it('sends nothing when the person backs out of the camera', async () => {
@@ -210,8 +222,8 @@ describe('wishes on an upcoming event', () => {
     mockSendVideoWish.mockRejectedValue({ status: 400, message: 'The event is now live. Please join the stream to send messages.' });
     const r = await mount();
     await type(r, /name/i, 'Aline');
-    await press(r, WISH_VIDEO_CONSENT);
     await press(r, 'Record a 90 second video wish');
+    await press(r, 'Agree and send');
     expect(flat(r.root)).toContain('The event is now live.');
     expect(flat(r.root)).not.toContain('Your video wish was sent');
   });
@@ -233,8 +245,8 @@ describe('a signed-in user', () => {
     const video = { uri: 'file:///wish.mp4', name: 'wish.mp4', mimeType: 'video/mp4' };
     mockPick.mockResolvedValue(video);
     const r = await mount();
-    await press(r, WISH_VIDEO_CONSENT);
     await press(r, 'Record a 90 second video wish');
+    await press(r, 'Agree and send');
     expect(mockSendVideoWish).toHaveBeenCalledWith('e1', { name: 'Joseph Maranatha', message: '', video, consent: true });
   });
 });
