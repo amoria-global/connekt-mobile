@@ -90,7 +90,7 @@ export async function pickMultipleFromLibrary(limit = 30, opts: PickOptions = {}
     return [];
   }
   const res = await ImagePicker.launchImageLibraryAsync({
-    quality: 0.5,
+    quality: 0.9, // these are the photos clients pay for; 0.5 visibly damaged them
     mediaTypes: ['images'],
     allowsMultipleSelection: true,
     selectionLimit: limit,

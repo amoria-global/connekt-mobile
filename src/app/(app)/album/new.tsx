@@ -18,6 +18,7 @@
  *     an album shell and upload photos later).
  *   • NO LinearGradient, NO top-tear accents — pure solid theme tokens.
  */
+import { useQuietWhile } from '@/services/quietTime';
 import { MoneyInput, useMoneyCurrency } from '@/components/ui/MoneyInput';
 import { priceError, priceOk, usePaymentLimit } from '@/features/payments/paymentLimits';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -197,6 +198,7 @@ export default function NewAlbumScreen() {
   const clearField = (...fields: FormField[]) =>
     setFieldErrors((prev) => (fields.some((f) => prev[f]) ? { ...prev, ...Object.fromEntries(fields.map((f) => [f, undefined])) } : prev));
   const [submitting, setSubmitting] = useState(false);
+  useQuietWhile(submitting);
   const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   // Once a PAID album is saved this replaces the form: listed on Find my photos, or why not, with a publish-only retry.
   const [saved, setSaved] = useState<{ id: string; title: string; price: string; currencyId: string; outcome: PublishOutcome } | null>(null);

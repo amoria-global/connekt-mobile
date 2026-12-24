@@ -372,7 +372,7 @@ export function GlassBackdrop({ ref, style, variant = 'panel' }: GlassBackdropPr
 
   return (
     <BlurTargetView ref={ref} style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
-      <Svg width="100%" height="100%">
+      {strength > 0 ? <Svg width="100%" height="100%">
         <Defs>
           {orbs.map((o, i) => (
             <RadialGradient key={i} id={`${id}${i}`} cx="50%" cy="50%" r="50%">
@@ -384,7 +384,7 @@ export function GlassBackdrop({ ref, style, variant = 'panel' }: GlassBackdropPr
         {orbs.map((o, i) => (
           <Circle key={i} cx={o.cx} cy={o.cy} r={o.r} fill={`url(#${id}${i})`} />
         ))}
-      </Svg>
+      </Svg> : null}
     </BlurTargetView>
   );
 }

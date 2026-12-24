@@ -252,6 +252,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-24-sharper-calmer",
+            "date": "2026-12-24",
+            "title": "Sharper photos, fewer interruptions",
+            "items": [
+              {
+                "icon": "image-outline",
+                "title": "Sharper album photos",
+                "body": "Photos you upload to an album now keep almost all of their quality."
+              },
+              {
+                "icon": "shield-checkmark-outline",
+                "title": "Updates wait for you",
+                "body": "An update no longer interrupts a payment, an upload or a live stream. The app also uses less battery."
+              }
+            ]
+          },
+          {
             "id": "2026-12-23-real-prices",
             "date": "2026-12-23",
             "title": "Only real prices and ratings",

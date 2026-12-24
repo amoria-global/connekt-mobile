@@ -14,6 +14,7 @@
  *   • Night-studio pass: the photo strip is a virtualised, memoised grid of thumbnails, the viewer pages by
  *     swipe, loading is a skeleton, and every fact on the header (count, date, place, photographer) is the API's own.
  */
+import { useQuietWhile } from '@/services/quietTime';
 import { HeaderHelpButton } from '@/components/help/HeaderHelpButton';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image } from 'expo-image';
@@ -107,6 +108,7 @@ export default function AlbumDetailScreen() {
   const [unlockOpen, setUnlockOpen] = useState(false);
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  useQuietWhile(busy === 'add');
   const [faceStatus, setFaceStatus] = useState<AlbumFaceStatus | null>(null);
   const [reportImageId, setReportImageId] = useState<string | null>(null);
   const [viewerIndex, setViewerIndex] = useState(-1);

@@ -19,6 +19,7 @@ import { alpha, spacing, radii, fonts, fontSize, makeStyles, useTheme } from '@/
 import { useSharedT } from '@/i18n/sharedStrings';
 import { UpdateGlyph } from './UpdateGlyph';
 import { countItems, type Release } from './releaseNotes';
+import { useQuietTime } from '@/services/useQuietTime';
 import { updateNow, useAppUpdates, useUpdateChecks } from './useAppUpdates';
 
 const LOGO = require('../../../assets/images/logo.png');
@@ -132,6 +133,7 @@ export function UpdatePromptModal() {
   const blurTargetRef = useRef<View | null>(null);
   const [working, setWorking] = useState(false);
   const [devPreviewIndex, setDevPreviewIndex] = useState(0);
+  const quiet = useQuietTime();
 
   // Launch and foreground-resume checks run here, once, for the whole app.
   useUpdateChecks();
@@ -148,7 +150,8 @@ export function UpdatePromptModal() {
   const releases = isPreviewing ? [] : store.releases;
   const changes = countItems(releases);
 
-  if (!blocking) return null;
+  // It comes back by itself the moment they are done.
+  if (!blocking || (quiet && !isPreviewing)) return null;
 
   const failed = !!errorMessage && !isDownloading && !isChecking;
   const busy = working || isDownloading || isChecking;

@@ -17,6 +17,8 @@ import '@/test/autoUnmount';
 const mockCheck = jest.fn();
 const mockFetch = jest.fn();
 const mockReload = jest.fn();
+let mockQuiet = false;
+jest.mock('@/services/useQuietTime', () => ({ useQuietTime: () => mockQuiet }));
 jest.mock('expo-updates', () => ({
   isEnabled: true,
   updateId: 'current',
@@ -130,6 +132,21 @@ describe('mandatory update prompt', () => {
     expect(() => modal.props.onRequestClose?.()).not.toThrow();
     await flush();
     expect(r.root.findAllByType(Modal)).toHaveLength(1);
+  });
+
+  it('waits while somebody is paying, uploading or watching live, and shows as soon as they are done', async () => {
+    mockCheck.mockResolvedValue({ isAvailable: true });
+    mockFetch.mockResolvedValue({ isNew: true });
+    mockQuiet = true;
+    try {
+      const r = await mount();
+      expect(r.root.findAllByType(Modal)).toHaveLength(0);
+      mockQuiet = false;
+      await act(async () => useUpdatesStore.setState({ downloadProgress: 1 }));
+      expect(r.root.findAllByType(Modal)).toHaveLength(1);
+    } finally {
+      mockQuiet = false;
+    }
   });
 
   it('Update now restarts into the downloaded update', async () => {
