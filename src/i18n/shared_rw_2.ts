@@ -629,4 +629,12 @@ export const SHARED_RW_PART2: Record<string, string> = {
   'End time': 'Isaha yo kurangira',
   '(next day)': '(bukeye bwaho)',
   ' (next day)': ' (bukeye bwaho)',
+  'Add from': 'Ongeraho uvuye',
+  'Take a photo': 'Fata ifoto',
+  'Record a video': 'Fata videwo',
+  'Use the camera now': 'Koresha kamera ubu',
+  'Photo gallery': 'Amafoto yo muri telefone',
+  'Photos and videos on this phone': 'Amafoto na videwo biri muri iyi telefone',
+  'Files and cloud storage': 'Dosiye n’ububiko bwo kuri interineti',
+  'Phone files, Google Drive and more': 'Dosiye za telefone, Google Drive n’ibindi',
 };

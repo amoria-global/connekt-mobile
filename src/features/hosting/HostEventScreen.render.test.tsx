@@ -34,7 +34,7 @@ jest.mock('@/features/reference/api', () => ({
     { id: 'c-usd', code: 'USD', name: 'US dollar' },
   ],
 }));
-jest.mock('@/services/imagePicker', () => ({ pickFromLibrary: async () => ({ uri: 'file:///cover.jpg', name: 'c.jpg', type: 'image/jpeg' }) }));
+jest.mock('@/services/imagePicker', () => ({ pickPhoto: async () => ({ uri: 'file:///cover.jpg', name: 'c.jpg', type: 'image/jpeg' }) }));
 jest.mock('@/store/auth', () => ({
   useAuth: Object.assign((sel: (s: unknown) => unknown) => sel({ user: { customerType: 'Photographer' } }), {
     getState: () => ({ user: null }),

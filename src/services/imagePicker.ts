@@ -5,7 +5,10 @@
 import { Linking, Platform } from 'react-native';
 import { Alert } from '@/components/ui/dialog';
 import * as ImagePicker from 'expo-image-picker';
-import { floorLabel, qualityMessage, screenAssets, type QualityPolicy } from './imageQuality';
+import { floorLabel, isBelowFloor, qualityMessage, screenAssets, type QualityPolicy } from './imageQuality';
+import { readImageHeader } from './imageHeader';
+import { firstBytes, pickFiles, MAX_UPLOAD_BYTES, type SkippedFile } from './pickFiles';
+import { askUploadSource } from './uploadSource';
 
 /** Pass a policy to refuse low-resolution photos on the device, before anything is uploaded. */
 export type PickOptions = { policy?: QualityPolicy; /** JPEG quality 0 to 1 for the picked copy; the default 0.5 suits avatars, a card photo asks for more. */ quality?: number };
@@ -51,7 +54,7 @@ function promptOpenSettings(scope: 'camera' | 'photos') {
   Alert.alert(
     scope === 'camera' ? 'Camera access required' : 'Photo library access required',
     scope === 'camera'
-      ? 'Connekyt needs the camera to capture your selfie. Enable it in Settings to continue.'
+      ? 'Connekyt needs the camera to take a picture. Enable it in Settings to continue.'
       : 'Connekyt needs photo library access to upload a picture. Enable it in Settings to continue.',
     [
       { text: 'Cancel', style: 'cancel' },
@@ -60,6 +63,87 @@ function promptOpenSettings(scope: 'camera' | 'photos') {
   );
 }
 
+const JPEG_PNG = ['image/jpeg', 'image/png'];
+const MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' } as const;
+
+/**
+ * Photos from the phone's files or a cloud drive, sent as they are. The gallery converts and shrinks what it hands over; a file is
+ * whatever it is, so its first bytes decide, not its name.
+ */
+async function photosFromFiles(limit: number, policy?: QualityPolicy, webp = false): Promise<OriginalPick> {
+  const { files, skipped } = await pickFiles(webp ? [...JPEG_PNG, 'image/webp'] : JPEG_PNG, { multiple: limit > 1 });
+  const out: OriginalPick = { photos: [], skipped: [...skipped] };
+  for (const f of files) {
+    const refuse = (reason: string) => out.skipped.push({ name: f.name, reason });
+    let header: ReturnType<typeof readImageHeader>;
+    try {
+      header = readImageHeader(firstBytes(f.file));
+    } catch {
+      refuse('Could not be read');
+      continue;
+    }
+    const { kind, width, height } = header;
+    if (kind === 'heic') refuse('HEIC photos cannot be sent as files. Choose it from the photo gallery, which converts it');
+    else if (!kind || (kind === 'webp' && !webp)) refuse(webp ? 'Only JPEG, PNG or WebP photos can be added' : 'Only JPEG or PNG photos can be added');
+    else if (policy && width > 0 && height > 0 && isBelowFloor(width, height, policy)) refuse(`Resolution too low (${width}x${height}), at least ${floorLabel(policy)} needed`);
+    else if (out.photos.length >= limit) refuse(`Only ${limit} photo${limit === 1 ? '' : 's'} at a time`);
+    else out.photos.push({ uri: f.uri, name: `${f.name.replace(/\.[^./]+$/, '') || 'photo'}.${kind}`, type: MIME[kind] });
+  }
+  return out;
+}
+
+function tellSkipped(skipped: SkippedFile[]) {
+  if (!skipped.length) return;
+  const shown = skipped.slice(0, 5).map((s) => `${s.name}: ${s.reason}.`);
+  if (skipped.length > 5) shown.push(`And ${skipped.length - 5} more.`);
+  Alert.alert(skipped.length === 1 ? 'Photo not added' : 'Some photos not added', shown.join('\n'));
+}
+
+/** One picture taken now with the back camera. */
+async function photoFromCamera(opts: PickOptions): Promise<PickedImage | null> {
+  const perm = await ImagePicker.requestCameraPermissionsAsync();
+  if (!perm.granted) {
+    if (perm.canAskAgain === false) promptOpenSettings('camera');
+    return null;
+  }
+  const res = await ImagePicker.launchCameraAsync({ quality: opts.quality ?? 0.5, mediaTypes: ['images'], cameraType: ImagePicker.CameraType.back });
+  if (res.canceled || !res.assets?.length) return null;
+  if (opts.policy) {
+    const { rejected } = screenAssets(res.assets, opts.policy);
+    if (rejected.length) {
+      Alert.alert('Photo not added', qualityMessage(rejected, opts.policy));
+      return null;
+    }
+  }
+  return toPicked(res.assets[0]);
+}
+
+/** What every "upload a photo" button calls: asks where from (camera, gallery, files or a cloud drive), then picks one. */
+export async function pickPhoto(opts: PickOptions & { camera?: boolean } = {}): Promise<PickedImage | null> {
+  const source = await askUploadSource({ camera: opts.camera });
+  if (source === 'library') return pickFromLibrary(opts);
+  if (source === 'camera') return photoFromCamera(opts);
+  if (source !== 'files') return null;
+  const { photos, skipped } = await photosFromFiles(1, opts.policy);
+  tellSkipped(skipped);
+  return photos[0] ?? null;
+}
+
+/** The same question for several photos at once (album uploads). */
+export async function pickPhotos(limit = 30, opts: PickOptions = {}): Promise<PickedImage[]> {
+  const source = await askUploadSource();
+  if (source === 'library') return pickMultipleFromLibrary(limit, opts);
+  if (source === 'camera') {
+    const shot = await photoFromCamera({ quality: 0.9, ...opts });
+    return shot ? [shot] : [];
+  }
+  if (source !== 'files') return [];
+  const { photos, skipped } = await photosFromFiles(limit, opts.policy);
+  tellSkipped(skipped);
+  return photos;
+}
+
+/** The gallery only. A button that says "upload" calls pickPhoto. */
 export async function pickFromLibrary(opts: PickOptions = {}): Promise<PickedImage | null> {
   const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) {
@@ -82,8 +166,8 @@ export async function pickFromLibrary(opts: PickOptions = {}): Promise<PickedIma
   return toPicked(res.assets[0]);
 }
 
-/** Pick several photos at once (for album uploads). */
-export async function pickMultipleFromLibrary(limit = 30, opts: PickOptions = {}): Promise<PickedImage[]> {
+/** Several photos from the gallery. Screens call pickPhotos. */
+async function pickMultipleFromLibrary(limit = 30, opts: PickOptions = {}): Promise<PickedImage[]> {
   const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) {
     if (perm.canAskAgain === false) promptOpenSettings('photos');
@@ -104,13 +188,10 @@ export async function pickMultipleFromLibrary(limit = 30, opts: PickOptions = {}
   return res.assets.map(toPicked);
 }
 
-/** Largest file the server accepts per upload (spring.servlet.multipart.max-file-size). */
-export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
-
 export type OriginalPick = {
   photos: PickedImage[];
   /** Picked but not uploadable, with a reason the screen can show. */
-  skipped: { name: string; reason: string }[];
+  skipped: SkippedFile[];
 };
 
 const ORIGINAL_TYPES: Record<string, { type: string; ext: string }> = {
@@ -133,6 +214,13 @@ const ORIGINAL_TYPES: Record<string, { type: string; ext: string }> = {
  * the upload limit come back in `skipped` instead of failing mid-upload.
  */
 export async function pickOriginalPhotos(limit = 50, opts: PickOptions = { policy: 'delivery' }): Promise<OriginalPick> {
+  const source = await askUploadSource();
+  if (source === 'files') return photosFromFiles(limit, opts.policy, true);
+  if (source === 'camera') {
+    const shot = await photoFromCamera({ ...opts, quality: 1 });
+    return { photos: shot ? [shot] : [], skipped: [] };
+  }
+  if (source !== 'library') return { photos: [], skipped: [] };
   const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) {
     if (perm.canAskAgain === false) promptOpenSettings('photos');

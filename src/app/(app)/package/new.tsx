@@ -53,7 +53,11 @@ import { useAsync } from '@/hooks/useAsync';
 import { isApiError } from '@/store/auth';
 import { useLanguage } from '@/store/language';
 import { spacing, radii, fontSize, fontWeight, fonts, makeStyles, useTheme, onFill, shadows } from '@/theme';
+import { pickFiles } from '@/services/pickFiles';
 import type { UploadFile } from '@/utils/upload';
+
+/** A price list as a PDF, a Word file or a picture. */
+const BROCHURE_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
 
 type FlowMode = 'ai' | 'manual';
 type AiStep = 1 | 2 | 3 | 'done';
@@ -150,7 +154,6 @@ export default function NewPackageScreen() {
   const [newDraftIngredientText, setNewDraftIngredientText] = useState<Record<string, string>>({});
   const { showError } = useErrors();
   const [publishingBatch, setPublishingBatch] = useState(false);
-  const [pdfPickerModalOpen, setPdfPickerModalOpen] = useState(false);
   const webFileInputRef = useRef<HTMLInputElement | null>(null);
 
   // ───────── Studio / Menu-Upload Policies & Self-Priced Add-ons State ─────────
@@ -326,13 +329,25 @@ export default function NewPackageScreen() {
     ]);
   };
 
-  const handleOpenPdfDocumentPicker = () => {
+  const handleOpenPdfDocumentPicker = async () => {
     setServerError(null);
     if (Platform.OS === 'web') {
       webFileInputRef.current?.click();
       return;
     }
-    setPdfPickerModalOpen(true);
+    const { files, skipped } = await pickFiles(BROCHURE_TYPES, { multiple: true });
+    if (skipped.length) setServerError(`${skipped[0].name}: ${skipped[0].reason}.`);
+    setPickedFiles((prev) => [
+      ...prev,
+      ...files.map((f, i) => ({
+        id: `doc-${Date.now()}-${i}`,
+        uri: f.uri,
+        name: f.name,
+        type: f.type || 'application/pdf',
+        sizeLabel: formatBytes(f.size),
+        badge: badgeFromMimeOrName(f.name, f.type),
+      })),
+    ]);
   };
 
   const buildAddonsListFromInputs = useCallback(
@@ -2400,63 +2415,6 @@ export default function NewPackageScreen() {
       {/* Modals for Delivery Policy (Required) & Self-Priced Add-ons (Drone Capturing & Extras) */}
       {renderPolicyAndAddonsModals()}
 
-      {/* Native PDF / Document Picker Modal via WebView for iOS & Android */}
-      {Platform.OS !== 'web' ? (
-        <Modal
-          visible={pdfPickerModalOpen}
-          transparent
-          animationType="slide"
-          onRequestClose={() => setPdfPickerModalOpen(false)}
-        >
-          <GlassScrim style={styles.modalBackdrop} onPress={() => setPdfPickerModalOpen(false)}>
-            <GlassSheetHost style={styles.modalSheet}>
-              <View style={styles.rowBetween}>
-                <Text style={styles.sectionTitle}>Select PDF or Brochure File</Text>
-                <Pressable onPress={() => setPdfPickerModalOpen(false)} hitSlop={8}>
-                  <Ionicons name="close" size={22} color={colors.textSoft} />
-                </Pressable>
-              </View>
-              <Text style={styles.subtitleText}>
-                Tap Choose File below to pick a PDF brochure, Word document, or image from your device files.
-              </Text>
-              <View style={{ height: 150, borderRadius: radii.md, overflow: 'hidden' }}>
-                <WebView
-                  originWhitelist={['*']}
-                  source={{
-                    html: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:120px;margin:0;background:${colors.background};}label{display:inline-block;padding:14px 24px;background:${colors.primary};color:${onFill};font-weight:700;border-radius:12px;font-size:15px;cursor:pointer;}</style></head><body><label>Choose PDF / Brochure File<input id="f" type="file" accept="application/pdf,image/*,.doc,.docx" style="display:none"/></label><script>document.getElementById('f').addEventListener('change',function(e){var file=e.target.files[0];if(!file)return;var reader=new FileReader();reader.onload=function(){window.ReactNativeWebView.postMessage(JSON.stringify({name:file.name,type:file.type||'application/pdf',size:file.size,dataUri:reader.result}));};reader.readAsDataURL(file);});</script></body></html>`,
-                  }}
-                  onMessage={(event) => {
-                    try {
-                      const msg = JSON.parse(event.nativeEvent.data) as {
-                        name: string;
-                        type: string;
-                        size?: number;
-                        dataUri: string;
-                      };
-                      if (msg?.dataUri) {
-                        setPickedFiles((prev) => [
-                          ...prev,
-                          {
-                            id: `doc-${Date.now()}`,
-                            uri: msg.dataUri,
-                            name: msg.name || 'Packages.pdf',
-                            type: msg.type || 'application/pdf',
-                            sizeLabel: formatBytes(msg.size),
-                            badge: badgeFromMimeOrName(msg.name, msg.type),
-                          },
-                        ]);
-                        setPdfPickerModalOpen(false);
-                      }
-                    } catch {
-                      setPdfPickerModalOpen(false);
-                    }
-                  }}
-                />
-              </View>
-            </GlassSheetHost>
-          </GlassScrim>
-        </Modal>
-      ) : null}
     </Screen>
   );
 }

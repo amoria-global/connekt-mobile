@@ -252,10 +252,15 @@
       "releaseNotes": {
         "releases": [
           {
-            "id": "2026-12-24-sharper-calmer",
-            "date": "2026-12-24",
-            "title": "Sharper photos, fewer interruptions",
+            "id": "2026-12-25-upload-from-anywhere",
+            "date": "2026-12-25",
+            "title": "Upload from anywhere",
             "items": [
+              {
+                "icon": "folder-open-outline",
+                "title": "Files, Google Drive and more",
+                "body": "Every upload button now lets you choose: camera, photo gallery, or files and cloud storage."
+              },
               {
                 "icon": "image-outline",
                 "title": "Sharper album photos",

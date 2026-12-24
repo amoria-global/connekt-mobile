@@ -37,7 +37,7 @@ import { listCurrencies } from '@/features/reference/api';
 import { OptionsNote } from '@/components/ui/OptionsNote';
 import { useAsync } from '@/hooks/useAsync';
 import { useLanguage } from '@/hooks/useLanguage';
-import { pickFromLibrary, pickMultipleFromLibrary, type PickedImage } from '@/services/imagePicker';
+import { pickPhoto, pickPhotos, type PickedImage } from '@/services/imagePicker';
 import { isApiError } from '@/store/auth';
 import { MoneyInput, useMoneyCurrency } from '@/components/ui/MoneyInput';
 import { priceError, priceOk, usePaymentLimit } from '@/features/payments/paymentLimits';
@@ -218,12 +218,12 @@ export default function NewContentAlbumScreen() {
   const canCreate = priceOk(priceText, currencyCode, limit);
 
   const addCover = async () => {
-    const img = await pickFromLibrary({ policy: 'delivery' });
+    const img = await pickPhoto({ policy: 'delivery' });
     if (img) setCover(img);
   };
 
   const addPhotos = async () => {
-    const arr = await pickMultipleFromLibrary(30, { policy: 'delivery' });
+    const arr = await pickPhotos(30, { policy: 'delivery' });
     if (arr.length) {
       setImages((prev) => [...prev, ...arr]);
       setImagesError(null);
@@ -247,8 +247,9 @@ export default function NewContentAlbumScreen() {
       return;
     }
     let id = '';
+    let failed: Awaited<ReturnType<typeof createContentAlbum>>['failed'] = [];
     try {
-      id = await createContentAlbum({
+      ({ id, failed } = await createContentAlbum({
         title: values.title.trim(),
         description: values.description?.trim() || undefined,
         category,
@@ -256,12 +257,18 @@ export default function NewContentAlbumScreen() {
         currencyId,
         cover,
         images,
-      });
+      }));
     } catch (e) {
       setServerError(isApiError(e) ? e.message : s.errCreate);
       return;
     }
     const name = values.title.trim();
+    if (failed.length) {
+      // The album is there without them. Reviewing it like this would review something unfinished.
+      const n = failed.length;
+      setResult({ id, title: name, outcome: contentSubmitFailed(`${n} of ${images.length} photos did not arrive: ${failed[0].message} Open the album to add ${n === 1 ? 'it' : 'them'} again, then submit.`) });
+      return;
+    }
     if (how === 'draft') {
       setResult({ id, title: name, outcome: CONTENT_SAVED_DRAFT });
       return;

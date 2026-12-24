@@ -602,4 +602,12 @@ export const SHARED_SW_PART2: Record<string, string> = {
   'End time': 'Muda wa kumaliza',
   '(next day)': '(siku inayofuata)',
   ' (next day)': ' (siku inayofuata)',
+  'Add from': 'Ongeza kutoka',
+  'Take a photo': 'Piga picha',
+  'Record a video': 'Rekodi video',
+  'Use the camera now': 'Tumia kamera sasa',
+  'Photo gallery': 'Matunzio ya picha',
+  'Photos and videos on this phone': 'Picha na video zilizo kwenye simu hii',
+  'Files and cloud storage': 'Faili na hifadhi ya mtandaoni',
+  'Phone files, Google Drive and more': 'Faili za simu, Google Drive na zaidi',
 };

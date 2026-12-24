@@ -278,8 +278,11 @@ export type CreateAlbumInput = {
   images: PickedImage[];
 };
 
-/** Creates a paid content album (web parity: POST /photographer/albums/content). */
-export async function createContentAlbum(input: CreateAlbumInput): Promise<string> {
+/**
+ * Creates a paid content album (web parity: POST /photographer/albums/content), then sends the other photos one by one. All of them in
+ * one request went over the server's 50 MB limit as soon as the photos were good ones.
+ */
+export async function createContentAlbum(input: CreateAlbumInput): Promise<{ id: string; failed: PhotoUpload['failed'] }> {
   const form = new FormData();
   form.append('title', input.title.trim());
   if (input.description) form.append('description', input.description);
@@ -288,13 +291,15 @@ export async function createContentAlbum(input: CreateAlbumInput): Promise<strin
   form.append('currencyId', input.currencyId);
   // Cross-platform file parts (real Blob on web, RN object on native).
   if (input.cover) await appendFile(form, 'coverImage', input.cover);
-  for (const img of input.images) await appendFile(form, 'images', img);
+  const [first, ...rest] = input.images;
+  if (first) await appendFile(form, 'images', first);
 
   const res = await api.post<ApiEnvelope<Raw>>('/photographer/albums/content', form);
   if (res?.action !== 1) {
     throw { status: 400, message: res?.message || 'Could not create the album.' } satisfies ApiError;
   }
-  return String((res.data as Raw | undefined)?.id ?? '');
+  const id = String((res.data as Raw | undefined)?.id ?? '');
+  return { id, failed: rest.length ? (await addAlbumImages(id, rest)).failed : [] };
 }
 
 // ────── Normal album creation (Event / Personal PAID / Personal FREE) ────

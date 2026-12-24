@@ -54,7 +54,7 @@ import { outcomeFromIndexing, publishOutcome, sellPhotosError, SELL_FORM_NOTE, S
 import { listPhotographerEvents } from '@/features/events/api';
 import { listCurrencies } from '@/features/reference/api';
 import { useAsync } from '@/hooks/useAsync';
-import { pickMultipleFromLibrary, type PickedImage } from '@/services/imagePicker';
+import { pickPhotos, type PickedImage } from '@/services/imagePicker';
 import { FieldError, invalidFieldStyle } from '@/components/ui/FieldError';
 import { pluralize } from '@/features/errors/presentError';
 import { showError } from '@/features/errors/useErrors';
@@ -241,7 +241,7 @@ export default function NewAlbumScreen() {
   }, [events.data, eventSearch]);
 
   const addPhotos = async () => {
-    const arr = await pickMultipleFromLibrary(40, { policy: 'delivery' });
+    const arr = await pickPhotos(40, { policy: 'delivery' });
     if (arr.length) setImages((prev) => [...prev, ...arr]);
   };
 

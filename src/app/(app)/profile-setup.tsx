@@ -15,7 +15,7 @@ import {
 } from '@/features/onboarding/suggestions';
 import { submitProfileForReview } from '@/features/profile/api';
 import { useSharedT } from '@/i18n/sharedStrings';
-import { pickFromLibrary, type PickedImage } from '@/services/imagePicker';
+import { pickPhoto, type PickedImage } from '@/services/imagePicker';
 import { isApiError, useAuth } from '@/store/auth';
 import { fonts, makeStyles, radii, spacing, useTheme } from '@/theme';
 
@@ -155,7 +155,7 @@ export default function ProfileSetupScreen() {
   const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   const pick = async (put: (p: PickedImage) => void, quality = 0.7) => {
-    const img = await pickFromLibrary({ quality });
+    const img = await pickPhoto({ quality });
     if (img) put(img);
   };
 

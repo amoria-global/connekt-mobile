@@ -66,7 +66,7 @@ import { chipColors } from '@/features/photobooks/statusChip';
 import { reportContent } from '@/features/moderation/api';
 import { ReportSheet } from '@/features/moderation/ReportSheet';
 import { useAsync } from '@/hooks/useAsync';
-import { pickMultipleFromLibrary } from '@/services/imagePicker';
+import { pickPhotos } from '@/services/imagePicker';
 import { savePhotoToGallery } from '@/utils/gallerySaver';
 import { isApiError } from '@/store/auth';
 import { spacing, radii, fontSize, fonts, makeStyles, useTheme, onFill, swatch, type SwatchTone, onMedia } from '@/theme';
@@ -158,7 +158,7 @@ export default function AlbumDetailScreen() {
   const openPhoto = useCallback((photoId: string) => setViewerIndex(images.findIndex((img) => img.id === photoId)), [images]);
 
   const onAddPhotos = async () => {
-    const imgs = await pickMultipleFromLibrary(40, { policy: 'delivery' });
+    const imgs = await pickPhotos(40, { policy: 'delivery' });
     if (imgs.length) await sendPhotos(imgs);
   };
 

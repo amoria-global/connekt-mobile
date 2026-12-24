@@ -169,7 +169,7 @@ describe('content albums are not face-scanned and need no face credits', () => {
 
   it('creating one posts to the content endpoint only, and nothing calls publish', async () => {
     mockApiPost.mockResolvedValue({ action: 1, data: { id: 'c1' } });
-    const id = await createContentAlbum({ title: 'T', category: 'NATURE', pricePerImage: 500, currencyId: 'c', images: [] });
+    const { id } = await createContentAlbum({ title: 'T', category: 'NATURE', pricePerImage: 500, currencyId: 'c', images: [] });
     expect(id).toBe('c1');
     expect(mockApiPost.mock.calls.map((c) => c[0])).toEqual(['/photographer/albums/content']);
   });

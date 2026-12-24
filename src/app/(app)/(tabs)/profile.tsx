@@ -50,7 +50,7 @@ import {
 } from '@/features/profile/api';
 import * as WebBrowser from 'expo-web-browser';
 import { env } from '@/config/env';
-import { pickFromLibrary } from '@/services/imagePicker';
+import { pickPhoto } from '@/services/imagePicker';
 import { isApiError, useAuth } from '@/store/auth';
 import { useAppUpdates } from '@/features/updates';
 import { LanguageSelectorSheet } from '@/components/LanguageSelectorSheet';
@@ -203,7 +203,7 @@ export default function ProfileScreen() {
 
   const onChangeCover = async () => {
     if (coverUploading) return;
-    const img = await pickFromLibrary({ policy: 'cover' });
+    const img = await pickPhoto({ policy: 'cover' });
     if (!img) return;
     const previous = user?.coverPicture;
     updateUser({ coverPicture: img.uri });
@@ -224,7 +224,7 @@ export default function ProfileScreen() {
 
   const onChangeAvatar = async () => {
     if (avatarUploading) return;
-    const img = await pickFromLibrary({ policy: 'profile' });
+    const img = await pickPhoto({ policy: 'profile' });
     if (!img) return;
     const previous = user?.profilePicture;
     updateUser({ profilePicture: img.uri });

@@ -25,7 +25,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { useAsync } from '@/hooks/useAsync';
 import { publishEvent, uploadEventPhoto } from '@/features/events/api';
 import { listCurrencies } from '@/features/reference/api';
-import { pickFromLibrary, type PickedImage } from '@/services/imagePicker';
+import { pickPhoto, type PickedImage } from '@/services/imagePicker';
 import { isApiError } from '@/store/auth';
 import { useSharedT } from '@/i18n/sharedStrings';
 import { WishInvitesField } from '@/features/wishes/WishInvitesField';
@@ -125,7 +125,7 @@ export default function HostEventScreen() {
   }, [paid, price]);
 
   const pickCover = async () => {
-    const img = await pickFromLibrary({ policy: 'cover' });
+    const img = await pickPhoto({ policy: 'cover' });
     if (img) {
       setCover(img);
       setErrors((e) => ({ ...e, cover: undefined }));
