@@ -13,6 +13,7 @@
  * attempt. `unknown` (we stopped waiting) never does: the charge may have
  * landed, so the buyer is told to check their phone and their payments.
  */
+import { useQuietWhile } from '@/services/quietTime';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import * as WebBrowser from 'expo-web-browser';
@@ -93,6 +94,7 @@ export function CheckoutSheet({
   /** When set, shows an optional note box and sends it with the start request (gifts). */
   noteField?: { label: string; placeholder: string };
 }) {
+  useQuietWhile(visible);
   const styles = useStyles();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();

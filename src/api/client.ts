@@ -241,10 +241,10 @@ async function doRefresh(): Promise<RefreshOutcome> {
       body: JSON.stringify({ refreshToken }),
       signal: controller.signal,
     });
-    // A refusal is 401/403 or a 200 envelope saying no. A 5xx is the server
-    // failing, not the session expiring.
-    if (res.status >= 500) return 'unavailable';
-    if (!res.ok) return 'rejected';
+    // A refusal is 400, 401 or 403, or a 200 envelope saying no. Anything else (a busy server, a timeout, a rate limit) says nothing
+    // about the session, and must not sign the person out.
+    if ([400, 401, 403].includes(res.status)) return 'rejected';
+    if (!res.ok) return 'unavailable';
 
     const data = (await res.json()) as {
       action?: number;

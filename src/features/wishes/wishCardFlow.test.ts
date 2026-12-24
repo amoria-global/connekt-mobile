@@ -1,7 +1,7 @@
 jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('@/api/client', () => ({ api: { get: jest.fn() } }));
 jest.mock('@/features/streams/api', () => ({ sendEventWish: jest.fn(), uploadWishCardPhoto: jest.fn() }));
-jest.mock('@/services/imagePicker', () => ({ pickFromLibrary: jest.fn() }));
+jest.mock('@/services/imagePicker', () => ({ pickPhoto: jest.fn() }));
 jest.mock('@/store/auth', () => ({ isApiError: () => false }));
 jest.mock('@/components/ui/Sheet', () => ({ Sheet: () => null }));
 jest.mock('@/components/ui/Button', () => ({ GhostButton: () => null, PrimaryButton: () => null }));

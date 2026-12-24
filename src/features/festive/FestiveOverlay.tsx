@@ -1,8 +1,9 @@
 import { memo, useEffect, useMemo, useState } from 'react';
 import { festive, festiveDark, festiveLight, type FestiveScheme } from '@/theme/festive';
-import { Animated, Easing, StyleSheet, View, useWindowDimensions, type ViewStyle } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { useQuietTime } from '@/services/useQuietTime';
 import { useTheme } from '@/theme';
 import { BulbLayer, GarlandWire, HollySprig, SnowCrystal, SnowDrift, Sparkle } from './FestiveArt';
 import { festiveLookActive, makeFlakes, makeGarland, type Flake } from './festiveSeason';
@@ -19,31 +20,22 @@ import { festiveLookActive, makeFlakes, makeGarland, type Flake } from './festiv
  * decorations stay and the motion stops.
  */
 
-const FLAKES = 32;
+const FLAKES = Platform.OS === 'android' ? 12 : 24;
 const SPARKLES = 6;
 
 function Flakey({ flake, height, width, still, scheme }: { flake: Flake; height: number; width: number; still: boolean; scheme: FestiveScheme }) {
-  const fall = useState(() => new Animated.Value(flake.phase))[0];
+  const fall = useState(() => new Animated.Value(0))[0];
   const drift = useState(() => new Animated.Value(0))[0];
 
   useEffect(() => {
     if (still) return;
     const ms = flake.fall * 1000;
-    const down = Animated.sequence([
-      Animated.timing(fall, { toValue: 1, duration: ms * (1 - flake.phase), easing: Easing.linear, useNativeDriver: true }),
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(fall, { toValue: 0, duration: 0, useNativeDriver: true }),
-          Animated.timing(fall, { toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: true }),
-        ]),
-      ),
-    ]);
-    const sway = Animated.loop(
-      Animated.sequence([
-        Animated.timing(drift, { toValue: 1, duration: 2600 + flake.sway * 120, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(drift, { toValue: 0, duration: 2600 + flake.sway * 120, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      ]),
-    );
+    // One timing per loop: a loop around a sequence is restarted from JavaScript every time, a loop around one timing is not. Each flake
+    // starts part way down through the interpolation below.
+    fall.setValue(0);
+    drift.setValue(0);
+    const down = Animated.loop(Animated.timing(fall, { toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: true }));
+    const sway = Animated.loop(Animated.timing(drift, { toValue: 1, duration: 5200 + flake.sway * 240, easing: Easing.linear, useNativeDriver: true }));
     down.start();
     sway.start();
     return () => {
@@ -52,9 +44,12 @@ function Flakey({ flake, height, width, still, scheme }: { flake: Flake; height:
     };
   }, [fall, drift, flake, still]);
 
-  const translateY = fall.interpolate({ inputRange: [0, 1], outputRange: [-24, height + 24] });
-  const translateX = drift.interpolate({ inputRange: [0, 1], outputRange: [-flake.sway, flake.sway] });
-  const rotate = fall.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${flake.spin}deg`] });
+  const p = Math.min(Math.max(flake.phase, 0.001), 0.998);
+  const at = -24 + p * (height + 48);
+  const translateY = fall.interpolate({ inputRange: [0, 1 - p, 1 - p + 0.001, 1], outputRange: [at, height + 24, -24, at] });
+  const s = flake.sway;
+  const translateX = drift.interpolate({ inputRange: [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1], outputRange: [-s, -0.7 * s, 0, 0.7 * s, s, 0.7 * s, 0, -0.7 * s, -s] });
+  const rotate = fall.interpolate({ inputRange: [0, 1 - p, 1 - p + 0.001, 1], outputRange: [`${p * flake.spin}deg`, `${flake.spin}deg`, '0deg', `${p * flake.spin}deg`] });
   const crystal = flake.kind === 'crystal';
   const style: Animated.WithAnimatedObject<ViewStyle> = {
     position: 'absolute',
@@ -82,17 +77,13 @@ function Flakey({ flake, height, width, still, scheme }: { flake: Flake; height:
 }
 
 function Twinkle({ x, y, size, delay, still, scheme }: { x: number; y: number; size: number; delay: number; still: boolean; scheme: FestiveScheme }) {
-  const t = useState(() => new Animated.Value(still ? 0.85 : 0))[0];
+  const t = useState(() => new Animated.Value(0))[0];
+  const cycle = 2900 + delay;
+  const glow = still ? 0.85 : t.interpolate({ inputRange: [0, delay / cycle + 0.0001, (delay + 900) / cycle, (delay + 2000) / cycle, 1], outputRange: [0, 0, 1, 0, 0] });
+  const scale = still ? 0.91 : t.interpolate({ inputRange: [0, delay / cycle + 0.0001, (delay + 900) / cycle, (delay + 2000) / cycle, 1], outputRange: [0.4, 0.4, 1, 0.4, 0.4] });
   useEffect(() => {
     if (still) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.delay(delay),
-        Animated.timing(t, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        Animated.timing(t, { toValue: 0, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        Animated.delay(900),
-      ]),
-    );
+    const loop = Animated.loop(Animated.timing(t, { toValue: 1, duration: 2900 + delay, easing: Easing.linear, useNativeDriver: true }));
     loop.start();
     return () => loop.stop();
   }, [t, delay, still]);
@@ -102,8 +93,8 @@ function Twinkle({ x, y, size, delay, still, scheme }: { x: number; y: number; s
         position: 'absolute',
         left: x,
         top: y,
-        opacity: t,
-        transform: [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }, { rotate: '12deg' }],
+        opacity: glow,
+        transform: [{ scale }, { rotate: '12deg' }],
       }}
     >
       <Sparkle size={size} scheme={scheme} />
@@ -113,20 +104,15 @@ function Twinkle({ x, y, size, delay, still, scheme }: { x: number; y: number; s
 
 /** One group of bulbs, dimming and brightening together. Groups start at different times so the string shimmers. */
 function BulbGroup({ index, still, children }: { index: number; still: boolean; children: React.ReactNode }) {
-  const t = useState(() => new Animated.Value(1))[0];
+  const t = useState(() => new Animated.Value(0))[0];
+  const glow = still ? 1 : t.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [1, 0.72, 0.45, 0.72, 1] });
   useEffect(() => {
     if (still) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.delay(index * 450),
-        Animated.timing(t, { toValue: 0.45, duration: 1100, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(t, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      ]),
-    );
+    const loop = Animated.loop(Animated.timing(t, { toValue: 1, duration: 2200 + index * 450, easing: Easing.linear, useNativeDriver: true }));
     loop.start();
     return () => loop.stop();
   }, [t, index, still]);
-  return <Animated.View style={[StyleSheet.absoluteFill, { opacity: t }]}>{children}</Animated.View>;
+  return <Animated.View style={[StyleSheet.absoluteFill, { opacity: glow }]}>{children}</Animated.View>;
 }
 
 const SWAG_SAG = 9;
@@ -201,7 +187,8 @@ export function FestiveOverlay({ now }: { now?: Date }) {
   const reduced = useReducedMotion();
   const { isDark } = useTheme();
   const [active] = useState(() => festiveLookActive(now));
-  if (!active) return null;
+  const quiet = useQuietTime();
+  if (!active || quiet) return null;
   return (
     <View
       testID="festive-overlay"

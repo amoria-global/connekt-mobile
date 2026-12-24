@@ -4,6 +4,14 @@ import { translateSharedSw } from './swahili';
 
 export const SHARED_STRINGS: Record<string, { fr: string; es: string }> = {
   // Common UI & Actions
+  'Add from': { fr: 'Ajouter depuis', es: 'Añadir desde' },
+  'Take a photo': { fr: 'Prendre une photo', es: 'Tomar una foto' },
+  'Record a video': { fr: 'Enregistrer une vidéo', es: 'Grabar un vídeo' },
+  'Use the camera now': { fr: 'Utiliser l’appareil photo maintenant', es: 'Usar la cámara ahora' },
+  'Photo gallery': { fr: 'Galerie photos', es: 'Galería de fotos' },
+  'Photos and videos on this phone': { fr: 'Photos et vidéos de ce téléphone', es: 'Fotos y vídeos de este teléfono' },
+  'Files and cloud storage': { fr: 'Fichiers et stockage en ligne', es: 'Archivos y almacenamiento en la nube' },
+  'Phone files, Google Drive and more': { fr: 'Fichiers du téléphone, Google Drive et autres', es: 'Archivos del teléfono, Google Drive y más' },
   'Rate this stream': { fr: 'Noter ce direct', es: 'Valorar esta transmisión' },
   'Send rating': { fr: 'Envoyer la note', es: 'Enviar valoración' },
   'Thanks for rating this stream.': { fr: 'Merci d\'avoir noté ce direct.', es: 'Gracias por valorar esta transmisión.' },

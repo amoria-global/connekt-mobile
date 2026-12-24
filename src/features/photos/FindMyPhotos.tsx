@@ -53,13 +53,16 @@ import {
 } from '@/features/photos/api';
 import { reportContent } from '@/features/moderation/api';
 import { ReportSheet } from '@/features/moderation/ReportSheet';
-import { pickFromLibrary, takeSelfie, type PickedImage } from '@/services/imagePicker';
+import { pickPhoto, takeSelfie, type PickedImage } from '@/services/imagePicker';
 import { isApiError, useAuth } from '@/store/auth';
 import { spacing, radii, fontSize, fontWeight, makeStyles, useTheme, onFill, darkPalette, onMedia } from '@/theme';
 import { formatPrice } from '@/utils/format';
 import { useLanguage } from '@/store/language';
 import { tp } from '@/i18n/plural';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
+
+/** The selfie camera has its own button beside this one. */
+const uploadedFace = () => pickPhoto({ camera: false });
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 const WATERMARK_ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
@@ -1071,7 +1074,7 @@ export function FindMyPhotos() {
       t('fmp_albumScanBody'),
       [
         { text: t('fmp_takeSelfie'), onPress: () => void doAlbumScan(takeSelfie) },
-        { text: t('fmp_uploadFromLibrary'), onPress: () => void doAlbumScan(pickFromLibrary) },
+        { text: t('fmp_uploadFromLibrary'), onPress: () => void doAlbumScan(uploadedFace) },
         { text: t('fmp_cancel'), style: 'cancel' },
       ]
     );
@@ -1270,7 +1273,7 @@ export function FindMyPhotos() {
               activeOption === 'upload' && styles.webPickCardActive,
               pressed && styles.webPickCardPressed,
             ]}
-            onPress={() => onPick(pickFromLibrary, 'upload')}
+            onPress={() => onPick(uploadedFace, 'upload')}
           >
             <View style={[styles.webIconWrap, { backgroundColor: colors.tintAccent }]}>
               <Ionicons name="arrow-up-outline" size={26} color={colors.accent} />

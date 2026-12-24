@@ -14,7 +14,7 @@ import { api } from '@/api/client';
 import type { ApiEnvelope } from '@/types';
 import { env } from '@/config/env';
 import { sendEventWish, uploadWishCardPhoto } from '@/features/streams/api';
-import { pickFromLibrary } from '@/services/imagePicker';
+import { pickPhoto } from '@/services/imagePicker';
 import { isApiError } from '@/store/auth';
 import { fontSize, fontWeight, makeStyles, onFill, radii, spacing, useTheme } from '@/theme';
 import type { WishVisibility } from './types';
@@ -70,7 +70,7 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
   const addPhoto = async () => {
     setPhotoError(null);
     try {
-      const picked = await pickFromLibrary({ policy: 'cardPhoto', quality: 0.9 });
+      const picked = await pickPhoto({ policy: 'cardPhoto', quality: 0.9 });
       if (!picked) return;
       setPhotoBusy(true);
       const up = await uploadWishCardPhoto(eventId, picked);

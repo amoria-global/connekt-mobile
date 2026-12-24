@@ -50,7 +50,7 @@ import {
 } from '@/features/photographers/api';
 import { usePhotographerPages } from '@/features/photographers/usePhotographerPages';
 import { useAsync } from '@/hooks/useAsync';
-import { pickFromLibrary, type PickedImage } from '@/services/imagePicker';
+import { pickPhoto, type PickedImage } from '@/services/imagePicker';
 import { isApiError, useAuth } from '@/store/auth';
 import { useRole } from '@/features/auth/role';
 import { showCoverageChoice, showSelfStreamLink } from '@/features/events/coverage';
@@ -303,7 +303,7 @@ export default function NewEventScreen() {
   }, [params.editId, isCoordinator]);
 
   const pickCover = async () => {
-    const img = await pickFromLibrary({ policy: 'cover' });
+    const img = await pickPhoto({ policy: 'cover' });
     if (img) {
       setCover(img);
       setCoverError(null);

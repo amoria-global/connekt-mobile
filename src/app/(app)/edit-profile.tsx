@@ -25,7 +25,7 @@ import {
 } from '@/features/profile/api';
 import { useRole } from '@/features/auth/role';
 import { isCreatorType, usernameProblem } from '@/utils/publicName';
-import { pickFromLibrary } from '@/services/imagePicker';
+import { pickPhoto } from '@/services/imagePicker';
 import { isApiError, useAuth } from '@/store/auth';
 import { useLanguage } from '@/store/language';
 import { spacing, radii, fontSize, fontWeight, makeStyles, useTheme } from '@/theme';
@@ -146,7 +146,7 @@ export default function EditProfileScreen() {
   );
 
   const onPickAvatar = async () => {
-    const img = await pickFromLibrary({ policy: 'profile' });
+    const img = await pickPhoto({ policy: 'profile' });
     if (!img) return;
     setError(null);
     setAvatarOverride(img.uri);
@@ -164,7 +164,7 @@ export default function EditProfileScreen() {
   };
 
   const onPickCover = async () => {
-    const img = await pickFromLibrary({ policy: 'cover' });
+    const img = await pickPhoto({ policy: 'cover' });
     if (!img) return;
     setError(null);
     setCoverOverride(img.uri);

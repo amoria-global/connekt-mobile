@@ -5,6 +5,8 @@ import '@/test/autoUnmount';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+let mockQuiet = false;
+jest.mock('@/services/useQuietTime', () => ({ useQuietTime: () => mockQuiet }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 47, bottom: 34, left: 0, right: 0 }) }));
 let mockReduced = false;
 let mockDark = true;
@@ -30,6 +32,12 @@ describe('FestiveOverlay', () => {
   it('draws nothing outside the festive season', () => {
     expect(mount(new Date(2027, 0, 6)).toJSON()).toBeNull();
     expect(mount(new Date(2026, 10, 20)).toJSON()).toBeNull();
+  });
+
+  it('stays off while somebody pays or watches a live stream', () => {
+    mockQuiet = true;
+    expect(mount(new Date(2026, 11, 12)).toJSON()).toBeNull();
+    mockQuiet = false;
   });
 
   it('never takes a touch and is hidden from screen readers', () => {
