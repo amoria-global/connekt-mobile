@@ -31,7 +31,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { formatInternational, parsePhone, validateNsn } from '@/lib/phoneKit';
 import {
-  pickFromLibrary,
+  pickPhoto,
   takeDocumentPhoto,
   type PickedImage,
 } from '@/services/imagePicker';
@@ -405,7 +405,7 @@ export function KycVerifyFlow({
   const capture = async (slot: Slot, source: 'camera' | 'library') => {
     try {
       let photo: PickedImage | null;
-      if (source === 'library') photo = await pickFromLibrary();
+      if (source === 'library') photo = await pickPhoto({ camera: false }); // the camera has its own button
       else photo = await takeDocumentPhoto();
       if (!photo) return;
 

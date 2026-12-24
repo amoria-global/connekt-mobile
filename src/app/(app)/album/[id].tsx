@@ -14,6 +14,7 @@
  *   • Night-studio pass: the photo strip is a virtualised, memoised grid of thumbnails, the viewer pages by
  *     swipe, loading is a skeleton, and every fact on the header (count, date, place, photographer) is the API's own.
  */
+import { useQuietWhile } from '@/services/quietTime';
 import { HeaderHelpButton } from '@/components/help/HeaderHelpButton';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image } from 'expo-image';
@@ -65,7 +66,7 @@ import { chipColors } from '@/features/photobooks/statusChip';
 import { reportContent } from '@/features/moderation/api';
 import { ReportSheet } from '@/features/moderation/ReportSheet';
 import { useAsync } from '@/hooks/useAsync';
-import { pickMultipleFromLibrary } from '@/services/imagePicker';
+import { pickPhotos } from '@/services/imagePicker';
 import { savePhotoToGallery } from '@/utils/gallerySaver';
 import { isApiError } from '@/store/auth';
 import { spacing, radii, fontSize, fonts, makeStyles, useTheme, onFill, swatch, type SwatchTone, onMedia } from '@/theme';
@@ -107,6 +108,7 @@ export default function AlbumDetailScreen() {
   const [unlockOpen, setUnlockOpen] = useState(false);
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  useQuietWhile(busy === 'add');
   const [faceStatus, setFaceStatus] = useState<AlbumFaceStatus | null>(null);
   const [reportImageId, setReportImageId] = useState<string | null>(null);
   const [viewerIndex, setViewerIndex] = useState(-1);
@@ -156,7 +158,7 @@ export default function AlbumDetailScreen() {
   const openPhoto = useCallback((photoId: string) => setViewerIndex(images.findIndex((img) => img.id === photoId)), [images]);
 
   const onAddPhotos = async () => {
-    const imgs = await pickMultipleFromLibrary(40, { policy: 'delivery' });
+    const imgs = await pickPhotos(40, { policy: 'delivery' });
     if (imgs.length) await sendPhotos(imgs);
   };
 

@@ -18,6 +18,7 @@
  *     an album shell and upload photos later).
  *   • NO LinearGradient, NO top-tear accents — pure solid theme tokens.
  */
+import { useQuietWhile } from '@/services/quietTime';
 import { MoneyInput, useMoneyCurrency } from '@/components/ui/MoneyInput';
 import { priceError, priceOk, usePaymentLimit } from '@/features/payments/paymentLimits';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -53,7 +54,7 @@ import { outcomeFromIndexing, publishOutcome, sellPhotosError, SELL_FORM_NOTE, S
 import { listPhotographerEvents } from '@/features/events/api';
 import { listCurrencies } from '@/features/reference/api';
 import { useAsync } from '@/hooks/useAsync';
-import { pickMultipleFromLibrary, type PickedImage } from '@/services/imagePicker';
+import { pickPhotos, type PickedImage } from '@/services/imagePicker';
 import { FieldError, invalidFieldStyle } from '@/components/ui/FieldError';
 import { pluralize } from '@/features/errors/presentError';
 import { showError } from '@/features/errors/useErrors';
@@ -197,6 +198,7 @@ export default function NewAlbumScreen() {
   const clearField = (...fields: FormField[]) =>
     setFieldErrors((prev) => (fields.some((f) => prev[f]) ? { ...prev, ...Object.fromEntries(fields.map((f) => [f, undefined])) } : prev));
   const [submitting, setSubmitting] = useState(false);
+  useQuietWhile(submitting);
   const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   // Once a PAID album is saved this replaces the form: listed on Find my photos, or why not, with a publish-only retry.
   const [saved, setSaved] = useState<{ id: string; title: string; price: string; currencyId: string; outcome: PublishOutcome } | null>(null);
@@ -239,7 +241,7 @@ export default function NewAlbumScreen() {
   }, [events.data, eventSearch]);
 
   const addPhotos = async () => {
-    const arr = await pickMultipleFromLibrary(40, { policy: 'delivery' });
+    const arr = await pickPhotos(40, { policy: 'delivery' });
     if (arr.length) setImages((prev) => [...prev, ...arr]);
   };
 

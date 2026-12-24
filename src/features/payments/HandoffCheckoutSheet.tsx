@@ -4,6 +4,7 @@
  * through the same public endpoint the connekyt.com receiver uses. The amount
  * shown is display only; the server derives what is charged.
  */
+import { useQuietWhile } from '@/services/quietTime';
 import { useEffect, useRef } from 'react';
 import { CheckoutSheet, type StartInput } from '@/features/payments/CheckoutSheet';
 import {
@@ -31,6 +32,7 @@ export function HandoffCheckoutSheet({
   /** Display only. The server decides what is charged. */
   amountLabel?: string;
 }) {
+  useQuietWhile(visible && !!handoff);
   const tokenRef = useRef<string | null>(null);
   const resetKey = `${handoff?.type ?? ''}:${handoff?.declarationId ?? ''}:${handoff?.eventId ?? ''}`;
 
