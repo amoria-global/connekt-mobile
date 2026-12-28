@@ -1,5 +1,8 @@
 {
   "name": "connekt-mobile",
+  "resolutions": {
+    "**/xcode/uuid": "^11.1.1"
+  },
   "packageManager": "yarn@1.22.22",
   "main": "index.js",
   "version": "2.6.0",
