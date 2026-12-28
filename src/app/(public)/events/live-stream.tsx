@@ -109,12 +109,9 @@ import {
   type GiftCatalogItem,
   type PublicStreamChat,
 } from '@/features/streams/api';
-import {
-  GiftOverlay,
-  formatGiftUsd,
-  parseGiftMeta,
-  type GiftEvent,
-} from '@/features/streams/gifting/GiftOverlay';
+import { GiftBigShow, GiftOverlay, parseGiftMeta, type GiftEvent } from '@/features/streams/gifting/GiftOverlay';
+import { GiftBar, GiftLine } from '@/features/streams/gifting/GiftBar';
+import { kindOf } from '@/features/streams/gifting/giftLooks';
 import { GiftTray } from '@/features/streams/gifting/GiftTray';
 import { digitalPurchasesEnabled, giftsEnabled } from '@/features/payments/policy';
 import { GiftCheckoutSheet } from '@/features/streams/gifting/GiftCheckoutSheet';
@@ -287,11 +284,8 @@ function OverlayChatRow({
   const name = isOwn ? 'You' : chat.viewerName || 'Guest';
   const initial = (chat.viewerName || 'G').trim().charAt(0).toUpperCase();
   const hasVideo = !!chat.videoUrl;
-  // GIFT rows render as a pink-tinted gift line: emoji + "sent a {name} · $X".
-  // giftMeta is a JSON string parsed defensively — fall back to the row's
-  // human-readable message when it's missing or malformed.
+  // GIFT rows are a card with the gift's own picture and light (GiftLine).
   const isGift = (chat.chatType ?? chat.type ?? '').toUpperCase() === 'GIFT';
-  const gift = isGift ? parseGiftMeta(chat.giftMeta) : null;
 
   return (
     <Animated.View
@@ -304,7 +298,7 @@ function OverlayChatRow({
       ]}
     >
       <Pressable
-        style={[chatFx.pill, isGift && chatFx.giftPill]}
+        style={chatFx.pill}
         onLongPress={onLongPress ? () => onLongPress(chat) : undefined}
         delayLongPress={300}
         accessibilityRole={onLongPress ? 'button' : undefined}
@@ -327,17 +321,7 @@ function OverlayChatRow({
         {hasVideo ? (
           <ChatVideoBubble uri={chat.videoUrl!} />
         ) : isGift ? (
-          <View style={chatFx.giftLine}>
-            <Text style={chatFx.giftEmoji}>{gift?.emoji ?? '🎁'}</Text>
-            {gift ? (
-              <Text style={chatFx.giftText}>
-                sent a {gift.name}
-                <Text style={chatFx.giftAmount}> · {formatGiftUsd(gift.amountUsd)}</Text>
-              </Text>
-            ) : (
-              <Text style={chatFx.giftText}>{chat.message}</Text>
-            )}
-          </View>
+          <GiftLine giftMeta={chat.giftMeta} fallback={chat.message} />
         ) : (
           <Text style={chatFx.pillText}>{chat.message}</Text>
         )}
@@ -362,7 +346,6 @@ function YouTubeChatRow({
   const name = isOwn ? 'You' : chat.viewerName || 'Guest';
   const hasVideo = !!chat.videoUrl;
   const isGift = (chat.chatType ?? chat.type ?? '').toUpperCase() === 'GIFT';
-  const gift = isGift ? parseGiftMeta(chat.giftMeta) : null;
   const isHost = !isOwn && !!hostName && (chat.viewerName || '').trim().toLowerCase() === hostName.trim().toLowerCase();
 
   return (
@@ -371,20 +354,13 @@ function YouTubeChatRow({
       avatar={chat.avatar}
       isOwn={isOwn}
       isHost={isHost}
-      gift={isGift && !hasVideo}
       youLabel={tr('b4_youUpper')}
       onLongPress={onLongPress ? () => onLongPress(chat) : undefined}
     >
       {hasVideo ? (
         <ChatVideoBubble uri={chat.videoUrl!} />
       ) : isGift ? (
-        <View style={t.giftLine}>
-          <Text style={t.giftEmoji}>{gift?.emoji ?? '🎁'}</Text>
-          <Text style={t.giftText}>
-            sent a <Text style={t.giftName}>{gift?.name ?? 'gift'}</Text>
-            {gift ? <Text style={t.giftAmount}> · {formatGiftUsd(gift.amountUsd)}</Text> : null}
-          </Text>
-        </View>
+        <GiftLine giftMeta={chat.giftMeta} fallback={chat.message} />
       ) : (
         <Text style={t.msg}>{chat.message}</Text>
       )}
@@ -883,13 +859,20 @@ export default function PublicLiveStreamScreen() {
   // `giftEvents`, an append-only, id-deduped list consumed by GiftOverlay
   // for banners / floaters / big-gift takeovers on EVERY platform.
   const [giftOpen, setGiftOpen] = useState(false);
-  const [giftConfirm, setGiftConfirm] = useState<GiftCatalogItem | null>(null);
+  /** The gift touched in the bar under the picture: the tray opens with it. */
+  const [giftFirst, setGiftFirst] = useState<string | null>(null);
+  const openGifts = useCallback((code: string | null) => { setGiftFirst(code); setGiftOpen(true); }, []);
   const [giftPay, setGiftPay] = useState<GiftCatalogItem | null>(null);
   // A gift picked before the viewer registered: resumes into the in-app checkout once they have.
   const [pendingGift, setPendingGift] = useState<GiftCatalogItem | null>(null);
   // A signed-in account pays for a gift as itself, so it never needs the name and email form.
   const signedIn = useAuth((a) => a.status === 'authenticated');
   const [giftEvents, setGiftEvents] = useState<GiftEvent[]>([]);
+  // Every gift that is known, for the givers under the picture. A full first page may hide older ones: then no order is claimed.
+  const [givenGifts, setGivenGifts] = useState<{ senderName: string; amountUsd: number }[]>([]);
+  const [giftsWhole, setGiftsWhole] = useState(true);
+  /** The gift just sent from here: it has been played, so its row in the chat is not played again. */
+  const ownGift = useRef<{ kind: string; until: number } | null>(null);
 
   // ── Access detection (web parity: lines 595-755) ─────────────────────────
   //
@@ -1178,13 +1161,16 @@ export default function PublicLiveStreamScreen() {
         // batch is history (gifts sent before this viewer arrived) so it
         // is absorbed without animating. The rows stay in page.messages
         // too, where the chat list renders them as styled gift lines.
+        const known: { senderName: string; amountUsd: number }[] = [];
         for (const m of page.messages) {
           if ((m.chatType ?? m.type ?? '').toUpperCase() !== 'GIFT') continue;
           if (seenGifts.has(m.id)) continue;
           seenGifts.add(m.id);
-          if (isFirst) continue;
           const meta = parseGiftMeta(m.giftMeta);
           if (!meta) continue;
+          known.push({ senderName: meta.senderName ?? m.viewerName ?? 'Someone', amountUsd: meta.amountUsd });
+          if (isFirst) continue;
+          if (ownGift.current && ownGift.current.until > Date.now() && ownGift.current.kind === kindOf(meta.code)) { ownGift.current = null; continue; }
           const ev: GiftEvent = {
             ...meta,
             id: m.id,
@@ -1192,6 +1178,8 @@ export default function PublicLiveStreamScreen() {
           };
           setGiftEvents((prev) => [...prev.slice(-49), ev]);
         }
+        if (known.length) setGivenGifts((prev) => [...prev, ...known]);
+        if (isFirst && page.messages.length >= 50) setGiftsWhole(false);
         isFirst = false;
       } catch {
         /* keep polling */
@@ -1599,17 +1587,9 @@ export default function PublicLiveStreamScreen() {
     }
   };
 
-  // Step 1 — user picks a gift in the tray → show confirmation sheet.
-  const onSendGift = (gift: GiftCatalogItem) => {
-    if (!giftsEnabled) return;
-    setGiftOpen(false);
-    setGiftConfirm(gift);
-  };
-
-  // Step 2 — user confirms. A registered viewer pays in the app (GiftCheckoutSheet);
-  // without a viewer id there is no identity to bind the gift to, so fall back
-  // to the web page, which registers one.
+  // The person's own gift, played the moment it is paid.
   const fireLocalGift = (gift: GiftCatalogItem) => {
+    ownGift.current = { kind: kindOf(gift.code), until: Date.now() + 45000 };
     setGiftEvents((prev) => [
       ...prev.slice(-49),
       {
@@ -1625,10 +1605,11 @@ export default function PublicLiveStreamScreen() {
     ]);
   };
 
-  const onConfirmGift = async () => {
-    if (!giftConfirm) return;
-    const gift = giftConfirm;
-    setGiftConfirm(null);
+  // The tray names the gift and its price on its button, so the next thing is paying. A registered viewer or an account pays in the app
+  // (GiftCheckoutSheet); without a viewer id there is no identity to bind the gift to, so name and email come first.
+  const onSendGift = async (gift: GiftCatalogItem) => {
+    if (!giftsEnabled) return;
+    setGiftOpen(false);
     if (viewerId || signedIn) {
       setTimeout(() => setGiftPay(gift), MODAL_HANDOFF_MS);
       return;
@@ -1823,9 +1804,8 @@ export default function PublicLiveStreamScreen() {
               {!chatFullscreen ? (
                 <GiftOverlay
                   events={giftEvents}
-                  bannerTop={48}
-                  floaterBottom={36}
-                  riseDistance={110}
+                  bannerBottom={46}
+                  big={false}
                 />
               ) : null}
 
@@ -1903,9 +1883,11 @@ export default function PublicLiveStreamScreen() {
             hostName={hostDisplayName}
             hostImage={hostImage}
             live={status.isLive}
-            onGift={giftsEnabled ? () => setGiftOpen(true) : undefined}
+            onGift={giftsEnabled ? () => openGifts(null) : undefined}
             onLike={() => onSendReaction('❤️')}
           />
+
+          {giftsEnabled ? <GiftBar given={givenGifts} whole={giftsWhole} onOpen={openGifts} /> : null}
 
           {guestWishes ? <EventTabs value={guestTab} onChange={setGuestTab} /> : null}
 
@@ -1962,7 +1944,7 @@ export default function PublicLiveStreamScreen() {
               onToggleMinimize={() => setChatMinimized((m) => !m)}
               fullscreen={false}
               onToggleFullscreen={enterFullscreen}
-              onGift={() => setGiftOpen(true)}
+              onGift={() => openGifts(null)}
               showGift={giftsEnabled}
               onDonate={onDonate}
               maxListHeight={Math.round(windowHeight * 0.35)}
@@ -2193,7 +2175,7 @@ export default function PublicLiveStreamScreen() {
               onToggleMinimize={() => setChatMinimized((m) => !m)}
               fullscreen
               onToggleFullscreen={exitFullscreen}
-              onGift={() => setGiftOpen(true)}
+              onGift={() => openGifts(null)}
               showGift={giftsEnabled}
               onDonate={onDonate}
               maxListHeight={Math.round(windowHeight * 0.4)}
@@ -2208,9 +2190,7 @@ export default function PublicLiveStreamScreen() {
                 banners — only gifts arriving from now on animate. */}
             <GiftOverlay
               events={giftEvents}
-              bannerTop={insets.top + 64}
-              floaterBottom={150}
-              riseDistance={Math.round(windowHeight * 0.5)}
+              bannerBottom={insets.bottom + 150}
             />
             {/* Sponsor ads in the immersive view too. */}
             <StreamAdOverlay
@@ -2228,12 +2208,7 @@ export default function PublicLiveStreamScreen() {
             visible={giftOpen}
             onClose={() => setGiftOpen(false)}
             onSendGift={onSendGift}
-          />
-          <GiftConfirmSheet
-            gift={giftConfirm}
-            visible={!!giftConfirm}
-            onClose={() => setGiftConfirm(null)}
-            onConfirm={onConfirmGift}
+            first={giftFirst}
           />
           {renderInfoModal(infoModalOpen && chatFullscreen)}
           <VideoConsentModal visible={!!readyVideo && chatFullscreen} onAgree={sendAgreedVideo} onCancel={() => setReadyVideo(null)} cancelLabel="Don't send" />
@@ -2276,17 +2251,8 @@ export default function PublicLiveStreamScreen() {
           web checkout with that gift preselected. No in-app payment
           collection. The gift button that opens this is gated on
           giftsEnabled (showGift). */}
-      <GiftTray visible={giftOpen} onClose={() => setGiftOpen(false)} onSendGift={onSendGift} />
+      <GiftTray visible={giftOpen} onClose={() => setGiftOpen(false)} onSendGift={onSendGift} first={giftFirst} />
 
-      {/* Gift confirmation sheet — shown after picking a gift, before
-          opening the web checkout. Gives the user a clear summary and
-          a single deliberate CTA so they know exactly what’s happening. */}
-      <GiftConfirmSheet
-        gift={giftConfirm}
-        visible={!!giftConfirm}
-        onClose={() => setGiftConfirm(null)}
-        onConfirm={onConfirmGift}
-      />
       <GiftCheckoutSheet
             visible={!!giftPay && !chatFullscreen}
             onClose={() => setGiftPay(null)}
@@ -2323,133 +2289,12 @@ export default function PublicLiveStreamScreen() {
         subject={reportChat?.viewerName || reportChat?.senderName || undefined}
         submit={submitChatReport}
       />
+      {/* Gifts that fill the screen, over the picture and the chat; touches go through. */}
+      {!chatFullscreen ? <GiftBigShow events={giftEvents} /> : null}
       </Screen>
     </>
   );
 }
-
-// ─── Gift Confirmation Sheet ──────────────────────────────────────────────
-
-function GiftConfirmSheet({
-  gift,
-  visible,
-  onClose,
-  onConfirm,
-}: {
-  gift: GiftCatalogItem | null;
-  visible: boolean;
-  onClose: () => void;
-  onConfirm: () => Promise<void>;
-}) {
-  const gcStyles = useGcStyles();
-  const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  const [busy, setBusy] = useState(false);
-
-  if (!gift) return null;
-
-  const handle = async () => {
-    setBusy(true);
-    try {
-      await onConfirm();
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <GlassScrim onPress={onClose} style={{ flex: 1, justifyContent: 'flex-end' }}>
-      <GlassSheetHost style={[gcStyles.sheet, { paddingBottom: insets.bottom + 24 }]}>
-        <View style={gcStyles.handle} />
-
-        {/* Gift preview */}
-        <View style={gcStyles.preview}>
-          <Text style={gcStyles.emoji}>{gift.emoji}</Text>
-          <Text style={gcStyles.giftName}>{gift.name}</Text>
-          <Text style={gcStyles.giftPrice}>{formatGiftUsd(gift.amountUsd)}</Text>
-        </View>
-
-        {/* Info row */}
-        <View style={gcStyles.infoRow}>
-          <Ionicons name="globe-outline" size={15} color={colors.info} />
-          <Text style={gcStyles.infoText}>
-            {tr('b4_giftConfirmInfo')}
-          </Text>
-        </View>
-
-        {/* CTA */}
-        <Pressable
-          style={({ pressed }) => [gcStyles.cta, pressed && { opacity: 0.85 }, busy && { opacity: 0.6 }]}
-          onPress={handle}
-          disabled={busy}
-          accessibilityRole="button"
-          accessibilityLabel={`Send ${gift.name} gift`}
-        >
-          {busy ? (
-            <ActivityIndicator color={onFill} />
-          ) : (
-            <>
-              <Ionicons name="gift" size={18} color={onFill} />
-              <Text style={gcStyles.ctaText}>Send {gift.emoji} {gift.name} · {formatGiftUsd(gift.amountUsd)}</Text>
-            </>
-          )}
-        </Pressable>
-
-        <Pressable onPress={onClose} hitSlop={10} style={gcStyles.cancel}>
-          <Text style={gcStyles.cancelText}>{tr('b4_cancel')}</Text>
-        </Pressable>
-      </GlassSheetHost>
-      </GlassScrim>
-    </Modal>
-  );
-}
-
-const useGcStyles = makeStyles((c) => ({
-  scrim: { flex: 1, },
-  sheet: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    gap: 16,
-  },
-  handle: {
-    width: 40, height: 4, borderRadius: 2,
-    backgroundColor: c.border,
-    alignSelf: 'center',
-    marginBottom: 4,
-  },
-  preview: {
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 16,
-    ...glassTile(c),
-    borderRadius: 14,
-  },
-  emoji: { fontSize: 52 },
-  giftName: { color: c.text, fontSize: 18, fontWeight: '700' },
-  giftPrice: { color: c === darkPalette ? darkPalette.pending : c.pending, fontSize: 22, fontWeight: '800' },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
-    ...glassTile(c),
-    borderRadius: 10,
-    padding: 12,
-  },
-  infoText: { flex: 1, color: c.textSoft, fontSize: 12, lineHeight: 18 },
-  cta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    backgroundColor: c.accent,
-    borderRadius: 50,
-    paddingVertical: 15,
-  },
-  ctaText: { color: c.textOnPrimary, fontSize: 15, fontWeight: '800' },
-  cancel: { alignItems: 'center', paddingVertical: 8 },
-  cancelText: { color: c.textMuted, fontSize: 13 },
-}));
 
 // ─── Styles ────────────────────────────────────────────────────────────────
 

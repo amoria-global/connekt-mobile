@@ -2,6 +2,7 @@
  * The host row under the player in the new live layout: avatar with a live ring, title, the host's real name and the
  * viewer count, then Gift (magenta) and Like. Gift and Like only call the screen's existing handlers.
  */
+import { GiftIcon } from '@/features/streams/gifting/GiftIcon';
 import { memo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -44,7 +45,7 @@ export const LiveHostRow = memo(function LiveHostRow({
       </View>
       {onGift ? (
         <Pressable onPress={onGift} style={s.gift} accessibilityRole="button" accessibilityLabel="Send a gift" hitSlop={4}>
-          <Ionicons name="gift" size={16} color={V.text} />
+          <GiftIcon size={22} />
           <Text style={s.giftText}>Gift</Text>
         </Pressable>
       ) : null}
