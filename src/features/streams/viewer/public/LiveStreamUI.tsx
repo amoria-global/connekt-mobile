@@ -9,6 +9,7 @@
  * a reaction press scales .9 to 1.1 to 1, floating reactions rise 160px with a 12px sway over
  * 1.8s). Reduced motion drops the movement and keeps simple fades.
  */
+import { GiftIcon } from '@/features/streams/gifting/GiftIcon';
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -224,7 +225,7 @@ export const HostBar = memo(function HostBar(p: {
         >
           <LinearGradient colors={gradients.raisedAccent as unknown as [string, string, string]} locations={raisedStops as unknown as [number, number, number]} style={st.giftFill} />
           <View style={st.giftRow}>
-            <Ionicons name="gift-outline" size={17} color={onFill} />
+            <GiftIcon size={22} />
             <Text style={st.giftText}>Gift</Text>
           </View>
         </Pressable>

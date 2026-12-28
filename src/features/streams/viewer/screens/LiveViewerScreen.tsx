@@ -14,7 +14,8 @@ import { StatusBar } from 'expo-status-bar';
 import * as ScreenOrientation from '@/utils/safeScreenOrientation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GiftCheckoutSheet } from '@/features/streams/gifting/GiftCheckoutSheet';
-import { GiftOverlay } from '@/features/streams/gifting/GiftOverlay';
+import { GiftBigShow, GiftOverlay } from '@/features/streams/gifting/GiftOverlay';
+import { GiftBar } from '@/features/streams/gifting/GiftBar';
 import { GiftTray } from '@/features/streams/gifting/GiftTray';
 import type { GiftCatalogItem, StreamChat } from '@/features/streams/api';
 import { giftsEnabled } from '@/features/payments/policy';
@@ -91,6 +92,7 @@ export default function LiveViewerScreen() {
   const [draft, setDraft] = useState('');
   const [reply, setReply] = useState<ReplyTarget | null>(null);
   const [giftTray, setGiftTray] = useState(false);
+  const [giftFirst, setGiftFirst] = useState<string | null>(null);
   const [giftPay, setGiftPay] = useState<GiftCatalogItem | null>(null);
   const [keyboardUp, setKeyboardUp] = useState(false);
   const inputRef = useRef<TextInput>(null);
@@ -193,7 +195,8 @@ export default function LiveViewerScreen() {
 
   const openShare = useCallback(() => dispatch({ type: 'set', patch: { showShareSheet: true } }), []);
   const openOptions = useCallback(() => dispatch({ type: 'set', patch: { showOptions: true } }), []);
-  const openGift = useCallback(() => setGiftTray(true), []);
+  const openGifts = useCallback((code: string | null) => { setGiftFirst(code); setGiftTray(true); }, []);
+  const openGift = useCallback(() => openGifts(null), [openGifts]);
   const toggleChat = useCallback(() => dispatch({ type: 'toggle', key: 'chatOpen' }), []);
   const goBack = useCallback(() => router.back(), [router]);
 
@@ -240,9 +243,8 @@ export default function LiveViewerScreen() {
       <StreamStateOverlay phase={pb.phase} retrying={pb.retrying} onRetry={pb.retry} onBack={goBack} />
       <GiftOverlay
         events={chat.giftEvents}
-        bannerTop={fs ? insets.top + 56 : 56}
-        floaterBottom={8}
-        riseDistance={140}
+        bannerBottom={fs ? 64 : 48}
+        big={fs}
         style={styles.clip}
       />
       <ReactionOverlay items={floating} rightInset={(fs ? insets.right : 0) + (fs ? 76 : 14)} bottom={fs ? 64 : 56} />
@@ -335,7 +337,9 @@ export default function LiveViewerScreen() {
           <WatchOnTvSheet eventId={model.eventId} title={model.title} visible={v2Sheet === 'tv'} onClose={() => setV2Sheet(null)} />
         </>
       ) : null}
+      {fs ? null : <GiftBigShow events={chat.giftEvents} />}
       <GiftTray
+        first={giftFirst}
         visible={giftTray}
         onClose={() => setGiftTray(false)}
         onSendGift={(g) => {
@@ -416,6 +420,7 @@ export default function LiveViewerScreen() {
       viewerCount={model.viewerCount}
     />
   );
+  const gifts = giftsEnabled ? <GiftBar given={chat.givenGifts} whole={chat.giftsWhole} onOpen={openGifts} /> : null;
   const wishes = (
     <WishesPanel eventId={model.eventId} title={model.title} closed={eventInfo?.wishesClosed} invites={eventInfo?.allowWishInvites} bottomInset={insets.bottom} />
   );
@@ -431,6 +436,7 @@ export default function LiveViewerScreen() {
             <EventHeader title={model.title} onBack={goBack} onShare={openShare} topInset={insets.top} extra={watchOnTv} />
             <LivePlayer>{video}</LivePlayer>
             {info}
+            {gifts}
             <EventTabs value={tab} onChange={setTab} />
             {tab === 'live' ? (
               <View style={styles.railRow}>
@@ -461,6 +467,7 @@ export default function LiveViewerScreen() {
       {keyboardUp ? null : (
         <>
           {info}
+          {gifts}
           <EventTabs value={tab} onChange={setTab} />
         </>
       )}

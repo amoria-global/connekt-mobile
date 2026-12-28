@@ -56,19 +56,6 @@ export function isHostSender(sender: string | undefined, creatorName?: string): 
   );
 }
 
-export function getGiftIconName(code?: string): IconName {
-  if (!code) return 'gift';
-  const c = code.toLowerCase();
-  if (c.includes('diamond')) return 'diamond';
-  if (c.includes('crown') || c.includes('trophy')) return 'trophy';
-  if (c.includes('flame') || c.includes('fire')) return 'flame';
-  if (c.includes('rocket')) return 'rocket';
-  if (c.includes('rose') || c.includes('flower')) return 'flower';
-  if (c.includes('heart')) return 'heart';
-  if (c.includes('star')) return 'star';
-  return 'gift';
-}
-
 export function getReactionVisual(key: string): { icon: IconName; color: string } {
   const k = (key || '').toLowerCase();
   const hit = REACTIONS.find((r) => r.key === k);

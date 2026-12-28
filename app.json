@@ -252,6 +252,28 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-28-gifts-that-play",
+            "date": "2026-12-28",
+            "title": "Gifts that put on a show",
+            "items": [
+              {
+                "icon": "gift-outline",
+                "title": "Every gift comes alive",
+                "body": "Send a rocket and it takes off, send a lion and it roars. All 14 gifts now play their own show on the live stream."
+              },
+              {
+                "icon": "sparkles-outline",
+                "title": "See it before you send it",
+                "body": "Tap a gift to watch its show first. The stream stays visible while you choose, and your price is on the button."
+              },
+              {
+                "icon": "trophy-outline",
+                "title": "Top givers",
+                "body": "The most generous people now stand under the live stream, and each gift is a card in the chat with the words sent with it."
+              }
+            ]
+          },
+          {
             "id": "2026-12-25-upload-from-anywhere",
             "date": "2026-12-25",
             "title": "Upload from anywhere",
