@@ -28,9 +28,12 @@ export function GlassScrim({
   style,
   children,
   accessibilityLabel = 'Close',
+  clear = false,
   ...rest
 }: {
   onPress?: () => void;
+  /** Leaves what is behind it in sight: no frost and only a light dim. For a sheet that is used while a video plays above it. */
+  clear?: boolean;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
   accessibilityLabel?: string;
@@ -39,14 +42,16 @@ export function GlassScrim({
   const { isDark } = useTheme();
   return (
     <View style={[styles.fill, style]}>
-      <BlurView
-        intensity={Platform.OS === 'ios' ? 30 : 50}
-        tint={isDark ? 'dark' : 'light'}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
+      {clear ? null : (
+        <BlurView
+          intensity={Platform.OS === 'ios' ? 30 : 50}
+          tint={isDark ? 'dark' : 'light'}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+      )}
       <Pressable
-        style={[StyleSheet.absoluteFill, styles.dim]}
+        style={[StyleSheet.absoluteFill, clear ? styles.dimLight : styles.dim]}
         onPress={onPress}
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={onPress ? accessibilityLabel : undefined}
@@ -110,6 +115,7 @@ export function glassField(c: Palette): { backgroundColor: string; borderColor: 
 
 const useStyles = makeStyles((c, e) => ({
   fill: { flex: 1 },
+  dimLight: { backgroundColor: 'rgba(4,9,20,0.36)' },
   dim: { backgroundColor: glassScrim(c) },
   host: {
     backgroundColor: 'transparent',

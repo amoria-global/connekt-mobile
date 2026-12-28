@@ -16,6 +16,8 @@ import { isGiftChat } from '../utils';
 /** Bounded render window, never keep/render more than this many messages. */
 export const CHAT_WINDOW = 100;
 const POLL_MS = 4000;
+/** The smallest full page the server may answer with: from here on older gifts may be missing. */
+const GIFT_PAGE = 50;
 const FAILURES_BEFORE_UNAVAILABLE = 3;
 
 /**
@@ -27,6 +29,9 @@ export function useStreamChat(eventId: string | undefined) {
   const [chats, setChats] = useState<StreamChat[]>([]);
   const [giftEvents, setGiftEvents] = useState<GiftEvent[]>([]);
   const [giftCount, setGiftCount] = useState(0);
+  /** Every gift that is known, for the givers under the picture; `giftsWhole` is false when older ones may not have been loaded. */
+  const [givenGifts, setGivenGifts] = useState<{ senderName: string; amountUsd: number }[]>([]);
+  const [giftsWhole, setGiftsWhole] = useState(true);
   const [connection, setConnection] = useState<ChatConnection>('connecting');
   const [sending, setSending] = useState(false);
   const [pollNonce, setPollNonce] = useState(0);
@@ -46,16 +51,20 @@ export function useStreamChat(eventId: string | undefined) {
         setConnection('connected');
         setChats(msgs.length > CHAT_WINDOW ? msgs.slice(-CHAT_WINDOW) : msgs);
 
+        const known: { senderName: string; amountUsd: number }[] = [];
         for (const m of msgs) {
           if (!isGiftChat(m) || seenGifts.has(m.id)) continue;
           seenGifts.add(m.id);
-          if (first) continue;
           const meta = parseGiftMeta(m.giftMeta);
           if (!meta) continue;
+          known.push({ senderName: meta.senderName ?? m.sender ?? 'Viewer', amountUsd: meta.amountUsd });
+          if (first) continue;
           const ev: GiftEvent = { ...meta, id: m.id, senderName: meta.senderName ?? m.sender ?? 'Viewer' };
           setGiftEvents((prev) => [...prev.slice(-49), ev]);
           setGiftCount((n) => n + 1);
         }
+        if (known.length) setGivenGifts((prev) => [...prev, ...known]);
+        if (first && msgs.length >= GIFT_PAGE) setGiftsWhole(false);
         first = false;
       } catch {
         if (!active) return;
@@ -146,6 +155,8 @@ export function useStreamChat(eventId: string | undefined) {
     chats,
     giftChats,
     giftEvents,
+    givenGifts,
+    giftsWhole,
     giftCount,
     connection,
     sending,

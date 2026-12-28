@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { GiftIcon } from '@/features/streams/gifting/GiftIcon';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { fonts, onFill } from '@/theme';
@@ -72,7 +73,7 @@ export const ReactionRail = memo(function ReactionRail({ onReact, onGift, vertic
           accessibilityLabel="Send gift to broadcaster"
           style={({ pressed }) => [styles.gift, vertical && styles.giftV, pressed && { opacity: 0.8 }]}
         >
-          <Ionicons name="gift" size={18} color={onFill} />
+          <GiftIcon size={22} />
           {vertical ? null : <Text style={styles.giftText}>Gift</Text>}
         </Pressable>
       ) : null}

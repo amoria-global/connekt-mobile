@@ -1,11 +1,11 @@
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import type { StreamChat } from '@/features/streams/api';
-import { formatGiftUsd, parseGiftMeta } from '@/features/streams/gifting/GiftOverlay';
+import { GiftLine } from '@/features/streams/gifting/GiftBar';
+import { parseGiftMeta } from '@/features/streams/gifting/GiftOverlay';
 import { fonts, onFill, darkPalette } from '@/theme';
 import { V } from '../viewerTheme';
-import { getGiftIconName, isGiftChat, isHostSender } from '../utils';
+import { isGiftChat, isHostSender } from '../utils';
 
 type Props = {
   chat: StreamChat;
@@ -21,11 +21,8 @@ export const ChatMessage = memo(function ChatMessage({ chat, creatorName, onRepl
     const gift = parseGiftMeta(chat.giftMeta);
     return (
       <View style={styles.gift} accessible accessibilityLabel={`${sender} sent a ${gift?.name || 'gift'}`}>
-        <Ionicons name={getGiftIconName(gift?.code)} size={16} color={V.accent} />
-        <Text style={styles.giftText} numberOfLines={2}>
-          <Text style={styles.name}>{sender}</Text> sent {gift?.name || 'a gift'}
-          {gift ? ` · ${formatGiftUsd(gift.amountUsd)}` : ''}
-        </Text>
+        <Text style={styles.name}>{sender}</Text>
+        <GiftLine giftMeta={chat.giftMeta} fallback={chat.message} />
       </View>
     );
   }
@@ -76,16 +73,5 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
   },
   msg: { fontFamily: fonts.regular, fontSize: 15, color: V.text },
-  gift: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginHorizontal: 12,
-    marginVertical: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 10,
-    backgroundColor: 'rgba(242,12,143,0.14)',
-  },
-  giftText: { flex: 1, fontFamily: fonts.regular, fontSize: 14, color: V.text },
+  gift: { marginHorizontal: 14, marginVertical: 5 },
 });

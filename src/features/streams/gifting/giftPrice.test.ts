@@ -1,4 +1,4 @@
-import { formatGiftUsd, formatGiftUsdBase } from './GiftOverlay';
+import { formatGiftUsd, formatGiftUsdBase } from './giftMoney';
 import { useCurrency } from '@/store/currency';
 
 jest.mock('@/api/client', () => ({ api: { post: jest.fn(), get: jest.fn() } }));
