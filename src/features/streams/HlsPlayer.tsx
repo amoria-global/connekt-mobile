@@ -32,10 +32,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { WebView } from 'react-native-webview';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StreamWatermark } from './StreamWatermark';
 import { useNoCapture } from './useNoCapture';
-import { logoBase64 } from '@/utils/logoBase64';
 
 import { onMedia } from '@/theme';
 /**
@@ -98,8 +95,7 @@ export function HlsPlayer({
  * exponential-backoff reconnect and the getStats() stall watchdog the
  * web uses, so an encoder drop / silent stall self-heals.
  */
-function buildWhepHtml(whepUrl: string, topInset: number = 0): string {
-  const bugTop = Math.max(14, topInset + 10);
+function buildWhepHtml(whepUrl: string): string {
   return `<!DOCTYPE html>
 <html>
 <head>
@@ -110,19 +106,10 @@ function buildWhepHtml(whepUrl: string, topInset: number = 0): string {
   #msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
        color:#9aa3b2;font-family:-apple-system,system-ui,'Segoe UI',sans-serif;
        font-size:14px;text-align:center;padding:16px;pointer-events:none;}
-  /* Brand watermark — clean centered logo with CONNEKYT underneath */
-  #wm-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-       gap:8px;overflow:hidden;pointer-events:none;z-index:999;opacity:0.025;}
-  .wm-logo{width:46px;height:46px;object-fit:contain;}
-  #wm-center span{color:#fff;font-weight:800;letter-spacing:4px;font-size:12px;
-       white-space:nowrap;text-transform:uppercase;
-       text-shadow:0 1px 4px rgba(0,0,0,.6);
-       font-family:-apple-system,system-ui,'Segoe UI',sans-serif;}
 </style>
 </head>
 <body>
 <video id="v" playsinline autoplay muted></video>
-<div id="wm-center"><img src="${logoBase64}" class="wm-logo" alt="logo" /><span>CONNEKYT</span></div>
 <div id="msg">Connecting…</div>
 <script>
 (function(){
@@ -248,9 +235,8 @@ function buildWhepHtml(whepUrl: string, topInset: number = 0): string {
 }
 
 function CloudflareWhepPlayer({ whepUrl, style, muted }: { whepUrl: string; style?: any; muted?: boolean }) {
-  const insets = useSafeAreaInsets();
   const webViewRef = useRef<WebView>(null);
-  const html = useMemo(() => buildWhepHtml(whepUrl, insets?.top || 0), [whepUrl, insets?.top]);
+  const html = useMemo(() => buildWhepHtml(whepUrl), [whepUrl]);
 
   useEffect(() => {
     if (typeof muted === 'boolean' && webViewRef.current) {
@@ -287,8 +273,6 @@ function CloudflareWhepPlayer({ whepUrl, style, muted }: { whepUrl: string; styl
         // Surface negotiation/network failures during dev without crashing.
         onError={(e) => console.warn('[stream] webview', e.nativeEvent?.description)}
       />
-      {/* Watermark is injected into the WebView's HTML (buildWhepHtml) — an RN
-          overlay here can render behind the WebView on Android. */}
     </View>
   );
 }
@@ -304,7 +288,6 @@ function NativeHlsPlayer({
   controls?: boolean;
   muted?: boolean;
 }) {
-  const insets = useSafeAreaInsets();
   const player = useVideoPlayer({ uri: url }, (p) => {
     p.loop = false;
     p.muted = muted ?? true;
@@ -381,7 +364,6 @@ function NativeHlsPlayer({
         contentFit="contain"
         nativeControls={controls}
       />
-      <StreamWatermark />
     </View>
   );
 }

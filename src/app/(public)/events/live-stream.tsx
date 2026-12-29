@@ -68,7 +68,6 @@ import { VideoConsentModal } from '@/features/wishes/VideoConsentModal';
 import { MAX_WISH_VIDEO_SECONDS } from '@/features/wishes/types';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { HlsPlayer } from '@/features/streams/HlsPlayer';
-import { StreamWatermark } from '@/features/streams/StreamWatermark';
 import { StreamAdOverlay } from '@/features/streams/StreamAdOverlay';
 import {
   ActivityIndicator,
@@ -1711,7 +1710,6 @@ export default function PublicLiveStreamScreen() {
     <>
       <Image source={eventThumbSource} style={StyleSheet.absoluteFill} contentFit="cover" />
       <View style={styles.placeholderScrim} />
-      <StreamWatermark position="top-right" />
       <View style={styles.placeholderContent}>
         <Ionicons name="videocam-outline" size={48} color="rgba(255,255,255,0.85)" />
         <Text style={styles.placeholderText}>{tr('b4_streamWillAppearOnceLive')}</Text>
@@ -1761,7 +1759,6 @@ export default function PublicLiveStreamScreen() {
                 <>
                   <Image source={eventThumbSource} style={StyleSheet.absoluteFill} contentFit="cover" />
                   <View style={styles.placeholderScrim} />
-                  <StreamWatermark position="top-right" />
                   <View style={styles.placeholderContent}>
                     {accessLoading ? (
                       <>
@@ -2146,7 +2143,6 @@ export default function PublicLiveStreamScreen() {
             <>
               <Image source={eventThumbSource} style={StyleSheet.absoluteFill} contentFit="cover" />
               <View style={styles.placeholderScrim} />
-              <StreamWatermark position="top-right" />
             </>
           )}
           <KeyboardAvoidingView
@@ -2368,8 +2364,6 @@ const useStyles = makeStyles((c, e) => ({
   // Details overlaid on the top of the video stage
   topOverlay: { position: 'absolute', top: 0, left: 0, right: 0, paddingTop: spacing.md, paddingHorizontal: spacing.md },
   topScrim: { position: 'absolute', top: 0, left: 0, right: 0, height: 96 },
-  // paddingRight leaves room for the muted brand watermark bug (logo + logo)
-  // which sits at the top-right corner of the video stage.
   topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingRight: 110 },
   liveRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 },
   topAvatar: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.5)' },
