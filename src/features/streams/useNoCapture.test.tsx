@@ -4,11 +4,14 @@ import path from 'path';
 
 const mockPrevent = jest.fn(), mockAllow = jest.fn();
 jest.mock('@/utils/screenCapture', () => ({ preventScreenCapture: (k: string) => { mockPrevent(k); return Promise.resolve(); }, allowScreenCapture: (k: string) => { mockAllow(k); return Promise.resolve(); } }));
+let mockWanted = true;
+jest.mock('@/features/live/appFlags', () => ({ ...jest.requireActual('@/features/live/appFlags'), useNoCaptureFlag: () => mockWanted }));
+import { noCaptureOn } from '@/features/live/appFlags';
 import { useNoCapture } from './useNoCapture';
 
 const Player = ({ on }: { on: boolean }) => { useNoCapture(on); return null; };
 const mount = (on: boolean) => { let r!: ReactTestRenderer; act(() => { r = create(<Player on={on} />); }); return r; };
-beforeEach(() => { mockPrevent.mockClear(); mockAllow.mockClear(); });
+beforeEach(() => { mockPrevent.mockClear(); mockAllow.mockClear(); mockWanted = true; });
 
 describe('no screenshots of a live show', () => {
   it('blocks while a show plays and gives the screen back afterwards', () => {
@@ -26,6 +29,18 @@ describe('no screenshots of a live show', () => {
     expect(mockAllow).toHaveBeenCalledTimes(1);
     expect(mockAllow).toHaveBeenCalledWith(ka);
     act(() => b.unmount());
+  });
+  it('is on unless the file clearly says off, for each kind of phone by itself', () => {
+    for (const f of [null, undefined, {}, { liveNoCapture: {} }, { liveNoCapture: { mode: 'maybe' } }]) expect(noCaptureOn(f, 'android')).toBe(true);
+    expect(noCaptureOn({ liveNoCaptureIos: { mode: 'off' } }, 'ios')).toBe(false);
+    expect(noCaptureOn({ liveNoCaptureIos: { mode: 'off' } }, 'android')).toBe(true);
+  });
+  it('switched off from the website, it lets the screen go at once', () => {
+    const r = mount(true);
+    mockWanted = false;
+    act(() => r.update(<Player on />));
+    expect(mockAllow).toHaveBeenCalledTimes(1);
+    act(() => r.unmount());
   });
   it('every live picture of the app uses it', () => {
     for (const f of ['HlsPlayer.tsx', 'viewer/components/LiveVideoSurface.tsx']) expect(readFileSync(path.join(__dirname, f), 'utf8')).toMatch(/useNoCapture\(/);
