@@ -11,7 +11,7 @@ describe('the gifts of a live stream', () => {
   it.each(kinds)('%s has a picture, a name in five languages and a show a small phone can play', (kind) => {
     expect(GIFT_ART[kind]).toBeDefined();
     expect(fs.existsSync(path.join(__dirname, '../../../../assets/images/gifts', `${kind.toLowerCase()}.webp`))).toBe(true);
-    for (const l of ['en', 'fr', 'es', 'rw', 'sw']) expect(giftName(kind, undefined, l)).toBeTruthy();
+    for (const l of ['en', 'fr', 'es',]) expect(giftName(kind, undefined, l)).toBeTruthy();
     const act = planAct(kind, 390, 760, 220);
     expect(act.bits.length).toBeLessThanOrEqual(64);
     expect(act.bits.length + act.bursts.length + act.rings.length).toBeGreaterThan(10);

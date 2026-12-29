@@ -402,7 +402,7 @@ Analytics and Performance Cookies: These cookies help us understand how users in
 
 This information is typically collected in aggregate form, meaning we see overall trends rather than tracking specific individuals in detail. For example, "50% of users visit the photographer search page within their first five minutes" rather than "John Smith from Kigali visited the search page at 2:37 PM." These insights guide our product development, helping us prioritize features that users actually want and fix issues that cause frustration.
 
-Preference and Functionality Cookies: These cookies remember your choices and settings to provide a personalized experience tailored to your preferences. They store information about your language preferences (English, French, Kinyarwanda, etc.), display settings and customization options, notification preferences (how and when you want to be contacted), recently viewed photographers or portfolios, saved searches or bookmarked profiles, and communication preferences.
+Preference and Functionality Cookies: These cookies remember your choices and settings to provide a personalized experience tailored to your preferences. They store information about your language preferences (English, French or Spanish), display settings and customization options, notification preferences (how and when you want to be contacted), recently viewed photographers or portfolios, saved searches or bookmarked profiles, and communication preferences.
 
 Preference cookies enhance your experience by eliminating the need to repeatedly configure settings every time you visit. If you disable these cookies, you'll still be able to use the platform, but it will reset to default settings with each visit, which can be inconvenient.
 
@@ -1054,7 +1054,7 @@ For additional information about privacy, data protection, and your rights:
 
 Languages and Accessibility
 
-We primarily communicate in English, but we can accommodate requests in French and Kinyarwanda where possible. If you need assistance in a language other than English, please indicate this in your initial contact, and we'll do our best to provide appropriate language support.
+We primarily communicate in English, but we can accommodate requests in French and Spanish where possible. If you need assistance in a language other than English, please indicate this in your initial contact, and we'll do our best to provide appropriate language support.
 
 If you have accessibility needs that affect how you communicate with us, please let us know so we can accommodate them appropriately. We're committed to ensuring our privacy practices and communications are accessible to all users.
 

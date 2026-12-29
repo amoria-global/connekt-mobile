@@ -1,6 +1,6 @@
 import type { LanguageCode } from '@/i18n/translations';
 
-/** The languages the app offers today; Kinyarwanda and Swahili are paused, so a saved rw or sw is not applied. */
+/** The languages the app has. Somebody who saved Kinyarwanda or Swahili long ago reads English. */
 const OFFERED: readonly string[] = ['en', 'fr', 'es'];
 
 /** The language saved on the server, if it is one the app offers. The web saves it under the key "language". */

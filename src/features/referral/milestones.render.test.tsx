@@ -165,8 +165,8 @@ describe('How referrals count explainer', () => {
     expect(t).toMatch(/They make their first real sale or paid job \(from a client, at least .*\)\./);
     expect(t).toContain('Referrals that look suspicious are reviewed first.');
   });
-  it('speaks the other four languages', () => {
-    for (const [lang, word] of [['sw', 'Rafiki yako'], ['rw', 'Inshuti yawe'], ['fr', 'Votre ami'], ['es', 'Tu amigo']]) {
+  it('speaks the other two languages', () => {
+    for (const [lang, word] of [['fr', 'Votre ami'], ['es', 'Tu amigo']]) {
       mockLanguage = lang;
       expect(joined(mount(<HowItCountsSheet visible onClose={noop} />))).toContain(word);
     }

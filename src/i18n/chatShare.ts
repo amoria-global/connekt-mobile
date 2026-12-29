@@ -1,5 +1,4 @@
 // Chat: sharing albums with a client, album cards, date separators and the conversation intro.
-// Kinyarwanda and Swahili fall back to English until they are translated.
 export const chatShareEn = {
   chat_intro_start: 'Start of your conversation with {name}',
   chat_intro_view_profile: 'View profile',
