@@ -82,12 +82,12 @@ describe('sources and timeline', () => {
 describe('copy', () => {
   it('has every key in English and falls back to it for a language that lacks one', () => {
     for (const k of PHOTOBOOK_COPY_KEYS) expect(pbCopy('en', k as CopyKey).length).toBeGreaterThan(0);
-    expect(pbCopy('sw', 'st_review')).not.toBe(pbCopy('en', 'st_review'));
+    expect(pbCopy('fr', 'st_review')).not.toBe(pbCopy('en', 'st_review'));
     expect(pbCopy('xx', 'st_review')).toBe(pbCopy('en', 'st_review'));
   });
   it('every drafted language covers the status, source and action wording', () => {
     const core = PHOTOBOOK_COPY_KEYS.filter((k) => /^(st_|src_|f_|act_|tl_|chip_)/.test(k));
-    for (const lang of ['sw', 'rw', 'fr', 'es'] as const) {
+    for (const lang of ['fr', 'es'] as const) {
       for (const k of core) expect(PHOTOBOOK_DRAFTED[lang]).toContain(k);
     }
   });

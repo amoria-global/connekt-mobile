@@ -62,12 +62,8 @@ const schema = z
     // Phone lives OUTSIDE the schema: PhoneInput manages a PhoneValue in
     // local state (typed country-aware validation) and its digits are
     // injected at submit — see onSubmit.
+    // Asked once: the eye beside it shows what was typed.
     password: z.string().min(8, 'Use at least 8 characters'),
-    confirmPassword: z.string().min(1, 'Please confirm your password'),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords don't match",
-    path: ['confirmPassword'],
   });
 
 type FormValues = z.infer<typeof schema>;
@@ -189,7 +185,6 @@ export default function SignupScreen() {
   const lastNameRef = useRef<TextInput>(null);
   const usernameRef = useRef<TextInput>(null);
   const emailRef = useRef<TextInput>(null);
-  const confirmRef = useRef<TextInput>(null);
 
   const {
     control,
@@ -205,7 +200,6 @@ export default function SignupScreen() {
       lastName: params.lastName ?? '',
       email: params.email ?? '',
       password: '',
-      confirmPassword: '',
     },
   });
 
@@ -218,10 +212,7 @@ export default function SignupScreen() {
   }, [invitePlan?.key]);
 
   const password = watch('password');
-  const confirmPassword = watch('confirmPassword');
   const checks = useMemo(() => checkPassword(password ?? ''), [password]);
-  const passwordsMatch =
-    (confirmPassword?.length ?? 0) > 0 && password === confirmPassword;
 
   /** Advance only when THIS step's fields are valid. */
   const goNext = async () => {
@@ -229,7 +220,7 @@ export default function SignupScreen() {
     if (step === 1) {
       const ok = await trigger(['firstName', 'lastName', 'email']);
       if (role === 'Photographer') {
-        const problem = usernameProblem(username);
+        const problem = usernameProblem(username.trim() || `${watch('firstName')} ${watch('lastName')}`.trim());
         setUsernameError(problem);
         if (problem) return;
       }
@@ -274,19 +265,18 @@ export default function SignupScreen() {
       return;
     }
     try {
-      const { confirmPassword: _cp, ...restValues } = values;
-      void _cp;
       const trimmedEmail = values.email?.trim() || undefined;
       // Wire format: full international digits, no '+' ("250788123456").
       // The old form sent bare national digits, which the backend assumed
       // were Rwandan — this fixes signups from every other country.
       const phoneDigits = phoneValue.digits;
       const { customerId, resendAt } = await signup({
-        ...restValues,
+        ...values,
         phone: phoneDigits,
         email: trimmedEmail,
         customerType: role,
-        ...(role === 'Photographer' && username.trim() ? { preferredUsername: username.trim() } : {}),
+        // their own name unless they chose another, so a card is never without one
+        ...(role === 'Photographer' ? { preferredUsername: (username.trim() || `${values.firstName} ${values.lastName}`).trim().slice(0, 40) } : {}),
         ...(role === 'Photographer' && referralCode.trim() ? { referralCode: referralCode.trim() } : {}),
       });
       // Pass whichever channel the OTP was sent to so the verify screen can
@@ -302,21 +292,20 @@ export default function SignupScreen() {
 
   const submitForm = () => {
     // The Done key does what the button does, and the button is disabled until the password is acceptable.
-    if (!checks.strongEnough || !passwordsMatch || isSubmitting) return;
+    if (!checks.strongEnough || isSubmitting) return;
     // Surface the phone error alongside the schema errors even when other fields fail RHF validation.
     setPhoneError(phoneValue?.isValid ? null : 'Enter a valid phone number');
     void handleSubmit(onSubmit)();
   };
 
-  // Web parity: Google sign-up is hidden for Photographer accounts because
-  // photographers complete a 6-step onboarding wizard that the OAuth shortcut
-  // skips (login.tsx:1230 — `signupUserType !== 'Photographer'`).
+  // Google and Apple are for photographers too: their email is verified, so there is no code to enter, and the studio opens by itself after the
+  // sign-in. Only a referral code needs the form, because the shortcut would lose it, and with it a friend's reward.
   // Nothing renders without a role — the effect above is already redirecting to
   // role selection. This also narrows `role` to CustomerType for everything
   // below, so no downstream path can be reached with a missing role.
   if (role === null) return null;
 
-  const showGoogle = role !== 'Photographer';
+  const showGoogle = !(role === 'Photographer' && referralCode.trim());
 
   return (
     <AuthGlassLayout
@@ -377,10 +366,10 @@ export default function SignupScreen() {
       {role === 'Photographer' ? (
         <View style={styles.usernameBlock}>
           <Input
-            label="Username"
+            label="Name for clients (optional)"
             value={username}
             onChangeText={(v) => { setUsername(v); setUsernameError(null); }}
-            placeholder="e.g. Lume Creatives"
+            placeholder={`${watch('firstName') ?? ''} ${watch('lastName') ?? ''}`.trim() || 'e.g. Lume Creatives'}
             autoCapitalize="none"
             autoComplete="nickname"
             maxLength={40}
@@ -390,7 +379,7 @@ export default function SignupScreen() {
             onSubmitEditing={() => emailRef.current?.focus()}
           />
           <Text style={styles.terms}>
-            This is the name clients see on your card, in search, chats and bookings. Your real name stays on your profile page only.
+            Leave it empty and clients see your own name.
           </Text>
         </View>
       ) : null}
@@ -439,8 +428,8 @@ export default function SignupScreen() {
           error={errors.password?.message}
           secureTextEntry
           autoCapitalize="none"
-          returnKeyType="next"
-          onSubmitEditing={() => confirmRef.current?.focus()}
+          returnKeyType="done"
+          onSubmitEditing={submitForm}
         />
         {password && password.length > 0 ? (
           <StrengthMeter checks={checks} />
@@ -449,25 +438,6 @@ export default function SignupScreen() {
             {t('passwordHelper')}
           </Text>
         )}
-      </View>
-
-      <View>
-        <Field
-          control={control}
-          name="confirmPassword"
-          label={t('confirmPassword')}
-          textContentType="newPassword"
-          autoComplete="new-password"
-          error={errors.confirmPassword?.message}
-          secureTextEntry
-          autoCapitalize="none"
-          inputRef={confirmRef}
-          returnKeyType="done"
-          onSubmitEditing={submitForm}
-        />
-        {confirmPassword && confirmPassword.length > 0 ? (
-          <MatchIndicator matches={passwordsMatch} strongEnough={checks.strongEnough} />
-        ) : null}
       </View>
 
       {role === 'Photographer' ? (
@@ -503,7 +473,7 @@ export default function SignupScreen() {
           title={t('createAccountBtn')}
           onPress={submitForm}
           loading={isSubmitting}
-          disabled={!checks.strongEnough || !passwordsMatch}
+          disabled={!checks.strongEnough}
         />
       )}
 
@@ -667,29 +637,6 @@ function Bullet({ ok, label, bonus }: { ok: boolean; label: string; bonus?: bool
 }
 
 // ────── Live password-match indicator (web parity: 1196-1207) ──────────
-
-function MatchIndicator({ matches, strongEnough }: { matches: boolean; strongEnough: boolean }) {
-  const styles = useStyles();
-  const { colors } = useTheme();
-  const { t } = useLanguage();
-  if (matches && strongEnough) {
-    return (
-      <View style={styles.matchRow}>
-        <Ionicons name="checkmark-circle" size={12} color={colors.success} />
-        <Text style={[styles.matchText, { color: colors.success }]}>{t('passwordsMatch')}</Text>
-      </View>
-    );
-  }
-  if (!matches) {
-    return (
-      <View style={styles.matchRow}>
-        <Ionicons name="alert-circle" size={12} color={colors.error} />
-        <Text style={[styles.matchText, { color: colors.error }]}>{t('passwordsDontMatch')}</Text>
-      </View>
-    );
-  }
-  return null;
-}
 
 const useStyles = makeStyles((c) => ({
   rolePill: {

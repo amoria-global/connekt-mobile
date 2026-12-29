@@ -55,6 +55,9 @@ export type SummaryPresence = {
   hasProject: boolean;
   hasExperience: boolean;
   packageCount: number;
+  /** What the studio shows again, and what it must give back exactly as it was. */
+  city: string; languages: string[]; phone: string; photoUrl: string; workUrl: string; workTitle: string; projectId: string; since: string;
+  businessType: 'Freelancer' | 'Registered Company'; organizationName: string; taxId: string; instagramHandle: string;
 };
 
 export async function fetchPresence(): Promise<SummaryPresence> {
@@ -62,14 +65,21 @@ export async function fetchPresence(): Promise<SummaryPresence> {
   must(res, 'Could not load your profile.');
   const d = (res.data ?? {}) as Record<string, unknown>;
   const list = (k: string) => (Array.isArray(d[k]) ? (d[k] as unknown[]) : []);
+  const str = (k: string) => (typeof d[k] === 'string' ? (d[k] as string) : '');
+  const all = list('projects') as Record<string, unknown>[], shown = all.find((p) => String(p.projectImage ?? '').trim()), ghost = all.find((p) => !String(p.projectImage ?? '').trim());
   return {
     address: typeof d.address === 'string' ? d.address : '',
     about: typeof d.about === 'string' ? d.about : '',
     specialtyIds: list('specialties').map((s) => String((s as { id?: unknown }).id ?? '')).filter(Boolean),
     hasProfilePhoto: typeof d.profilePicture === 'string' && d.profilePicture.trim() !== '',
-    hasProject: list('projects').length > 0,
+    // a title without a picture shows nothing and is not work (PhotographerJourney in the backend)
+    hasProject: list('projects').some((p) => String((p as { projectImage?: unknown }).projectImage ?? '').trim() !== ''),
     hasExperience: list('workExperiences').length > 0,
     packageCount: list('packages').length,
+    city: str('city'), languages: list('spokenLanguages').map(String), phone: str('phone'), photoUrl: str('profilePicture'),
+    workUrl: String((shown?.projectImage as string) ?? ''), workTitle: String((shown?.title as string) ?? ''), projectId: String((ghost?.id as string) ?? ''),
+    since: String(((list('workExperiences')[0] as { startDate?: string })?.startDate ?? '')).slice(0, 4),
+    businessType: d.businessType === 'Registered Company' ? 'Registered Company' : 'Freelancer', organizationName: str('organizationName'), taxId: str('taxId'), instagramHandle: str('instagramHandle'),
   };
 }
 
@@ -117,3 +127,43 @@ export async function addExperience(input: {
   const res = await api.post<Envelope>('/photographer/add-work-experience', input);
   must(res, 'Could not save the experience.');
 }
+
+/** Gives a piece of work that was saved without a picture its picture, instead of adding a second one beside it. */
+export async function completeProject(id: string, input: { title: string; description: string; year: string }, image: PickedImage): Promise<void> {
+  const form = new FormData();
+  form.append('requestDTO', new Blob([JSON.stringify(input)], { type: 'application/json' }));
+  await appendFile(form, 'projectImage', image);
+  const res = await api.post<Envelope>(`/photographer/update-add-project-portfolio/${encodeURIComponent(id)}`, form);
+  must(res, 'Could not save the project.');
+}
+
+export type Stage = 'UNFINISHED' | 'WAITING' | 'CHANGES' | 'SHOWN' | 'HIDDEN' | 'UNVERIFIED' | 'LOCKED' | 'CLOSED';
+export type Need = 'PHOTO' | 'PLACE' | 'SPECIALTY' | 'WORK';
+export type Journey = { stage: Stage; needs: Need[]; comment?: string | null; submittedAt?: string | null };
+
+/** The rule of the server, read from the profile for a server that does not answer the question yet. */
+export function journeyFrom(p: SummaryPresence, review?: string | null, comment?: string | null): Journey {
+  const needs: Need[] = [];
+  if (!p.hasProfilePhoto) needs.push('PHOTO');
+  if (!p.address.trim()) needs.push('PLACE');
+  if (!p.specialtyIds.length) needs.push('SPECIALTY');
+  if (!p.hasProject) needs.push('WORK');
+  const said = (review ?? 'PENDING').toUpperCase(), seen = !needs.some((n) => n !== 'WORK');
+  return { stage: said === 'ACCEPTED' ? (seen ? 'SHOWN' : 'HIDDEN') : said === 'REJECTED' ? 'CHANGES' : needs.length ? 'UNFINISHED' : 'WAITING', needs, comment: comment ?? null };
+}
+
+/** Where this photographer stands, as staff and the public page see it. Null when nobody could say: then nobody is stopped or nagged. */
+export async function fetchJourney(review?: string | null, comment?: string | null): Promise<Journey | null> {
+  try {
+    const res = await api.get<Envelope<Journey>>('/photographer/journey');
+    if (res?.action === 1 && res.data?.stage) return res.data;
+  } catch {
+    // an older server: read it from the profile below
+  }
+  try {
+    return journeyFrom(await fetchPresence(), review, comment);
+  } catch {
+    return null;
+  }
+}
+export const wantsStudio = (j: Journey | null): boolean => !!j && (((j.stage === 'UNFINISHED' || j.stage === 'HIDDEN') && j.needs.length > 0) || j.stage === 'CHANGES');

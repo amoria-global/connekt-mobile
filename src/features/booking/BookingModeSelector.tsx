@@ -103,8 +103,6 @@ import { useRole } from '@/features/auth/role';
 import { useAuth, isApiError } from '@/store/auth';
 import { useCurrency, type CurrencyCode } from '@/store/currency';
 import { useLanguage } from '@/store/language';
-import { translateSharedRw } from '@/i18n/kinyarwanda';
-import { translateSharedSw } from '@/i18n/swahili';
 import { fontSize, fontWeight, fonts, makeStyles, radii, spacing, useTheme, onFill } from '@/theme';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 import { SheetCornerClose } from '@/components/ui/SheetCloseButton';
@@ -295,11 +293,7 @@ export function BookingModeSelector({
     (s: string) =>
       language === 'en'
         ? s
-        : language === 'rw'
-          ? translateSharedRw(s)
-          : language === 'sw'
-            ? translateSharedSw(s)
-            : s,
+        : s,
     [language],
   );
   const styles = useStyles();

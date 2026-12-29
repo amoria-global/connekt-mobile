@@ -118,7 +118,7 @@ const EMPTY: never[] = [];
 /** The hero's eyebrow, "Sunday · 25 October" (upper-cased by the style). */
 function longDate(lang?: string, now = new Date()): string {
   try {
-    const locale = lang === 'fr' ? 'fr-FR' : lang === 'es' ? 'es-ES' : lang === 'rw' ? 'rw-RW' : lang === 'sw' ? 'sw-TZ' : undefined;
+    const locale = lang === 'fr' ? 'fr-FR' : lang === 'es' ? 'es-ES' : undefined;
     const weekday = now.toLocaleDateString(locale, { weekday: 'long' });
     const day = now.toLocaleDateString(locale, { day: 'numeric', month: 'long' });
     return `${weekday} · ${day}`;

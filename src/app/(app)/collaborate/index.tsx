@@ -128,17 +128,13 @@ const COLLAB_I18N = {
   },
 } as const;
 
-import { buildKinyarwandaDict } from '@/i18n/kinyarwanda';
-import { buildSwahiliDict } from '@/i18n/swahili';
-const COLLAB_RW = buildKinyarwandaDict(COLLAB_I18N.en);
-const COLLAB_SW = buildSwahiliDict(COLLAB_I18N.en);
 
 export default function CollaborateHub() {
   const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const { language } = useLanguage();
-  const s = language === 'rw' ? COLLAB_RW : language === 'sw' ? COLLAB_SW : (COLLAB_I18N as any)[language] ?? COLLAB_I18N.en;
+  const s = (COLLAB_I18N as any)[language] ?? COLLAB_I18N.en;
   const params = useLocalSearchParams<{ tab?: string; invite?: string }>();
   // A workspace invitation link (?invite=<id>) always opens the workspace side, with that invitation first.
   const inviteParam = inviteIdFromText(params.invite);

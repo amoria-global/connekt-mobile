@@ -441,10 +441,6 @@
     "controller" : "AdminPurchaseOrderApiController#markReceived",
     "pathVariables" : [ "id" ]
   }, {
-    "method" : "POST",
-    "path" : "/api/admin/books/reconcile-pending-album-purchases",
-    "controller" : "AdminBooksApiController#reconcilePendingAlbumPurchases"
-  }, {
     "method" : "GET",
     "path" : "/api/admin/books/refunds",
     "controller" : "AdminBooksApiController#getRefundEntries",
@@ -1258,6 +1254,57 @@
     } ]
   }, {
     "method" : "GET",
+    "path" : "/api/admin/greetings",
+    "controller" : "AdminGreetingApiController#recent"
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/greetings",
+    "controller" : "AdminGreetingApiController#start",
+    "body" : {
+      "type" : "StartRequest",
+      "properties" : [ "customerType", "expected", "includeLocked", "includeUnverified", "message", "occasion", "subject" ]
+    }
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/greetings/preview",
+    "controller" : "AdminGreetingApiController#preview",
+    "params" : [ {
+      "name" : "occasion",
+      "required" : true
+    }, {
+      "name" : "customerType",
+      "required" : false
+    }, {
+      "name" : "includeLocked",
+      "required" : false
+    }, {
+      "name" : "includeUnverified",
+      "required" : false
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/greetings/template",
+    "controller" : "AdminGreetingApiController#template",
+    "params" : [ {
+      "name" : "occasion",
+      "required" : true
+    } ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/greetings/{id}/retry",
+    "controller" : "AdminGreetingApiController#retry",
+    "pathVariables" : [ "id" ],
+    "params" : [ {
+      "name" : "channel",
+      "required" : true
+    } ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/greetings/{id}/stop",
+    "controller" : "AdminGreetingApiController#stop",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "GET",
     "path" : "/api/admin/instagram/conversations",
     "controller" : "AdminInstagramApiController#conversations"
   }, {
@@ -1482,6 +1529,28 @@
     "method" : "GET",
     "path" : "/api/admin/photobooks/all",
     "controller" : "AdminPhotobookApiController#getPhotobooks"
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/photographer-journey",
+    "controller" : "PhotographerJourneyApiController#page",
+    "params" : [ {
+      "name" : "stage",
+      "required" : false
+    }, {
+      "name" : "q",
+      "required" : false
+    }, {
+      "name" : "page",
+      "required" : false
+    }, {
+      "name" : "size",
+      "required" : false
+    } ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/photographer-journey/{id}/remind",
+    "controller" : "PhotographerJourneyApiController#remind",
+    "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
     "path" : "/api/admin/qa-accounts",
@@ -2247,6 +2316,19 @@
     "pathVariables" : [ "id" ]
   }, {
     "method" : "POST",
+    "path" : "/api/admin/withdrawal-approvals/{id}/cancel-payout",
+    "controller" : "AdminWithdrawalApprovalApiController#cancelPayout",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/withdrawal-approvals/{id}/code",
+    "controller" : "AdminWithdrawalApprovalApiController#enterCode",
+    "body" : {
+      "type" : "Map"
+    },
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "POST",
     "path" : "/api/admin/withdrawal-approvals/{id}/reject",
     "controller" : "AdminWithdrawalApprovalApiController#reject",
     "body" : {
@@ -2760,7 +2842,7 @@
     "controller" : "WalletController#adjust",
     "body" : {
       "type" : "ManualAdjustmentRequest",
-      "properties" : [ "amount", "category", "direction", "reason" ]
+      "properties" : [ "amount", "category", "direction", "reason", "requestId" ]
     },
     "pathVariables" : [ "id" ]
   }, {
@@ -3647,6 +3729,9 @@
     }, {
       "name" : "size",
       "required" : false
+    }, {
+      "name" : "after",
+      "required" : false
     } ]
   }, {
     "method" : "POST",
@@ -4166,6 +4251,9 @@
       "required" : false
     }, {
       "name" : "size",
+      "required" : false
+    }, {
+      "name" : "after",
       "required" : false
     } ]
   }, {
@@ -5294,6 +5382,9 @@
       "required" : false
     }, {
       "name" : "size",
+      "required" : false
+    }, {
+      "name" : "after",
       "required" : false
     } ]
   }, {
@@ -6591,6 +6682,10 @@
     }
   }, {
     "method" : "GET",
+    "path" : "/api/remote/photographer/journey",
+    "controller" : "PhotographerRemoteController#journey"
+  }, {
+    "method" : "GET",
     "path" : "/api/remote/photographer/notifications",
     "controller" : "PhotographerNotificationController#getNotifications",
     "params" : [ {
@@ -7626,6 +7721,9 @@
     }, {
       "name" : "size",
       "required" : false
+    }, {
+      "name" : "after",
+      "required" : false
     } ]
   }, {
     "method" : "POST",
@@ -8067,37 +8165,6 @@
     "method" : "GET",
     "path" : "/api/remote/public/photographers/cards/packages",
     "controller" : "PublicRemoteController#photographerCardPackages"
-  }, {
-    "method" : "GET",
-    "path" : "/api/remote/public/photographers/list",
-    "controller" : "PublicRemoteController#listOfPhotographers",
-    "params" : [ {
-      "name" : "page",
-      "required" : false
-    }, {
-      "name" : "size",
-      "required" : false
-    }, {
-      "name" : "sortColumn",
-      "required" : false
-    }, {
-      "name" : "sortDirection",
-      "required" : false
-    }, {
-      "name" : "search",
-      "required" : false
-    }, {
-      "name" : "availableOn",
-      "required" : false
-    }, {
-      "name" : "service",
-      "required" : false
-    } ]
-  }, {
-    "method" : "GET",
-    "path" : "/api/remote/public/photographers/list/{id}",
-    "controller" : "PublicRemoteController#getPhotographerById",
-    "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
     "path" : "/api/remote/public/photographers/map",

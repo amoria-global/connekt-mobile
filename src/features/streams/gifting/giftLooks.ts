@@ -27,30 +27,28 @@ export const kindOf = (code?: string | null): GiftKind => {
   return c in giftLight ? (c as GiftKind) : 'GIFT';
 };
 
-type Lang = 'en' | 'fr' | 'es' | 'rw' | 'sw';
+type Lang = 'en' | 'fr' | 'es';
 const NAMES: Record<GiftKind, Record<Lang, string>> = {
-  FLOWER: { en: 'Flower', fr: 'Fleur', es: 'Flor', rw: 'Indabo', sw: 'Ua' },
-  HEART: { en: 'Heart', fr: 'Cœur', es: 'Corazón', rw: 'Umutima', sw: 'Moyo' },
-  APPLAUSE: { en: 'Applause', fr: 'Bravo', es: 'Aplauso', rw: 'Amashyi', sw: 'Makofi' },
-  ROSE: { en: 'Rose', fr: 'Rose', es: 'Rosa', rw: 'Roza', sw: 'Waridi' },
-  CONFETTI: { en: 'Confetti', fr: 'Confettis', es: 'Confeti', rw: 'Confetti', sw: 'Confetti' },
-  RING: { en: 'Ring', fr: 'Bague', es: 'Anillo', rw: 'Impeta', sw: 'Pete' },
-  CAKE: { en: 'Cake', fr: 'Gâteau', es: 'Tarta', rw: 'Keke', sw: 'Keki' },
-  CAMERA: { en: 'Camera', fr: 'Appareil photo', es: 'Cámara', rw: 'Kamera', sw: 'Kamera' },
-  DIAMOND: { en: 'Diamond', fr: 'Diamant', es: 'Diamante', rw: 'Diyama', sw: 'Almasi' },
-  CROWN: { en: 'Crown', fr: 'Couronne', es: 'Corona', rw: 'Ikamba', sw: 'Taji' },
-  ROCKET: { en: 'Rocket', fr: 'Fusée', es: 'Cohete', rw: 'Roketi', sw: 'Roketi' },
-  LION: { en: 'Lion', fr: 'Lion', es: 'León', rw: 'Intare', sw: 'Simba' },
-  UNICORN: { en: 'Unicorn', fr: 'Licorne', es: 'Unicornio', rw: 'Unicorn', sw: 'Unicorn' },
-  FIREWORKS: { en: 'Fireworks', fr: 'Feu d’artifice', es: 'Fuegos artificiales', rw: 'Ibishashi', sw: 'Fataki' },
-  GIFT: { en: 'Gift', fr: 'Cadeau', es: 'Regalo', rw: 'Impano', sw: 'Zawadi' },
+  FLOWER: { en: 'Flower', fr: 'Fleur', es: 'Flor' },
+  HEART: { en: 'Heart', fr: 'Cœur', es: 'Corazón' },
+  APPLAUSE: { en: 'Applause', fr: 'Bravo', es: 'Aplauso' },
+  ROSE: { en: 'Rose', fr: 'Rose', es: 'Rosa' },
+  CONFETTI: { en: 'Confetti', fr: 'Confettis', es: 'Confeti' },
+  RING: { en: 'Ring', fr: 'Bague', es: 'Anillo' },
+  CAKE: { en: 'Cake', fr: 'Gâteau', es: 'Tarta' },
+  CAMERA: { en: 'Camera', fr: 'Appareil photo', es: 'Cámara' },
+  DIAMOND: { en: 'Diamond', fr: 'Diamant', es: 'Diamante' },
+  CROWN: { en: 'Crown', fr: 'Couronne', es: 'Corona' },
+  ROCKET: { en: 'Rocket', fr: 'Fusée', es: 'Cohete' },
+  LION: { en: 'Lion', fr: 'Lion', es: 'León' },
+  UNICORN: { en: 'Unicorn', fr: 'Licorne', es: 'Unicornio' },
+  FIREWORKS: { en: 'Fireworks', fr: 'Feu d’artifice', es: 'Fuegos artificiales' },
+  GIFT: { en: 'Gift', fr: 'Cadeau', es: 'Regalo' },
 };
 const WORDS = {
   en: { sent: (g: string) => `sent ${g}`, you: 'You', top: 'Top givers', count: (n: number) => (n === 1 ? '1 gift' : `${n} gifts`), send: (g: string, p: string) => `Send ${g}, ${p}`, tap: 'Tap a gift to see its show', title: 'Send a gift' },
   fr: { sent: (g: string) => `a offert : ${g}`, you: 'Vous', top: 'Les plus généreux', count: (n: number) => (n === 1 ? '1 cadeau' : `${n} cadeaux`), send: (g: string, p: string) => `Offrir : ${g}, ${p}`, tap: 'Touchez un cadeau pour le voir jouer', title: 'Offrir un cadeau' },
   es: { sent: (g: string) => `envió: ${g}`, you: 'Tú', top: 'Los más generosos', count: (n: number) => (n === 1 ? '1 regalo' : `${n} regalos`), send: (g: string, p: string) => `Enviar: ${g}, ${p}`, tap: 'Toca un regalo para verlo en acción', title: 'Enviar un regalo' },
-  rw: { sent: (g: string) => `yohereje: ${g}`, you: 'Wowe', top: 'Abatanze cyane', count: (n: number) => (n === 1 ? 'Impano 1' : `Impano ${n}`), send: (g: string, p: string) => `Ohereza: ${g}, ${p}`, tap: 'Kanda ku mpano urebe uko ikina', title: 'Ohereza impano' },
-  sw: { sent: (g: string) => `ametuma: ${g}`, you: 'Wewe', top: 'Waliotoa zaidi', count: (n: number) => (n === 1 ? 'Zawadi 1' : `Zawadi ${n}`), send: (g: string, p: string) => `Tuma: ${g}, ${p}`, tap: 'Gusa zawadi uone onyesho lake', title: 'Tuma zawadi' },
 };
 
 /** The name in this language; a gift without a picture of its own keeps the name the server gave it. */
