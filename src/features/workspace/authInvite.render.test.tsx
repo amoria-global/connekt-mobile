@@ -23,6 +23,7 @@ jest.mock('@/features/auth/AuthGlassLayout', () => ({ AuthGlassLayout: ({ childr
 jest.mock('@/features/auth/GoogleButton', () => ({ GoogleButton: () => null }));
 jest.mock('@/features/auth/AppleButton', () => ({ AppleButton: () => null }));
 jest.mock('@/components/ui/PhoneInput', () => ({ PhoneInput: () => null }));
+jest.mock('@/features/referral/ReferralCodeField', () => ({ ReferralCodeField: () => null }));
 jest.mock('@/features/auth/api', () => ({ CUSTOMER_TYPES: ['Client', 'Photographer', 'Coordinator', 'Viewer'], signup: jest.fn() }));
 jest.mock('@/store/language', () => ({
   useLanguage: () => ({ language: 'en', t: (k: string) => k }),

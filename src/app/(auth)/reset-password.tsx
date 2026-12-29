@@ -2,23 +2,25 @@ import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 import { Button } from '@/components/ui/Button';
+import { goodPassword, Rules } from '@/features/auth/stage/Rules';
+import { stageWords } from '@/features/auth/stage/words';
 import { AuthGlassLayout, useAuthLinkStyles } from '@/features/auth/AuthGlassLayout';
 import { Input } from '@/components/ui/Input';
 import { exchangeRecoveryCode, setNewPassword } from '@/features/auth/api';
 import { storage, StorageKeys } from '@/services/storage';
 import { isApiError } from '@/store/auth';
 import { useLanguage } from '@/store/language';
+import { fontSize, makeStyles } from '@/theme';
 
 export default function ResetPasswordScreen() {
   const links = useAuthLinkStyles();
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage(), styles = useStyles();
   const params = useLocalSearchParams<{ email?: string; code?: string }>();
   
   const [email, setEmail] = useState(params.email ?? '');
   const [code, setCode] = useState(params.code ?? '');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -26,17 +28,13 @@ export default function ResetPasswordScreen() {
 
   const onSubmit = async () => {
     setError(null);
-    if (!email.trim() || !code.trim() || !password || !confirmPassword) {
+    if (!email.trim() || !code.trim() || !password) {
       setError('All fields are required.');
       return;
     }
     // Same rule the server enforces, and the same one signup already states.
     if (!/^(?=.*[A-Za-z])(?=.*\d)(?=.*[@!#$%^&*=+]).{8,}$/.test(password)) {
       setError('Use at least 8 characters, including a letter, a number and one of @!#$%^&*=+');
-      return;
-    }
-    if (password !== confirmPassword) {
-      setError('Passwords do not match.');
       return;
     }
 
@@ -67,7 +65,7 @@ export default function ResetPasswordScreen() {
         code: resetToken,
         password,
         newPassword: password,
-        confirmPassword,
+        confirmPassword: password,
       });
       setSuccess(true);
     } catch (err) {
@@ -80,6 +78,8 @@ export default function ResetPasswordScreen() {
   if (success) {
     return (
       <AuthGlassLayout
+        make={{ kind: 'key', done: 4 }}
+        say={stageWords(language).sayBack}
         title={t('passwordResetSuccessTitle')}
         subtitle={t('passwordResetSuccessSub')}
         centered
@@ -91,6 +91,8 @@ export default function ResetPasswordScreen() {
 
   return (
     <AuthGlassLayout
+      make={{ kind: 'key' }}
+      say={stageWords(language).sayKey}
       title={t('resetPasswordTitle')}
       subtitle={t('newPasswordSubtitle')}
     >
@@ -130,19 +132,10 @@ export default function ResetPasswordScreen() {
         autoCapitalize="none"
       />
 
-      <Input
-        glass
-        label={t('confirmPassword')}
-        value={confirmPassword}
-        onChangeText={setConfirmPassword}
-        secureTextEntry
-        textContentType="newPassword"
-        autoComplete="new-password"
-        autoCapitalize="none"
-        error={error ?? undefined}
-      />
+      <Rules value={password} />
+      {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
 
-      <Button title={t('saveAndContinue')} onPress={onSubmit} loading={submitting} />
+      <Button title={t('saveAndContinue')} onPress={onSubmit} loading={submitting} disabled={!goodPassword(password)} />
 
       <Pressable onPress={() => router.back()} style={links.linkRow} hitSlop={8}>
         <Text style={links.link}>{t('cancel')}</Text>
@@ -150,3 +143,5 @@ export default function ResetPasswordScreen() {
     </AuthGlassLayout>
   );
 }
+
+const useStyles = makeStyles((c) => ({ error: { color: c.error, fontSize: fontSize.sm, textAlign: 'center' } }));

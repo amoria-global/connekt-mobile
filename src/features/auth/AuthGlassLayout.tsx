@@ -15,9 +15,10 @@
  */
 import { useRouter, type Href } from 'expo-router';
 import { HELP_HREF } from '@/components/help/GlobalHelpButton';
-import { useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useState, type ReactNode, type Ref } from 'react';
 import {
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -40,13 +41,19 @@ import {
   useGlassEdge,
 } from '@/components/ui/GlassCard';
 import { useLanguage } from '@/store/language';
-import { fonts, fontSize, fontWeight, makeStyles, radii, spacing, onFill } from '@/theme';
+import { fonts, fontSize, fontWeight, makeStyles, radii, spacing, onFill, useTheme } from '@/theme';
 
+import { Pen } from '@/features/onboarding/studio/parts';
 import { AUTH_BACKDROP } from './backdrop';
+import Stage, { type Making } from './stage/Stage';
 
 const SHEET_RADIUS = 32;
 
 type Props = {
+  /** What is being made on the wire over the sheet, in place of the photograph (stage/Stage.tsx), and the line by hand beside it. */
+  make?: Making;
+  say?: string;
+  /** Words between stars are written by the pen. */
   title: string;
   subtitle?: ReactNode;
   children: ReactNode;
@@ -74,6 +81,8 @@ type Props = {
 };
 
 export function AuthGlassLayout({
+  make,
+  say = '',
   title,
   subtitle,
   children,
@@ -91,6 +100,11 @@ export function AuthGlassLayout({
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const glassEdge = useGlassEdge();
+  const { colors, isDark } = useTheme();
+  // While somebody types, the wall makes room for the question.
+  const [typing, setTyping] = useState(false);
+  useEffect(() => { if (!make) return; const a = Keyboard.addListener('keyboardDidShow', () => setTyping(true)), b = Keyboard.addListener('keyboardDidHide', () => setTyping(false)); return () => { a.remove(); b.remove(); }; }, [!!make]); // eslint-disable-line react-hooks/exhaustive-deps
+  const barTop = insets.top + spacing.sm + 44, wallH = Math.round(Math.min(barTop + 240, Math.max(barTop + 170, height * 0.36))) - (typing ? 62 : 0);
 
   return (
     <Screen padded={false} edges={[]} glow={false}>
@@ -113,9 +127,10 @@ export function AuthGlassLayout({
               style={[
                 styles.band,
                 fillBand && styles.bandFill,
-                { minHeight: Math.round(height * bandRatio), paddingTop: insets.top + spacing.sm },
+                { minHeight: make ? wallH : Math.round(height * bandRatio), paddingTop: insets.top + spacing.sm },
               ]}
             >
+              {make ? <View style={styles.wall}><Stage {...make} say={typing ? '' : say} top={barTop} height={wallH + SHEET_RADIUS} /></View> : null}
               <View style={styles.bandBar}>
                 {onBack ? (
                   <Pressable
@@ -156,12 +171,7 @@ export function AuthGlassLayout({
               <GlassSurface strength="thick" style={styles.sheetGlass} />
               <View style={[styles.heading, centered && styles.headingCentered]}>
                 {eyebrow}
-                <Text
-                  style={[styles.title, compact && styles.titleCompact, centered && styles.textCenter]}
-                  accessibilityRole="header"
-                >
-                  {title}
-                </Text>
+                <Pen text={title} size={compact ? 24 : 30} tone={isDark ? undefined : colors.accent} style={[styles.title, compact && styles.titleCompact, centered && styles.textCenter, title.includes('*') && styles.titlePen]} />
                 {subtitle ? (
                   <Text style={[styles.subtitle, compact && styles.subtitleCompact, centered && styles.textCenter]}>
                     {subtitle}
@@ -235,6 +245,9 @@ const useStyles = makeStyles((c) => ({
 
   band: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, justifyContent: 'space-between' },
   bandFill: { flexGrow: 1 },
+  // Reaches under the round corners of the sheet, so there is one wall behind both.
+  wall: { position: 'absolute', left: 0, right: 0, top: 0, bottom: -SHEET_RADIUS, overflow: 'hidden' },
+  titlePen: { lineHeight: 42 },
   bandBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   bandFooter: { marginTop: spacing.lg },
   logo: { width: 40, height: 40 },
@@ -278,7 +291,8 @@ const useStyles = makeStyles((c) => ({
   sheetFit: { flexGrow: 0 },
   // Tighter sheet for screens that must leave the photo band at least 40% of the height.
   sheetCompact: { paddingTop: spacing.md, gap: spacing.sm },
-  titleCompact: { fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
+  // The family again: makeStyles gives a style with a size and no family the regular one.
+  titleCompact: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
   subtitleCompact: { fontSize: fontSize.sm, lineHeight: 18 },
   // Takes the sheet's spare height, so the footer rests on the bottom edge.
   footer: { flexGrow: 1, justifyContent: 'flex-end', alignItems: 'center' },
