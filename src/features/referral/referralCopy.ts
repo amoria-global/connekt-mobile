@@ -4,7 +4,7 @@
  */
 import raw from '@/content/referralCopy.json';
 
-type Lang = 'en' | 'sw' | 'rw' | 'fr' | 'es';
+type Lang = 'en' | 'fr' | 'es';
 type Bundle = Record<string, string>;
 const DATA = raw as unknown as Record<Lang | '_readme', Bundle | string>;
 

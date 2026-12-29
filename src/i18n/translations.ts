@@ -6,10 +6,8 @@ import { reviewStatusEn } from './reviewStatus';
 import { exploreEn, exploreFr, exploreEs } from './explore';
 import { batch4En, batch4Fr, batch4Es } from './batch4';
 import { batch5En, batch5Fr, batch5Es } from './batch5';
-import { buildKinyarwandaDict, CORE_RW } from './kinyarwanda';
-import { buildSwahiliDict, CORE_SW } from './swahili';
 
-export type LanguageCode = 'en' | 'fr' | 'es' | 'rw' | 'sw';
+export type LanguageCode = 'en' | 'fr' | 'es';
 
 export type LanguageInfo = {
   code: LanguageCode;
@@ -23,14 +21,6 @@ export const SUPPORTED_LANGUAGES: readonly LanguageInfo[] = [
   { code: 'en', label: 'English', nativeLabel: 'English', flag: 'gb', flagEmoji: '🇬🇧' },
   { code: 'fr', label: 'French', nativeLabel: 'Français', flag: 'fr', flagEmoji: '🇫🇷' },
   { code: 'es', label: 'Spanish', nativeLabel: 'Español', flag: 'es', flagEmoji: '🇪🇸' },
-];
-
-/**
- * Temporarily paused languages (preserved for future activation)
- */
-export const PAUSED_LANGUAGES: readonly LanguageInfo[] = [
-  { code: 'rw', label: 'Kinyarwanda', nativeLabel: 'Ikinyarwanda', flag: 'rw', flagEmoji: '🇷🇼' },
-  { code: 'sw', label: 'Swahili', nativeLabel: 'Kiswahili', flag: 'tz', flagEmoji: '🇹🇿' },
 ];
 
 const baseTranslations = {
@@ -2084,8 +2074,6 @@ const baseTranslations = {
 
 export const translations = {
   ...baseTranslations,
-  rw: buildKinyarwandaDict(baseTranslations.en, CORE_RW),
-  sw: buildSwahiliDict(baseTranslations.en, CORE_SW),
 } as const;
 
 export type TranslationKey = keyof typeof baseTranslations.en;

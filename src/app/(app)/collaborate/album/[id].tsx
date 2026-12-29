@@ -296,18 +296,12 @@ const OA_I18N = {
     noCollabFollow: "Invita a un fotógrafo. Cuando acepte, podrás seguir su progreso aquí.",
   },
 } as const;
-import { buildKinyarwandaDict } from '@/i18n/kinyarwanda';
-import { buildSwahiliDict } from '@/i18n/swahili';
 import { fontSize, fontWeight, fonts, radii, spacing, makeStyles, useTheme, onFill } from '@/theme';
 
 type Tab = 'review' | 'people' | 'history';
 const GAP = 8;
-const OA_RW = buildKinyarwandaDict(OA_I18N.en);
-const OA_SW = buildSwahiliDict(OA_I18N.en);
 
 function getOaTr(language: string) {
-  if (language === 'rw') return OA_RW;
-  if (language === 'sw') return OA_SW;
   return (OA_I18N as any)[language] ?? OA_I18N.en;
 }
 

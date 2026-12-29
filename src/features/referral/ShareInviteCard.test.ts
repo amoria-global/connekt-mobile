@@ -6,7 +6,7 @@ jest.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ language:
 
 describe('card and menu strings', () => {
   it('exist in all five languages', () => {
-    for (const l of ['en', 'sw', 'rw', 'fr', 'es']) {
+    for (const l of ['en', 'fr', 'es']) {
       const u = referralStrings(l).ui;
       for (const k of ['cardTitle', 'chipAlbum', 'chipProfile', 'chipReferral', 'subAlbum', 'menuReferral'] as const) expect(u[k].length).toBeGreaterThan(0);
       const m = milestoneCopy(l);

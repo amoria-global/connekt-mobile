@@ -55,33 +55,25 @@ export function getKycBannerConfig(
           ? 'KYC requiert votre attention'
           : lang === 'es'
             ? 'KYC requiere atención'
-            : lang === 'rw'
-              ? 'KYC ikeneye ubugororangingo'
-              : 'KYC Needs Attention',
+            : 'KYC Needs Attention',
       badge:
         lang === 'fr'
           ? 'Action requise'
           : lang === 'es'
             ? 'Acción requerida'
-            : lang === 'rw'
-              ? ' hari icyo usabwa'
-              : 'Action Required',
+            : 'Action Required',
       detail:
         lang === 'fr'
           ? "Votre soumission n'a pas été acceptée. Appuyez pour vérifier et soumettre à nouveau."
           : lang === 'es'
             ? 'Tu envío no fue aceptado. Toca para revisar y volver a enviar.'
-            : lang === 'rw'
-              ? 'Ibyo wohereje ntibyemewe. Kanda hano ubisuzume kandi wongere ubyohereze.'
-              : 'Your submission was not accepted. Tap to review & resubmit.',
+            : 'Your submission was not accepted. Tap to review & resubmit.',
       buttonText:
         lang === 'fr'
           ? 'Soumettre à nouveau'
           : lang === 'es'
             ? 'Reenviar'
-            : lang === 'rw'
-              ? 'Ongera wohereze'
-              : 'Resubmit',
+            : 'Resubmit',
       accent: palette.error,
       badgeBg: 'rgba(239, 68, 68, 0.12)',
       badgeColor: palette.error,
@@ -98,33 +90,25 @@ export function getKycBannerConfig(
           ? 'KYC en cours de vérification'
           : lang === 'es'
             ? 'KYC en revisión'
-            : lang === 'rw'
-              ? 'KYC irimo gusuzumwa'
-              : 'KYC Under Review',
+            : 'KYC Under Review',
       badge:
         lang === 'fr'
           ? 'En révision'
           : lang === 'es'
             ? 'En revisión'
-            : lang === 'rw'
-              ? 'Irimo gusuzumwa'
-              : 'In Review',
+            : 'In Review',
       detail:
         lang === 'fr'
           ? 'Nous vérifions vos informations. Cela prend généralement quelques heures.'
           : lang === 'es'
             ? 'Estamos revisando tus datos. Esto suele tardar unas horas.'
-            : lang === 'rw'
-              ? 'Turimo gusuzuma amakuru yawe. Ibi bisanzwe bifata amasaha make.'
-              : "We're reviewing your details. This typically takes a few hours.",
+            : "We're reviewing your details. This typically takes a few hours.",
       buttonText:
         lang === 'fr'
           ? 'Voir le statut'
           : lang === 'es'
             ? 'Ver estado'
-            : lang === 'rw'
-              ? 'Reba aho bigeze'
-              : 'Check status',
+            : 'Check status',
       accent: palette.primary,
       badgeBg: 'rgba(59, 130, 246, 0.12)',
       badgeColor: palette.primary,
@@ -142,40 +126,30 @@ export function getKycBannerConfig(
         ? 'Compléter le KYC'
         : lang === 'es'
           ? 'Completar KYC'
-          : lang === 'rw'
-            ? 'Uzuza KYC'
-            : 'Complete KYC',
+          : 'Complete KYC',
     badge: isOptional
       ? lang === 'fr'
         ? 'Optionnel'
         : lang === 'es'
           ? 'Opcional'
-          : lang === 'rw'
-            ? 'Si itegeko'
-            : 'Optional'
+          : 'Optional'
       : lang === 'fr'
         ? 'Recommandé'
         : lang === 'es'
           ? 'Recomendado'
-          : lang === 'rw'
-            ? 'Birasabwa'
-            : 'Recommended',
+          : 'Recommended',
     detail:
       lang === 'fr'
         ? 'Vérifiez votre identité pour débloquer toutes les fonctionnalités et le badge vérifié.'
         : lang === 'es'
           ? 'Verifica tu identidad para desbloquear todas las funciones y el estado verificado.'
-          : lang === 'rw'
-            ? 'Emeza umwirondoro wawe kugira ngo ufungure ibice byose n’ikimenyetso cy’icyizere.'
-            : 'Verify your identity to unlock full features & trusted status.',
+          : 'Verify your identity to unlock full features & trusted status.',
     buttonText:
       lang === 'fr'
         ? 'Vérifier'
         : lang === 'es'
           ? 'Verificar'
-          : lang === 'rw'
-            ? 'Emeza'
-            : 'Verify',
+          : 'Verify',
     accent: palette.primary,
     badgeBg: palette.tint,
     badgeColor: palette.primary,

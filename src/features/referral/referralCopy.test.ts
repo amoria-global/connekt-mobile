@@ -2,10 +2,10 @@ import raw from '@/content/referralCopy.json';
 import { fillCopy, milestoneCopy } from './referralCopy';
 
 const data = raw as unknown as Record<string, Record<string, string> | string>;
-const LANGS = ['en', 'sw', 'rw', 'fr', 'es'];
+const LANGS = ['en', 'fr', 'es'];
 
 describe('shared referral copy', () => {
-  it('has the same keys in all five languages', () => {
+  it('has the same keys in all three languages', () => {
     const en = Object.keys(data.en as object).sort();
     for (const l of LANGS) expect(Object.keys(data[l] as object).sort()).toEqual(en);
   });

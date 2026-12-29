@@ -1,5 +1,6 @@
 import { storage, StorageKeys } from '@/services/storage';
-import { useLanguage } from './language';
+import { translations } from '@/i18n/translations';
+import { SUPPORTED_LANGUAGES, useLanguage } from './language';
 
 jest.mock('@/services/storage', () => ({
   storage: {
@@ -39,20 +40,17 @@ describe('language store', () => {
     expect(useLanguage.getState().t('signInBtn')).toBe('Iniciar sesión');
   });
 
-  it('switches to Kinyarwanda and returns Kinyarwanda translations', async () => {
-    await useLanguage.getState().setLanguage('rw');
-    expect(useLanguage.getState().language).toBe('rw');
-    expect(storage.set).toHaveBeenCalledWith(StorageKeys.language, 'rw');
-    expect(useLanguage.getState().t('welcomeBack')).toBe('Murakaza neza nanone');
-    expect(useLanguage.getState().t('signInBtn')).toBe('Injira');
+  it.each(['rw', 'sw'])('somebody who had %s saved long ago reads English, and that is what is saved from then on', async (old) => {
+    (storage.get as jest.Mock).mockResolvedValueOnce(old);
+    await useLanguage.getState().initLanguage();
+    expect(useLanguage.getState().language).toBe('en');
+    expect(useLanguage.getState().isHydrated).toBe(true);
+    expect(storage.set).toHaveBeenCalledWith(StorageKeys.language, 'en');
   });
 
-  it('switches to Swahili and returns Swahili translations', async () => {
-    await useLanguage.getState().setLanguage('sw');
-    expect(useLanguage.getState().language).toBe('sw');
-    expect(storage.set).toHaveBeenCalledWith(StorageKeys.language, 'sw');
-    expect(useLanguage.getState().t('welcomeBack')).toBe('Karibu tena');
-    expect(useLanguage.getState().t('signInBtn')).toBe('Ingia');
+  it('knows English, French and Spanish, and no other language', () => {
+    expect(SUPPORTED_LANGUAGES.map((l) => l.code)).toEqual(['en', 'fr', 'es']);
+    expect(Object.keys(translations).sort()).toEqual(['en', 'es', 'fr']);
   });
 
   it('hydrates language from storage on initLanguage', async () => {

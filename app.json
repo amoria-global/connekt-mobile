@@ -252,6 +252,28 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-30-first-print",
+            "date": "2026-12-30",
+            "title": "A new start for photographers",
+            "items": [
+              {
+                "icon": "camera-outline",
+                "title": "Your first print",
+                "body": "Photographers now set up their profile with a few taps, about two minutes. Your own print develops while you answer."
+              },
+              {
+                "icon": "time-outline",
+                "title": "Stop whenever you like",
+                "body": "Every answer is kept. Come back later, and we only ask for what is still missing."
+              },
+              {
+                "icon": "checkmark-circle-outline",
+                "title": "Always know where you stand",
+                "body": "Your profile says if we are looking at it, if a change is needed and what to do next."
+              }
+            ]
+          },
+          {
             "id": "2026-12-29-protected-live-shows",
             "date": "2026-12-29",
             "title": "Protected live shows",

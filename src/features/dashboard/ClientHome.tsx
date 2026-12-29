@@ -136,7 +136,7 @@ type IconName = keyof typeof Ionicons.glyphMap;
 
 function longDate(lang?: string, now = new Date()): string {
   try {
-    const locale = lang === 'fr' ? 'fr-FR' : lang === 'es' ? 'es-ES' : lang === 'rw' ? 'rw-RW' : lang === 'sw' ? 'sw-TZ' : undefined;
+    const locale = lang === 'fr' ? 'fr-FR' : lang === 'es' ? 'es-ES' : undefined;
     return now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
   } catch {
     return '';

@@ -1,6 +1,4 @@
 import { useLanguage } from '@/contexts/LanguageContext';
-import { translateSharedRw } from './kinyarwanda';
-import { translateSharedSw } from './swahili';
 
 export const SHARED_STRINGS: Record<string, { fr: string; es: string }> = {
   // Common UI & Actions
@@ -1630,11 +1628,9 @@ export const SHARED_STRINGS: Record<string, { fr: string; es: string }> = {
   ' (next day)': { fr: ' (lendemain)', es: ' (día siguiente)' },
 };
 
-export function translateShared(text: string | undefined, language: 'en' | 'fr' | 'es' | 'rw' | 'sw'): string {
+export function translateShared(text: string | undefined, language: 'en' | 'fr' | 'es'): string {
   if (!text) return '';
   if (language === 'en') return text;
-  if (language === 'rw') return translateSharedRw(text);
-  if (language === 'sw') return translateSharedSw(text);
   const entry = SHARED_STRINGS[text] ?? SHARED_STRINGS[text.trim()];
   if (entry) return entry[language];
 

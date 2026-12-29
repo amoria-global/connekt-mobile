@@ -8,6 +8,7 @@
  *  - chat (the send button is bottom right), live streams and the live selfie check (full-screen camera and controls);
  *  - the event, hybrid, album, content album and photobook creation forms (their submit buttons are bottom right);
  *  - the TV pairing scanners (a full-screen camera);
+ *  - the studio where a photographer's profile is made (its one button is at the bottom);
  *  - while the keyboard is open (the same rule the tab bar uses);
  *  - screens that ask it to hide with {@link useHideHelpButton} (a camera, a viewer);
  *  - every screen with a header (the app and public stacks), and the tab screens, whose headers and top bar carry
@@ -23,7 +24,7 @@ export const HELP_GAP = 14;
 export const HELP_RIGHT = FAB_RIGHT + (FAB_SIZE - HELP_BUTTON_SIZE) / 2;
 
 /** Route segments (as expo-router reports them) where the button is not shown, and why: see the file header. */
-const HIDDEN_ANYWHERE = ['help-center', 'contact_us', 'feedback', 'conversation', 'stream', 'live-stream', 'kyc', 'connect-to-tv', 'pay-on-tv'];
+const HIDDEN_ANYWHERE = ['help-center', 'contact_us', 'feedback', 'conversation', 'stream', 'live-stream', 'kyc', 'connect-to-tv', 'pay-on-tv', 'profile-setup'];
 const HIDDEN_GROUPS = ['(onboarding)'];
 /** Creation wizards: the same word anywhere else is a different screen, so these are matched as a pair. */
 const HIDDEN_PAIRS: [string, string][] = [
@@ -37,7 +38,7 @@ const HIDDEN_PAIRS: [string, string][] = [
 /** Stacks whose header carries Help, and the screens in them drawn without that header (kept in step with the layouts by a test). */
 const HEADER_HELP_GROUPS = ['(app)', '(public)'];
 export const HEADERLESS: Record<string, string[]> = {
-  '(app)': ['event/hybrid-wizard', 'stream/[id]', 'stream/control/[id]', 'notifications', 'find-my-photos', 'album/new', 'album/[id]', 'content-album/new', 'photobook/[id]', 'photobook/new', 'analytics', 'connect-to-tv', 'pay-on-tv', 'kyc'],
+  '(app)': ['event/hybrid-wizard', 'stream/[id]', 'stream/control/[id]', 'notifications', 'find-my-photos', 'album/new', 'album/[id]', 'content-album/new', 'photobook/[id]', 'photobook/new', 'analytics', 'connect-to-tv', 'pay-on-tv', 'kyc', 'profile-setup'],
   '(public)': ['explore-events', 'event/[id]', 'wish/[id]', 'scan/[id]', 'workspace-invite/[id]', 'workspace-setup', 'events/live-stream', 'donate', 'find-photos'],
 };
 

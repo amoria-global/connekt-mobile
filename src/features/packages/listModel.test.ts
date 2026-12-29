@@ -2,8 +2,6 @@ import type { Package } from './api';
 import { cardRows, cleanFeatureLabel, filterBySession, packagePrice, splitBySession, statParts, topTierIds } from './listModel';
 import { tp } from '@/i18n/plural';
 import { batch2En, batch2Es, batch2Fr } from '@/i18n/batch2';
-import { batch2Rw } from '@/i18n/batch1_3_rw';
-import { batch2Sw } from '@/i18n/batch1_3_sw';
 
 const pkg = (over: Partial<Package>): Package => ({ id: 'p', name: 'Basic', price: 1000, currency: 'RWF', serviceType: 'OUTDOOR', ...over });
 
@@ -75,8 +73,6 @@ describe('plural forms for photos, videos and delivery days', () => {
     en: batch2En as never,
     fr: batch2Fr,
     es: batch2Es,
-    rw: batch2Rw,
-    sw: batch2Sw,
   };
   const say = (lang: string, base: string, n: number) => tp(((k: string, p?: Record<string, number>) => dicts[lang][k].replace('{count}', String(p?.count))) as never, base, n);
 
@@ -87,9 +83,6 @@ describe('plural forms for photos, videos and delivery days', () => {
     expect(say('en', 'b2_pkgl_days', 1)).toBe('Delivery 1 day');
     expect(say('fr', 'b2_pkgl_videos', 1)).toBe('1 vidéo');
     expect(say('es', 'b2_pkgl_photos', 1)).toBe('1 foto');
-    expect(say('rw', 'b2_pkgl_photos', 1)).toBe('ifoto 1');
-    expect(say('rw', 'b2_pkgl_photos', 50)).toBe('amafoto 50');
-    expect(say('sw', 'b2_pkgl_videos', 1)).toBe('video 1');
   });
 
   it('has a one and an other form for every plural key in every language', () => {

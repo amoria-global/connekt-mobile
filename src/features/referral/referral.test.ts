@@ -33,7 +33,7 @@ describe('strings', () => {
     typeof o === 'string' ? [p] : Array.isArray(o) ? o.flatMap((v, i) => flat(v, `${p}[${i}]`)) : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
   it('has every key in all five languages', () => {
     const en = flat(REFERRAL_I18N.en).sort();
-    for (const l of ['sw', 'rw', 'fr', 'es']) expect(flat(REFERRAL_I18N[l]).sort()).toEqual(en);
+    for (const l of ['fr', 'es']) expect(flat(REFERRAL_I18N[l]).sort()).toEqual(en);
   });
   it('keeps the placeholders the screens fill', () => {
     for (const l of Object.keys(REFERRAL_I18N)) {
