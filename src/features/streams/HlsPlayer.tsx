@@ -34,6 +34,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { WebView } from 'react-native-webview';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StreamWatermark } from './StreamWatermark';
+import { useNoCapture } from './useNoCapture';
 import { logoBase64 } from '@/utils/logoBase64';
 
 import { onMedia } from '@/theme';
@@ -65,8 +66,11 @@ export function HlsPlayer({
   style,
   controls = true,
   muted,
+  own = false,
 }: {
   url: string;
+  /** The host looks at their own show and may keep a picture of it. */
+  own?: boolean;
   style?: any;
   /** Show player controls. The native WHEP WebView has none regardless; this
    *  toggles expo-video's nativeControls for the HLS path. */
@@ -79,6 +83,7 @@ export function HlsPlayer({
   /** Programmatic audio mute state. */
   muted?: boolean;
 }) {
+  useNoCapture(!!url && !own);
   const whepUrl = toWhepUrl(url);
   if (whepUrl) {
     return <CloudflareWhepPlayer whepUrl={whepUrl} style={style} muted={muted} />;
