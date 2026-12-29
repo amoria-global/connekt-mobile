@@ -68,6 +68,7 @@ describe('where it steps aside', () => {
     ['the new event wizard', ['(app)', 'event', 'new']],
     ['the hybrid booking wizard', ['(app)', 'event', 'hybrid-wizard']],
     ['the new album form', ['(app)', 'album', 'new']],
+    ['the studio of a photographer', ['(app)', 'profile-setup']],
     ['a screen that is not routed yet', []],
   ])('is hidden on %s', (_name, segments) => {
     expect(isHelpButtonHidden(segments)).toBe(true);

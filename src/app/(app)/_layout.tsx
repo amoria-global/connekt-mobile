@@ -1,3 +1,4 @@
+import { fetchJourney, wantsStudio } from '@/features/onboarding/api';
 import { MatchingInProgressHost } from '@/features/hybrid/MatchingInProgress';
 import {
   addNotificationResponseListener,
@@ -74,7 +75,9 @@ export default function AppLayout() {
       try {
         const previous = parseNudgeState(await storage.get(key));
         const now = Date.now();
-        if (shouldOpenSetup({ isPhotographer, isCollaboratorWorkspace, completion, pathname, state: previous, now })) {
+        // The percentage alone kept calling people who were finished: without a price list nobody gets past 80. The server says who really has
+        // something left to answer.
+        if (shouldOpenSetup({ isPhotographer, isCollaboratorWorkspace, completion, pathname, state: previous, now }) && wantsStudio(await fetchJourney())) {
           await storage.set(key, JSON.stringify(nextNudgeState(previous, now)));
           router.push('/profile-setup');
         }
@@ -265,7 +268,7 @@ export default function AppLayout() {
         <Stack.Screen name="notifications" options={{ title: t('notificationsTitle'), headerShown: false }} />
         <Stack.Screen name="find-my-photos" options={{ headerShown: false }} />
         <Stack.Screen name="edit-profile" options={{ title: t('navEditProfile') }} />
-        <Stack.Screen name="profile-setup" options={{ title: t('completeYourProfile') }} />
+        <Stack.Screen name="profile-setup" options={{ title: t('completeYourProfile'), headerShown: false, animation: 'fade' }} />
         <Stack.Screen name="preferences" options={{ title: t('navPreferences') }} />
         <Stack.Screen
           name="album/new"

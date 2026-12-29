@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { reviewStatusEn } from '@/i18n/reviewStatus';
+import { standWords } from '@/features/onboarding/studio/copy';
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8');
 
@@ -11,11 +11,10 @@ describe('profile review status (ACC-11)', () => {
     expect(api).toContain('reviewComment: typeof data.reviewComment');
     const screen = read('src/app/(app)/(tabs)/profile.tsx');
     expect(screen).toContain('patch.profileReviewStatus = profile.profileReviewStatus');
-    expect(screen).toContain('showReviewBanner');
+    expect(screen).toContain('<StandCard review={user?.profileReviewStatus} comment={user?.reviewComment} />');
   });
-  it('has copy for pending and rejected', () => {
-    expect(reviewStatusEn.review_pending_title).toBeTruthy();
-    expect(reviewStatusEn.review_rejected_title).toBeTruthy();
+  it('has words for everybody who has something to do or to wait for', () => {
+    for (const at of ['UNFINISHED', 'WAITING', 'CHANGES', 'HIDDEN'] as const) expect(standWords('en')[at].every(Boolean)).toBe(true);
   });
 });
 
@@ -30,10 +29,10 @@ describe('submitting a profile for review (ACC-03, the part that fits in the app
   it('posts to the same route as the web profile page', () => {
     expect(read('src/features/profile/api.ts')).toContain("'/photographer/submit-profile'");
   });
-  it('the profile screen offers Submit for review and the web editor, and says a new PENDING profile is not yet reviewed', () => {
-    const screen = read('src/app/(app)/(tabs)/profile.tsx');
-    expect(screen).toContain("t('review_submit')");
-    expect(screen).toContain('/user/photographer/profile');
-    expect(screen).toContain("reviewStatus === 'PENDING' && completion != null && completion >= 100");
+  it('the studio sends the profile, and the profile tab leads there and to the web editor', () => {
+    expect(read('src/features/onboarding/studio/useStudio.ts')).toContain('await submitProfileForReview()');
+    const card = read('src/features/onboarding/studio/StandCard.tsx');
+    expect(card).toContain("router.push('/profile-setup'");
+    expect(card).toContain('/user/photographer/profile');
   });
 });
