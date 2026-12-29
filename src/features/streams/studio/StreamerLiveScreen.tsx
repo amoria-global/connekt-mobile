@@ -289,7 +289,7 @@ export function StreamerLiveScreen(p: StreamerLiveScreenProps) {
             <CameraSlate kind="connecting" />
           )
         ) : vm.isLive && p.previewHls ? (
-          <HlsPlayer url={p.previewHls} style={FILL_VIDEO} />
+          <HlsPlayer own url={p.previewHls} style={FILL_VIDEO} />
         ) : (
           <CameraSlate kind="obs" whipReady={!!p.whipUrl} />
         )}

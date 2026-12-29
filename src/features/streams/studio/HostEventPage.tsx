@@ -145,7 +145,7 @@ export function HostEventPage({ cameraRef, ...p }: StreamerLiveScreenProps & { e
               <CameraSlate kind="connecting" />
             )
           ) : vm.isLive && p.previewHls ? (
-            <HlsPlayer url={p.previewHls} style={FILL} />
+            <HlsPlayer own url={p.previewHls} style={FILL} />
           ) : (
             <CameraSlate kind="obs" whipReady={!!p.whipUrl} />
           )}

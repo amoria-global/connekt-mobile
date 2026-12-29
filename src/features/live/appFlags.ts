@@ -4,16 +4,18 @@
  * on phones.
  *
  *   { "liveGuestWishes": { "mode": "off" | "allowlist" | "all", "allowlist": ["qa@example.com"] },
- *     "liveViewerV2":    { "mode": "off" | "allowlist" | "all", "allowlist": [] } }
+ *     "liveViewerV2":    { "mode": "off" | "allowlist" | "all", "allowlist": [] },
+ *     "liveNoCapture":   { "mode": "all" | "off" }, "liveNoCaptureIos": { "mode": "all" | "off" } }
  *
- * Anything unknown is off: a missing file, a timeout, bad JSON or an unrecognised mode never turns a switch on.
+ * Anything unknown is off: a missing file, a timeout, bad JSON or an unrecognised mode never turns a switch on. The two
+ * liveNoCapture switches are the other way round, because they protect something: only a clear "off" turns them off.
  */
 import { useEffect, useState } from 'react';
 import { env } from '@/config/env';
 
 export type FlagMode = 'off' | 'allowlist' | 'all';
 type FlagEntry = { mode?: unknown; allowlist?: unknown };
-export type AppFlags = { liveGuestWishes?: FlagEntry; liveViewerV2?: FlagEntry };
+export type AppFlags = { liveGuestWishes?: FlagEntry; liveViewerV2?: FlagEntry; liveNoCapture?: FlagEntry; liveNoCaptureIos?: FlagEntry };
 export type FlagName = keyof AppFlags;
 
 export function parseMode(raw: unknown): FlagMode {
@@ -71,6 +73,28 @@ export function useAppFlag(name: FlagName, email?: string | null): boolean {
     };
   }, []);
   return flagOn(flags, name, email);
+}
+
+/** Whether live shows are kept from screenshots on this kind of phone: yes, unless the file clearly says off. */
+export function noCaptureOn(flags: AppFlags | null | undefined, os: string): boolean {
+  const mode = flags?.[os === 'ios' ? 'liveNoCaptureIos' : 'liveNoCapture']?.mode;
+  return !(typeof mode === 'string' && mode.trim().toLowerCase() === 'off');
+}
+
+export function useNoCaptureFlag(os: string): boolean {
+  const [flags, setFlags] = useState<AppFlags | null>(cached ?? null);
+  useEffect(() => {
+    if (cached !== undefined) return;
+    let alive = true;
+    fetchAppFlags().then((f) => {
+      cached = f;
+      if (alive) setFlags(f);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return noCaptureOn(flags, os);
 }
 
 /** The guest wishes tab shows only after the flag has been read; until then, and on any failure, it stays off. */

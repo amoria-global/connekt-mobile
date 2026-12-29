@@ -4,6 +4,7 @@ import { VideoView, type VideoPlayer } from 'expo-video';
 import type { Ref } from 'react';
 import { WhepVideo, type WhepHandle } from './WhepVideo';
 import type { WhepStatus } from '../whep';
+import { useNoCapture } from '../../useNoCapture';
 
 import { onMedia } from '@/theme';
 type Props = {
@@ -23,6 +24,7 @@ type Props = {
  * engine, source and player instance are untouched.
  */
 export const LiveVideoSurface = memo(function LiveVideoSurface({ player, hasSource, whep, fullscreen, onTap, children }: Props) {
+  useNoCapture(!!whep || hasSource);
   return (
     <View style={styles.root}>
       {whep ? (
