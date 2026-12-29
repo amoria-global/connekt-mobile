@@ -252,6 +252,28 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-29-protected-live-shows",
+            "date": "2026-12-29",
+            "title": "Protected live shows",
+            "items": [
+              {
+                "icon": "shield-checkmark-outline",
+                "title": "Live shows are private",
+                "body": "Screenshots and screen recordings are now blocked while you watch a live show. Hosts can still capture their own show."
+              },
+              {
+                "icon": "eye-outline",
+                "title": "A clean picture",
+                "body": "The Connekyt mark is gone from the live player, so nothing stands between you and the show."
+              },
+              {
+                "icon": "tv-outline",
+                "title": "Bigger on your TV",
+                "body": "Open tv.connekyt.com on your television, connect your phone once, and tap the TV icon in a live show to send it there."
+              }
+            ]
+          },
+          {
             "id": "2026-12-28-gifts-that-play",
             "date": "2026-12-28",
             "title": "Gifts that put on a show",
