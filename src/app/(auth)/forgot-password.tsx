@@ -1,22 +1,20 @@
 import { useState } from 'react';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { stageWords } from '@/features/auth/stage/words';
 import { AuthGlassLayout, useAuthLinkStyles } from '@/features/auth/AuthGlassLayout';
 import { useLanguage } from '@/store/language';
 import { forgotPassword } from '@/features/auth/api';
 import { isApiError } from '@/store/auth';
 import { looksLikePhone, recoveryIdentifierKind } from '@/features/auth/recoveryIdentifier';
-import { spacing, radii, makeStyles, useTheme } from '@/theme';
+
 
 export default function ForgotPasswordScreen() {
-  const { colors } = useTheme();
-  const styles = useStyles();
   const links = useAuthLinkStyles();
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const params = useLocalSearchParams<{ email?: string }>();
   const [email, setEmail] = useState(params.email ?? '');
   const [error, setError] = useState<string | null>(null);
@@ -59,12 +57,8 @@ export default function ForgotPasswordScreen() {
       <AuthGlassLayout
         title={byPhone ? t('recoverySmsSentTitle') : t('checkYourEmail')}
         subtitle={byPhone ? t('recoverySmsSent', { phone: email.trim() }) : t('resetLinkSent', { email: email.trim() })}
-        centered
-        eyebrow={
-          <View style={styles.iconCircle}>
-            <Ionicons name={byPhone ? 'chatbubble-ellipses-outline' : 'mail-outline'} size={28} color={colors.primary} />
-          </View>
-        }
+        make={{ kind: 'key', shake: 1 }}
+        say={stageWords(language).sayKey}
       >
         {byPhone ? (
           <Button
@@ -88,6 +82,8 @@ export default function ForgotPasswordScreen() {
 
   return (
     <AuthGlassLayout
+      make={{ kind: 'key' }}
+      say={stageWords(language).sayKey}
       title={t('forgotPassword')}
       subtitle={t('forgotPasswordInstructionAny')}
       onBack={() => (router.canGoBack() ? router.back() : router.replace('/login'))}
@@ -112,15 +108,3 @@ export default function ForgotPasswordScreen() {
     </AuthGlassLayout>
   );
 }
-
-const useStyles = makeStyles((c) => ({
-  iconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: radii.full,
-    backgroundColor: c.tint,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.sm,
-  },
-}));

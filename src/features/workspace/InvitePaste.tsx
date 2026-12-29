@@ -8,10 +8,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { fontSize, fontWeight, spacing, makeStyles, onFill } from '@/theme';
+import { fontSize, fontWeight, spacing, makeStyles, useTheme } from '@/theme';
 
 export function InvitePaste({ onAdopt }: { onAdopt: (text: string) => boolean }) {
-  const styles = useStyles();
+  const styles = useStyles(), { colors } = useTheme();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
@@ -29,7 +29,7 @@ export function InvitePaste({ onAdopt }: { onAdopt: (text: string) => boolean })
   if (!open) {
     return (
       <Pressable style={styles.row} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel="Have a workspace invitation link?" hitSlop={8}>
-        <Ionicons name="link-outline" size={18} color={onFill} />
+        <Ionicons name="link-outline" size={18} color={colors.primary} />
         <Text style={styles.rowText}>Have a workspace invitation link?</Text>
       </Pressable>
     );
@@ -56,9 +56,9 @@ export function InvitePaste({ onAdopt }: { onAdopt: (text: string) => boolean })
   );
 }
 
-const useStyles = makeStyles(() => ({
+const useStyles = makeStyles((c) => ({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, minHeight: 36 },
-  rowText: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: onFill },
+  rowText: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: c.primary },
   box: { gap: spacing.md },
   actions: { flexDirection: 'row', gap: spacing.md },
   flex: { flex: 1 },

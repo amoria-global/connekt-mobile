@@ -16,6 +16,7 @@ const EXEMPT: Record<string, { count: number; why: string }> = {
   'features/hybrid/IncomingOpportunityAlertModal.tsx': { count: 1, why: 'incoming opportunity call screen' },
   'features/live/sections/WishVideoModal.tsx': { count: 1, why: 'full-screen video wish player' },
   'features/payments/CountrySelectModal.tsx': { count: 1, why: 'native iOS page sheet picker' },
+  'features/auth/ChooseRoleBottomSheet.tsx': { count: 1, why: 'full-screen choice between three walls, each a picture of its own' },
 };
 
 function files(dir: string, out: string[] = []): string[] {
