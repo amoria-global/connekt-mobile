@@ -4,6 +4,8 @@ import { Pressable, Text } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { OtpInput, OTP_LENGTH } from '@/components/ui/OtpInput';
+import { stageWords } from '@/features/auth/stage/words';
+import { useLanguage } from '@/store/language';
 import { AuthGlassLayout } from '@/features/auth/AuthGlassLayout';
 import { isNeedsTotp, sendLoginCode, verifyLoginCode } from '@/features/auth/api';
 import { challengeParams, formatCountdown, isCodeError } from '@/features/auth/twoFactor';
@@ -18,7 +20,7 @@ import { fontSize, fontWeight, makeStyles, spacing } from '@/theme';
  * one, still follows on the ordinary sign-in code screen.
  */
 export default function LoginCodeScreen() {
-  const styles = useStyles();
+  const styles = useStyles(), w = stageWords(useLanguage().language);
   const router = useRouter();
   const params = useLocalSearchParams<{ email?: string }>();
   const applySession = useAuth((s) => s.applySession);
@@ -81,7 +83,7 @@ export default function LoginCodeScreen() {
 
   if (step === 'email') {
     return (
-      <AuthGlassLayout title="Sign in with an email code" subtitle="For invited team members. We will send a six-digit code to your email. It expires in 5 minutes.">
+      <AuthGlassLayout make={{ kind: 'face' }} say={w.sayFace} title="Sign in with an email code" subtitle="For invited team members. We will send a six-digit code to your email. It expires in 5 minutes.">
         <Input
           glass
           label="Email"
@@ -114,7 +116,7 @@ export default function LoginCodeScreen() {
   }
 
   return (
-    <AuthGlassLayout title="Enter your code" subtitle={`If ${email.trim()} can sign in with a code, we sent one. Check your inbox.`}>
+    <AuthGlassLayout make={{ kind: 'face', done: done ? 4 : 0, sharp: done ? 1 : otp.length / OTP_LENGTH, shake: shakeKey }} say={w.sayFace} title={w.code} subtitle={`If ${email.trim()} can sign in with a code, we sent one. Check your inbox.`}>
       <OtpInput
         glass
         label="Six-digit code"

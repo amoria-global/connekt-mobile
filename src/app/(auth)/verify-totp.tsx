@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { glassTile } from '@/components/ui/GlassCard';
 import { OtpInput, OTP_LENGTH } from '@/components/ui/OtpInput';
 import { Segmented } from '@/components/ui/Segmented';
+import { stageWords } from '@/features/auth/stage/words';
 import { AuthGlassLayout } from '@/features/auth/AuthGlassLayout';
 import { verifySecondFactor } from '@/features/auth/api';
 import {
@@ -28,7 +29,7 @@ import { fontSize, fontWeight, makeStyles, spacing } from '@/theme';
  */
 export default function VerifyTotpScreen() {
   const styles = useStyles();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { tr } = useSharedT();
   const router = useRouter();
   const params = useLocalSearchParams<Record<string, string>>();
@@ -142,6 +143,8 @@ export default function VerifyTotpScreen() {
 
   return (
     <AuthGlassLayout
+      make={{ kind: 'face', done: done ? 4 : 0, sharp: done ? 1 : otp.length / OTP_LENGTH, shake: shakeKey }}
+      say={stageWords(language).sayFace}
       title={t('b1_verifyTotpTitle')}
       subtitle={method === 'EMAIL' ? tr(emailSubtitle) : t('b1_verifyTotpSubtitle')}
     >

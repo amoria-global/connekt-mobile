@@ -15,6 +15,7 @@ import { AppleButton } from "@/features/auth/AppleButton";
 import { AuthGlassLayout } from "@/features/auth/AuthGlassLayout";
 import { ChooseRoleBottomSheet } from "@/features/auth/ChooseRoleBottomSheet";
 import { GoogleButton } from "@/features/auth/GoogleButton";
+import { stageWords } from "@/features/auth/stage/words";
 import { useCodeSignInOffered } from "@/features/auth/codeSignIn";
 import type { CustomerType } from "@/features/auth/types";
 import { parsePhone } from "@/lib/phoneKit";
@@ -94,12 +95,14 @@ export default function LoginScreen() {
     firstName?: string;
     lastName?: string;
     invite?: string;
+    /** An email that has an account, brought along from joining. */
+    known?: string;
   }>();
   // A workspace invitation this screen was opened for (link, paste or an earlier screen). A person with no account is
   // sent on to sign up as a photographer with the invited address; one with an account gets it filled in here.
   const invite = useInvitePlan(params.invite);
   const [serverError, setServerError] = useState<string | null>(null);
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [roleSheetVisible, setRoleSheetVisible] = useState(false);
   const [findPhotosModalVisible, setFindPhotosModalVisible] = useState(false);
   const [exploreChoiceOpen, setExploreChoiceOpen] = useState(false);
@@ -185,7 +188,7 @@ export default function LoginScreen() {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { email: "", password: "" },
+    defaultValues: { email: typeof params.known === "string" ? params.known : "", password: "" },
   });
 
   const invitePlan = invite.plan;
@@ -321,7 +324,7 @@ export default function LoginScreen() {
   return (
     <>
       <AuthGlassLayout
-        title={t('welcomeBack')}
+        title={stageWords(language).back}
         bandRatio={guestBandRatio(windowH)}
         compact
         fillBand

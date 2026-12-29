@@ -252,6 +252,28 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-31-something-of-your-own",
+            "date": "2026-12-31",
+            "title": "Joining gives you something of your own",
+            "items": [
+              {
+                "icon": "images-outline",
+                "title": "One small question at a time",
+                "body": "A new account takes three small questions. Your photobooth strip, your backstage pass or your first print is made while you answer."
+              },
+              {
+                "icon": "mail-outline",
+                "title": "No password for nothing",
+                "body": "If your email already has an account, you hear it at once and log in with one press."
+              },
+              {
+                "icon": "eye-outline",
+                "title": "A new password is typed once",
+                "body": "The rules light up while you type, and you can look at the password before you save it."
+              }
+            ]
+          },
+          {
             "id": "2026-12-30-first-print",
             "date": "2026-12-30",
             "title": "A new start for photographers",

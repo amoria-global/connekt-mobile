@@ -1,26 +1,7 @@
 /**
- * Signup screen — mirrors the web `pages/auth/login.tsx → renderSignupForm`
- * (knockout 1046-1252):
- *   • Logo (44×44) + gradient title + "Create your account to get started"
- *   • First + Last name (side by side)
- *   • Email
- *   • International phone input (emoji flag + dial code, auto country
- *     detection via @/lib/phoneKit) — submits full international digits
- *     ("250788123456") so non-Rwandan signups register correctly
- *   • Password with show/hide + 4-segment strength meter + criteria checklist
- *   • Confirm password with live match indicator
- *   • Terms-of-Service / Privacy-Policy disclaimer
- *   • Create Account (gradient submit)
- *   • "Already a member? Sign in" inline link
- *   • OR divider + "Sign up with Google" (always rendered; hidden only when
- *     the role is Photographer — matches the web's GoogleSignupButton gate)
- *
- * The "Continue with Google" button was getting pushed below the fold on
- * small Android devices because the form gaps and meter were eating
- * vertical space. This rewrite tightens every gap to match the web's
- * `isMobile` mode and pins Google at the natural bottom of the scroll
- * with a guaranteed `keyboardShouldPersistTaps`+`contentInsetAdjustmentBehavior`
- * so it's always reachable.
+ * Joining, one small question at a time, the same three as on the website (app/sign/Join.tsx there): a name, where to reach somebody, a password.
+ * Every answer adds a piece to what hangs over the questions, so nobody has to count steps. All three questions stay mounted and the ones that
+ * are not asked are only hidden, so going back loses nothing.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -37,7 +18,9 @@ import { Input } from '@/components/ui/Input';
 import { usernameProblem } from '@/utils/publicName';
 import { PhoneInput, type PhoneValue } from '@/components/ui/PhoneInput';
 import { useLanguage } from '@/store/language';
-import { CUSTOMER_TYPES, signup } from '@/features/auth/api';
+import { CUSTOMER_TYPES, isEmailRegistered, signup } from '@/features/auth/api';
+import { goodPassword, Rules, sharpness } from '@/features/auth/stage/Rules';
+import { kindOf, stageWords } from '@/features/auth/stage/words';
 import { GoogleButton } from '@/features/auth/GoogleButton';
 import { AppleButton } from '@/features/auth/AppleButton';
 import type { CustomerType } from '@/features/auth/types';
@@ -67,52 +50,6 @@ const schema = z
   });
 
 type FormValues = z.infer<typeof schema>;
-
-// ────── Password strength rules (web parity: login.tsx:1156-1175) ──────
-
-type Checks = {
-  lengthOk: boolean;
-  hasLetter: boolean;
-  hasDigit: boolean;
-  hasSpecial: boolean;
-  mixedCase: boolean;
-  longer: boolean;
-  score: number;
-  label: string;
-  strongEnough: boolean;
-};
-
-function checkPassword(pwd: string): Checks {
-  const lengthOk = pwd.length >= 8;
-  const hasLetter = /[a-zA-Z]/.test(pwd);
-  const hasDigit = /\d/.test(pwd);
-  const hasSpecial = /[@!#$%^&*=+]/.test(pwd);
-  const mixedCase = /[a-z]/.test(pwd) && /[A-Z]/.test(pwd);
-  const longer = pwd.length >= 12;
-  // Score, byte-for-byte the same model the web client uses
-  // (knockout/app/pages/auth/login.tsx passwordChecks). They had drifted:
-  // mobile summed `core + (longer || mixedCase)`, so a password with only 3 of
-  // the 4 required rules could still show a full 4/4 bar, and mobile let it be
-  // submitted while web refused it. Same input must score the same everywhere.
-  //
-  //   0 none -> 1 weak -> 2 fair -> 3 good -> 4 strong
-  //   required gates the FLOOR (capped at 2 until all four pass);
-  //   bonus tops it off. Submission needs all four AND at least one bonus.
-  const requiredScore = [lengthOk, hasLetter, hasDigit, hasSpecial].filter(Boolean).length;
-  const bonusScore = (longer ? 1 : 0) + (mixedCase ? 1 : 0);
-
-  let score = 0;
-  if (pwd.length === 0) score = 0;
-  else if (requiredScore < 4) score = Math.min(2, requiredScore);
-  else score = Math.min(4, 2 + bonusScore);
-
-  // Web's exact labels, including 'Too weak' at 1; the colours follow the score (strengthColor).
-  const label = ['', 'Too weak', 'Fair', 'Good', 'Strong'][score];
-
-  const allRequiredMet = requiredScore === 4;
-  const strongEnough = allRequiredMet && score >= 3;
-  return { lengthOk, hasLetter, hasDigit, hasSpecial, mixedCase, longer, score, label, strongEnough };
-}
 
 export default function SignupScreen() {
   const styles = useStyles();
@@ -166,18 +103,6 @@ export default function SignupScreen() {
   const [phoneValue, setPhoneValue] = useState<PhoneValue | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
 
-  /**
-   * Registration is a three-step wizard rather than one tall form:
-   *   1. who you are  (names + email)
-   *   2. phone number
-   *   3. password
-   *
-   * All six fields on one screen meant a long scroll on a phone, with the
-   * submit button below the fold and the keyboard covering whatever you were
-   * typing. Each step now fits without scrolling, and a step only advances once
-   * its own fields validate — so errors surface next to the field that caused
-   * them instead of all at once at the end.
-   */
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const TOTAL_STEPS = 3;
   // The keyboard's return key walks the form: Next moves to the following field, Done on the last one of a step
@@ -185,6 +110,11 @@ export default function SignupScreen() {
   const lastNameRef = useRef<TextInput>(null);
   const usernameRef = useRef<TextInput>(null);
   const emailRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
+  const w = stageWords(language);
+  // This email has an account: found before a password is asked for, not after it.
+  const [taken, setTaken] = useState(false), [checking, setChecking] = useState(false);
+  useEffect(() => { if (step === 1) return; const id = setTimeout(() => (step === 2 ? emailRef : passwordRef).current?.focus?.(), 120); return () => clearTimeout(id); }, [step]);
 
   const {
     control,
@@ -211,14 +141,15 @@ export default function SignupScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [invitePlan?.key]);
 
-  const password = watch('password');
-  const checks = useMemo(() => checkPassword(password ?? ''), [password]);
+  const password = watch('password'), email = watch('email');
+  useEffect(() => setTaken(false), [email]);
+  const strong = goodPassword(password ?? '', true);
 
   /** Advance only when THIS step's fields are valid. */
   const goNext = async () => {
     setServerError(null);
     if (step === 1) {
-      const ok = await trigger(['firstName', 'lastName', 'email']);
+      const ok = await trigger(['firstName', 'lastName']);
       if (role === 'Photographer') {
         const problem = usernameProblem(username.trim() || `${watch('firstName')} ${watch('lastName')}`.trim());
         setUsernameError(problem);
@@ -228,12 +159,17 @@ export default function SignupScreen() {
       return;
     }
     if (step === 2) {
-      // Phone lives outside the zod schema — the country-aware kit owns it.
-      if (!phoneValue?.isValid) {
-        setPhoneError('Enter a valid phone number');
-        return;
+      const ok = await trigger(['email']);
+      // Phone lives outside the zod schema: the country-aware kit owns it.
+      setPhoneError(phoneValue?.isValid ? null : 'Enter a valid phone number');
+      if (!ok || !phoneValue?.isValid || checking) return;
+      if (!googlePrefill) {
+        setChecking(true);
+        // When the server cannot say, joining itself still decides.
+        const known = await isEmailRegistered((watch('email') ?? '').trim()).catch(() => false).finally(() => setChecking(false));
+        setTaken(known);
+        if (known) return;
       }
-      setPhoneError(null);
       setStep(3);
     }
   };
@@ -283,7 +219,7 @@ export default function SignupScreen() {
       // show "sent to your email" vs "sent to your phone".
       router.push({
         pathname: '/verify-otp',
-        params: { customerId, email: trimmedEmail ?? '', phone: phoneDigits, resendAt: resendAt ? String(resendAt) : '' },
+        params: { customerId, role, name: `${values.firstName} ${values.lastName}`.trim(), email: trimmedEmail ?? '', phone: phoneDigits, resendAt: resendAt ? String(resendAt) : '' },
       });
     } catch (err) {
       setServerError(isApiError(err) ? err.message : 'Something went wrong. Please try again.');
@@ -292,7 +228,7 @@ export default function SignupScreen() {
 
   const submitForm = () => {
     // The Done key does what the button does, and the button is disabled until the password is acceptable.
-    if (!checks.strongEnough || isSubmitting) return;
+    if (!strong || isSubmitting) return;
     // Surface the phone error alongside the schema errors even when other fields fail RHF validation.
     setPhoneError(phoneValue?.isValid ? null : 'Enter a valid phone number');
     void handleSubmit(onSubmit)();
@@ -307,31 +243,31 @@ export default function SignupScreen() {
 
   const showGoogle = !(role === 'Photographer' && referralCode.trim());
 
+  const kind = kindOf(role), [title, line] = step === 1 ? [w.name[0], w.name[1][role] ?? ''] : step === 2 ? w.reach : w.key;
+  const social = step === 1 && showGoogle && !googlePrefill;
+
   return (
     <AuthGlassLayout
-      title={t('createYourAccount')}
+      make={{ kind, done: step - 1, name: `${watch('firstName') ?? ''} ${watch('lastName') ?? ''}`, sharp: sharpness(password ?? '') }}
+      say={w.say[role]?.[step - 1] ?? ''}
+      title={title}
+      subtitle={line}
       onBack={goBack}
-      bandRatio={0.26}
-      eyebrow={
-        <View style={styles.eyebrowRow}>
-          <View style={styles.rolePill}>
-            <Text style={styles.rolePillText}>{role}</Text>
-          </View>
-          {/* Step indicator — tells the user how much is left. */}
-          <View
-            style={styles.steps}
-            accessibilityRole="progressbar"
-            accessibilityLabel={t('stepCount', { current: step, total: TOTAL_STEPS })}
-          >
-            {[1, 2, 3].map((n) => (
-              <View key={n} style={[styles.stepDot, n <= step && styles.stepDotOn]} />
-            ))}
-          </View>
-        </View>
-      }
+      eyebrow={<Text style={styles.role} accessibilityLabel={w.step(step, TOTAL_STEPS)}>{w.roles[role]?.[0]}</Text>}
     >
-      {step === 1 ? (
-      <>
+      {/* The quick way replaces the whole form, so it stands before it and only at the first question. */}
+      {social ? (
+        <>
+          <GoogleButton mode="signup" label={t('continueWithGoogle')} customerType={role} />
+          <AppleButton mode="signup" label={t('continueWithApple')} customerType={role} />
+          <View style={styles.divider}>
+            <View style={styles.line} />
+            <Text style={styles.dividerText}>{w.byHand}</Text>
+            <View style={styles.line} />
+          </View>
+        </>
+      ) : null}
+      <View style={[styles.ask, step !== 1 && styles.away]}>
       {invitePlan ? <InviteNotice plan={invitePlan} /> : null}
       <View style={styles.row}>
         <View style={styles.col}>
@@ -358,7 +294,7 @@ export default function SignupScreen() {
             error={errors.lastName?.message}
             inputRef={lastNameRef}
             returnKeyType="next"
-            onSubmitEditing={() => (role === 'Photographer' ? usernameRef : emailRef).current?.focus()}
+            onSubmitEditing={() => (role === 'Photographer' ? usernameRef.current?.focus() : void goNext())}
           />
         </View>
       </View>
@@ -366,7 +302,7 @@ export default function SignupScreen() {
       {role === 'Photographer' ? (
         <View style={styles.usernameBlock}>
           <Input
-            label="Name for clients (optional)"
+            label={w.seen}
             value={username}
             onChangeText={(v) => { setUsername(v); setUsernameError(null); }}
             placeholder={`${watch('firstName') ?? ''} ${watch('lastName') ?? ''}`.trim() || 'e.g. Lume Creatives'}
@@ -376,14 +312,16 @@ export default function SignupScreen() {
             error={usernameError ?? undefined}
             ref={usernameRef}
             returnKeyType="next"
-            onSubmitEditing={() => emailRef.current?.focus()}
+            onSubmitEditing={() => void goNext()}
           />
           <Text style={styles.terms}>
-            Leave it empty and clients see your own name.
+            {w.seenNote}
           </Text>
         </View>
       ) : null}
+      </View>
 
+      <View style={[styles.ask, step !== 2 && styles.away]}>
       <Field
         control={control}
         name="email"
@@ -399,10 +337,12 @@ export default function SignupScreen() {
         onSubmitEditing={() => void goNext()}
       />
 
-      </>
+      {taken ? (
+        <View style={styles.taken} accessibilityRole="alert" accessibilityLiveRegion="polite">
+          <Text style={styles.takenText}>{w.taken}</Text>
+          <Button variant="outline" title={w.takenGo} onPress={() => router.replace({ pathname: '/login', params: { known: (watch('email') ?? '').trim() } })} />
+        </View>
       ) : null}
-
-      {step === 2 ? (
       <PhoneInput
         glass
         label={t('phone')}
@@ -414,10 +354,9 @@ export default function SignupScreen() {
         error={phoneError ?? undefined}
       />
 
-      ) : null}
+      </View>
 
-      {step === 3 ? (
-      <>
+      <View style={[styles.ask, step !== 3 && styles.away]}>
       <View>
         <Field
           control={control}
@@ -428,16 +367,11 @@ export default function SignupScreen() {
           error={errors.password?.message}
           secureTextEntry
           autoCapitalize="none"
+          inputRef={passwordRef}
           returnKeyType="done"
           onSubmitEditing={submitForm}
         />
-        {password && password.length > 0 ? (
-          <StrengthMeter checks={checks} />
-        ) : (
-          <Text style={styles.helper}>
-            {t('passwordHelper')}
-          </Text>
-        )}
+        <View style={styles.rules}><Rules value={password ?? ''} strong /></View>
       </View>
 
       {role === 'Photographer' ? (
@@ -461,19 +395,18 @@ export default function SignupScreen() {
         </Text>
         .
       </Text>
-      </>
-      ) : null}
+      </View>
 
       {serverError ? <Text style={styles.serverError} accessibilityRole="alert" accessibilityLiveRegion="polite">{serverError}</Text> : null}
 
       {step < TOTAL_STEPS ? (
-        <Button title={t('continueText')} onPress={goNext} />
+        <Button title={t('continueText')} onPress={goNext} loading={checking} />
       ) : (
         <Button
           title={t('createAccountBtn')}
           onPress={submitForm}
           loading={isSubmitting}
-          disabled={!checks.strongEnough}
+          disabled={!strong}
         />
       )}
 
@@ -490,19 +423,6 @@ export default function SignupScreen() {
         </Pressable>
       ) : null}
 
-      {/* Social sign-up only on step 1: it replaces the whole form, so
-          offering it later would discard what the user already typed. */}
-      {step === 1 && showGoogle ? (
-        <>
-          <View style={styles.divider}>
-            <View style={styles.line} />
-            <Text style={styles.dividerText}>{t('orContinueWith')}</Text>
-            <View style={styles.line} />
-          </View>
-          <GoogleButton mode="signup" label={t('continueWithGoogle')} customerType={role} />
-          <AppleButton mode="signup" label={t('continueWithApple')} customerType={role} />
-        </>
-      ) : null}
     </AuthGlassLayout>
   );
 }
@@ -574,130 +494,24 @@ function Field({
   );
 }
 
-// ────── Strength meter (web parity: login.tsx:1137-1178) ────────────────
-
-/** Red, amber, blue, green as the password strengthens: the palette roles for the web's four colours. */
-const strengthColor = (c: Palette, score: number) => [c.surfaceMuted, c.error, c.pending, c.primary, c.success][score];
-
-function StrengthMeter({ checks }: { checks: Checks }) {
-  const { colors } = useTheme();
-  const color = strengthColor(colors, checks.score);
-  const styles = useStyles();
-  return (
-    <View style={styles.strengthWrap}>
-      <View style={styles.strengthBar}>
-        {[1, 2, 3, 4].map((seg) => (
-          <View
-            key={seg}
-            style={[
-              styles.strengthSeg,
-              {
-                backgroundColor: checks.score >= seg ? color : colors.surfaceMuted,
-              },
-            ]}
-          />
-        ))}
-      </View>
-      <Text style={[styles.strengthLabel, { color }]}>{checks.label}</Text>
-      <View style={styles.checklist}>
-        <Bullet ok={checks.lengthOk} label="At least 8 characters" />
-        <Bullet ok={checks.hasLetter} label="Contains a letter" />
-        <Bullet ok={checks.hasDigit} label="Contains a number" />
-        <Bullet ok={checks.hasSpecial} label="Contains a special character (@!#$%^&*=+)" />
-        <Bullet
-          bonus
-          ok={checks.longer || checks.mixedCase}
-          label="12+ characters or mixed case (required)"
-        />
-      </View>
-    </View>
-  );
-}
-
-function Bullet({ ok, label, bonus }: { ok: boolean; label: string; bonus?: boolean }) {
-  const { colors } = useTheme();
-  const styles = useStyles();
-  return (
-    <View style={styles.bulletRow} accessible accessibilityLabel={`${label}, ${ok ? 'done' : 'not yet'}`}>
-      <Ionicons
-        name={ok ? 'checkmark-circle' : 'ellipse-outline'}
-        size={12}
-        color={ok ? colors.success : bonus ? colors.textMuted : colors.textSoft}
-      />
-      <Text
-        style={[
-          styles.bulletText,
-          { color: ok ? colors.success : bonus ? colors.textMuted : colors.textSoft },
-        ]}
-      >
-        {label}
-      </Text>
-    </View>
-  );
-}
-
-// ────── Live password-match indicator (web parity: 1196-1207) ──────────
-
 const useStyles = makeStyles((c) => ({
-  rolePill: {
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: radii.full,
-    backgroundColor: c.tint,
-  },
-  rolePillText: {
-    color: c.primary,
-    fontSize: fontSize.xs,
-    fontWeight: fontWeight.bold,
-    letterSpacing: 0.5,
-  },
+  role: { color: c.textSoft, fontSize: fontSize.md, fontWeight: fontWeight.semibold },
+  ask: { gap: spacing.lg },
+  away: { display: 'none' },
+  rules: { marginTop: spacing.md },
+  taken: { gap: spacing.sm },
+  takenText: { color: c.error, fontSize: fontSize.sm, fontWeight: fontWeight.bold },
 
   row: { flexDirection: 'row', gap: spacing.sm },
   col: { flex: 1 },
 
-  // Helper text shown under password when empty (web parity 1179-1181)
-  helper: { fontSize: 11, color: c.textMuted, marginTop: 3, lineHeight: 16 },
-
-  // Strength meter
-  strengthWrap: { marginTop: 6 },
-  strengthBar: { flexDirection: 'row', gap: 4 },
-  strengthSeg: { flex: 1, height: 4, borderRadius: 2 },
-  strengthLabel: { fontSize: 11, fontWeight: fontWeight.bold, marginTop: 4 },
-  checklist: { marginTop: 4, gap: 2 },
-  bulletRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  bulletText: { fontSize: 11 },
-
-  // Confirm-password match
-  matchRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
-  matchText: { fontSize: 11, fontWeight: fontWeight.semibold },
-
-  // Terms (web parity 1213-1218)
-  terms: { fontSize: 11, color: c.textMuted, lineHeight: 16, marginTop: 2 },
+  terms: { fontSize: fontSize.sm, color: c.textMuted, lineHeight: 19 },
   termsLink: { color: c.primary, fontWeight: fontWeight.bold, textDecorationLine: 'underline' },
 
   referral: { gap: spacing.sm },
   usernameBlock: { gap: spacing.xs },
   serverError: { color: c.error, fontSize: fontSize.sm, textAlign: 'center' },
 
-  // ── Wizard progress ──────────────────────────────────────────────────
-  eyebrowRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.xs,
-  },
-  steps: {
-    flexDirection: 'row',
-    gap: 6,
-    width: 96,
-  },
-  stepDot: {
-    flex: 1,
-    height: 4,
-    borderRadius: radii.full,
-    backgroundColor: c.borderSoft,
-  },
-  stepDotOn: { backgroundColor: c.primary },
   signInLine: { alignSelf: 'center', paddingVertical: 2 },
   signInText: { color: c.textMuted, fontSize: fontSize.sm },
   signInLink: { color: c.primary, fontWeight: fontWeight.bold },

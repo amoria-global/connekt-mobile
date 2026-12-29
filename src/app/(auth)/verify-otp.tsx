@@ -1,5 +1,7 @@
 import { Button } from '@/components/ui/Button';
 import { OtpInput, OTP_LENGTH } from '@/components/ui/OtpInput';
+import { kindOf, stageWords } from '@/features/auth/stage/words';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { AuthGlassLayout } from '@/features/auth/AuthGlassLayout';
 import { resendOtp, verifyOtp } from '@/features/auth/api';
 import { formatCountdown, isCodeError, localDeadline, type CodeError } from '@/features/auth/twoFactor';
@@ -20,12 +22,15 @@ import { Pressable, Text } from 'react-native';
 export default function VerifyOtpScreen() {
   const styles = useStyles();
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage(), w = stageWords(language), calm = useReducedMotion();
   const { tr } = useSharedT();
-  const { customerId, email, phone, resendAt: resendAtParam } = useLocalSearchParams<{
+  const { customerId, email, phone, role, name, resendAt: resendAtParam } = useLocalSearchParams<{
     customerId: string;
     email?: string;
     phone?: string;
+    /** Who has just joined, so that what they made hangs here too. */
+    role?: string;
+    name?: string;
     /** Epoch ms when Resend unlocks, from the answer that sent the first code. */
     resendAt?: string;
   }>();
@@ -80,7 +85,8 @@ export default function VerifyOtpScreen() {
     try {
       const session = await verifyOtp(customerId, code);
       setDone(true);
-      applySession(session); // root guard redirects into the app
+      // The last piece is seen for a moment; then the root guard goes on into the app.
+      if (calm) applySession(session); else setTimeout(() => applySession(session), 1300);
     } catch (err) {
       setOtp('');
       setShakeKey((k) => k + 1);
@@ -123,7 +129,9 @@ export default function VerifyOtpScreen() {
 
   return (
     <AuthGlassLayout
-      title={t('verifyYourAccount')}
+      make={{ kind: kindOf(role), done: done ? 4 : 3, name, sharp: done ? 1 : otp.length / OTP_LENGTH, shake: shakeKey }}
+      say={role ? (done ? (w.say[kindOf(role)]?.[3] ?? w.almost) : w.almost) : w.sayFace}
+      title={w.code}
       subtitle={t('verifyCodeSent', { channel })}
       onBack={() => (router.canGoBack() ? router.back() : router.replace('/login'))}
     >
@@ -146,6 +154,7 @@ export default function VerifyOtpScreen() {
         shakeKey={shakeKey}
       />
 
+      {channelKind === 'email' && !info && !shownError ? <Text style={styles.spam}>{w.spam}</Text> : null}
       {info ? <Text style={styles.info}>{info}</Text> : null}
 
       <Button
@@ -184,6 +193,7 @@ const useStyles = makeStyles((c) => ({
     fontSize: fontSize.sm,
     textAlign: 'center',
   },
+  spam: { color: c.textMuted, fontSize: fontSize.sm, textAlign: 'center' },
   resend: {
     alignItems: 'center',
     marginTop: spacing.sm,
