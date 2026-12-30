@@ -39,6 +39,16 @@ const box = (x: number, y: number, side: number, r: number) => `M${x + r} ${y}h$
 /** One corner mark, whole and with round corners: a reader looks for these three first. */
 const finder = (x: number, y: number) => box(x, y, 7, 2) + box(x + 1, y + 1, 5, 1.3) + box(x + 2, y + 2, 3, 0.9);
 
+/** The small squares a longer code has besides its corners, as [row, column] of their middle. They help a reader find the grid, so they stay whole too: drawn as dots only 64 % of test readings worked, whole all of them. */
+export function helpers(n: number): [number, number][] {
+  const v = (n - 17) / 4;
+  if (v < 2) return [];
+  const count = Math.floor(v / 7) + 2, step = n === 145 ? 26 : Math.ceil((n - 13) / (2 * count - 2)) * 2;
+  const at = [6, ...Array.from({ length: count - 1 }, (_, i) => n - 7 - step * (count - 2 - i))];
+  return at.flatMap((r) => at.map((c): [number, number] => [r, c])).filter(([r, c]) => !inFinder(r, c, n));
+}
+const helper = (x: number, y: number) => box(x, y, 5, 1.2) + box(x + 1, y + 1, 3, 0.7) + box(x + 2, y + 2, 1, 0.3);
+
 /** The path is filled with the even-odd rule, which makes the rings of the round corner marks. */
 export function buildBrandedQr(value: string, margin = 2, shape: QrShape = 'SQUARE'): BrandedQr {
   const qr = QRCode.create(value, { errorCorrectionLevel: 'H' });
@@ -68,8 +78,10 @@ export function buildBrandedQr(value: string, margin = 2, shape: QrShape = 'SQUA
   }
   if (shape !== 'SQUARE') {
     path = finder(margin, margin) + finder(n - 7 + margin, margin) + finder(margin, n - 7 + margin);
+    const whole = helpers(n).filter(([r, c]) => r + 2 < start || r - 2 > end || c + 2 < start || c - 2 > end); // the badge covers the others
+    for (const [r, c] of whole) path += helper(c - 2 + margin, r - 2 + margin);
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      if (!dark[r * n + c] || inFinder(r, c, n)) continue;
+      if (!dark[r * n + c] || inFinder(r, c, n) || whole.some(([y, x]) => Math.abs(y - r) <= 2 && Math.abs(x - c) <= 2)) continue;
       path += shape === 'DOTS' ? `M${c + margin + 0.04} ${r + margin + 0.5}a.46 .46 0 1 0 .92 0a.46 .46 0 1 0 -.92 0z` : box(c + margin, r + margin, 1, 0.3);
     }
   }

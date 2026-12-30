@@ -252,6 +252,28 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-31-video-wishes-on-screen",
+            "date": "2026-12-31",
+            "title": "Your video wish on the big screen",
+            "items": [
+              {
+                "icon": "videocam-outline",
+                "title": "Choose who sees your video",
+                "body": "Show your video wish on the event screen once the host says yes, or keep it for the host alone."
+              },
+              {
+                "icon": "refresh-outline",
+                "title": "Nothing is lost on a weak line",
+                "body": "If your video does not get through, it stays on your phone and you can send it again."
+              },
+              {
+                "icon": "qr-code-outline",
+                "title": "QR codes in dots scan faster",
+                "body": "Codes with round dots are now read at once, near or far."
+              }
+            ]
+          },
+          {
             "id": "2026-12-31-send-your-love",
             "date": "2026-12-31",
             "title": "Send your love, beautifully",

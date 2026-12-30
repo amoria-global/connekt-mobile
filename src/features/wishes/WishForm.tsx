@@ -3,7 +3,7 @@
  * A signed-in user is sent as their account, a guest is asked once and remembered. `via` marks a wish that came through a shared link.
  */
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -35,6 +35,9 @@ export function WishForm({ eventId, event, only, via, start, lines, initialName 
   const [cardOpen, setCardOpen] = useState(false);
   /** A recorded video waiting for the last step: the agreement. Nothing is sent before it. */
   const [readyVideo, setReadyVideo] = useState<PickedVideo | null>(null);
+  /** A video that did not get through. It is kept, so nobody records it twice because of a weak line. */
+  const [kept, setKept] = useState<PickedVideo | null>(null);
+  const [onScreen, setOnScreen] = useState(true);
   const cardSent = useRef(false);
   const suggestions = lines;
   const draftKey = `wishDraft:${eventId}`;
@@ -107,18 +110,21 @@ export function WishForm({ eventId, event, only, via, start, lines, initialName 
       setWishError('Could not open the camera or your library. Please try again.');
     }
   };
-  const onAgreeAndSend = async () => {
-    const video = readyVideo;
+  const onAgreeAndSend = async (again?: PickedVideo) => {
+    const video = again ?? readyVideo;
     setReadyVideo(null);
     const who = wishIdentity();
     if (!who || !video) return;
+    setWishError(null);
     try {
       setWishVideoBusy(true);
-      await sendEventVideoWish(eventId, { ...who, message: wishMessage, video, consent: true, ...(via ? { via } : {}) });
+      await sendEventVideoWish(eventId, { ...who, message: wishMessage, video, visibility: onScreen ? 'public' : 'private', consent: true, ...(via ? { via } : {}) });
       setWishSuccess('Your video wish was sent to the event organizer!');
-      setWishMessage('');
+      setKept(null);
+      clearMessage();
       if (!account) void saveGuestName(who.name);
     } catch (e) {
+      setKept(video);
       setWishError(isApiError(e) ? e.message : 'Could not send your video wish. Please try again.');
     } finally {
       setWishVideoBusy(false);
@@ -172,9 +178,9 @@ export function WishForm({ eventId, event, only, via, start, lines, initialName 
       {only === 'card' ? (
         <><Button title={w.look} variant="accent" onPress={onSendWish} /><Text style={styles.note}>{w.cardNote}</Text></>
       ) : (
-        <><Button title={wishVideoBusy ? w.open : w.open} variant="accent" onPress={() => void onSendVideoWish()} loading={wishVideoBusy} accessibilityLabel={w.open} /><Text style={styles.note}>{w.videoNote}</Text></>
+        <><View style={styles.showRow}><View style={styles.flex}><Text style={styles.showTitle}>{w.show[0]}</Text><Text style={styles.showNote}>{onScreen ? w.show[1] : w.show[2]}</Text></View><Switch value={onScreen} onValueChange={setOnScreen} disabled={wishVideoBusy} accessibilityLabel={w.show[0]} /></View><Button title={w.open} variant="accent" onPress={() => void onSendVideoWish()} loading={wishVideoBusy} accessibilityLabel={w.open} />{kept && !wishVideoBusy ? <><Text style={styles.note}>{w.kept}</Text><Button title={w.again} onPress={() => void onAgreeAndSend(kept)} /></> : null}<Text style={styles.note}>{w.videoNote}</Text></>
       )}
-      <VideoConsentModal visible={!!readyVideo} onAgree={onAgreeAndSend} onCancel={() => setReadyVideo(null)} cancelLabel="Don't send" />
+      <VideoConsentModal visible={!!readyVideo} onAgree={() => void onAgreeAndSend()} onCancel={() => setReadyVideo(null)} cancelLabel="Don't send" />
       {cardOpen ? (
         <WishCardFlow
           eventId={eventId}
@@ -209,6 +215,9 @@ const useStyles = makeStyles((c) =>
     form: { gap: spacing.sm },
     row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
     flex: { flex: 1 },
+    showRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 48 },
+    showTitle: { color: c.text, fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
+    showNote: { color: c.textMuted, fontSize: fontSize.xs },
     textarea: {
       minHeight: 76,
       borderRadius: radii.md,
