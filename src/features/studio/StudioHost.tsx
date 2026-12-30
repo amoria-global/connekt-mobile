@@ -51,28 +51,39 @@ function StudioWindow({ request }: { request: StudioRequest }) {
     return () => clearTimeout(t);
   }, [allowed, state, round]);
 
-  // The pieces come one at a time: the page sends the next only after "next".
-  const onMessage = async (e: WebViewMessageEvent) => {
+  /** The page closes itself as soon as it begins to hand the video over; that is no "never mind", so it is noted at once and not after a write. */
+  const handing = useRef(false);
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  const onMessage = (e: WebViewMessageEvent) => {
     if (!e.nativeEvent.url.startsWith(`${STUDIO_ORIGIN}/`)) return;
     const m = readMessage(e.nativeEvent.data);
     if (!m) return;
-    try {
-      if (m.t === 'here') { web.current?.injectJavaScript(giveScript(request.tell, request.max, language)); setState('here'); }
-      else if (m.t === 'start') await writer.current.start(m);
-      else if (m.t === 'piece') {
-        await writer.current.piece(m.i, m.data);
-        web.current?.injectJavaScript(`window.__next&&window.__next(${m.i});true;`);
-      } else if (m.t === 'end') request.answer(writer.current.end());
-      else if (m.t === 'failed') setState('slow');
-      else if (m.t === 'close' && !handing.current) request.answer(null);
-      if (m.t === 'start') handing.current = true;
-    } catch {
+    if (m.t === 'here') {
+      web.current?.injectJavaScript(giveScript(request.tell, request.max, language));
+      setState('here');
+    } else if (m.t === 'close') {
+      if (!handing.current) request.answer(null);
+    } else if (m.t === 'failed') {
       handing.current = false;
       setState('slow');
+    } else {
+      if (m.t === 'start') handing.current = true;
+      // One after the other, in the order they came: a piece may not be written before its file was begun.
+      queue.current = queue.current.then(async () => {
+        if (!handing.current) return;
+        try {
+          if (m.t === 'start') await writer.current.start(m);
+          else if (m.t === 'piece') {
+            await writer.current.piece(m.i, m.data);
+            web.current?.injectJavaScript(`window.__next&&window.__next(${m.i});true;`);
+          } else request.answer(writer.current.end());
+        } catch {
+          handing.current = false;
+          setState('slow');
+        }
+      });
     }
   };
-  /** The page closes itself while the video is still coming over; that is no "never mind". */
-  const handing = useRef(false);
   // Back on Android asks the page, which asks the person when a video would be lost.
   const back = () => {
     if (state !== 'here') { request.answer(null); return; }
@@ -98,7 +109,7 @@ function StudioWindow({ request }: { request: StudioRequest }) {
             mediaPlaybackRequiresUserAction={false}
             mediaCapturePermissionGrantType="grant"
             allowsBackForwardNavigationGestures={false}
-            onMessage={(e) => void onMessage(e)}
+            onMessage={onMessage}
             onError={() => setState('slow')}
             onHttpError={(e) => { if (e.nativeEvent.url.startsWith(STUDIO_URL)) setState('slow'); }}
             onContentProcessDidTerminate={() => setState('slow')}
