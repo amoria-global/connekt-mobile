@@ -1,3 +1,4 @@
+import { pic } from '@/utils/pic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Stack, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -259,7 +260,7 @@ export default function ConversationScreen() {
   const intro = (
     <View style={styles.intro}>
       {avatar ? (
-        <Image source={{ uri: avatar }} style={styles.introAvatar} accessibilityIgnoresInvertColors />
+        <Image source={pic(avatar, 256)} style={styles.introAvatar} accessibilityIgnoresInvertColors />
       ) : (
         <View style={[styles.introAvatar, styles.introInitial]}>
           <Text style={styles.introLetter}>{partnerLabel.trim().charAt(0).toUpperCase()}</Text>

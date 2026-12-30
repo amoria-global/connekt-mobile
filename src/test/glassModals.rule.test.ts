@@ -15,6 +15,7 @@ const EXEMPT: Record<string, { count: number; why: string }> = {
   'features/bookings/BookingRequestCallModal.tsx': { count: 1, why: 'incoming booking call screen' },
   'features/hybrid/IncomingOpportunityAlertModal.tsx': { count: 1, why: 'incoming opportunity call screen' },
   'features/live/sections/WishVideoModal.tsx': { count: 1, why: 'full-screen video wish player' },
+  'features/studio/StudioHost.tsx': { count: 1, why: 'full-screen camera, the video studio' },
   'features/payments/CountrySelectModal.tsx': { count: 1, why: 'native iOS page sheet picker' },
   'features/auth/ChooseRoleBottomSheet.tsx': { count: 1, why: 'full-screen choice between three walls, each a picture of its own' },
 };

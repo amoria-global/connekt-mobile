@@ -1,3 +1,4 @@
+import { pic } from '@/utils/pic';
 import { Image, Text, View } from 'react-native';
 import { spacing, radii, fontSize, fonts, makeStyles, useTheme } from '@/theme';
 import type { Conversation } from './api';
@@ -58,7 +59,7 @@ export function ConversationRow({
       <View style={styles.avatarContainer}>
         <View style={[styles.avatarRing, hasUnread && styles.avatarRingActive]}>
           {conversation.avatar ? (
-            <Image source={{ uri: conversation.avatar }} style={styles.avatar} />
+            <Image source={pic(conversation.avatar, 256)} style={styles.avatar} />
           ) : (
             <View style={[styles.avatar, styles.avatarFallback]}>
               <Text style={styles.avatarText}>{initials}</Text>

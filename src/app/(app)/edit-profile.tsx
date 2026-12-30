@@ -1,3 +1,4 @@
+import { pic } from '@/utils/pic';
 import { useCallback, useState } from 'react';
 import { Image } from 'expo-image';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -256,7 +257,7 @@ export default function EditProfileScreen() {
 
             <Pressable style={styles.avatarWrap} onPress={onPickAvatar} disabled={uploading}>
               {avatar ? (
-                <Image source={{ uri: avatar }} style={styles.avatar} contentFit="cover" />
+                <Image source={pic(avatar, 256)} style={styles.avatar} contentFit="cover" />
               ) : (
                 <View style={[styles.avatar, styles.avatarFallback]}>
                   <Text style={styles.initials}>{initials}</Text>

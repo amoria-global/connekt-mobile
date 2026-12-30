@@ -11,6 +11,7 @@
  *   • Clean chronological grouping: Today, Yesterday, This Week, Earlier.
  *   • Streamlined top header with unread badge and options menu.
  */
+import { pic } from '@/utils/pic';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Stack, useRouter, type Href } from 'expo-router';
 import { Image } from 'expo-image';
@@ -568,7 +569,7 @@ export default function NotificationsScreen() {
                     <View style={styles.avatarWrap}>
                       {item.avatar ? (
                         <Image
-                          source={{ uri: item.avatar }}
+                          source={pic(item.avatar, 256)}
                           style={styles.avatarImg}
                           contentFit="cover"
                           transition={200}

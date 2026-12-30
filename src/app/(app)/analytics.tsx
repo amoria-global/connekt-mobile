@@ -1,3 +1,4 @@
+import { pic } from '@/utils/pic';
 import { HeaderHelpButton } from '@/components/help/HeaderHelpButton';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EventsChart } from '@/features/analytics/EventsChart';
@@ -2353,7 +2354,7 @@ function PhotographerItemRow({
     >
       <View style={[rowStyles.avatarBox, { backgroundColor: colors.surfaceMuted }]}>
         {avatar ? (
-          <RNImage source={{ uri: avatar }} style={rowStyles.avatarImg} />
+          <RNImage source={pic(avatar, 256)} style={rowStyles.avatarImg} />
         ) : (
           <Ionicons name="person" size={18} color={colors.textMuted} />
         )}
@@ -2428,7 +2429,7 @@ function PaymentItemRow({
     <View style={[rowStyles.row, { borderBottomColor: colors.borderSoft }]}>
       <View style={[rowStyles.avatarBox, { backgroundColor: colors.surfaceMuted }]}>
         {avatar ? (
-          <RNImage source={{ uri: avatar }} style={rowStyles.avatarImg} />
+          <RNImage source={pic(avatar, 256)} style={rowStyles.avatarImg} />
         ) : (
           <Text style={[rowStyles.avatarInitial, { color: colors.textMuted }]}>
             {cleanName.charAt(0).toUpperCase()}

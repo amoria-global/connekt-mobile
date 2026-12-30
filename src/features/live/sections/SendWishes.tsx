@@ -1,4 +1,5 @@
 import { memo, useState } from 'react';
+import type { StudioTell } from '@/features/studio/studio';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { fonts } from '@/theme';
@@ -27,10 +28,13 @@ function Option({ icon, title, hint, action, onPress }: { icon: IconName; title:
  */
 export const SendWishes = memo(function SendWishes({
   eventId,
+  tell,
   closed,
   onSent,
 }: {
   eventId: string;
+  /** What a video may say about the event on its cards. */
+  tell?: StudioTell;
   /** Wishes are closed once the event has ended. */
   closed?: boolean;
   onSent?: () => void;
@@ -49,7 +53,7 @@ export const SendWishes = memo(function SendWishes({
         <Option icon="videocam-outline" title="Video wish" hint={`Up to ${MAX_WISH_VIDEO_SECONDS} seconds`} action="Record / upload" onPress={() => setKind('video')} />
         <Option icon="chatbubble-ellipses-outline" title="Text wish" hint="A short message" action="Write a wish" onPress={() => setKind('text')} />
       </View>
-      {kind ? <WishComposerSheet eventId={eventId} kind={kind} onClose={() => setKind(null)} onSent={onSent} /> : null}
+      {kind ? <WishComposerSheet eventId={eventId} kind={kind} tell={tell} onClose={() => setKind(null)} onSent={onSent} /> : null}
     </SectionCard>
   );
 });

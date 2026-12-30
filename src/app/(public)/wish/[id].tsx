@@ -4,8 +4,9 @@
  * through the same endpoint and host approval as the ones sent from the event page. A finished, cancelled or unpublished
  * event shows the closed message instead of the form.
  */
+import { pic } from '@/utils/pic';
 import { useCallback } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,8 +15,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen } from '@/components/ui/Screen';
 import { getPublicEventDetailed } from '@/features/events/api';
 import { eventWhen } from '@/features/events/eventWhen';
-import { WishForm } from '@/features/wishes/WishForm';
-import { invitedByLine, wishesOpen, wishLink } from '@/features/wishes/wishPage';
+import { WishTable } from '@/features/wishes/WishTable';
+import { invitedByLine, wishesOpen } from '@/features/wishes/wishPage';
 import { invitesOn, WISH_INVITES_OFF_NOTICE } from '@/features/wishes/wishInvites';
 import { useAsync } from '@/hooks/useAsync';
 import { fontSize, fontWeight, makeStyles, onFill, radii, spacing, useTheme } from '@/theme';
@@ -75,7 +76,7 @@ export default function WishPageScreen() {
     <Screen padded={false} edges={[]}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         <View style={styles.hero}>
-          <Image source={data.eventPhoto ? { uri: data.eventPhoto } : EVENT_COVER_PLACEHOLDER} style={styles.cover} contentFit="cover" transition={250} accessibilityLabel={`Cover image for ${data.title}`} />
+          <Image source={data.eventPhoto ? pic(data.eventPhoto, 1080) : EVENT_COVER_PLACEHOLDER} style={styles.cover} contentFit="cover" transition={250} accessibilityLabel={`Cover image for ${data.title}`} />
           <LinearGradient colors={['transparent', 'rgba(8,16,32,0.92)']} style={styles.scrim} />
           {back}
           <View style={styles.heroText}>
@@ -99,8 +100,7 @@ export default function WishPageScreen() {
                   <Text style={styles.invitedText}>{invited}</Text>
                 </View>
               ) : null}
-              <Text style={styles.sub}>Your message will appear on screen during the event, so you can be part of it from wherever you are.</Text>
-              <WishForm eventId={id} variant="page" />
+              <WishTable event={{ id, title: data.title, photo: data.eventPhoto, day: when.date }} via="invite" bare />
             </>
           ) : (
             <View style={styles.closed}>
@@ -112,17 +112,6 @@ export default function WishPageScreen() {
             <Pressable onPress={() => router.push(`/(public)/event/${id}` as unknown as Href)} hitSlop={12} style={styles.link} accessibilityRole="link" accessibilityLabel="View event">
               <Text style={styles.linkText}>View event →</Text>
             </Pressable>
-            {open ? (
-              <Pressable
-                onPress={() => void Share.share({ title: data.title, message: `Send a wish for "${data.title}":\n${wishLink(id)}` }).catch(() => undefined)}
-                hitSlop={12}
-                style={styles.link}
-                accessibilityRole="button"
-                accessibilityLabel="Invite someone else"
-              >
-                <Text style={styles.mutedLinkText}>Invite someone else</Text>
-              </Pressable>
-            ) : null}
           </View>
         </View>
       </ScrollView>
@@ -151,6 +140,5 @@ const useStyles = makeStyles((c) =>
     links: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     link: { minHeight: 44, justifyContent: 'center' },
     linkText: { color: c.link, fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
-    mutedLinkText: { color: c.textMuted, fontSize: fontSize.sm },
   }),
 );

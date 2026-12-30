@@ -1,3 +1,4 @@
+import { pic } from '@/utils/pic';
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -73,7 +74,7 @@ export function EventCard({
   return (
     <View style={styles.card}>
       <Image
-        source={event.coverImage ? { uri: event.coverImage } : EVENT_COVER_PLACEHOLDER}
+        source={event.coverImage ? pic(event.coverImage, 828) : EVENT_COVER_PLACEHOLDER}
         style={styles.cover}
         contentFit="cover"
         transition={200}

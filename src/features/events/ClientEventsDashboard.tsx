@@ -18,6 +18,7 @@
  * A failed read is an error with a retry, never "No events yet". A failed refresh keeps
  * the last list on screen and says so.
  */
+import { pic } from '@/utils/pic';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import { Image } from 'expo-image';
@@ -524,7 +525,7 @@ function EventRow({
           style={({ pressed }) => [styles.coverBanner, pressed && styles.pressed]}
         >
           <Image
-            source={event.coverImage ? { uri: event.coverImage } : EVENT_COVER_PLACEHOLDER}
+            source={event.coverImage ? pic(event.coverImage, 828) : EVENT_COVER_PLACEHOLDER}
             style={StyleSheet.absoluteFill}
             contentFit="cover"
             transition={200}

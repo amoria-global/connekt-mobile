@@ -1,3 +1,4 @@
+import { pic } from '@/utils/pic';
 import { useTabBarClearance } from '@/hooks/useScrollClearance';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -541,7 +542,7 @@ export default function InboxScreen() {
                       >
                         {/* Avatar */}
                         {item.avatar ? (
-                          <Image source={{ uri: item.avatar }} style={styles.contactAvatar} />
+                          <Image source={pic(item.avatar, 256)} style={styles.contactAvatar} />
                         ) : (
                           <View style={styles.contactAvatarFallback}>
                             <Text style={styles.contactAvatarText}>{initials}</Text>

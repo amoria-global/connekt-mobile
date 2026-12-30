@@ -44,7 +44,7 @@ export const InviteOthers = memo(function InviteOthers({ eventId, title, promine
           <PillButton label="Save QR" icon="download-outline" onPress={onSave} busy={saving} />
         </View>
         <View style={s.qr} accessible accessibilityRole="image" accessibilityLabel="QR code for the wish link">
-          <BrandedQr value={link} size="100%" accessibilityLabel="QR code for the wish link" />
+          <BrandedQr value={link} eventId={eventId} size="100%" accessibilityLabel="QR code for the wish link" />
         </View>
       </View>
       {note ? (

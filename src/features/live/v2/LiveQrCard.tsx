@@ -72,7 +72,7 @@ export const LiveQrCard = memo(function LiveQrCard({
               </View>
             </ImageBackground>
             <View style={s.qrWrap}>
-              <View style={s.qr}>{visible ? <BrandedQr value={link} size="100%" accessibilityLabel="QR code for this live" /> : null}</View>
+              <View style={s.qr}>{visible ? <BrandedQr value={link} eventId={eventId} size="100%" accessibilityLabel="QR code for this live" /> : null}</View>
               <Text style={s.hint}>Scan to watch on any phone or TV browser</Text>
               <View style={s.link}>
                 <Text style={s.linkText} numberOfLines={1}>{link.replace(/^https?:\/\//, '')}</Text>

@@ -35,6 +35,7 @@
  * The public list includes enough stream metadata to render the same feed
  * for signed-in clients and guests without an additional Cloudflare request.
  */
+import { pic } from '@/utils/pic';
 import { displayName } from '@/utils/publicName';
 import { HeaderHelpButton } from '@/components/help/HeaderHelpButton';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -789,7 +790,7 @@ export default function ExploreEventsScreen() {
               const storyInner = (
                 <View style={styles.storyInnerGap}>
                   <Image
-                    source={e.eventPhoto ? { uri: e.eventPhoto } : EVENT_COVER_PLACEHOLDER}
+                    source={e.eventPhoto ? pic(e.eventPhoto, 828) : EVENT_COVER_PLACEHOLDER}
                     style={styles.storyImage}
                     contentFit="cover"
                     transition={200}
@@ -1262,7 +1263,7 @@ const PosterCard = memo(function PosterCard({
     <Pressable style={({ pressed }) => [styles.card, isLive && styles.cardLive, pressed && styles.cardPressed]} onPress={() => onPress(event.id)}>
       <View style={styles.cardMedia}>
         <Image
-          source={event.eventPhoto ? { uri: event.eventPhoto } : EVENT_COVER_PLACEHOLDER}
+          source={event.eventPhoto ? pic(event.eventPhoto, 828) : EVENT_COVER_PLACEHOLDER}
           style={styles.cardArt}
           contentFit="cover"
           transition={250}

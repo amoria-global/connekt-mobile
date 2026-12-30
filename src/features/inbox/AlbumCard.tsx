@@ -1,3 +1,4 @@
+import { pic } from '@/utils/pic';
 import { useEffect, useState } from 'react';
 import { Image, Linking, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -94,7 +95,7 @@ function AlbumCardBody({ albumId, mine }: { albumId: string; mine: boolean }) {
             </View>
           </View>
         ) : card.coverImage ? (
-          <Image source={{ uri: card.coverImage }} style={styles.coverImg} />
+          <Image source={pic(card.coverImage, 828)} style={styles.coverImg} />
         ) : (
           <View style={[styles.coverImg, styles.noCover]}>
             <Ionicons name="images-outline" size={28} color={colors.textMuted} />

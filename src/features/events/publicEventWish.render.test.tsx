@@ -17,6 +17,8 @@ const mockSendWish = jest.fn();
 let mockFlow: { name: string; message: string; via?: string } | null = null;
 // Sending is the card flow's job (write, choose a design, preview, send); here it is opened with the right words.
 jest.mock('@/features/wishes/WishCardFlow', () => ({
+  cardSampleUrl: () => 'https://x/s',
+  cardPreviewUrl: () => 'https://x/p',
   WishCardFlow: (props: { name: string; message: string; via?: string }) => {
     mockFlow = { name: props.name, message: props.message, via: props.via };
     const { Text: T } = require('react-native');
@@ -31,6 +33,8 @@ let mockEventExtra: Record<string, unknown> = {};
 
 jest.mock('expo-router', () => ({ useLocalSearchParams: () => mockParams, useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }) }));
 jest.mock('expo-image', () => ({ Image: () => null }));
+jest.mock('@/hooks/useHand', () => ({ useHand: () => true }));
+jest.mock('@/features/wishes/useCards', () => ({ useCards: () => ({ designs: [], lines: [] }) }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: ({ children }: { children?: React.ReactNode }) => children ?? null }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('@/components/ui/Screen', () => ({ Screen: ({ children }: { children: React.ReactNode }) => children }));
@@ -112,6 +116,12 @@ const type = async (r: TestRenderer.ReactTestRenderer, placeholder: RegExp, valu
   });
 };
 
+/** The camera lies beside the cards on the table: choose it, then open it. */
+const openCamera = async (r: TestRenderer.ReactTestRenderer) => {
+  if (!flat(r.root).includes('Open the camera')) await press(r, 'Record a video');
+  await press(r, 'Open the camera');
+};
+
 beforeEach(() => {
   mockSendWish.mockReset().mockResolvedValue(undefined);
   mockFlow = null;
@@ -158,7 +168,7 @@ describe('wishes on an upcoming event', () => {
     const r = await mount();
     await type(r, /name/i, 'Aline');
     await type(r, /message|wish/i, 'Congratulations!');
-    await press(r, 'Create a Wish Card ✨');
+    await press(r, 'See my card');
     expect(mockFlow).toMatchObject({ name: 'Aline', message: 'Congratulations!' });
     expect(flat(r.root)).toContain('Wish card steps');
     expect(mockSendWish).not.toHaveBeenCalled();
@@ -168,7 +178,7 @@ describe('wishes on an upcoming event', () => {
     const r = await mount();
     expect(r.root.findAll((n) => /email/i.test(String(n.props?.accessibilityLabel ?? n.props?.placeholder ?? ''))).length).toBe(0);
     await type(r, /message|wish/i, 'Hi');
-    await press(r, 'Create a Wish Card ✨');
+    await press(r, 'See my card');
     expect(flat(r.root)).toContain('Please enter your name.');
     expect(mockFlow).toBeNull();
     expect(mockSendWish).not.toHaveBeenCalled();
@@ -179,12 +189,13 @@ describe('wishes on an upcoming event', () => {
     mockPick.mockResolvedValue(video);
     const r = await mount();
     const asked = () => r.root.findAll((n) => n.props?.testID === 'video-consent').length > 0;
-    expect(flat(r.root)).toContain('Video · 90 sec');
+    expect(flat(r.root)).toContain('Record a video');
     expect(asked()).toBe(false);
     await type(r, /name/i, 'Aline');
     await type(r, /message|wish/i, 'Best wishes');
-    await press(r, 'Record a 90 second video wish');
-    expect(mockPick).toHaveBeenCalledWith(90);
+    await openCamera(r);
+    // the studio may write the event, the name and the words on the cards of the video
+    expect(mockPick).toHaveBeenCalledWith(90, expect.objectContaining({ title: 'Yubire Wedding', name: 'Aline', words: 'Best wishes' }));
     expect(asked()).toBe(true);
     expect(flat(r.root)).toContain(WISH_VIDEO_CONSENT);
     expect(mockSendVideoWish).not.toHaveBeenCalled();
@@ -199,11 +210,11 @@ describe('wishes on an upcoming event', () => {
     mockPick.mockResolvedValue({ uri: 'file:///w.mp4', name: 'w.mp4', mimeType: 'video/mp4', durationSeconds: 60 });
     const r = await mount();
     await type(r, /name/i, 'Aline');
-    await press(r, 'Record a 90 second video wish');
+    await openCamera(r);
     await press(r, "Don't send");
     expect(r.root.findAll((n) => n.props?.testID === 'video-consent')).toHaveLength(0);
     mockPick.mockResolvedValue({ uri: 'file:///l.mp4', name: 'l.mp4', mimeType: 'video/mp4', durationSeconds: 120 });
-    await press(r, 'Record a 90 second video wish');
+    await openCamera(r);
     expect(flat(r.root)).toContain('at most 90 seconds');
     expect(r.root.findAll((n) => n.props?.testID === 'video-consent')).toHaveLength(0);
     expect(mockSendVideoWish).not.toHaveBeenCalled();
@@ -213,7 +224,7 @@ describe('wishes on an upcoming event', () => {
     mockPick.mockResolvedValue(null);
     const r = await mount();
     await type(r, /name/i, 'Aline');
-    await press(r, 'Record a 90 second video wish');
+    await openCamera(r);
     expect(mockSendVideoWish).not.toHaveBeenCalled();
   });
 
@@ -222,7 +233,7 @@ describe('wishes on an upcoming event', () => {
     mockSendVideoWish.mockRejectedValue({ status: 400, message: 'The event is now live. Please join the stream to send messages.' });
     const r = await mount();
     await type(r, /name/i, 'Aline');
-    await press(r, 'Record a 90 second video wish');
+    await openCamera(r);
     await press(r, 'Agree and send');
     expect(flat(r.root)).toContain('The event is now live.');
     expect(flat(r.root)).not.toContain('Your video wish was sent');
@@ -236,7 +247,7 @@ describe('a signed-in user', () => {
     expect(flat(r.root)).toContain('Sending as Joseph Maranatha');
     expect(r.root.findAll((n) => /your name|name/i.test(String(n.props?.placeholder ?? '')) && typeof n.props.onChangeText === 'function')).toHaveLength(0);
     await type(r, /message|wish/i, 'Congratulations!');
-    await press(r, 'Create a Wish Card ✨');
+    await press(r, 'See my card');
     expect(mockFlow).toMatchObject({ name: 'Joseph Maranatha', message: 'Congratulations!' });
   });
 
@@ -245,7 +256,7 @@ describe('a signed-in user', () => {
     const video = { uri: 'file:///wish.mp4', name: 'wish.mp4', mimeType: 'video/mp4' };
     mockPick.mockResolvedValue(video);
     const r = await mount();
-    await press(r, 'Record a 90 second video wish');
+    await openCamera(r);
     await press(r, 'Agree and send');
     expect(mockSendVideoWish).toHaveBeenCalledWith('e1', { name: 'Joseph Maranatha', message: '', video, consent: true });
   });
@@ -255,9 +266,10 @@ describe('a signed-in user', () => {
 describe('Wish invites on the event page', () => {
   it('shows the switch, the Invite loved ones tab and the heartfelt line when enabled, and also for an older server with no value', async () => {
     mockEventExtra = { allowWishInvites: true };
-    const on = flat((await mount()).root);
-    expect(on).toContain('Invite loved ones');
-    expect(on).toContain("Some of the people you love can't be here.");
+    const r = await mount();
+    expect(flat(r.root)).toContain('Invite loved ones');
+    await press(r, 'Invite loved ones');
+    expect(flat(r.root)).toContain("Some of the people you love can't be here.");
     mockEventExtra = {};
     expect(flat((await mount()).root)).toContain('Invite loved ones');
   });
@@ -266,12 +278,11 @@ describe('Wish invites on the event page', () => {
     mockEventExtra = { allowWishInvites: false };
     const r = await mount();
     const text = flat(r.root);
-    expect(text).toContain('Wishes & memories');
-    expect(text).toContain('Video · 90 sec');
+    expect(text).toContain('Write a card');
+    expect(text).toContain('Record a video');
     expect(text).not.toContain('Invite loved ones');
-    expect(text).not.toContain('Send my wish');
     expect(text).not.toContain("Some of the people you love can't be here.");
-    expect(text).not.toContain('Save QR');
+    expect(text).not.toContain('Save the QR code');
   });
 
   it("a viewer's own wish card still opens when invites are disabled, with no invite marker", async () => {
@@ -279,17 +290,17 @@ describe('Wish invites on the event page', () => {
     const r = await mount();
     await type(r, /name/i, 'Aline');
     await type(r, /message|wish/i, 'Best wishes');
-    await press(r, 'Create a Wish Card ✨');
+    await press(r, 'See my card');
     expect(mockFlow).toMatchObject({ name: 'Aline', message: 'Best wishes' });
     expect(mockFlow?.via).toBeUndefined();
   });
 });
 
 describe('the event page cards', () => {
-  it('runs in the new order: date and time, wishes and memories, the heartfelt line, hosted by, stream entry, donation', async () => {
+  it('runs in this order: date and time, the wishes table, hosted by, stream entry, donation', async () => {
     const text = flat((await mount()).root);
     const at = (s: string) => text.indexOf(s);
-    const order = ['Starts in', 'Wed, 2 Jan 2999', 'Wishes & memories', "Some of the people you love can't be here", 'Hosted by', 'Event ticket (includes live stream)', 'Support this event with a donation', 'Get notified'];
+    const order = ['Starts in', 'Wed, 2 Jan 2999', 'Write a card', 'Hosted by', 'Event ticket (includes live stream)', 'Support this event with a donation', 'Get notified'];
     order.forEach((s) => expect(at(s)).toBeGreaterThan(-1));
     expect(order.map(at)).toEqual([...order.map(at)].sort((a, b) => a - b));
   });
@@ -301,15 +312,22 @@ describe('the event page cards', () => {
     expect(text).not.toContain('Hosts & crew');
   });
 
-  it('switches the wishes card to Invite loved ones, with the QR, Share link and Save QR', async () => {
+  it('has a heart on the cover and in the bar below that lead to the wishes', async () => {
     const r = await mount();
-    expect(flat(r.root)).not.toContain('Save QR');
+    expect(flat(r.root)).toContain('Send a wish');
+    expect(r.root.findAll((n) => n.props?.accessibilityLabel === 'Send a wish' && typeof n.props?.onPress === 'function').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('opens the envelope for loved ones, with the QR, the link and saving, and keeps the name on the way back', async () => {
+    const r = await mount();
+    await type(r, /name/i, 'Aline');
+    expect(flat(r.root)).not.toContain('Save the QR code');
     await press(r, 'Invite loved ones');
     const text = flat(r.root);
-    expect(text).toContain('Share link');
-    expect(text).toContain('Save QR');
-    expect(r.root.findAll((n) => n.props?.accessibilityLabel === 'QR code for wish link').length).toBeGreaterThan(0);
-    await press(r, 'Send my wish');
-    expect(flat(r.root)).toContain('Video · 90 sec');
+    expect(text).toContain('Share the link');
+    expect(text).toContain('Save the QR code');
+    expect(r.root.findAll((n) => n.props?.accessibilityLabel === 'QR code of the wish link').length).toBeGreaterThan(0);
+    await press(r, 'Write a card');
+    expect(r.root.findAll((n) => typeof n.props?.onChangeText === 'function' && /name/i.test(String(n.props.placeholder ?? '')))[0].props.value).toBe('Aline');
   });
 });
