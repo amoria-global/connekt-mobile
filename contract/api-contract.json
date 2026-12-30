@@ -1421,6 +1421,106 @@
     "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
+    "path" : "/api/admin/live",
+    "controller" : "AdminLiveRoomApiController#list",
+    "params" : [ {
+      "name" : "includeTestData",
+      "required" : false
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/live/{eventId}",
+    "controller" : "AdminLiveRoomApiController#room",
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/live/{eventId}/allow-again",
+    "controller" : "AdminLiveRoomApiController#allowAgain",
+    "body" : {
+      "type" : "Map"
+    },
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/live/{eventId}/comments",
+    "controller" : "AdminLiveRoomApiController#comments",
+    "pathVariables" : [ "eventId" ],
+    "params" : [ {
+      "name" : "size",
+      "required" : false
+    }, {
+      "name" : "after",
+      "required" : false
+    } ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/live/{eventId}/comments/close",
+    "controller" : "AdminLiveRoomApiController#closeComments",
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/live/{eventId}/comments/open",
+    "controller" : "AdminLiveRoomApiController#openComments",
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/live/{eventId}/hold",
+    "controller" : "AdminLiveRoomApiController#hold",
+    "body" : {
+      "type" : "Map"
+    },
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/live/{eventId}/message",
+    "controller" : "AdminLiveRoomApiController#message",
+    "body" : {
+      "type" : "Map"
+    },
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/live/{eventId}/notes",
+    "controller" : "AdminLiveRoomApiController#note",
+    "body" : {
+      "type" : "Map"
+    },
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/live/{eventId}/release",
+    "controller" : "AdminLiveRoomApiController#release",
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/live/{eventId}/reports/{reportId}/close",
+    "controller" : "AdminLiveRoomApiController#closeReport",
+    "body" : {
+      "type" : "CloseReport",
+      "properties" : [ "acted", "kind" ]
+    },
+    "pathVariables" : [ "eventId", "reportId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/live/{eventId}/silences",
+    "controller" : "AdminLiveRoomApiController#silence",
+    "body" : {
+      "type" : "Silence",
+      "properties" : [ "commentId", "reason" ]
+    },
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "DELETE",
+    "path" : "/api/admin/live/{eventId}/silences/{silenceId}",
+    "controller" : "AdminLiveRoomApiController#unsilence",
+    "pathVariables" : [ "eventId", "silenceId" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/admin/live/{eventId}/watch",
+    "controller" : "AdminLiveRoomApiController#watch",
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "GET",
     "path" : "/api/admin/locked-albums",
     "controller" : "AdminLockedAlbumsApiController#overview"
   }, {
@@ -4328,6 +4428,46 @@
     "controller" : "EventRemoteController#publishEvent",
     "pathVariables" : [ "eventId" ]
   }, {
+    "method" : "DELETE",
+    "path" : "/api/remote/customer/events/{eventId}/qr-design",
+    "controller" : "EventQrController#reset",
+    "pathVariables" : [ "eventId" ],
+    "params" : [ {
+      "name" : "forAll",
+      "required" : false
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/customer/events/{eventId}/qr-design",
+    "controller" : "EventQrController#mine",
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/remote/customer/events/{eventId}/qr-design",
+    "controller" : "EventQrController#save",
+    "pathVariables" : [ "eventId" ],
+    "params" : [ {
+      "name" : "logo",
+      "required" : false,
+      "file" : true
+    }, {
+      "name" : "removeLogo",
+      "required" : false
+    }, {
+      "name" : "colour",
+      "required" : false
+    }, {
+      "name" : "shape",
+      "required" : false
+    }, {
+      "name" : "caption",
+      "required" : false
+    }, {
+      "name" : "forAll",
+      "required" : false
+    } ],
+    "consumes" : [ "multipart/form-data" ]
+  }, {
     "method" : "POST",
     "path" : "/api/remote/customer/events/{eventId}/rebook",
     "controller" : "CustomerRebookController#rebookOnExistingEvent",
@@ -6579,6 +6719,11 @@
     "pathVariables" : [ "eventId" ]
   }, {
     "method" : "GET",
+    "path" : "/api/remote/photographer/events/{eventId}/videos/{id}/download",
+    "controller" : "EventWishController#downloadVideo",
+    "pathVariables" : [ "eventId", "id" ]
+  }, {
+    "method" : "GET",
     "path" : "/api/remote/photographer/events/{eventId}/wish-clips",
     "controller" : "WishClipController#status",
     "pathVariables" : [ "eventId" ]
@@ -7775,6 +7920,26 @@
     "pathVariables" : [ "eventId" ],
     "params" : [ {
       "name" : "country",
+      "required" : false
+    } ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/public/events/{eventId}/qr-design",
+    "controller" : "EventQrController#look",
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/public/events/{eventId}/qr-design/code",
+    "controller" : "EventQrController#code",
+    "pathVariables" : [ "eventId" ],
+    "params" : [ {
+      "name" : "page",
+      "required" : false
+    }, {
+      "name" : "from",
+      "required" : false
+    }, {
+      "name" : "w",
       "required" : false
     } ]
   }, {
