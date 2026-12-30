@@ -9,6 +9,7 @@
  * (the old scroller hid Sunday). An empty day is never a dead end: the paper calendar tile,
  * what comes next, Create event and Jump to next. Coming up follows it.
  */
+import { pic } from '@/utils/pic';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -419,7 +420,7 @@ function AgendaRow({
       >
         <Text style={styles.time}>{time}</Text>
         {event.coverImage ? (
-          <Image source={{ uri: event.coverImage }} style={styles.thumb} contentFit="cover" accessibilityIgnoresInvertColors />
+          <Image source={pic(event.coverImage, 256)} style={styles.thumb} contentFit="cover" accessibilityIgnoresInvertColors />
         ) : null}
         <View style={styles.rowText}>
           <Text style={styles.rowTitle} numberOfLines={2}>

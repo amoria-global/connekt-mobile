@@ -15,6 +15,9 @@ export const NAVY_RGB: [number, number, number] = [8, 58, 133];
 export const BADGE_SHARE = 0.21;
 export const MARK_FILL = 0.84;
 
+/** How a host's codes look (look.ts asks the server). The same three shapes as on the website. */
+export type QrShape = 'SQUARE' | 'SOFT' | 'DOTS';
+
 export type BrandedQr = {
   /** Modules per side (no margin). */
   n: number;
@@ -31,7 +34,13 @@ export type BrandedQr = {
   covered: number;
 };
 
-export function buildBrandedQr(value: string, margin = 2): BrandedQr {
+const inFinder = (r: number, c: number, n: number) => (r < 7 && (c < 7 || c >= n - 7)) || (r >= n - 7 && c < 7);
+const box = (x: number, y: number, side: number, r: number) => `M${x + r} ${y}h${side - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${side - 2 * r}a${r} ${r} 0 0 1 -${r} ${r}h-${side - 2 * r}a${r} ${r} 0 0 1 -${r} -${r}v-${side - 2 * r}a${r} ${r} 0 0 1 ${r} -${r}z`;
+/** One corner mark, whole and with round corners: a reader looks for these three first. */
+const finder = (x: number, y: number) => box(x, y, 7, 2) + box(x + 1, y + 1, 5, 1.3) + box(x + 2, y + 2, 3, 0.9);
+
+/** The path is filled with the even-odd rule, which makes the rings of the round corner marks. */
+export function buildBrandedQr(value: string, margin = 2, shape: QrShape = 'SQUARE'): BrandedQr {
   const qr = QRCode.create(value, { errorCorrectionLevel: 'H' });
   const n = qr.modules.size;
   let side = Math.max(5, Math.round(n * BADGE_SHARE));
@@ -55,6 +64,13 @@ export function buildBrandedQr(value: string, margin = 2): BrandedQr {
         dark[r * n + c] = false;
         c++;
       }
+    }
+  }
+  if (shape !== 'SQUARE') {
+    path = finder(margin, margin) + finder(n - 7 + margin, margin) + finder(margin, n - 7 + margin);
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      if (!dark[r * n + c] || inFinder(r, c, n)) continue;
+      path += shape === 'DOTS' ? `M${c + margin + 0.04} ${r + margin + 0.5}a.46 .46 0 1 0 .92 0a.46 .46 0 1 0 -.92 0z` : box(c + margin, r + margin, 1, 0.3);
     }
   }
   const markSide = side * MARK_FILL;

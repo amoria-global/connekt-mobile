@@ -3,6 +3,7 @@
  * profiles. Blocking is account-wide: a blocked user's messages are hidden
  * and neither party can message the other until the block is lifted.
  */
+import { pic } from '@/utils/pic';
 import { useCallback, useEffect, useState } from 'react';
 import { Image, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { Alert } from '@/components/ui/dialog';
@@ -100,7 +101,7 @@ export default function BlockedAccountsScreen() {
                   titleLines={3}
                   leading={
                     item.profilePicture ? (
-                      <Image source={{ uri: item.profilePicture }} style={styles.avatar} />
+                      <Image source={pic(item.profilePicture, 256)} style={styles.avatar} />
                     ) : (
                       <View style={[styles.avatar, styles.avatarFallback]}>
                         <Text style={styles.avatarText}>{(item.name?.[0] ?? '?').toUpperCase()}</Text>

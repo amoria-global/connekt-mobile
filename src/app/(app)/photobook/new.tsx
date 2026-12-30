@@ -6,6 +6,7 @@
  * photographer's photos, so once a photo is chosen, albums of any other photographer are disabled. The order of the
  * numbers on the grid becomes the book's order.
  */
+import { pic } from '@/utils/pic';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -242,7 +243,7 @@ export default function NewPhotobookScreen() {
                     accessibilityState={{ disabled: blocked }}
                     style={[styles.album, blocked && styles.dim]}
                   >
-                    {a.coverUrl ? <Image source={{ uri: a.coverUrl }} style={styles.cover} contentFit="cover" /> : <View style={[styles.cover, styles.coverEmpty]} />}
+                    {a.coverUrl ? <Image source={pic(a.coverUrl, 640)} style={styles.cover} contentFit="cover" /> : <View style={[styles.cover, styles.coverEmpty]} />}
                     <View style={styles.flex}>
                       <Text style={styles.title} numberOfLines={2}>
                         {a.title}

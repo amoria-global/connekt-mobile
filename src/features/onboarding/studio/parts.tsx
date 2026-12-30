@@ -1,8 +1,8 @@
 import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, Text, View, type TextStyle, type StyleProp } from 'react-native';
 import { Image } from 'expo-image';
-import { useFonts } from 'expo-font';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useHand } from '@/hooks/useHand';
 import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming, ZoomIn } from 'react-native-reanimated';
 import { fonts } from '@/theme';
 import { darkroom } from '@/theme/darkroom';
@@ -16,7 +16,7 @@ const PIC = {
   wedding: require('../../../../assets/join/wedding.webp'), portrait: require('../../../../assets/join/portrait.webp'), fashion: require('../../../../assets/join/fashion.webp'), product: require('../../../../assets/join/product.webp'), commercial: require('../../../../assets/join/commercial.webp'),
 } as Record<string, number>;
 export const picOf = (name: string) => PIC[Object.keys(PIC).find((k) => name.toLowerCase().includes(k)) ?? 'portrait'];
-export const useHand = () => { const [ready] = useFonts({ AlexBrush: require('../../../../assets/fonts/AlexBrush-Regular.ttf') }); return ready; };
+export { useHand };
 
 /** Words with one or two of them by the pen: "What do you *love* to shoot?" */
 export function Pen({ text, style, size, tone = ROSE }: { text: string; style?: StyleProp<TextStyle>; size: number; tone?: string }) {

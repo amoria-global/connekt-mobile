@@ -3,6 +3,7 @@
  * profile (photo and name), role, speciality, Smart Match score, estimated distance and how they
  * accepted. Tapping it opens the choose panel.
  */
+import { pic } from '@/utils/pic';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -52,7 +53,7 @@ export function CandidateCard({ candidate: c, onOpen, width, clientBudget, curre
     >
       <View style={styles.top}>
         <View style={styles.avatar}>
-          {c.avatar ? <Image source={{ uri: c.avatar }} style={{ width: '100%', height: '100%' }} contentFit="cover" accessibilityIgnoresInvertColors />
+          {c.avatar ? <Image source={pic(c.avatar, 256)} style={{ width: '100%', height: '100%' }} contentFit="cover" accessibilityIgnoresInvertColors />
             : <Text style={styles.initial}>{c.name.charAt(0)}</Text>}
         </View>
         {score ? (

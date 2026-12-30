@@ -58,6 +58,7 @@
  *      backend dedupes by email and returns ACCESS_GRANTED with the
  *      viewerId we persist.
  */
+import { pic } from '@/utils/pic';
 import { displayName } from '@/utils/publicName';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image } from 'expo-image';
@@ -307,7 +308,7 @@ function OverlayChatRow({
       >
         <View style={chatFx.pillHead}>
           {chat.avatar ? (
-            <Image source={{ uri: chat.avatar }} style={chatFx.avatar} contentFit="cover" />
+            <Image source={pic(chat.avatar, 256)} style={chatFx.avatar} contentFit="cover" />
           ) : (
             <View style={[chatFx.avatar, chatFx.avatarFallback]}>
               <Text style={chatFx.avatarInitial}>{initial}</Text>
@@ -1540,7 +1541,7 @@ export default function PublicLiveStreamScreen() {
     }
     setChatError(null);
     try {
-      const video = await pickShortVideo(MAX_WISH_VIDEO_SECONDS);
+      const video = await pickShortVideo(MAX_WISH_VIDEO_SECONDS, { title: event.data?.title, photo: event.data?.eventPhoto, words: chatDraft.trim() });
       if (!video) return;
       if (video.durationSeconds && video.durationSeconds > MAX_WISH_VIDEO_SECONDS) {
         setChatError(`That clip is longer than ${MAX_WISH_VIDEO_SECONDS} seconds. A video message can be at most ${MAX_WISH_VIDEO_SECONDS} seconds.`);
@@ -1694,7 +1695,7 @@ export default function PublicLiveStreamScreen() {
   // ── Render ───────────────────────────────────────────────────────────────
 
   const eventTitle = event.data?.title ?? 'Live stream';
-  const eventThumbSource = event.data?.eventPhoto ? { uri: event.data.eventPhoto } : EVENT_COVER_PLACEHOLDER;
+  const eventThumbSource = event.data?.eventPhoto ? pic(event.data.eventPhoto, 828) : EVENT_COVER_PLACEHOLDER;
   // The host is the event's ORGANIZER / creator (the person putting on the
   // event) — not the photographer shooting it.
   const hostName =

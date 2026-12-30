@@ -1,18 +1,17 @@
 /**
- * The wish form, moved out of the event page unchanged in behaviour: the same identity rules (a signed-in user is sent as
- * their account, a guest is asked once and remembered), validation messages, text and video submit calls. `variant="card"`
- * is the compact form inside the Wishes & memories card (Send wish is a secondary button); `variant="page"` is the shared
- * wish page, where Send wish is the one raised action.
+ * The questions of a wish, on the wishes table (WishTable): who it is from and the words. `only` says what it becomes, a card or a video.
+ * A signed-in user is sent as their account, a guest is asked once and remembered. `via` marks a wish that came through a shared link.
  */
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { accountIdentity, loadGuestIdentity, saveGuestName } from '@/features/events/guestIdentity';
 import { sendEventVideoWish } from '@/features/streams/api';
 import { WishCardFlow } from './WishCardFlow';
-import { WishSuggestions, useWishSuggestions } from './WishSuggestions';
+import { WishSuggestions } from './WishSuggestions';
+import { useWishWords } from './words';
 import { applySuggestion } from './suggestions';
 import { storage } from '@/services/storage';
 import { pickShortVideo, type PickedVideo } from '@/features/streams/pickShortVideo';
@@ -22,22 +21,22 @@ import { isApiError, useAuth } from '@/store/auth';
 import { useLanguage } from '@/store/language';
 import { fontSize, fontWeight, makeStyles, radii, spacing, useTheme } from '@/theme';
 
-export function WishForm({ eventId, variant = 'card' }: { eventId: string; variant?: 'card' | 'page' }) {
+export function WishForm({ eventId, event, only, via, start, lines, initialName = '', onDraft }: { initialName?: string; eventId: string; event: { title: string; photo?: string | null; day?: string }; only: 'card' | 'video'; via?: 'invite'; /** The design that lies in front. */ start?: string; lines: string[]; onDraft?: (d: { name: string; message: string }) => void }) {
+  const w = useWishWords();
   const { t } = useLanguage();
   const { colors } = useTheme();
   const styles = useStyles();
   const currentUser = useAuth((s) => s.user);
-  const [wishName, setWishName] = useState('');
+  const [wishName, setWishName] = useState(initialName);
   const [wishMessage, setWishMessage] = useState('');
-  const [wishBusy, setWishBusy] = useState(false);
-  const [wishVideoBusy, setWishVideoBusy] = useState(false);
+    const [wishVideoBusy, setWishVideoBusy] = useState(false);
   const [wishError, setWishError] = useState<string | null>(null);
   const [wishSuccess, setWishSuccess] = useState<string | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
   /** A recorded video waiting for the last step: the agreement. Nothing is sent before it. */
   const [readyVideo, setReadyVideo] = useState<PickedVideo | null>(null);
   const cardSent = useRef(false);
-  const suggestions = useWishSuggestions(eventId);
+  const suggestions = lines;
   const draftKey = `wishDraft:${eventId}`;
 
   // An unfinished message is kept for this event, so closing the card steps (or the screen) never loses it.
@@ -64,6 +63,10 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
       if (g.name) setWishName((n) => n || g.name!);
     });
   }, [account]);
+
+  const sender = (account?.name ?? wishName).trim();
+  // The table shows the words on the card while they are written.
+  useEffect(() => { onDraft?.({ name: sender, message: wishMessage }); }, [sender, wishMessage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Who the wish comes from, or null with the reason shown. */
   const wishIdentity = (): { name: string } | null => {
@@ -93,7 +96,7 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
     setWishError(null);
     setWishSuccess(null);
     try {
-      const video = await pickShortVideo(MAX_WISH_VIDEO_SECONDS);
+      const video = await pickShortVideo(MAX_WISH_VIDEO_SECONDS, { title: event.title, day: event.day, photo: event.photo, name: who.name, words: wishMessage.trim() });
       if (!video) return;
       if (video.durationSeconds && video.durationSeconds > MAX_WISH_VIDEO_SECONDS) {
         setWishError(`That clip is too long. A video wish can be at most ${MAX_WISH_VIDEO_SECONDS} seconds.`);
@@ -111,7 +114,7 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
     if (!who || !video) return;
     try {
       setWishVideoBusy(true);
-      await sendEventVideoWish(eventId, { ...who, message: wishMessage, video, consent: true, ...(variant === 'page' ? { via: 'invite' as const } : {}) });
+      await sendEventVideoWish(eventId, { ...who, message: wishMessage, video, consent: true, ...(via ? { via } : {}) });
       setWishSuccess('Your video wish was sent to the event organizer!');
       setWishMessage('');
       if (!account) void saveGuestName(who.name);
@@ -122,39 +125,12 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
     }
   };
 
-  const page = variant === 'page';
-  const send = (
-    <Button
-      title="Create a Wish Card ✨"
-      variant={page ? 'primary' : 'outline'}
-      raised={page}
-      onPress={onSendWish}
-      style={page ? undefined : styles.flex}
-    />
-  );
-  const video = (
-    <Pressable
-      style={({ pressed }) => [styles.video, !page && styles.flex, (pressed || wishVideoBusy) && { opacity: 0.7 }]}
-      onPress={onSendVideoWish}
-      disabled={wishVideoBusy || wishBusy}
-      hitSlop={{ top: 4, bottom: 4 }}
-      accessibilityRole="button"
-      accessibilityLabel="Record a 90 second video wish"
-      accessibilityState={{ busy: wishVideoBusy }}
-    >
-      {wishVideoBusy ? <ActivityIndicator size="small" color={colors.accent} /> : <Ionicons name="videocam-outline" size={16} color={colors.accent} />}
-      <Text style={styles.videoText} numberOfLines={1}>
-        {wishVideoBusy ? 'Sending your video…' : page ? 'Record a 90-second video wish' : 'Video · 90 sec'}
-      </Text>
-    </Pressable>
-  );
-
   return (
     <View style={styles.form}>
       {account ? (
         <Text style={styles.note}>{`Sending as ${account.name}`}</Text>
       ) : (
-        <View style={page ? styles.col : styles.row}>
+        <View style={styles.row}>
           <View style={styles.flex}>
             <Input
               placeholder={t('b4_yourNamePlaceholder')}
@@ -169,7 +145,7 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
           </View>
         </View>
       )}
-      <Text style={styles.fieldLabel}>Message on your card</Text>
+      <Text style={styles.fieldLabel}>{only === 'video' ? w.caption : w.message}</Text>
       <TextInput
         value={wishMessage}
         onChangeText={editMessage}
@@ -180,8 +156,8 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
         multiline
         style={styles.textarea}
       />
-      <WishSuggestions lines={suggestions} onPick={(line) => editMessage(applySuggestion(wishMessage, line, suggestions))} />
-      <Text style={styles.note}>{`This is the text printed on your card. You will see a preview before you send, and can come back to edit it. ${wishMessage.length}/500`}</Text>
+      {only === 'card' ? <WishSuggestions title={w.ideas} lines={suggestions.slice(0, 5)} onPick={(line) => editMessage(applySuggestion(wishMessage, line, suggestions))} /> : null}
+      <Text style={styles.count}>{w.count(wishMessage.length)}</Text>
       {wishError ? (
         <Text style={styles.error} accessibilityLiveRegion="polite">
           {wishError}
@@ -193,18 +169,11 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
           <Text style={styles.successText}>{wishSuccess}</Text>
         </View>
       ) : null}
-      {page ? (
-        <>
-          {send}
-          {video}
-        </>
+      {only === 'card' ? (
+        <><Button title={w.look} variant="accent" onPress={onSendWish} /><Text style={styles.note}>{w.cardNote}</Text></>
       ) : (
-        <View style={styles.row}>
-          {send}
-          {video}
-        </View>
+        <><Button title={wishVideoBusy ? w.open : w.open} variant="accent" onPress={() => void onSendVideoWish()} loading={wishVideoBusy} accessibilityLabel={w.open} /><Text style={styles.note}>{w.videoNote}</Text></>
       )}
-      <Text style={styles.note}>{page ? 'With a video, your message becomes its caption. Videos can be up to 90 seconds.' : 'With a video, your message becomes its caption.'}</Text>
       <VideoConsentModal visible={!!readyVideo} onAgree={onAgreeAndSend} onCancel={() => setReadyVideo(null)} cancelLabel="Don't send" />
       {cardOpen ? (
         <WishCardFlow
@@ -213,7 +182,8 @@ export function WishForm({ eventId, variant = 'card' }: { eventId: string; varia
           message={wishMessage.trim()}
           visibility="public"
           chooseVisibility
-          via={page ? 'invite' : undefined}
+          via={via}
+          start={start}
           onSent={() => {
             cardSent.current = true;
             clearMessage();
@@ -238,7 +208,6 @@ const useStyles = makeStyles((c) =>
   StyleSheet.create({
     form: { gap: spacing.sm },
     row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
-    col: { gap: spacing.sm },
     flex: { flex: 1 },
     textarea: {
       minHeight: 76,
@@ -252,19 +221,8 @@ const useStyles = makeStyles((c) =>
       textAlignVertical: 'top',
       fontSize: fontSize.sm,
     },
-    video: {
-      minHeight: 44,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: 6,
-      borderRadius: radii.full,
-      borderWidth: 1,
-      borderColor: c.accent,
-      paddingHorizontal: spacing.md,
-    },
-    videoText: { color: c.accent, fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
-    note: { fontSize: fontSize.xs, color: c.textMuted },
+    note: { fontSize: fontSize.xs, color: c.textMuted, textAlign: 'center' },
+    count: { fontSize: fontSize.xs, color: c.textMuted, textAlign: 'right' },
     fieldLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: c.text },
     error: { color: c.error, fontSize: 12, fontWeight: fontWeight.semibold },
     success: { flexDirection: 'row', alignItems: 'center', gap: 6 },

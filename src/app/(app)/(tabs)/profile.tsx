@@ -15,6 +15,7 @@
  *   6. Tab switcher (Personal Details, Settings, Account & Legal)
  *   7. Clean tab content (No loud/tacky gradients, pure minimalist typography)
  */
+import { pic } from '@/utils/pic';
 import { StandCard } from '@/features/onboarding/studio/StandCard';
 import { UsernamePrompt } from '@/features/profile/UsernamePrompt';
 import { MatchingProfileCard } from '@/features/hybrid/MatchingProfile';
@@ -326,7 +327,7 @@ export default function ProfileScreen() {
             >
               <LinearGradient colors={gradients.ring as unknown as [string, string]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatarRing}>
                 {user?.profilePicture ? (
-                  <Image source={{ uri: user.profilePicture }} style={styles.avatar} contentFit="cover" transition={150} />
+                  <Image source={pic(user.profilePicture, 256)} style={styles.avatar} contentFit="cover" transition={150} />
                 ) : (
                   <View style={[styles.avatar, styles.avatarFallback]}>
                     <Text style={styles.avatarText}>{initials}</Text>

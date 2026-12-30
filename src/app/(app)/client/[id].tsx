@@ -1,3 +1,4 @@
+import { pic } from '@/utils/pic';
 import { useCallback, useEffect, useState } from 'react';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
@@ -139,7 +140,7 @@ export default function ClientDetailScreen() {
       <ScrollView contentContainerStyle={styles.scroll}>
         <Card style={styles.headerCard}>
           {data?.avatar ? (
-            <Image source={{ uri: data.avatar }} style={styles.avatar} contentFit="cover" />
+            <Image source={pic(data.avatar, 256)} style={styles.avatar} contentFit="cover" />
           ) : (
             <View style={[styles.avatar, styles.avatarFallback]}>
               <Text style={styles.initials}>{initials}</Text>

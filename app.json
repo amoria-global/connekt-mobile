@@ -252,6 +252,38 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-31-send-your-love",
+            "date": "2026-12-31",
+            "title": "Send your love, beautifully",
+            "items": [
+              {
+                "icon": "heart-outline",
+                "title": "Wishes come first",
+                "body": "Every coming event has a place for your wishes: write a card, record a video, or invite the people who cannot come."
+              },
+              {
+                "icon": "mail-open-outline",
+                "title": "34 new cards",
+                "body": "Paper arches, roses, wax seals, imigongo, kitenge and more, chosen for each kind of event. Your words appear on the card while you write."
+              },
+              {
+                "icon": "videocam-outline",
+                "title": "A new camera for video wishes",
+                "body": "Colours, crowns, glasses, new places behind you and your name at the end. What you see is what arrives."
+              },
+              {
+                "icon": "qr-code-outline",
+                "title": "Your own QR codes",
+                "body": "Hosts can put their logo, colour and words on the QR codes of their events."
+              },
+              {
+                "icon": "flash-outline",
+                "title": "Lighter on slow internet",
+                "body": "Pictures of events and people now come in the size your phone needs."
+              }
+            ]
+          },
+          {
             "id": "2026-12-31-something-of-your-own",
             "date": "2026-12-31",
             "title": "Joining gives you something of your own",

@@ -29,8 +29,9 @@
  *     (web `.ve-wishes` → POST /public/events/{id}/wishes)
  *   • Donation link (non-cancelled events)
  */
+import { pic } from '@/utils/pic';
 import { HeaderHelpButton } from '@/components/help/HeaderHelpButton';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -59,7 +60,10 @@ import { isApiError, useAuth } from '@/store/auth';
 import { EventWhenCard } from '@/features/events/EventWhenCard';
 import { HostedByCard } from '@/features/events/HostedByCard';
 import { hostRows } from '@/features/events/hostRows';
-import { WishesMemoriesCard } from '@/features/wishes/WishesMemoriesCard';
+import { HEART, WishTable } from '@/features/wishes/WishTable';
+import { useWishWords } from '@/features/wishes/words';
+import { eventWhen } from '@/features/events/eventWhen';
+import { wishThings } from '@/theme/wishes';
 import { invitesOn } from '@/features/wishes/wishInvites';
 import { getDeviceId } from '@/utils/deviceId';
 import { spacing, radii, fontSize, fontWeight, makeStyles, useTheme, onFill } from '@/theme';
@@ -230,6 +234,11 @@ export default function PublicEventDetailScreen() {
   // Re-render when the display currency changes (formatPrice reads the store).
   useCurrency((s) => s.currency);
   const { t } = useLanguage();
+  const wish = useWishWords();
+  // Where the wishes stand on the screen, for the heart that leads to them.
+  const scroller = useRef<ScrollView>(null);
+  const bodyAt = useRef(0);
+  const wishesAt = useRef(0);
   const { colors } = useTheme();
   const styles = useStyles();
   const clearance = useStackClearance();
@@ -600,6 +609,8 @@ export default function PublicEventDetailScreen() {
   // The event as this viewer is priced: what the buy button, the badge and the price line all show.
   const shown = applyEffectivePrice(data, effectivePrice);
   const status = deriveStatus(shown);
+  const wishes = status.isUpcoming || status.isLive;
+  const toWishes = () => scroller.current?.scrollTo({ y: Math.max(0, bodyAt.current + wishesAt.current - 12), animated: true });
   // A group code travels in the viewer slot, as it always has.
   const baseCta = buildCta(shown, status, hasPurchasedAccess, viewerId ?? savedGroupCode, t);
   const cta =
@@ -696,6 +707,7 @@ export default function PublicEventDetailScreen() {
       </View>
 
       <ScrollView
+        ref={scroller}
         contentContainerStyle={[styles.scroll, { paddingBottom: clearance }, showStickyBar && { paddingBottom: 140 }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -703,7 +715,7 @@ export default function PublicEventDetailScreen() {
         {/* ── Hero: cover ─────────────────────────── */}
         <View style={styles.heroWrap}>
           <Image
-            source={data.eventPhoto ? { uri: data.eventPhoto } : EVENT_COVER_PLACEHOLDER}
+            source={data.eventPhoto ? pic(data.eventPhoto, 1080) : EVENT_COVER_PLACEHOLDER}
             style={styles.cover}
             contentFit="cover"
             transition={250}
@@ -728,6 +740,13 @@ export default function PublicEventDetailScreen() {
             </View>
           )}
 
+          {wishes ? (
+            <Pressable onPress={toWishes} style={({ pressed }) => [styles.wishPill, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel={wish.hero}>
+              <Image source={HEART} style={styles.wishHeart} />
+              <Text style={styles.wishPillText}>{wish.hero}</Text>
+            </Pressable>
+          ) : null}
+
           {/* Category eyebrow */}
           {data.eventCategory?.name ? (
             <View style={styles.coverCat}>
@@ -736,7 +755,7 @@ export default function PublicEventDetailScreen() {
           ) : null}
         </View>
 
-        <View style={styles.body}>
+        <View style={styles.body} onLayout={(e) => { bodyAt.current = e.nativeEvent.layout.y; }}>
           {/* Ended event quick card on top with Name, Location, Date, Description, and Find My Photos button */}
           {status.isCompleted ? (
             <View style={styles.endedTopCard}>
@@ -818,8 +837,13 @@ export default function PublicEventDetailScreen() {
             </EventWhenCard>
           ) : null}
 
-          {/* Wishes & memories: send a wish or invite loved ones, with the heartfelt line under it */}
-          {status.isUpcoming ? <WishesMemoriesCard eventId={id} title={data.title} invites={invitesOn(data.allowWishInvites)} /> : null}
+
+          {/* Right after what, when and where: a card, a video, or an invitation for the people who cannot come. */}
+          {wishes ? (
+            <View onLayout={(e) => { wishesAt.current = e.nativeEvent.layout.y; }}>
+              <WishTable event={{ id, title: data.title, photo: data.eventPhoto, day: eventWhen(data).date }} invites={invitesOn(data.allowWishInvites)} live={status.isLive} />
+            </View>
+          ) : null}
 
           {/* Scanned from a QR code: the short version first, the rest one tap away. */}
           {fromQr && !status.isCompleted ? (
@@ -975,6 +999,9 @@ export default function PublicEventDetailScreen() {
               <Text style={styles.stickyVerifyText}>{t('b4_alreadyPaidVerify')}</Text>
             </Pressable>
           ) : null}
+          <View style={styles.stickyRow}>
+          {wishes ? <Pressable onPress={toWishes} style={styles.stickyHeart} accessibilityRole="button" accessibilityLabel={wish.hero}><Image source={HEART} style={styles.stickyHeartPic} /></Pressable> : null}
+          <View style={styles.flexOne}>
           <CtaButton
             cta={cta!}
             onPress={() => {
@@ -987,6 +1014,8 @@ export default function PublicEventDetailScreen() {
               }
             }}
           />
+          </View>
+          </View>
         </View>
       ) : null}
 
@@ -1239,9 +1268,16 @@ const useStyles = makeStyles((c, e) => ({
     letterSpacing: 0.9,
   },
 
+  wishPill: { position: 'absolute', right: spacing.lg, bottom: spacing.lg, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 8, paddingRight: 16, borderRadius: radii.full, backgroundColor: wishThings.heartBack },
+  wishHeart: { width: 30, height: 30 },
+  wishPillText: { color: wishThings.heartText, fontSize: fontSize.md, fontWeight: fontWeight.bold },
+  stickyRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  stickyHeart: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: c.well },
+  stickyHeartPic: { width: 34, height: 34 },
+  flexOne: { flex: 1 },
   coverCat: {
     position: 'absolute',
-    bottom: spacing.lg,
+    top: 96,
     right: spacing.lg,
     backgroundColor: 'rgba(0,0,0,0.55)',
     borderRadius: radii.full,

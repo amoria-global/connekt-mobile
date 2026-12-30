@@ -3,10 +3,10 @@ import TestRenderer, { act } from 'react-test-renderer';
 import { Text } from 'react-native';
 import '@/test/autoUnmount';
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 import { VideoConsentModal } from './VideoConsentModal';
 import { WISH_VIDEO_CONSENT } from './types';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const press = async (r: TestRenderer.ReactTestRenderer, label: string, times = 1) => {
   const node = r.root.findAll((n) => n.props?.accessibilityLabel === label && typeof n.props.onPress === 'function')[0];

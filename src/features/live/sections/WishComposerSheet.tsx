@@ -1,3 +1,4 @@
+import type { StudioTell } from '@/features/studio/studio';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,7 +11,8 @@ import { isApiError, useAuth } from '@/store/auth';
 import { accountIdentity, loadGuestIdentity, saveGuestName } from '@/features/events/guestIdentity';
 import { sendEventVideoWish } from '@/features/streams/api';
 import { WishCardFlow } from '@/features/wishes/WishCardFlow';
-import { WishSuggestions, useWishSuggestions } from '@/features/wishes/WishSuggestions';
+import { WishSuggestions } from '@/features/wishes/WishSuggestions';
+import { useCards } from '@/features/wishes/useCards';
 import { applySuggestion } from '@/features/wishes/suggestions';
 import { pickShortVideo, type PickedVideo } from '@/features/streams/pickShortVideo';
 import { canSend, formatClock, remainingChars, sentNotice, validateDraft, type ComposerDraft } from '@/features/wishes/composer';
@@ -63,7 +65,7 @@ function VisibilityChoice({ value, onChange, error }: { value: WishVisibility | 
  * The wish composer, for a text or a video wish. A signed-in person is sent as their account; a guest is asked for a
  * name and email once. Visibility has no default and Send waits for it. A video is previewed before it is sent.
  */
-export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId: string; kind: 'text' | 'video'; onClose: () => void; onSent?: () => void }) {
+export function WishComposerSheet({ eventId, kind, tell, onClose, onSent }: { eventId: string; kind: 'text' | 'video'; /** What a video may say about the event on its cards. */ tell?: StudioTell; onClose: () => void; onSent?: () => void }) {
   const styles = useStyles();
   const { colors } = useTheme();
   const user = useAuth((s) => s.user);
@@ -79,7 +81,7 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
   const [cardOpen, setCardOpen] = useState(false);
   const [asking, setAsking] = useState(false);
   const cardSent = useRef(false);
-  const suggestions = useWishSuggestions(kind === 'text' ? eventId : '');
+  const suggestions = useCards(kind === 'text' ? eventId : '').lines;
 
   useEffect(() => {
     if (account) return;
@@ -95,7 +97,7 @@ export function WishComposerSheet({ eventId, kind, onClose, onSent }: { eventId:
   const choose = async () => {
     setError(null);
     try {
-      const picked = await pickShortVideo(MAX_WISH_VIDEO_SECONDS);
+      const picked = await pickShortVideo(MAX_WISH_VIDEO_SECONDS, { ...tell, name: (account?.name ?? name).trim(), words: message.trim() });
       if (!picked) return;
       if (picked.durationSeconds && picked.durationSeconds > MAX_WISH_VIDEO_SECONDS) {
         setClip(null);

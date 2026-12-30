@@ -2,6 +2,7 @@
  * Clients: the people a photographer or coordinator works for, one row each with what they have booked and spent.
  * A failed read is an error with a retry, never "no clients"; the spend is shown in the currency the feed names.
  */
+import { pic } from '@/utils/pic';
 import { useCallback, useState } from 'react';
 import { Image } from 'expo-image';
 import { useRouter, type Href } from 'expo-router';
@@ -91,7 +92,7 @@ export default function ClientsScreen() {
                     onPress={() => router.push(`/client/${item.id}` as Href)}
                     leading={
                       item.avatar ? (
-                        <Image source={{ uri: item.avatar }} style={styles.avatar} contentFit="cover" />
+                        <Image source={pic(item.avatar, 256)} style={styles.avatar} contentFit="cover" />
                       ) : (
                         <View style={[styles.avatar, styles.avatarFallback]}>
                           <Text style={styles.avatarText}>{(item.name[0] ?? '?').toUpperCase()}</Text>

@@ -1,3 +1,4 @@
+import { pic } from '@/utils/pic';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pageJson } from './pageJson';
 import {
@@ -513,7 +514,7 @@ export function DirectBookingMapView({
 
           <View style={styles.cardHeader}>
             {selectedPhotographer.profilePicture ? (
-              <Image source={{ uri: selectedPhotographer.profilePicture }} style={styles.cardAvatar} />
+              <Image source={pic(selectedPhotographer.profilePicture, 256)} style={styles.cardAvatar} />
             ) : (
               <View style={[styles.cardAvatar, styles.cardInitials]}>
                 <Text style={styles.cardInitialsText}>{selectedPhotographer.fullName.trim().charAt(0).toUpperCase() || '?'}</Text>
