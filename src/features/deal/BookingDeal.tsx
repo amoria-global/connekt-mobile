@@ -8,6 +8,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/ui/Button';
 import { GlassCard } from '@/components/ui/GlassCard';
+import { glassField } from '@/components/ui/GlassModal';
 import { Sheet } from '@/components/ui/Sheet';
 import { useLanguage } from '@/store/language';
 import { fonts, fontSize, makeStyles, radii, spacing, useTheme } from '@/theme';
@@ -52,7 +53,7 @@ export function BookingDeal({ eventId, active, onChanged }: { eventId: string; /
         <GlassCard style={styles.card}>
           <View style={styles.head}><Ionicons name={done ? 'checkmark-circle' : 'create-outline'} size={20} color={done ? colors.success : colors.warning} /><Text style={styles.title} accessibilityRole="header">{plain(w.note)}</Text></View>
           <Text style={styles.line}>{!isDeal(deal) ? w.noteWait : done ? w.noteDone : mine ? `${w.noteMine}${deal.required ? ` ${w.noteOpen}` : ''}` : w.noteOther}</Text>
-          {isDeal(deal) ? <Button title={mine ? w.openSign : w.open} variant={mine ? 'primary' : 'outline'} raised={mine} onPress={() => router.push(`/contract/${eventId}` as never)} /> : null}
+          {isDeal(deal) ? <Button title={mine ? w.openSign : w.open} variant={mine ? 'primary' : 'outline'} raised={mine && !one?.canAnswer} onPress={() => router.push(`/contract/${eventId}` as never)} /> : null}
         </GlassCard>
       ) : null}
       {canCancel || canComplain ? (
@@ -188,7 +189,7 @@ const useStyles = makeStyles((c) => ({
   picked: { borderColor: c.primaryLight, backgroundColor: c.surfaceMuted },
   pickText: { fontFamily: fonts.medium, fontSize: fontSize.sm, color: c.text },
   pickedText: { fontFamily: fonts.semibold },
-  input: { minHeight: 64, padding: spacing.md, textAlignVertical: 'top', borderRadius: radii.md, borderWidth: 1, borderColor: c.border, fontFamily: fonts.regular, fontSize: 16, color: c.text },
+  input: { minHeight: 64, padding: spacing.md, textAlignVertical: 'top', borderRadius: radii.md, position: 'relative', zIndex: 1, ...glassField(c), fontFamily: fonts.regular, fontSize: 16, color: c.text },
   tall: { minHeight: 120 },
   quote: { paddingLeft: spacing.md, borderLeftWidth: 3, borderLeftColor: c.border },
   wrong: { fontFamily: fonts.semibold, fontSize: fontSize.md, lineHeight: 21, color: c.error },

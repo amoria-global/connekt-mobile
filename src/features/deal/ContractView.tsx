@@ -7,6 +7,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/ui/Button';
 import { GlassCard } from '@/components/ui/GlassCard';
+import { glassField } from '@/components/ui/GlassModal';
 import { Segmented } from '@/components/ui/Segmented';
 import { useHand } from '@/hooks/useHand';
 import { useLanguage } from '@/store/language';
@@ -213,7 +214,7 @@ const useStyles = makeStyles((c) => ({
   handFont: { fontFamily: 'AlexBrush', fontSize: 36, lineHeight: 46 },
   signName: { fontFamily: fonts.semibold, fontSize: fontSize.md, color: c.text },
   label: { fontFamily: fonts.semibold, fontSize: fontSize.md, lineHeight: 21, color: c.text },
-  input: { minHeight: 48, paddingHorizontal: spacing.md, borderRadius: radii.md, borderWidth: 1, borderColor: c.border, fontFamily: fonts.regular, fontSize: 16, color: c.text },
+  input: { minHeight: 48, paddingHorizontal: spacing.md, borderRadius: radii.md, position: 'relative', zIndex: 1, ...glassField(c), fontFamily: fonts.regular, fontSize: 16, color: c.text },
   tick: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, minHeight: 44, paddingVertical: 8 },
   tickText: { flex: 1, fontFamily: fonts.regular, fontSize: fontSize.md, lineHeight: 22, color: c.text },
   show: { paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: c.border },
