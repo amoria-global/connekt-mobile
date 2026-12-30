@@ -201,7 +201,7 @@ describe('wishes on an upcoming event', () => {
     expect(mockSendVideoWish).not.toHaveBeenCalled();
     await press(r, 'Agree and send');
     expect(mockSendVideoWish).toHaveBeenCalledTimes(1);
-    expect(mockSendVideoWish).toHaveBeenCalledWith('e1', { name: 'Aline', message: 'Best wishes', video, consent: true });
+    expect(mockSendVideoWish).toHaveBeenCalledWith('e1', { name: 'Aline', message: 'Best wishes', video, visibility: 'public', consent: true });
     expect(asked()).toBe(false);
     expect(flat(r.root)).toContain('Your video wish was sent to the event organizer!');
   });
@@ -238,6 +238,33 @@ describe('wishes on an upcoming event', () => {
     expect(flat(r.root)).toContain('The event is now live.');
     expect(flat(r.root)).not.toContain('Your video wish was sent');
   });
+
+  it('keeps a video that did not get through, and sends the same one again', async () => {
+    const video = { uri: 'file:///w.mp4', name: 'w.mp4', mimeType: 'video/mp4' };
+    mockPick.mockResolvedValue(video);
+    mockSendVideoWish.mockRejectedValueOnce({ status: 0, message: 'No connection' }).mockResolvedValueOnce(undefined);
+    const r = await mount();
+    await type(r, /name/i, 'Aline');
+    await openCamera(r);
+    await press(r, 'Agree and send');
+    expect(flat(r.root)).toContain('Your video is still here.');
+    await press(r, 'Send it again');
+    expect(mockPick).toHaveBeenCalledTimes(1);
+    expect(mockSendVideoWish.mock.calls[1]).toEqual(mockSendVideoWish.mock.calls[0]);
+    expect(flat(r.root)).toContain('Your video wish was sent');
+    expect(flat(r.root)).not.toContain('Your video is still here.');
+  });
+
+  it('keeps a video for the host alone when the sender does not want it on the screen', async () => {
+    mockPick.mockResolvedValue({ uri: 'file:///w.mp4', name: 'w.mp4', mimeType: 'video/mp4' });
+    const r = await mount();
+    await type(r, /name/i, 'Aline');
+    await openCamera(r);
+    await act(async () => { r.root.findAll((n) => n.props?.accessibilityLabel === 'Show it on the event screen' && typeof n.props.onValueChange === 'function')[0].props.onValueChange(false); });
+    expect(flat(r.root)).toContain('Only the host will see it.');
+    await press(r, 'Agree and send');
+    expect(mockSendVideoWish).toHaveBeenCalledWith('e1', expect.objectContaining({ visibility: 'private' }));
+  });
 });
 
 describe('a signed-in user', () => {
@@ -258,7 +285,7 @@ describe('a signed-in user', () => {
     const r = await mount();
     await openCamera(r);
     await press(r, 'Agree and send');
-    expect(mockSendVideoWish).toHaveBeenCalledWith('e1', { name: 'Joseph Maranatha', message: '', video, consent: true });
+    expect(mockSendVideoWish).toHaveBeenCalledWith('e1', { name: 'Joseph Maranatha', message: '', video, visibility: 'public', consent: true });
   });
 });
 
