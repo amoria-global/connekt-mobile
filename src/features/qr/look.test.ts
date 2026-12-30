@@ -1,5 +1,5 @@
 import { api } from '@/api/client';
-import { buildBrandedQr } from './brandedQr';
+import { buildBrandedQr, helpers } from './brandedQr';
 import { forgetLooks, lookOf, PLAIN, printedCodeUrl, readLook } from './look';
 
 jest.mock('@/api/client', () => ({ api: { get: jest.fn() } }));
@@ -31,8 +31,11 @@ describe('the look of a code', () => {
     for (const shape of ['SOFT', 'DOTS'] as const) {
       const q = buildBrandedQr(link, 2, shape);
       expect(q.dark).toEqual(plain.dark);
-      const corner = 3 * 33; // dark modules of the three corner marks are drawn as rings
-      expect(q.path.match(/M/g)!.length - 9).toBe(plain.dark.filter(Boolean).length - corner);
+      // The three corner marks (33 dark modules) and the helper squares (17) are drawn whole, each as three rings.
+      const from = q.badge.x - 2, to = from + q.badge.side - 1;
+      const whole = helpers(q.n).filter((at) => at.some((v) => v + 2 < from || v - 2 > to)).length;
+      expect(whole).toBeGreaterThan(0);
+      expect(q.path.match(/M/g)!.length - 9 - 3 * whole).toBe(plain.dark.filter(Boolean).length - 3 * 33 - 17 * whole);
     }
   });
 });
