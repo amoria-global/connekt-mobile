@@ -1,3 +1,4 @@
+import { pic } from '@/utils/pic';
 import { useCallback, useEffect, useState } from 'react';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -551,7 +552,7 @@ ${SHARE_BASE.replace('view-event?id=', 'live-stream?eventId=')}${id}&token=${enc
         {/* Hero image with status pills */}
         <View style={styles.hero}>
           {ev?.coverImage ? (
-            <Image source={{ uri: ev.coverImage }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
+            <Image source={pic(ev.coverImage, 1080)} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
           ) : (
             <View style={[StyleSheet.absoluteFill, styles.heroFallback]}>
               <Ionicons name="image-outline" size={40} color="rgba(255,255,255,0.5)" />

@@ -26,6 +26,7 @@
  *   - Background polling for opportunities is quiet and never drives the
  *     pull-to-refresh spinner.
  */
+import { pic } from '@/utils/pic';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -732,7 +733,7 @@ export function PhotographerHome() {
                 >
                   <GlassCard style={styles.clientCard}>
                   {c.avatar ? (
-                    <Image source={{ uri: c.avatar }} style={styles.avatar} contentFit="cover" accessibilityIgnoresInvertColors />
+                    <Image source={pic(c.avatar, 256)} style={styles.avatar} contentFit="cover" accessibilityIgnoresInvertColors />
                   ) : (
                     <View style={[styles.avatar, styles.avatarFallback]}>
                       <Text style={styles.avatarText}>{(c.name[0] ?? 'C').toUpperCase()}</Text>

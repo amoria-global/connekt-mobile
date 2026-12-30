@@ -13,7 +13,8 @@ let mockEvent: Record<string, unknown> | Error = {};
 
 jest.mock('expo-router', () => ({ useLocalSearchParams: () => mockParams, useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }) }));
 jest.mock('expo-image', () => ({ Image: () => null }));
-jest.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
+jest.mock('@/hooks/useHand', () => ({ useHand: () => true }));
+jest.mock('expo-linear-gradient', () => ({ LinearGradient: ({ children }: { children?: React.ReactNode }) => children ?? null }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('@/components/ui/Screen', () => ({ Screen: ({ children }: { children: React.ReactNode }) => children }));
 jest.mock('@/services/storage', () => ({ storage: { get: jest.fn(async () => null), set: jest.fn(async () => {}), remove: jest.fn(async () => {}) } }));
@@ -23,7 +24,7 @@ const mockFlow = jest.fn();
 const LINES = ['Congratulations on your wedding day!', 'Wishing you a lifetime of love and happiness.'];
 const mockGet = jest.fn(async () => ({ action: 1, data: { suggestions: LINES } }));
 jest.mock('@/api/client', () => ({ api: { get: (...a: unknown[]) => (mockGet as unknown as (...x: unknown[]) => unknown)(...a) } }));
-jest.mock('@/features/wishes/WishCardFlow', () => ({ WishCardFlow: (p: unknown) => { mockFlow(p); return null; } }));
+jest.mock('@/features/wishes/WishCardFlow', () => ({ cardSampleUrl: () => 'https://x/s', cardPreviewUrl: () => 'https://x/p', WishCardFlow: (p: unknown) => { mockFlow(p); return null; } }));
 jest.mock('@/features/streams/api', () => ({ sendEventWish: (...a: unknown[]) => mockSend(...a), sendEventVideoWish: jest.fn() }));
 jest.mock('@/features/events/api', () => ({
   getPublicEventDetailed: jest.fn(async () => {
@@ -59,8 +60,7 @@ describe('the wish page and Wish invites', () => {
     expect(text).toContain('Bible Revival Conference');
     expect(text).toContain('The host has turned off wish invites for this event');
     expect(text).toContain('View event →');
-    expect(text).not.toContain('Create a Wish Card');
-    expect(text).not.toContain('Invite someone else');
+    expect(text).not.toContain('See my card');
   });
 
   it('sends the wish with via=invite, the marker the server uses to refuse invite wishes when they are off', async () => {
@@ -73,7 +73,7 @@ describe('the wish page and Wish invites', () => {
     };
     await set(/name/i, 'Grace');
     await set(/message/i, 'Congratulations');
-    const send = r.root.findAll((n) => n.props?.title === 'Create a Wish Card ✨' && typeof n.props?.onPress === 'function')[0];
+    const send = r.root.findAll((n) => n.props?.title === 'See my card' && typeof n.props?.onPress === 'function')[0];
     await act(async () => send.props.onPress());
     // the plain send is gone: the card steps open with the guest's words, and the card carries the invite marker
     expect(mockSend).not.toHaveBeenCalled();
@@ -86,7 +86,7 @@ describe('the wish page', () => {
     const text = flat((await mount()).root);
     expect(text).toContain('Bible Revival Conference');
     expect(text).toContain('WED, 27 NOV 2999 · 4:11 PM');
-    expect(text).toContain('Create a Wish Card');
+    expect(text).toContain('See my card');
     expect(text).toContain('View event →');
     expect(text).not.toContain('invited you');
   });
@@ -103,7 +103,7 @@ describe('the wish page', () => {
     const text = flat((await mount()).root);
     expect(text).toContain('Bible Revival Conference');
     expect(text).toContain('Wishes for this event are closed');
-    expect(text).not.toContain('Create a Wish Card');
+    expect(text).not.toContain('See my card');
     expect(text).toContain('View event →');
   });
 
@@ -116,13 +116,6 @@ describe('the wish page', () => {
 });
 
 describe('the card message is never lost', () => {
-  it('labels the box as the card text', async () => {
-    mockEvent = { ...upcoming, allowWishInvites: true };
-    const text = flat((await mount()).root);
-    expect(text).toContain('Message on your card');
-    expect(text).toContain('This is the text printed on your card');
-  });
-
   it('closing the card steps before sending keeps the message, and Send Another Wish clears it', async () => {
     mockEvent = { ...upcoming, allowWishInvites: true };
     mockFlow.mockClear();
@@ -130,11 +123,11 @@ describe('the card message is never lost', () => {
     const field = () => r.root.findAll((n) => typeof n.props?.onChangeText === 'function' && /message/i.test(String(n.props.placeholder ?? '')))[0];
     await act(async () => r.root.findAll((n) => typeof n.props?.onChangeText === 'function' && /name/i.test(String(n.props.placeholder ?? '')))[0].props.onChangeText('Grace'));
     await act(async () => field().props.onChangeText('Congratulations on your day'));
-    await act(async () => r.root.findAll((n) => n.props?.title === 'Create a Wish Card ✨' && typeof n.props?.onPress === 'function')[0].props.onPress());
+    await act(async () => r.root.findAll((n) => n.props?.title === 'See my card' && typeof n.props?.onPress === 'function')[0].props.onPress());
     const props = () => mockFlow.mock.calls[mockFlow.mock.calls.length - 1][0] as { onClose: () => void; onAnother: () => void };
     await act(async () => props().onClose());
     expect(field().props.value).toBe('Congratulations on your day');
-    await act(async () => r.root.findAll((n) => n.props?.title === 'Create a Wish Card ✨' && typeof n.props?.onPress === 'function')[0].props.onPress());
+    await act(async () => r.root.findAll((n) => n.props?.title === 'See my card' && typeof n.props?.onPress === 'function')[0].props.onPress());
     await act(async () => props().onAnother());
     expect(field().props.value).toBe('');
   });
@@ -149,7 +142,7 @@ describe('ready-made lines for the card message', () => {
   it('shows the lines the server picked and fills the box on a tap, replacing another suggestion', async () => {
     mockEvent = { ...upcoming, allowWishInvites: true };
     const r = await mount();
-    expect(flat(r.root)).toContain('Need ideas? Tap a line to use it.');
+    expect(flat(r.root)).toContain('Need words? Take these.');
     await act(async () => chip(r, LINES[0]).props.onPress());
     expect(box(r).props.value).toBe(LINES[0]);
     await act(async () => chip(r, LINES[1]).props.onPress());
@@ -168,7 +161,7 @@ describe('ready-made lines for the card message', () => {
     mockEvent = { ...upcoming, allowWishInvites: true };
     mockGet.mockRejectedValueOnce(new Error('offline'));
     const r = await mount();
-    expect(flat(r.root)).not.toContain('Need ideas?');
+    expect(flat(r.root)).not.toContain('Need words?');
   });
 });
 

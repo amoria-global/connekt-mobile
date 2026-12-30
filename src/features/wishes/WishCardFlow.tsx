@@ -36,7 +36,7 @@ export function cardErrorText(msg: string): string {
   return msg || 'Could not send your wish card. Please try again.';
 }
 
-export function WishCardFlow({ eventId, name, message, visibility, via, chooseVisibility, onClose, onSent, onAnother }: {
+export function WishCardFlow({ eventId, name, message, visibility, via, chooseVisibility, start, onClose, onSent, onAnother }: {
   eventId: string;
   name: string;
   message: string;
@@ -44,6 +44,8 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
   via?: 'invite';
   /** Show the "on the event screen" switch (the wish form). The composer has already asked. */
   chooseVisibility?: boolean;
+  /** The design that lay in front on the table: the steps open on the finished card. */
+  start?: string;
   onClose: () => void;
   onSent?: () => void;
   /** "Send Another Wish": the parent clears its message and shows the writing step again. */
@@ -54,8 +56,8 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
   const [cat, setCat] = useState<Catalogue | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [tab, setTab] = useState('recommended');
-  const [pick, setPick] = useState<string | null>(null);
-  const [step, setStep] = useState<'choose' | 'preview' | 'sent'>('choose');
+  const [pick, setPick] = useState<string | null>(start ?? null);
+  const [step, setStep] = useState<'choose' | 'preview' | 'sent'>(start ? 'preview' : 'choose');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);

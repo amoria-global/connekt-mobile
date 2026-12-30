@@ -20,6 +20,7 @@
  *     We surface the code card + an email-invite input (web parity:
  *     the group code modal that opens after payment).
  */
+import { pic } from '@/utils/pic';
 import { useCallback, useEffect, useState } from 'react';
 import { getEffectivePrice, type EffectivePrice } from '@/features/geopricing/api';
 import { applyEffectivePrice } from '@/features/geopricing/displayPrice';
@@ -231,7 +232,7 @@ export default function JoinPackageScreen() {
         {/* Event preview card */}
         <View style={styles.previewCard}>
           <Image
-            source={data.eventPhoto ? { uri: data.eventPhoto } : EVENT_COVER_PLACEHOLDER}
+            source={data.eventPhoto ? pic(data.eventPhoto, 1080) : EVENT_COVER_PLACEHOLDER}
             style={styles.previewCover}
             contentFit="cover"
           />

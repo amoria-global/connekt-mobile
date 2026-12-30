@@ -1,3 +1,4 @@
+import { pic } from '@/utils/pic';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, Text, View } from 'react-native';
@@ -18,7 +19,7 @@ export function ProfileButton({ user, onPress }: { user: User | null; onPress: (
     >
       <LinearGradient colors={gradients.ring as unknown as [string, string]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.ring}>
         {user?.profilePicture ? (
-          <Image source={{ uri: user.profilePicture }} style={styles.avatar} contentFit="cover" transition={200} />
+          <Image source={pic(user.profilePicture, 256)} style={styles.avatar} contentFit="cover" transition={200} />
         ) : (
           <View style={[styles.avatar, styles.fallback]}>
             <Text style={styles.initials}>{initials}</Text>

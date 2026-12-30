@@ -54,7 +54,7 @@ export const WishesPanel = memo(function WishesPanel({
 
   return (
     <ScrollView contentContainerStyle={[s.body, { paddingBottom: bottomInset + 16 }]} keyboardShouldPersistTaps="handled">
-      <SendWishes eventId={eventId} closed={closed} onSent={feed.reload} />
+      <SendWishes eventId={eventId} tell={{ title }} closed={closed} onSent={feed.reload} />
       {invitesEnabled ? <InviteOthers eventId={eventId} title={title} /> : null}
       <PrivacyNote />
       <WishesFeed

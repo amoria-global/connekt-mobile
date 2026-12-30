@@ -13,6 +13,7 @@
  *   • Trending search suggestions
  *   • Direct navigation to photographer portfolios & live stream events
  */
+import { pic } from '@/utils/pic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
@@ -398,7 +399,7 @@ export function GlobalSearchModal({ visible, onClose, initialQuery = '' }: Globa
                       onPress={() => handleSelectEvent(ev.id, ev.title)}
                     >
                       <Image
-                        source={ev.eventPhoto ? { uri: ev.eventPhoto } : EVENT_COVER_PLACEHOLDER}
+                        source={ev.eventPhoto ? pic(ev.eventPhoto, 256) : EVENT_COVER_PLACEHOLDER}
                         style={styles.liveCardThumb}
                         contentFit="cover"
                       />
@@ -433,7 +434,7 @@ export function GlobalSearchModal({ visible, onClose, initialQuery = '' }: Globa
                         <Image
                           source={
                             p.avatar
-                              ? { uri: p.avatar }
+                              ? pic(p.avatar, 256)
                               : PHOTOGRAPHER_COVER_PLACEHOLDER
                           }
                           style={styles.photogAvatar}
@@ -481,7 +482,7 @@ export function GlobalSearchModal({ visible, onClose, initialQuery = '' }: Globa
                         <Image
                           source={
                             ev.eventPhoto
-                              ? { uri: ev.eventPhoto }
+                              ? pic(ev.eventPhoto, 256)
                               : EVENT_COVER_PLACEHOLDER
                           }
                           style={styles.eventThumb}

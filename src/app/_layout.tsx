@@ -53,6 +53,7 @@ import { AppPreloader } from '@/components/ui/AppPreloader';
 import { GlobalHelpButton } from '@/components/help/GlobalHelpButton';
 import { ErrorHost } from '@/components/ui/ErrorHost';
 import { UploadSourceHost } from '@/components/ui/UploadSourceHost';
+import { StudioHost } from '@/features/studio/StudioHost';
 import { restoreClassicIconWhenFestiveEnds } from '@/utils/seasonalIcon';
 import { startMetaAppEvents } from '@/features/analytics/meta';
 
@@ -441,6 +442,7 @@ export default function RootLayout() {
           <ErrorHost />
           {/* "Where from?" for every upload button: camera, gallery, files and cloud drives. */}
           <UploadSourceHost />
+          <StudioHost />
           {/* Screens are theme-aware now, so the status bar follows suit:
               light icons on dark surfaces, dark icons on light ones. */}
           <ThemedStatusBar />

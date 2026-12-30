@@ -11,7 +11,8 @@ const video = { uri: 'file:///w.mp4', name: 'w.mp4', mimeType: 'video/mp4', dura
 jest.mock('@/features/streams/api', () => ({ sendEventVideoWish: (...a: unknown[]) => mockSend(...a) }));
 jest.mock('@/features/streams/pickShortVideo', () => ({ pickShortVideo: async () => video }));
 jest.mock('@/features/wishes/WishCardFlow', () => ({ WishCardFlow: () => null }));
-jest.mock('@/features/wishes/WishSuggestions', () => ({ WishSuggestions: () => null, useWishSuggestions: () => [] }));
+jest.mock('@/features/wishes/WishSuggestions', () => ({ WishSuggestions: () => null }));
+jest.mock('@/features/wishes/useCards', () => ({ useCards: () => ({ designs: [], lines: [] }) }));
 jest.mock('@/features/events/guestIdentity', () => ({ accountIdentity: () => ({ name: 'Aline' }), loadGuestIdentity: async () => ({}), saveGuestName: jest.fn() }));
 jest.mock('expo-video', () => ({ useVideoPlayer: () => ({}), VideoView: () => null }));
 jest.mock('@/components/ui/Sheet', () => ({ Sheet: ({ children, footer }: { children?: React.ReactNode; footer?: React.ReactNode }) => <>{children}{footer}</> }));

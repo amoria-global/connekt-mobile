@@ -2,6 +2,7 @@
  * Building blocks shared by the Collaborate screens. Presentational only;
  * screens own data and API calls.
  */
+import { pic } from '@/utils/pic';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -48,7 +49,7 @@ export function PersonRow({ person, caption, size = 36 }: { person: Person; capt
   return (
     <View style={styles.personRow}>
       {person.avatar ? (
-        <Image source={{ uri: person.avatar }} style={{ width: size, height: size, borderRadius: size / 2 }} />
+        <Image source={pic(person.avatar, 256)} style={{ width: size, height: size, borderRadius: size / 2 }} />
       ) : (
         <View style={[styles.avatarFallback, { width: size, height: size, borderRadius: size / 2 }]}>
           <Text style={styles.avatarText}>{initials || '?'}</Text>

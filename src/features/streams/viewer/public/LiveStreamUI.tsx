@@ -9,6 +9,7 @@
  * a reaction press scales .9 to 1.1 to 1, floating reactions rise 160px with a 12px sway over
  * 1.8s). Reduced motion drops the movement and keeps simple fades.
  */
+import { pic } from '@/utils/pic';
 import { GiftIcon } from '@/features/streams/gifting/GiftIcon';
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -365,7 +366,7 @@ export const ChatRow = memo(function ChatRow({ name, avatar, isOwn, isHost, onLo
         ) : (
           <View style={st.row}>
             {avatar ? (
-              <Image source={{ uri: avatar }} style={st.avatar} contentFit="cover" />
+              <Image source={pic(avatar, 256)} style={st.avatar} contentFit="cover" />
             ) : (
               <View style={[st.avatar, st.avatarFallback, { backgroundColor: colors.glassSolid, borderWidth: 1, borderColor: tint }]}>
                 <Text style={[st.avatarInitial, { color: tint }]}>{initial}</Text>

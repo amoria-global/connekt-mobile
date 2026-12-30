@@ -19,6 +19,7 @@
  * Photographer / Viewer fall back to the original quick-action layout
  * because their dashboards live on different pages.
  */
+import { pic } from '@/utils/pic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Image as RNImage } from 'react-native';
@@ -1042,7 +1043,7 @@ function PhotographerRow({
     >
       <View style={styles.photogAvatar}>
         {photographer.avatar ? (
-          <RNImage source={{ uri: photographer.avatar }} style={styles.photogAvatarImg} />
+          <RNImage source={pic(photographer.avatar, 256)} style={styles.photogAvatarImg} />
         ) : (
           <Ionicons name="person" size={18} color={colors.textMuted} />
         )}
@@ -1074,7 +1075,7 @@ function RecentPaymentRow({
     <View style={styles.photogRow}>
       <View style={styles.photogAvatar}>
         {payment.avatar ? (
-          <RNImage source={{ uri: payment.avatar }} style={styles.photogAvatarImg} />
+          <RNImage source={pic(payment.avatar, 256)} style={styles.photogAvatarImg} />
         ) : (
           <Ionicons name="person" size={18} color={colors.textMuted} />
         )}

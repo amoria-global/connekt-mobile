@@ -8,6 +8,7 @@
  * Two sides of one list: invitations this photographer sent, and invitations sent to them. The server decides what is
  * legal; the buttons shown are only the ones that can work for the status.
  */
+import { pic } from '@/utils/pic';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, Image, Text, TextInput, View } from 'react-native';
@@ -398,7 +399,7 @@ function Person({ person, caption }: { person: WorkspacePerson; caption?: string
   return (
     <View style={styles.personRow}>
       {person.profilePicture ? (
-        <Image source={{ uri: person.profilePicture }} style={styles.avatar} accessibilityIgnoresInvertColors />
+        <Image source={pic(person.profilePicture, 256)} style={styles.avatar} accessibilityIgnoresInvertColors />
       ) : (
         <View style={[styles.avatar, styles.avatarFallback]}><Text style={styles.avatarLetter}>{person.name.slice(0, 1).toUpperCase()}</Text></View>
       )}
