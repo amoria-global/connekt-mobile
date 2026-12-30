@@ -4,6 +4,7 @@
  * Wish" screen. The server draws the card, so this only shows pictures: the same card appears in the host's queue, the
  * feed and on the live stream. Same steps and wording as the web (components/wishes/WishCardFlow).
  */
+import { useSay } from '@/features/wishes/Say';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -51,6 +52,7 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
   /** "Send Another Wish": the parent clears its message and shows the writing step again. */
   onAnother: () => void;
 }) {
+  const say = useSay();
   const styles = useStyles();
   const { colors } = useTheme();
   const [cat, setCat] = useState<Catalogue | null>(null);
@@ -128,8 +130,8 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
     }
   };
 
-  const title = step === 'choose' ? 'Choose a Card Format' : step === 'preview' ? 'Preview Your Wish Card' : 'Wish sent';
-  const subtitle = step === 'choose' ? 'Pick a design that fits your wish' : undefined;
+  const title = step === 'choose' ? 'Choose a Card Format' : step === 'preview' ? say('Preview Your Wish Card') : say('Wish sent');
+  const subtitle = step === 'choose' ? say('Pick a design that fits your wish') : undefined;
 
   return (
     <Sheet title={title} subtitle={subtitle} onClose={onClose} busy={busy}>
@@ -211,17 +213,17 @@ export function WishCardFlow({ eventId, name, message, visibility, via, chooseVi
           ) : (
             <Text style={styles.note}>{vis === 'public' ? 'Public cards are shown on the event screen once the host approves them.' : 'Private cards are only seen by the host.'}</Text>
           )}
-          {error ? <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text> : null}
-          <PrimaryButton title={busy ? 'Sending…' : 'Send Wish Card'} onPress={send} loading={busy} disabled={!ready || busy} />
+          {error ? <Text style={styles.error} accessibilityLiveRegion="polite">{say(error)}</Text> : null}
+          <PrimaryButton title={busy ? 'Sending…' : say('Send Wish Card')} onPress={send} loading={busy} disabled={!ready || busy} />
         </View>
       )}
 
       {step === 'sent' && (
         <View style={styles.done} accessibilityLiveRegion="polite">
           <View style={styles.tick}><Ionicons name="checkmark" size={44} color={onFill} /></View>
-          <Text style={styles.doneTitle}>Your Wish Card has been sent!</Text>
+          <Text style={styles.doneTitle}>{say('Your Wish Card has been sent!')}</Text>
           <Text style={styles.note}>{vis === 'public' ? 'It will appear on the event screen and live stream once the host approves it.' : 'Only the host will see it.'}</Text>
-          <PrimaryButton title="Send Another Wish" onPress={onAnother} />
+          <PrimaryButton title={say('Send Another Wish')} onPress={onAnother} />
           <GhostButton title="Done" onPress={onClose} />
         </View>
       )}

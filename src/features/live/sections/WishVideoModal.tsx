@@ -1,3 +1,4 @@
+import { useSay } from '@/features/wishes/Say';
 import { memo, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +10,7 @@ import { useAuth } from '@/store/auth';
 import { fonts, onMedia } from '@/theme';
 
 function Clip({ url, preparing }: { url: string; preparing?: boolean }) {
+  const say = useSay();
   const token = useAuth((st) => st.session?.token);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const player = useVideoPlayer(wishVideoSource(url, token), (p) => {
@@ -36,7 +38,7 @@ function Clip({ url, preparing }: { url: string; preparing?: boolean }) {
   }
   return (
     <>
-      <VideoView player={player} style={StyleSheet.absoluteFill} nativeControls contentFit="contain" accessibilityLabel="Video wish" />
+      <VideoView player={player} style={StyleSheet.absoluteFill} nativeControls contentFit="contain" accessibilityLabel={say('Video wish')} />
       {status === 'loading' ? <ActivityIndicator style={StyleSheet.absoluteFill} color={onMedia.text} accessibilityLabel="Loading the video" /> : null}
     </>
   );

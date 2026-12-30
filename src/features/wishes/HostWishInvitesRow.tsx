@@ -2,6 +2,7 @@
  * The host's own view of the Wish invites setting: "Wish invites: On" with a shortcut to change it. It only controls what
  * viewers see; the host can always share the event themselves. Changing it needs no form and works while live.
  */
+import { useSay } from '@/features/wishes/Say';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,6 +11,7 @@ import { fontSize, fontWeight, makeStyles, radii, spacing, useTheme } from '@/th
 import { invitesOn, wishInvitesStatus } from './wishInvites';
 
 export function HostWishInvitesRow({ eventId, initial, asCoordinator = false }: { eventId: string; initial?: boolean; asCoordinator?: boolean }) {
+  const say = useSay();
   const { colors } = useTheme();
   const styles = useStyles();
   const [value, setValue] = useState<boolean | undefined>(initial);
@@ -42,7 +44,7 @@ export function HostWishInvitesRow({ eventId, initial, asCoordinator = false }: 
       await setWishInvites(eventId, next, asCoordinator);
     } catch (e) {
       setValue(on);
-      setError((e as { message?: string })?.message || 'Could not change wish invites. Please try again.');
+      setError((e as { message?: string })?.message || say('Could not change wish invites. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -53,7 +55,7 @@ export function HostWishInvitesRow({ eventId, initial, asCoordinator = false }: 
       <View style={styles.row}>
         <Ionicons name={on ? 'people' : 'people-outline'} size={16} color={on ? colors.active : colors.textMuted} />
         <Text style={styles.text} accessibilityLiveRegion="polite">
-          {wishInvitesStatus(value)}
+          {say(wishInvitesStatus(value))}
         </Text>
         <Pressable
           onPress={toggle}
@@ -61,14 +63,14 @@ export function HostWishInvitesRow({ eventId, initial, asCoordinator = false }: 
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           style={({ pressed }) => [styles.btn, (pressed || busy) && { opacity: 0.7 }]}
           accessibilityRole="button"
-          accessibilityLabel={on ? 'Turn off wish invites' : 'Turn on wish invites'}
+          accessibilityLabel={on ? say('Turn off wish invites') : say('Turn on wish invites')}
         >
           <Text style={styles.btnText}>{on ? 'Turn off' : 'Turn on'}</Text>
         </Pressable>
       </View>
       {error ? (
         <Text style={styles.err} accessibilityRole="alert">
-          {error}
+          {say(error)}
         </Text>
       ) : null}
     </View>

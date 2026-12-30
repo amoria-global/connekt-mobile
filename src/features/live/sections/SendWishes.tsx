@@ -1,3 +1,4 @@
+import { useSay } from '@/features/wishes/Say';
 import { memo, useState } from 'react';
 import type { StudioTell } from '@/features/studio/studio';
 import { StyleSheet, Text, View } from 'react-native';
@@ -39,19 +40,20 @@ export const SendWishes = memo(function SendWishes({
   closed?: boolean;
   onSent?: () => void;
 }) {
+  const say = useSay();
   const [kind, setKind] = useState<'text' | 'video' | null>(null);
   if (closed) {
     return (
-      <SectionCard title="Send your wishes">
-        <Text style={s.hint}>Wishes are closed for this event.</Text>
+      <SectionCard title={say('Send your wishes')}>
+        <Text style={s.hint}>{say('Wishes are closed for this event.')}</Text>
       </SectionCard>
     );
   }
   return (
-    <SectionCard title="Send your wishes">
+    <SectionCard title={say('Send your wishes')}>
       <View style={s.pair}>
-        <Option icon="videocam-outline" title="Video wish" hint={`Up to ${MAX_WISH_VIDEO_SECONDS} seconds`} action="Record / upload" onPress={() => setKind('video')} />
-        <Option icon="chatbubble-ellipses-outline" title="Text wish" hint="A short message" action="Write a wish" onPress={() => setKind('text')} />
+        <Option icon="videocam-outline" title={say('Video wish')} hint={`Up to ${MAX_WISH_VIDEO_SECONDS} seconds`} action="Record / upload" onPress={() => setKind('video')} />
+        <Option icon="chatbubble-ellipses-outline" title={say('Text wish')} hint="A short message" action={say('Write a wish')} onPress={() => setKind('text')} />
       </View>
       {kind ? <WishComposerSheet eventId={eventId} kind={kind} tell={tell} onClose={() => setKind(null)} onSent={onSent} /> : null}
     </SectionCard>

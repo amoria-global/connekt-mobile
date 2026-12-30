@@ -1,3 +1,4 @@
+import { useSay } from '@/features/wishes/Say';
 import type { StudioTell } from '@/features/studio/studio';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -20,14 +21,16 @@ import { MAX_WISH_TEXT, MAX_WISH_VIDEO_SECONDS, type WishVisibility } from '@/fe
 import { VideoConsentModal } from '@/features/wishes/VideoConsentModal';
 
 function ClipPreview({ uri }: { uri: string }) {
+  const say = useSay();
   const styles = useStyles();
   const player = useVideoPlayer(uri, (p) => {
     p.loop = false;
   });
-  return <VideoView player={player} style={styles.preview} nativeControls contentFit="contain" accessibilityLabel="Preview of your video wish" />;
+  return <VideoView player={player} style={styles.preview} nativeControls contentFit="contain" accessibilityLabel={say('Preview of your video wish')} />;
 }
 
 function VisibilityChoice({ value, onChange, error }: { value: WishVisibility | null; onChange: (v: WishVisibility) => void; error?: string }) {
+  const say = useSay();
   const styles = useStyles();
   const { colors } = useTheme();
   const opts: { key: WishVisibility; label: string; hint: string; icon: 'globe-outline' | 'lock-closed-outline' }[] = [
@@ -36,7 +39,7 @@ function VisibilityChoice({ value, onChange, error }: { value: WishVisibility | 
   ];
   return (
     <View style={styles.group} accessibilityRole="radiogroup">
-      <Text style={styles.label}>Who can see this wish?</Text>
+      <Text style={styles.label}>{say('Who can see this wish?')}</Text>
       <View style={styles.row}>
         {opts.map((o) => {
           const on = value === o.key;
@@ -56,7 +59,7 @@ function VisibilityChoice({ value, onChange, error }: { value: WishVisibility | 
           );
         })}
       </View>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text style={styles.error}>{say(error)}</Text> : null}
     </View>
   );
 }
@@ -66,6 +69,7 @@ function VisibilityChoice({ value, onChange, error }: { value: WishVisibility | 
  * name and email once. Visibility has no default and Send waits for it. A video is previewed before it is sent.
  */
 export function WishComposerSheet({ eventId, kind, tell, onClose, onSent }: { eventId: string; kind: 'text' | 'video'; /** What a video may say about the event on its cards. */ tell?: StudioTell; onClose: () => void; onSent?: () => void }) {
+  const say = useSay();
   const styles = useStyles();
   const { colors } = useTheme();
   const user = useAuth((s) => s.user);
@@ -101,7 +105,7 @@ export function WishComposerSheet({ eventId, kind, tell, onClose, onSent }: { ev
       if (!picked) return;
       if (picked.durationSeconds && picked.durationSeconds > MAX_WISH_VIDEO_SECONDS) {
         setClip(null);
-        setError(`That clip is ${formatClock(picked.durationSeconds)}. A video wish can be at most ${MAX_WISH_VIDEO_SECONDS} seconds.`);
+        setError(`That clip is ${formatClock(picked.durationSeconds)}. ${say('A video wish can be at most')} ${MAX_WISH_VIDEO_SECONDS} seconds.`);
         return;
       }
       setClip(picked);
@@ -134,7 +138,7 @@ export function WishComposerSheet({ eventId, kind, tell, onClose, onSent }: { ev
       setSent(sentNotice(visibility));
       onSent?.();
     } catch (e) {
-      setError(isApiError(e) ? e.message : 'Could not send your wish. Please try again.');
+      setError(isApiError(e) ? e.message : say('Could not send your wish. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -171,9 +175,9 @@ export function WishComposerSheet({ eventId, kind, tell, onClose, onSent }: { ev
 
   if (sent) {
     return (
-      <Sheet title="Wish sent" onClose={onClose} footer={<PrimaryButton title="Done" onPress={onClose} />}>
+      <Sheet title={say('Wish sent')} onClose={onClose} footer={<PrimaryButton title="Done" onPress={onClose} />}>
         <Text style={styles.sentText} accessibilityLiveRegion="polite">
-          {sent}
+          {say(sent)}
         </Text>
       </Sheet>
     );
@@ -181,11 +185,11 @@ export function WishComposerSheet({ eventId, kind, tell, onClose, onSent }: { ev
 
   return (
     <Sheet
-      title={kind === 'video' ? 'Video wish' : 'Wish card'}
+      title={kind === 'video' ? say('Video wish') : say('Wish card')}
       subtitle={kind === 'video' ? `Record or upload up to ${MAX_WISH_VIDEO_SECONDS} seconds` : undefined}
       onClose={onClose}
       busy={busy}
-      footer={<PrimaryButton title={kind === 'text' ? 'Create a Wish Card ✨' : 'Send wish'} onPress={send} loading={busy} disabled={tried && !ready} />}
+      footer={<PrimaryButton title={kind === 'text' ? say('Create a Wish Card ✨') : say('Send wish')} onPress={send} loading={busy} disabled={tried && !ready} />}
     >
       {kind === 'video' ? (
         <View style={styles.group}>
@@ -235,7 +239,7 @@ export function WishComposerSheet({ eventId, kind, tell, onClose, onSent }: { ev
 
       {error ? (
         <Text style={styles.error} accessibilityLiveRegion="polite">
-          {error}
+          {say(error)}
         </Text>
       ) : null}
     </Sheet>

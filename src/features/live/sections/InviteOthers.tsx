@@ -1,3 +1,4 @@
+import { useSay } from '@/features/wishes/Say';
 import { memo, useState } from 'react';
 import { Share, StyleSheet, Text, View } from 'react-native';
 import { BrandedQr } from '@/features/qr/BrandedQrView';
@@ -11,6 +12,7 @@ import { PillButton, SectionCard } from './shared';
  * Section 6: share the wish link, and save its QR as a PNG. The link opens the event on its wishes tab. Same props on web.
  */
 export const InviteOthers = memo(function InviteOthers({ eventId, title, prominent }: { eventId: string; title: string; prominent?: boolean }) {
+  const say = useSay();
   const link = wishLink(eventId);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -18,7 +20,7 @@ export const InviteOthers = memo(function InviteOthers({ eventId, title, promine
   const onShare = async () => {
     setNote(null);
     try {
-      await Share.share({ title, message: `Send a wish for "${title}":\n${link}` });
+      await Share.share({ title, message: `${say('Send a wish')} for "${title}":\n${link}` });
     } catch {
       /* dismissed */
     }
@@ -37,14 +39,14 @@ export const InviteOthers = memo(function InviteOthers({ eventId, title, promine
   };
 
   return (
-    <SectionCard title="Invite others" subtitle={prominent ? 'Share the link so guests can send you wishes.' : 'Share the link or the QR code.'}>
+    <SectionCard title="Invite others" subtitle={prominent ? say('Share the link so guests can send you wishes.') : 'Share the link or the QR code.'}>
       <View style={s.row}>
         <View style={s.actions}>
           <PillButton label="Share link" icon="share-social-outline" onPress={onShare} tone={prominent ? 'primary' : 'quiet'} />
           <PillButton label="Save QR" icon="download-outline" onPress={onSave} busy={saving} />
         </View>
-        <View style={s.qr} accessible accessibilityRole="image" accessibilityLabel="QR code for the wish link">
-          <BrandedQr value={link} eventId={eventId} size="100%" accessibilityLabel="QR code for the wish link" />
+        <View style={s.qr} accessible accessibilityRole="image" accessibilityLabel={say('QR code for the wish link')}>
+          <BrandedQr value={link} eventId={eventId} size="100%" accessibilityLabel={say('QR code for the wish link')} />
         </View>
       </View>
       {note ? (

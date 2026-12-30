@@ -2,6 +2,7 @@
  * The questions of a wish, on the wishes table (WishTable): who it is from and the words. `only` says what it becomes, a card or a video.
  * A signed-in user is sent as their account, a guest is asked once and remembered. `via` marks a wish that came through a shared link.
  */
+import { useSay } from '@/features/wishes/Say';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,6 +23,7 @@ import { useLanguage } from '@/store/language';
 import { fontSize, fontWeight, makeStyles, radii, spacing, useTheme } from '@/theme';
 
 export function WishForm({ eventId, event, only, via, start, lines, initialName = '', onDraft }: { initialName?: string; eventId: string; event: { title: string; photo?: string | null; day?: string }; only: 'card' | 'video'; via?: 'invite'; /** The design that lies in front. */ start?: string; lines: string[]; onDraft?: (d: { name: string; message: string }) => void }) {
+  const say = useSay();
   const w = useWishWords();
   const { t } = useLanguage();
   const { colors } = useTheme();
@@ -102,7 +104,7 @@ export function WishForm({ eventId, event, only, via, start, lines, initialName 
       const video = await pickShortVideo(MAX_WISH_VIDEO_SECONDS, { title: event.title, day: event.day, photo: event.photo, name: who.name, words: wishMessage.trim() });
       if (!video) return;
       if (video.durationSeconds && video.durationSeconds > MAX_WISH_VIDEO_SECONDS) {
-        setWishError(`That clip is too long. A video wish can be at most ${MAX_WISH_VIDEO_SECONDS} seconds.`);
+        setWishError(`That clip is too long. ${say('A video wish can be at most')} ${MAX_WISH_VIDEO_SECONDS} seconds.`);
         return;
       }
       setReadyVideo(video);
@@ -119,13 +121,13 @@ export function WishForm({ eventId, event, only, via, start, lines, initialName 
     try {
       setWishVideoBusy(true);
       await sendEventVideoWish(eventId, { ...who, message: wishMessage, video, visibility: onScreen ? 'public' : 'private', consent: true, ...(via ? { via } : {}) });
-      setWishSuccess('Your video wish was sent to the event organizer!');
+      setWishSuccess(say('Your video wish was sent to the event organizer!'));
       setKept(null);
       clearMessage();
       if (!account) void saveGuestName(who.name);
     } catch (e) {
       setKept(video);
-      setWishError(isApiError(e) ? e.message : 'Could not send your video wish. Please try again.');
+      setWishError(isApiError(e) ? e.message : say('Could not send your video wish. Please try again.'));
     } finally {
       setWishVideoBusy(false);
     }
@@ -166,7 +168,7 @@ export function WishForm({ eventId, event, only, via, start, lines, initialName 
       <Text style={styles.count}>{w.count(wishMessage.length)}</Text>
       {wishError ? (
         <Text style={styles.error} accessibilityLiveRegion="polite">
-          {wishError}
+          {say(wishError)}
         </Text>
       ) : null}
       {wishSuccess ? (

@@ -29,6 +29,8 @@
  *     (web `.ve-wishes` → POST /public/events/{id}/wishes)
  *   • Donation link (non-cancelled events)
  */
+import { Naming } from '@/features/wishes/Say';
+import { isWedding, nameOf } from '@/features/wishes/naming';
 import { pic } from '@/utils/pic';
 import { HeaderHelpButton } from '@/components/help/HeaderHelpButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -234,7 +236,6 @@ export default function PublicEventDetailScreen() {
   // Re-render when the display currency changes (formatPrice reads the store).
   useCurrency((s) => s.currency);
   const { t } = useLanguage();
-  const wish = useWishWords();
   // Where the wishes stand on the screen, for the heart that leads to them.
   const scroller = useRef<ScrollView>(null);
   const bodyAt = useRef(0);
@@ -251,6 +252,8 @@ export default function PublicEventDetailScreen() {
   const { data, loading, error, refresh } = useAsync(
     useCallback(() => getPublicEventDetailed(id), [id]),
   );
+  // A wedding has wishes, every other event has moments.
+  const wish = useWishWords(!!data && !isWedding(nameOf(data)));
 
   // The price this viewer's place resolves to. A failed lookup leaves the event's default price on screen.
   const [effectivePrice, setEffectivePrice] = useState<EffectivePrice | null>(null);
@@ -841,7 +844,7 @@ export default function PublicEventDetailScreen() {
           {/* Right after what, when and where: a card, a video, or an invitation for the people who cannot come. */}
           {wishes ? (
             <View onLayout={(e) => { wishesAt.current = e.nativeEvent.layout.y; }}>
-              <WishTable event={{ id, title: data.title, photo: data.eventPhoto, day: eventWhen(data).date }} invites={invitesOn(data.allowWishInvites)} live={status.isLive} />
+              <Naming event={nameOf(data)}><WishTable event={{ id, title: data.title, photo: data.eventPhoto, day: eventWhen(data).date }} invites={invitesOn(data.allowWishInvites)} live={status.isLive} /></Naming>
             </View>
           ) : null}
 

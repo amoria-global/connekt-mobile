@@ -4,6 +4,7 @@
  * or a client whose photographer streams, can still read and moderate wishes. Opened from the event screen with
  * ?id=<eventId>&title=<name>. The same page exists on web (HostWishesHost).
  */
+import { Naming, useSay } from '@/features/wishes/Say';
 import { useState } from 'react';
 import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -20,8 +21,14 @@ import type { Wish } from '@/features/wishes/types';
 import { V } from '@/features/streams/viewer/viewerTheme';
 import { fonts } from '@/theme';
 
+/** A wedding has wishes, every other event has moments: everything on the screen says it that way. */
 export default function EventWishesScreen() {
-  const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
+  const { id, title, category } = useLocalSearchParams<{ id: string; title?: string; category?: string }>();
+  return <Naming event={title || category ? { title, category } : null}><HostWishes id={id} title={title} /></Naming>;
+}
+
+function HostWishes({ id, title }: { id: string; title?: string }) {
+  const say = useSay();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { toast, show } = useToast();
@@ -33,7 +40,7 @@ export default function EventWishesScreen() {
 
   const onShare = async () => {
     try {
-      await Share.share({ title: name, message: `Send a wish for "${name}"\n${wishLink(id)}` });
+      await Share.share({ title: name, message: `${say('Send a wish')} for "${name}"\n${wishLink(id)}` });
     } catch {
       // dismissed
     }
@@ -54,9 +61,10 @@ export default function EventWishesScreen() {
             onHide={(w) => hostWishes.hide(w).catch(() => show('Could not hide it'))}
             onRetry={hostWishes.reload}
             onPlay={setPlaying}
+            eventId={id}
           />
-          <ChatVideoList state={chatVideos.state} videos={chatVideos.videos} onRetry={chatVideos.reload} onPlay={setPlaying} />
-          {none ? <Text style={s.hint}>No wishes yet. Share the wish link so guests can send theirs.</Text> : null}
+          <ChatVideoList state={chatVideos.state} videos={chatVideos.videos} onRetry={chatVideos.reload} onPlay={setPlaying} eventId={id} />
+          {none ? <Text style={s.hint}>{say('No wishes yet. Share the wish link so guests can send theirs.')}</Text> : null}
           <HostWishInvitesRow eventId={id} />
           <InviteOthers eventId={id} title={name} prominent />
           <WishClipsCard eventId={id} title={name} />

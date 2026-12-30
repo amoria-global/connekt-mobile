@@ -1,3 +1,4 @@
+import { useSay } from '@/features/wishes/Say';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { fonts } from '@/theme';
@@ -20,6 +21,7 @@ const POLL_MS = 4000;
  * keeps checking until it is ready. Same behavior and wording as the web (WishClipsPanel).
  */
 export function WishClipsCard({ eventId, title }: { eventId: string; title: string }) {
+  const say = useSay();
   const [state, setState] = useState<ClipsState | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -97,7 +99,7 @@ export function WishClipsCard({ eventId, title }: { eventId: string; title: stri
   const anyMade = state?.clips.some((c) => c.created) ?? false;
 
   return (
-    <SectionCard title="Wish clips" subtitle="Two 90 second slideshows of your card wishes with music, each a different random pick.">
+    <SectionCard title={say('Wish clips')} subtitle={say('Two 90 second slideshows of your card wishes with music, each a different random pick.')}>
       {state === null && !loadFailed ? <Text style={s.note}>Loading your clips...</Text> : null}
       {loadFailed && state === null ? (
         <View style={s.gap}>
@@ -105,9 +107,9 @@ export function WishClipsCard({ eventId, title }: { eventId: string; title: stri
           <PillButton label="Try again" onPress={() => void refresh()} />
         </View>
       ) : null}
-      {state && !state.available ? <Text style={s.note}>Wish clips are not available right now. Please try again later.</Text> : null}
+      {state && !state.available ? <Text style={s.note}>{say('Wish clips are not available right now. Please try again later.')}</Text> : null}
       {none && state?.available ? (
-        <Text style={s.note}>No card wishes yet. Clips use approved public card wishes, so approve a few and come back.</Text>
+        <Text style={s.note}>{say('No card wishes yet. Clips use approved public card wishes, so approve a few and come back.')}</Text>
       ) : null}
       {state && state.available && !none
         ? state.clips.map((c) => <ClipBlock key={c.clip} clip={c} secondsTotal={state.clipSeconds} busy={busy} onMake={make} onSave={save} onShare={share} />)
@@ -117,7 +119,7 @@ export function WishClipsCard({ eventId, title }: { eventId: string; title: stri
       ) : null}
       {state && state.available && !none && state.cardWishes < 8 ? (
         <Text style={s.note}>
-          With {state.cardWishes === 1 ? 'one card wish' : `${state.cardWishes} card wishes`}, the cards repeat and stay longer on screen. More wishes make a richer clip.
+          With {state.cardWishes === 1 ? say('one card wish') : `${state.cardWishes} ${say('card wishes')}`}, the cards repeat and stay longer on screen. {say('More wishes make a richer clip.')}
         </Text>
       ) : null}
       {note ? (

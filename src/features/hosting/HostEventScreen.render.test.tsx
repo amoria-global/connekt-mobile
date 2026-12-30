@@ -141,8 +141,8 @@ describe('HostEventScreen', () => {
   it('blocks both publish buttons until Wish invites is chosen, shows the error, then sends the choice', async () => {
     serve(eligibility({}));
     const r = await mount();
-    expect(text(r)).toContain('Wish invites');
-    expect(text(r)).toContain('Allow viewers to invite friends and family to send message and video wishes?');
+    expect(text(r)).toContain('Moment invites');
+    expect(text(r)).toContain('Allow viewers to invite friends and family to share their moments, in words or on video?');
     expect(r.root.findAll((n) => n.props?.accessibilityRole === 'radio' && n.props?.accessibilityState?.checked === true)).toHaveLength(0);
     await act(async () => {
       await byLabel(r, 'Add a cover photo').props.onPress();
