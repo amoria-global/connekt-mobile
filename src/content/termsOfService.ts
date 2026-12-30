@@ -9,7 +9,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
     {
       id: 'terms-of-use',
       title: 'Terms and Conditions',
-      content: `Last Updated: 01 February 2026
+      content: `Last updated: 1 February 2027
 
 These Terms and Conditions represent the legally binding agreement governing your access to and use of the Amoria Connekyt platform, including our website, mobile applications, event management tools, and streaming services.
 
@@ -91,13 +91,13 @@ Deliver final work within the agreed timeframe. If delays are unavoidable, commu
 Provide clear, detailed briefs for your creative needs. Include event details, preferred style, specific shots or coverage requirements, timeline expectations, and any restrictions or special considerations. Clear communication prevents misunderstandings and ensures you receive the results you envision.
 
 2. Timely Payments
-Honor your payment commitments as agreed in booking terms. Amoria Connekyt uses a hold-and-release payment model that protects both parties. Funds are held securely during service delivery and released to the creator upon satisfactory completion. Attempting to circumvent the platform's payment system is a violation of these terms.
+Honor your payment commitments as agreed in booking terms. Everything for a booking is paid through Amoria Connekyt, which passes it on to the creator in parts, as described under Payments & Fees. Attempting to circumvent the platform's payment system is a violation of these terms.
 
 3. Respectful Interaction
 Treat creators with the same professionalism you expect. This includes being punctual for scheduled sessions, providing adequate working conditions, respecting creative expertise and professional boundaries, and providing constructive feedback rather than abusive criticism.
 
 4. Cancellation Policies
-If you need to cancel a booking, do so as early as possible. Our cancellation policies are designed to be fair to both parties. Late cancellations or no-shows may result in partial or full charges depending on the circumstances and the creator's cancellation policy.
+If you need to cancel a booking, do so as early as possible. Our cancellation policies are designed to be fair to both parties. What you get back depends only on how long before the event you cancel, and is listed under Cancellations & Refunds.
 
 5. Content Usage
 Use delivered content in accordance with the agreed license terms. Unless specifically negotiated, standard licenses typically cover personal use. Commercial use, resale, or distribution beyond agreed terms requires additional licensing arrangements with the creator.`
@@ -105,53 +105,64 @@ Use delivered content in accordance with the agreed license terms. Unless specif
     {
       id: 'client-initiated',
       title: 'Payments & Fees',
-      content: `Amoria Connekyt operates a Hold & Release payment model designed to protect both creators and clients while ensuring fair compensation for creative services.
+      content: `Everything for a booking is paid through Amoria Connekyt. We receive the money, hold part of it until the work is done, and pass it on. The rules below apply to bookings made from 1 February 2027. Earlier bookings follow the rules that were in force when they were made.
 
-1. How Payments Work
-When a client books a service, payment is collected and held securely by Amoria Connekyt. The funds are not immediately transferred to the creator. Instead, they are held in a secure escrow-like arrangement until the service is delivered and the client confirms satisfaction. This protects clients from paying for services not rendered and ensures creators know that verified funds are waiting upon successful delivery.
+1. How a Booking Is Paid
+The creator accepts, both sides sign the contract, and the client then pays the first part, within 48 hours. If it has not arrived by the time shown, the booking ends and the date is free again. If the price is paid in two parts, the second part is due 3 days after the photos have been delivered. Until it is paid, the photos can be looked at, and downloads open with the payment.
 
-2. Platform Fees
-Amoria Connekyt charges a service fee on each transaction to maintain the platform, provide customer support, develop new features, and ensure secure payment processing. Current fee structures are:
-• Creator service fee: A percentage of each transaction
-• Client booking fee: A small fee added to the booking total
-• Payment processing fees: Standard processing charges from payment providers
+2. When the Creator Is Paid
+Each payment is passed on in three parts:
+• 50 percent when the payment has arrived
+• 20 percent when the agreed photos have been delivered on the platform
+• 30 percent 7 days after the delivery, or earlier if the client confirms
 
-Fee rates are displayed transparently before each transaction is confirmed. We may adjust fees periodically with advance notice to all users.
+If either side makes a complaint before then, the money that is still held stays with us until the complaint has been decided. Money that is held earns no interest.
 
-3. Payment Release
-Funds are released to creators after service delivery is confirmed by the client, or automatically after a specified holding period if the client doesn't raise any disputes. The release timeline varies by service type and may be subject to additional verification for large transactions.
+3. Platform Fees
+• The client pays the price of the booking and nothing on top of it.
+• The creator pays one service fee, a percentage of the booking price. It is taken from every part that is paid out, and the rate is shown in the creator's account.
+• Taking money out of the wallet is free.
 
-4. Currency and International Payments
-Amoria Connekyt supports multiple currencies and international payment methods. Exchange rates are applied at the time of transaction based on current market rates plus a small conversion margin. Users are responsible for any additional fees charged by their banks or payment providers for international transactions.`
+We announce changes to our fees at least 14 days before they begin. They never apply to bookings that have already been made.
+
+4. Tickets, Tips and Donations
+Money from tickets can be taken out 3 days after the event has ended. If an event is cancelled, the buyers get their money back first. Tips go to the creator in full. Whoever gives a tip or a donation may add a small amount for the costs of the payment, and never has to.
+
+5. Currencies
+Prices can be shown in several currencies. If you pay in another currency than the price, the rate of that moment is used and shown before you pay. Money that came in as Rwandan francs is paid out as the same amount of francs. Your bank or your payment service may charge you fees of their own.`
     },
     {
       id: 'credentials-privacy',
       title: 'Cancellations & Refunds',
-      content: `Our cancellation and refund policies are designed around trust, fairness, and accountability for both creators and clients.
+      content: `A booking is cancelled on the page of the event. Before you confirm, you see exactly how much goes back. If you cannot use the page, write to support@connekyt.com.
 
-1. Client-Initiated Cancellations
-Clients may cancel bookings subject to the following guidelines:
-• More than 7 days before scheduled service: Full refund minus processing fees
-• 3-7 days before scheduled service: 50% refund
-• Less than 3 days before scheduled service: No refund (creator has likely turned down other bookings)
-• No-show without cancellation: No refund and potential account restrictions
+1. If the Client Cancels
+• More than 7 days before the event begins: everything that was paid, less the costs of the payment services
+• 3 to 7 days before: half of what was paid
+• Less than 3 days before, or nobody is there: nothing
 
-These timelines may vary based on the creator's individual cancellation policy, which is displayed at booking time.
+What does not go back is for the creator, who kept the date free and turned other work away. These times are the same for every creator.
 
-2. Creator-Initiated Cancellations
-Creators who cancel bookings face consequences designed to protect clients and maintain platform reliability:
-• More than 7 days notice: Full refund to client, no penalty to creator
-• 3-7 days notice: Full refund to client, warning to creator
-• Less than 3 days notice: Full refund to client, penalty applied to creator's account
-• No-show: Full refund, severe penalty, potential suspension
+2. If the Creator Cancels
+The client gets back everything that was paid. For the creator:
+• More than 7 days before: no further effect
+• 3 to 7 days before: a warning
+• Less than 3 days before: an effect on the account
+• Not appearing: a serious effect on the account, up to suspension
 
-Repeated cancellations by creators result in reduced search visibility, lower trust scores, and potential account suspension.
+Cancelling often lowers how a creator is shown in the search, and can lead to suspension.
 
-3. Dispute Resolution for Refunds
-If a client is dissatisfied with delivered work, they may initiate a dispute through our resolution center. Both parties provide evidence, and our team mediates to reach a fair outcome. Possible resolutions include full refund, partial refund, re-delivery of services, or no refund if the service was delivered as agreed.
+3. Complaints
+If something went wrong, either side can make a complaint on the page of the event, about the day within 7 days of it, about the photos within 7 days of their delivery. The other side has 5 days to answer. We then decide, normally within 14 days, what happens to the money that we still hold: it is paid out, given back, or divided. The decision is about that money only. Both sides keep their right to go to a mediator, an arbitrator or the competent court against each other.
 
-4. Force Majeure Cancellations
-Cancellations due to events beyond either party's control (natural disasters, pandemics, government orders) are handled on a case-by-case basis with the goal of finding fair solutions for all parties.`
+4. How Money Goes Back
+We send it to the number or card that paid, within 3 working days of the cancellation or decision. How long it then takes depends on the payment service.
+
+5. Events Beyond Anybody's Control
+If serious illness, an accident, a natural disaster or an order of the authorities makes the work impossible, both sides first look for a new date. If none is found within 30 days, the client gets back what was paid for the part that was not done.
+
+6. Rights the Law Gives You
+Where the law gives a consumer a right to withdraw or to a refund that cannot be given up, that right stays, whatever is written here.`
     },
     {
       id: 'privacy-policy',
@@ -212,24 +223,22 @@ Cookie retention periods vary by type. Essential cookies typically expire when y
       content: `This Client Payment Agreement outlines the terms governing financial transactions when you book creative services through Amoria Connekyt.
 
 1. Payment Authorization
-By booking a service, you authorize the charge for the agreed amount to be processed through our payment partner, XentriPay. Payments are completed on our website (connekyt.com) via XentriPay's secure checkout; the Amoria Connekyt app itself does not collect or store your payment details. You confirm that you are the authorized user of the payment method and that all payment information you provide to our payment partner is accurate and complete.
+By paying for a booking, you authorize the charge of the agreed amount through one of our licensed payment partners. Mobile money is processed by PawaPay, and cards, where they are offered, by Pesapal. We never see or store your mobile money PIN or your card number. You confirm that you may use the payment method and that your details are correct.
 
-2. Hold & Release System
-Upon booking confirmation, your payment is held securely by Amoria Connekyt. Funds are released to the creator only after:
-• You confirm satisfactory service delivery, OR
-• The automatic release period expires without a dispute being filed, OR
-• A dispute is resolved in the creator's favor
-
-This system protects you from paying for services not delivered and gives you recourse if services don't meet agreed specifications.
+2. Holding and Passing On
+Your payment is passed on to the creator in the three parts described under Payments & Fees. A payment that has reached us counts as paid to the creator.
 
 3. Accepted Payment Methods
-Payments are completed on our website (connekyt.com) through our secure payment partner, XentriPay, not within the app. XentriPay supports various payment methods including mobile money (MTN, Airtel), bank transfers, credit/debit cards (Visa, Mastercard), and other methods it makes available. The app itself does not collect your card or mobile-money details.
+The methods you can use are shown before you pay and depend on your country. In Rwanda these are MTN Mobile Money and Airtel Money, and cards where they are offered.
 
 4. Taxes and Additional Charges
 Prices displayed on the platform may or may not include applicable taxes depending on your jurisdiction. You are responsible for any taxes applicable to your purchase. Additional charges such as international transaction fees, currency conversion fees, or bank charges are your responsibility.
 
-5. Failed Payments
-If a payment fails, the booking will not be confirmed until successful payment is received. We may attempt to process the payment again or contact you to provide alternative payment information. Repeatedly failing to complete payments may result in booking restrictions on your account.`
+5. If a Payment Does Not Go Through
+If a payment is declined, nothing is charged and the booking is not confirmed. You can try again until the time shown for the first payment. We never repeat a charge on our own. If we cannot see yet whether a payment has arrived, we say so, and you should not pay again until it is clear.
+
+6. Asking Your Bank for the Money Back
+Please make a complaint on the platform before you ask a bank or a mobile money service to call a payment back. If a payment is called back without a good reason, the amount is owed again, together with the costs that this caused.`
     },
     {
       id: 'photographer-payment',
@@ -237,13 +246,13 @@ If a payment fails, the booking will not be confirmed until successful payment i
       content: `This Photographer Payment Agreement outlines how creators receive compensation for services provided through Amoria Connekyt.
 
 1. Earnings and Payouts
-Creators earn money when clients book and pay for their services. After service delivery is confirmed, earnings (minus platform fees) become available for withdrawal. Payout schedules depend on your chosen withdrawal method and may take 1-5 business days to process.
+Your earnings reach your wallet in the three parts described under Payments & Fees, after our service fee. You can take them out at any time. Every withdrawal is looked at by our team before it is sent, normally within 1 to 5 business days.
 
-2. Platform Commission
-Amoria Connekyt retains a commission on each completed transaction. The commission rate is clearly displayed in your creator dashboard and may vary based on your membership tier, transaction volume, or promotional periods. Commission is calculated on the gross booking amount before any discounts or promotions.
+2. Service Fee
+We keep one service fee, a percentage of the booking price. The rate that applies to a booking is the one shown when the booking was made, and it is taken from every part that is paid out to you.
 
-3. Withdrawal Methods
-Available withdrawal methods include mobile money (MTN, Airtel), bank transfer to your verified account, and other methods as they become available. Minimum withdrawal amounts apply and vary by withdrawal method. Withdrawal fees may apply depending on the method and amount.
+3. Taking Money Out
+You can withdraw to MTN Mobile Money, Airtel Money, or a bank account where that is offered. It is free. You need a verified identity, a payout account in your own name, and two-step login.
 
 4. Tax Responsibility
 Creators are responsible for reporting their earnings and paying applicable taxes in their jurisdiction. Amoria Connekyt may provide earnings summaries or tax documents as required by law, but we do not provide tax advice. Consult a qualified tax professional for guidance specific to your situation.
@@ -387,12 +396,12 @@ To the maximum extent permitted by applicable law, Amoria Connekyt's total liabi
 Amoria Connekyt is not liable for indirect, incidental, special, consequential, or punitive damages. We are not responsible for losses arising from user-to-user interactions, third-party service failures, content posted by users, or events beyond our reasonable control.
 
 2. Dispute Resolution
-Before initiating formal proceedings, parties must attempt to resolve disputes through direct communication followed by mediation if necessary. If mediation fails, disputes are resolved through binding arbitration conducted in Kigali, Rwanda.
+The parties first try to agree through the platform, then with a mediator in Kigali within 30 days. What is still open after that is settled by binding arbitration in Kigali, under the Rwandan law on arbitration.
 
-By agreeing to these Terms, you consent to arbitration as the primary dispute resolution mechanism and waive your right to trial by jury for most disputes.
+A consumer who uses the platform for private purposes keeps every right the law gives them to go to the competent court, and nothing in these Terms takes that right away.
 
 3. Governing Law
-These Terms are governed by the laws of the Republic of Rwanda. Courts in Kigali, Rwanda, have exclusive jurisdiction over any litigation. International users consent to Rwandan law application by using our platform.
+These Terms are governed by the laws of the Republic of Rwanda. Where a dispute may go to court, because the law says so or to support or enforce an arbitration, the courts of Kigali are competent.
 
 4. Governing Language
 The official governing language of these Terms is English. Translations in other languages are provided for convenience only. In case of conflict, the English version prevails.
