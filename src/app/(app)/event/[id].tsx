@@ -1,3 +1,5 @@
+import { Naming } from '@/features/wishes/Say';
+import { sayFor } from '@/features/wishes/naming';
 import { pic } from '@/utils/pic';
 import { useCallback, useEffect, useState } from 'react';
 import { Image } from 'expo-image';
@@ -69,6 +71,8 @@ export default function EventDetailScreen() {
   const { data, loading, error, refresh } = useAsync(
     useCallback(() => getEvent(id, isCoordinator), [id, isCoordinator]),
   );
+  // A wedding has wishes, every other event has moments.
+  const say = sayFor(data);
 
   // Seamless fallback: If the customer/creator endpoint rejects the event
   // (e.g. 400 Bad Request because it's a public event, live stream, or not created
@@ -156,7 +160,7 @@ export default function EventDetailScreen() {
     }
     Alert.alert(
       tr('b3_evdet_publish_title'),
-      'Your link, QR code and wishes work right away. Our team checks the event before its card shows on the public events page.',
+      say('Your link, QR code and wishes work right away. Our team checks the event before its card shows on the public events page.'),
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -199,7 +203,7 @@ export default function EventDetailScreen() {
     setQrOpen(true);
   };
 
-  const openWishes = () => router.push(`/event/wishes?id=${encodeURIComponent(id)}&title=${encodeURIComponent(data?.title ?? '')}` as never);
+  const openWishes = () => router.push(`/event/wishes?id=${encodeURIComponent(id)}&title=${encodeURIComponent(data?.title ?? '')}&category=${encodeURIComponent(data?.category ?? '')}` as never);
 
   const onShare = async () => {
     try {
@@ -663,7 +667,7 @@ ${SHARE_BASE.replace('view-event?id=', 'live-stream?eventId=')}${id}&token=${enc
             {ev?.published ? (
               <PrimaryBtn icon="share-social" label={tr('b3_evdet_share')} variant="outline" onPress={onShare} />
             ) : null}
-            <PrimaryBtn icon="heart-outline" label="Wishes" variant="outline" onPress={openWishes} />
+            <PrimaryBtn icon="heart-outline" label={say('Wishes')} variant="outline" onPress={openWishes} />
             {ev?.published ? (
               <PrimaryBtn icon="qr-code-outline" label={tr('b3_evdet_qr_code')} variant="outline" onPress={openQr} />
             ) : null}
@@ -826,7 +830,7 @@ ${SHARE_BASE.replace('view-event?id=', 'live-stream?eventId=')}${id}&token=${enc
               {ev?.published ? (
                 <PrimaryBtn icon="share-social-outline" label={tr('b3_evdet_share')} variant="outline" onPress={onShare} />
               ) : null}
-              <PrimaryBtn icon="heart-outline" label="Wishes" variant="outline" onPress={openWishes} />
+              <PrimaryBtn icon="heart-outline" label={say('Wishes')} variant="outline" onPress={openWishes} />
               {ev?.streamInviteToken ? (
                 <PrimaryBtn icon="key-outline" label={`Share access code ${ev.streamInviteToken}`} variant="outline" onPress={onShareAccessCode} />
               ) : null}
@@ -869,7 +873,7 @@ ${SHARE_BASE.replace('view-event?id=', 'live-stream?eventId=')}${id}&token=${enc
             </View>
             {ev ? (
               <View style={styles.wishInvitesWrap}>
-                <HostWishInvitesRow eventId={id} initial={invitesOn(ev.allowWishInvites)} asCoordinator={isCoordinator} />
+                <Naming event={ev}><HostWishInvitesRow eventId={id} initial={invitesOn(ev.allowWishInvites)} asCoordinator={isCoordinator} /></Naming>
               </View>
             ) : null}
             {canDelete ? (

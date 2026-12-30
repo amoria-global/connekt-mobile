@@ -468,6 +468,7 @@ export default function StreamControlScreen() {
         eventId={id}
         vm={vm}
         eventTitle={eventTitle}
+        category={event?.category}
         mode={mode}
         onModeChange={setMode}
         whipUrl={whipUrl}

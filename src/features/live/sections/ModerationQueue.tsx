@@ -1,3 +1,5 @@
+import { SaveVideo } from './SaveVideo';
+import { useSay } from '@/features/wishes/Say';
 import { memo } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { fonts } from '@/theme';
@@ -23,7 +25,10 @@ export const ModerationQueue = memo(function ModerationQueue({
   onHide,
   onRetry,
   onPlay,
+  eventId,
 }: {
+  /** With it, every video can be downloaded. */
+  eventId?: string;
   state: FeedState;
   wishes: Wish[];
   busyId?: string | null;
@@ -32,11 +37,12 @@ export const ModerationQueue = memo(function ModerationQueue({
   onRetry: () => void;
   onPlay: (w: Wish) => void;
 }) {
+  const say = useSay();
   const waiting = wishes.filter((w) => w.visibility === 'public' && w.status === 'pending').length;
   return (
-    <SectionCard title="Wishes" subtitle={state === 'ready' && waiting > 0 ? `${waiting} waiting for your decision` : 'Approve public wishes to show them in the feed'}>
+    <SectionCard title={say('Wishes')} subtitle={state === 'ready' && waiting > 0 ? `${waiting} waiting for your decision` : say('Approve public wishes to show them in the feed')}>
       {state === 'loading' ? (
-        <View style={{ gap: 12 }} accessibilityRole="progressbar" accessibilityLabel="Loading wishes">
+        <View style={{ gap: 12 }} accessibilityRole="progressbar" accessibilityLabel={say('Loading wishes')}>
           {[0, 1].map((i) => (
             <View key={i} style={{ gap: 8 }}>
               <SkelBlock width="40%" height={12} />
@@ -45,9 +51,9 @@ export const ModerationQueue = memo(function ModerationQueue({
           ))}
         </View>
       ) : state === 'error' ? (
-        <StateNote icon="cloud-offline-outline" text="Could not load the wishes." actionLabel="Try again" onAction={onRetry} />
+        <StateNote icon="cloud-offline-outline" text={say('Could not load the wishes.')} actionLabel="Try again" onAction={onRetry} />
       ) : wishes.length === 0 ? (
-        <StateNote icon="mail-open-outline" text="No wishes yet. Share your invite link to collect some." />
+        <StateNote icon="mail-open-outline" text={say('No wishes yet. Share your invite link to collect some.')} />
       ) : (
         <View style={{ gap: 12 }}>
           {wishes.map((w) => (
@@ -59,10 +65,10 @@ export const ModerationQueue = memo(function ModerationQueue({
                 <Text style={s.status}>{statusText(w)}</Text>
               </View>
               {w.cardUrl ? (
-                <Image source={{ uri: w.cardUrl }} style={s.card} resizeMode="cover" accessibilityLabel={`Wish card from ${w.authorName}: ${w.message}`} />
+                <Image source={{ uri: w.cardUrl }} style={s.card} resizeMode="cover" accessibilityLabel={`${say('Wish card from')} ${w.authorName}: ${w.message}`} />
               ) : (
               <Text style={s.message} numberOfLines={4}>
-                {w.type === 'video' ? `Video wish${w.durationSeconds ? ` (${formatClock(w.durationSeconds)})` : ''}${w.message && w.message !== '[Video Wish]' ? `: ${w.message}` : ''}` : w.message}
+                {w.type === 'video' ? `${say('Video wish')}${w.durationSeconds ? ` (${formatClock(w.durationSeconds)})` : ''}${w.message && w.message !== '[Video Wish]' ? `: ${w.message}` : ''}` : w.message}
               </Text>
               )}
               {w.type === 'video' ? (
@@ -72,6 +78,7 @@ export const ModerationQueue = memo(function ModerationQueue({
               ) : null}
               <View style={s.actions}>
                 {w.type === 'video' ? <PillButton label="Watch" icon="play" onPress={() => onPlay(w)} /> : null}
+                {w.type === 'video' && w.videoUrl && eventId ? <SaveVideo eventId={eventId} wish={w} /> : null}
                 {w.type === 'video' && w.videoStatus === 'PROCESSING' ? <Text style={s.status}>Preparing the video for every device…</Text> : null}
                 {w.visibility === 'public' && w.status !== 'approved' ? (
                   <PillButton label="Approve" icon="checkmark" tone="primary" onPress={() => onApprove(w)} busy={busyId === w.id} />

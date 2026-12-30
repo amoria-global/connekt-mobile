@@ -1,4 +1,6 @@
 import { useLanguage } from '@/store/language';
+import { allAsMoments } from './naming';
+import { useMoments } from './Say';
 import { HEARTFELT_LINE } from './wishPage';
 
 export type Way = 'card' | 'video' | 'invite';
@@ -27,5 +29,9 @@ const es: WishWords = {
   share: 'Compartir el enlace', save: 'Guardar el código QR', saved: 'El código QR está en tus fotos.', noAccess: 'Permite el acceso a tus fotos para guardar el código QR.', noSave: 'No se pudo guardar. Inténtalo otra vez.', inviteNote: 'Abren el enlace o escanean el código, ven el evento y envían su deseo. No necesitan cuenta.', shareText: (t) => `${t}: envía un deseo o un vídeo, estés donde estés.`, qr: 'Código QR del enlace para deseos',
 };
 export const WISH_WORDS = { en, fr, es };
-export const wishWords = (language?: string): WishWords => WISH_WORDS[(language ?? 'en') as keyof typeof WISH_WORDS] ?? en;
-export const useWishWords = (): WishWords => wishWords(useLanguage((s) => s.language));
+/** The same words with moments in them, for every event that is no wedding (naming.ts). Made once for each language. */
+const MOMENTS = new Map<WishWords, WishWords>();
+const withMoments = (w: WishWords) => { let m = MOMENTS.get(w); if (!m) { m = allAsMoments(w); MOMENTS.set(w, m); } return m; };
+export const wishWords = (language?: string, moments = false): WishWords => { const w = WISH_WORDS[(language ?? 'en') as keyof typeof WISH_WORDS] ?? en; return moments ? withMoments(w) : w; };
+/** `own` says it for a screen that knows its event but stands outside of its Naming. */
+export const useWishWords = (own?: boolean): WishWords => { const around = useMoments(); return wishWords(useLanguage((s) => s.language), own ?? around); };

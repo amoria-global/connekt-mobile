@@ -4,6 +4,8 @@
  * through the same endpoint and host approval as the ones sent from the event page. A finished, cancelled or unpublished
  * event shows the closed message instead of the form.
  */
+import { Naming } from '@/features/wishes/Say';
+import { nameOf, sayFor } from '@/features/wishes/naming';
 import { pic } from '@/utils/pic';
 import { useCallback } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -59,7 +61,7 @@ export default function WishPageScreen() {
         {back}
         <View style={styles.center}>
           <Ionicons name="heart-dislike-outline" size={28} color={colors.textMuted} />
-          <Text style={styles.closedTitle}>Wishes for this event are closed</Text>
+          <Text style={styles.closedTitle}>{'Wishes for this event are closed'}</Text>
           <Text style={styles.sub}>This event is not available right now.</Text>
         </View>
       </Screen>
@@ -69,7 +71,8 @@ export default function WishPageScreen() {
   const invitesAllowed = invitesOn(data.allowWishInvites);
   const open = wishesOpen(data) && invitesAllowed;
   const when = eventWhen(data);
-  const invited = invitedByLine(from);
+  const event = nameOf(data), say = sayFor(event);
+  const line = invitedByLine(from), invited = line && say(line);
   const chip = [when.date.toUpperCase(), when.time.split(' · ')[0]].filter(Boolean).join(' · ');
 
   return (
@@ -100,12 +103,12 @@ export default function WishPageScreen() {
                   <Text style={styles.invitedText}>{invited}</Text>
                 </View>
               ) : null}
-              <WishTable event={{ id, title: data.title, photo: data.eventPhoto, day: when.date }} via="invite" bare />
+              <Naming event={event}><WishTable event={{ id, title: data.title, photo: data.eventPhoto, day: when.date }} via="invite" bare /></Naming>
             </>
           ) : (
             <View style={styles.closed}>
               <Ionicons name="lock-closed-outline" size={22} color={colors.textMuted} />
-              <Text style={styles.closedTitle}>{invitesAllowed ? 'Wishes for this event are closed' : WISH_INVITES_OFF_NOTICE}</Text>
+              <Text style={styles.closedTitle}>{invitesAllowed ? say('Wishes for this event are closed') : say(WISH_INVITES_OFF_NOTICE)}</Text>
             </View>
           )}
           <View style={styles.links}>

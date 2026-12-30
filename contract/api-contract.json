@@ -6816,6 +6816,11 @@
     "pathVariables" : [ "eventId" ]
   }, {
     "method" : "GET",
+    "path" : "/api/remote/photographer/events/{eventId}/videos/{id}/download",
+    "controller" : "EventWishController#downloadVideo",
+    "pathVariables" : [ "eventId", "id" ]
+  }, {
+    "method" : "GET",
     "path" : "/api/remote/photographer/events/{eventId}/wish-clips",
     "controller" : "WishClipController#status",
     "pathVariables" : [ "eventId" ]

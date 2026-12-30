@@ -1,3 +1,4 @@
+import { useSay } from '@/features/wishes/Say';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { fonts, onFill } from '@/theme';
@@ -16,9 +17,10 @@ export const EventTabs = memo(function EventTabs({
   /** Approved public wishes, shown as a count on the second tab when known. */
   wishCount?: number;
 }) {
+  const say = useSay();
   const tabs: { key: LiveTab; label: string }[] = [
     { key: 'live', label: 'Live' },
-    { key: 'wishes', label: wishCount ? `Wishes & Memories · ${wishCount}` : 'Wishes & Memories' },
+    { key: 'wishes', label: wishCount ? `${say('Wishes & Memories')} · ${wishCount}` : say('Wishes & Memories') },
   ];
   return (
     <View style={s.root} accessibilityRole="tablist">
