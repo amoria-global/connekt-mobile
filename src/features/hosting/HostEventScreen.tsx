@@ -319,6 +319,7 @@ export default function HostEventScreen() {
         ) : null}
 
         <WishInvitesField
+          event={{ title, category: 'Live show' }}
           value={wishInvites}
           disabled={busy}
           error={errors.wishInvites}

@@ -25,10 +25,10 @@ describe('events page approval, owner view', () => {
     expect(listingState({ published: true, listingStatus: 'WHATEVER' })).toBeNull();
   });
 
-  it('says Under review and that link, QR code and wishes already work', async () => {
+  it('says Under review and that link, QR code and moments already work', async () => {
     const ev = { published: true, listingStatus: 'PENDING' };
     expect(text(await mount(<ListingChip event={ev} />))).toContain('Under review');
-    expect(text(await mount(<ListingNote event={ev} />))).toContain('link, QR code and wishes already work');
+    expect(text(await mount(<ListingNote event={ev} />))).toContain('link, QR code and moments already work');
   });
 
   it('shows On events page once approved, with no note', async () => {

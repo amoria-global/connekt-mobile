@@ -10,12 +10,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { fontSize, fontWeight, makeStyles, onFill, radii, spacing, useTheme } from '@/theme';
-import type { HostRow } from './hostRows';
+import { useSharedT } from '@/i18n/sharedStrings';
+import type { HostRole, HostRow } from './hostRows';
 
 export function HostedByCard({ rows }: { rows: HostRow[] }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
+  const { tr } = useSharedT();
+  const role = (r: HostRole) => tr(r === 'ORGANIZER' ? 'Organizer' : 'Photographer');
   if (!rows.length) return null;
   return (
     <View style={styles.card}>
@@ -26,13 +29,13 @@ export function HostedByCard({ rows }: { rows: HostRow[] }) {
               <Avatar row={r} imgStyle={styles.avatarImg} />
             </View>
             <View style={styles.flex}>
-              {i === 0 ? <Text style={styles.label}>Hosted by</Text> : null}
+              {i === 0 ? <Text style={styles.label}>{tr('Hosted by')}</Text> : null}
               <Text style={styles.name} numberOfLines={1}>
                 {r.name}
               </Text>
               <View style={styles.chips}>
-                {r.roles.map((role) => (
-                  <StatusChip key={role} label={role === 'ORGANIZER' ? 'ORGANIZER' : 'PHOTOGRAPHER'} tone={role === 'ORGANIZER' ? 'primary' : 'active'} />
+                {r.roles.map((x) => (
+                  <StatusChip key={x} label={role(x).toUpperCase()} tone={x === 'ORGANIZER' ? 'primary' : 'active'} />
                 ))}
               </View>
             </View>
@@ -45,7 +48,7 @@ export function HostedByCard({ rows }: { rows: HostRow[] }) {
             style={({ pressed }) => [styles.row, pressed && { opacity: 0.8 }]}
             onPress={() => router.push(`/photographer/${r.photographerId}` as unknown as Href)}
             accessibilityRole="button"
-            accessibilityLabel={`${r.name}, ${r.roles.join(' and ').toLowerCase()}. Open profile`}
+            accessibilityLabel={`${r.name}, ${r.roles.map((x) => role(x).toLowerCase()).join(', ')}. ${tr('Open profile')}`}
           >
             {body}
           </Pressable>

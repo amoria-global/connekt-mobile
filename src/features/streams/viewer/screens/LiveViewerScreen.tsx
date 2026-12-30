@@ -1,3 +1,4 @@
+import { Naming } from '@/features/wishes/Say';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import {
   BackHandler,
@@ -422,7 +423,7 @@ export default function LiveViewerScreen() {
   );
   const gifts = giftsEnabled ? <GiftBar given={chat.givenGifts} whole={chat.giftsWhole} onOpen={openGifts} /> : null;
   const wishes = (
-    <WishesPanel eventId={model.eventId} title={model.title} closed={eventInfo?.wishesClosed} invites={eventInfo?.allowWishInvites} bottomInset={insets.bottom} />
+    <Naming event={eventInfo?.naming}><WishesPanel eventId={model.eventId} title={model.title} closed={eventInfo?.wishesClosed} invites={eventInfo?.allowWishInvites} bottomInset={insets.bottom} /></Naming>
   );
 
   /* ── Tablet / desktop: video + info left, chat right ── */
@@ -437,7 +438,7 @@ export default function LiveViewerScreen() {
             <LivePlayer>{video}</LivePlayer>
             {info}
             {gifts}
-            <EventTabs value={tab} onChange={setTab} />
+            <Naming event={eventInfo?.naming}><EventTabs value={tab} onChange={setTab} /></Naming>
             {tab === 'live' ? (
               <View style={styles.railRow}>
                 <ReactionRail onReact={react} onGift={giftsEnabled ? openGift : undefined} />
@@ -468,7 +469,7 @@ export default function LiveViewerScreen() {
         <>
           {info}
           {gifts}
-          <EventTabs value={tab} onChange={setTab} />
+          <Naming event={eventInfo?.naming}><EventTabs value={tab} onChange={setTab} /></Naming>
         </>
       )}
       {tab === 'live' ? (

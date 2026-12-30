@@ -1,3 +1,4 @@
+import { SaveVideo } from './SaveVideo';
 import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { fonts } from '@/theme';
@@ -13,7 +14,7 @@ import { consentLine } from './consentLine';
  * the host's social media pages (the same line the wish queue shows). Read only: a chat video has no approve or hide.
  * Same props on web (ChatVideoList in the dashboard).
  */
-export const ChatVideoList = memo(function ChatVideoList({ state, videos, onRetry, onPlay }: { state: FeedState; videos: Wish[]; onRetry: () => void; onPlay: (w: Wish) => void }) {
+export const ChatVideoList = memo(function ChatVideoList({ state, videos, onRetry, onPlay, eventId }: { eventId?: string; state: FeedState; videos: Wish[]; onRetry: () => void; onPlay: (w: Wish) => void }) {
   const agreed = videos.filter((v) => v.consentAt).length;
   return (
     <SectionCard
@@ -48,6 +49,7 @@ export const ChatVideoList = memo(function ChatVideoList({ state, videos, onRetr
               </Text>
               <View style={s.actions}>
                 <PillButton label="Watch" icon="play" onPress={() => onPlay(w)} />
+                {eventId ? <SaveVideo eventId={eventId} wish={w} /> : null}
               </View>
             </View>
           ))}

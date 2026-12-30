@@ -1,3 +1,4 @@
+import { useSay } from '@/features/wishes/Say';
 import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,10 +10,11 @@ export const PRIVACY_NOTE_TEXT =
   'You choose before sending. Public wishes appear in the feed once the host approves them. Private wishes are seen only by the host.';
 
 export const PrivacyNote = memo(function PrivacyNote() {
+  const say = useSay();
   return (
-    <View style={s.root} accessible accessibilityLabel={`Privacy. ${PRIVACY_NOTE_TEXT}`}>
+    <View style={s.root} accessible accessibilityLabel={`Privacy. ${say(PRIVACY_NOTE_TEXT)}`}>
       <Ionicons name="shield-checkmark-outline" size={16} color={V.textMuted} />
-      <Text style={s.text}>{PRIVACY_NOTE_TEXT}</Text>
+      <Text style={s.text}>{say(PRIVACY_NOTE_TEXT)}</Text>
     </View>
   );
 });

@@ -7,6 +7,7 @@
  * in the preview frame, and flip, mic, camera, source, settings, info, OBS, pause, resume, end and chat all still work.
  * StreamerLiveScreen (the immersive layout) is kept.
  */
+import { Naming } from '@/features/wishes/Say';
 import { useCallback, useEffect, useState } from 'react';
 import { BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -47,7 +48,13 @@ function IconAction({ icon, label, onPress, off }: { icon: keyof typeof Ionicons
   );
 }
 
-export function HostEventPage({ cameraRef, ...p }: StreamerLiveScreenProps & { eventId: string }) {
+type HostEventProps = StreamerLiveScreenProps & { eventId: string; /** The kind of event: a wedding has wishes, every other one has moments. */ category?: string };
+
+export function HostEventPage(props: HostEventProps) {
+  return <Naming event={{ title: props.eventTitle, category: props.category }}><HostEvent {...props} /></Naming>;
+}
+
+function HostEvent({ cameraRef, ...p }: HostEventProps) {
   const { vm } = p;
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -274,6 +281,7 @@ export function HostEventPage({ cameraRef, ...p }: StreamerLiveScreenProps & { e
           onHide={(w) => hostWishes.hide(w).catch(() => show('Could not hide it'))}
           onRetry={hostWishes.reload}
           onPlay={setPlaying}
+          eventId={p.eventId}
         />
       </View>
     );

@@ -1,3 +1,4 @@
+import { useSay } from '@/features/wishes/Say';
 import { memo, useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { Alert } from '@/components/ui/dialog';
@@ -34,6 +35,7 @@ export const WishesPanel = memo(function WishesPanel({
   invites?: boolean;
   bottomInset?: number;
 }) {
+  const say = useSay();
   const feed = useWishFeed(eventId);
   const signedIn = useAuth((s) => !!s.user);
   const reduced = useReducedMotion();
@@ -69,8 +71,8 @@ export const WishesPanel = memo(function WishesPanel({
         onMenu={setMenu}
       />
 
-      <ViewerSheet visible={!!menu} onClose={() => setMenu(null)} title="Wish" reducedMotion={reduced}>
-        {menu?.mine ? <SheetRow icon="eye-off-outline" label="Hide my wish" onPress={() => doHide(menu)} /> : null}
+      <ViewerSheet visible={!!menu} onClose={() => setMenu(null)} title={say('Wish')} reducedMotion={reduced}>
+        {menu?.mine ? <SheetRow icon="eye-off-outline" label={say('Hide my wish')} onPress={() => doHide(menu)} /> : null}
         {menu && !menu.mine && canReport ? (
           <SheetRow
             icon="flag-outline"
@@ -81,7 +83,7 @@ export const WishesPanel = memo(function WishesPanel({
             }}
           />
         ) : null}
-        {menu && !menu.mine && !canReport ? <SheetRow icon="information-circle-outline" label="Sign in to report a wish" onPress={() => setMenu(null)} /> : null}
+        {menu && !menu.mine && !canReport ? <SheetRow icon="information-circle-outline" label={say('Sign in to report a wish')} onPress={() => setMenu(null)} /> : null}
       </ViewerSheet>
 
       <ReportSheet
