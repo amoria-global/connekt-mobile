@@ -6,6 +6,8 @@
  */
 import { useQuietWhile } from '@/services/quietTime';
 import { useEffect, useRef } from 'react';
+import { useRouter } from 'expo-router';
+import { contractEvent } from '@/features/deal/model';
 import { CheckoutSheet, type StartInput } from '@/features/payments/CheckoutSheet';
 import {
   initiateHandoffPayment,
@@ -33,6 +35,7 @@ export function HandoffCheckoutSheet({
   amountLabel?: string;
 }) {
   useQuietWhile(visible && !!handoff);
+  const router = useRouter();
   const tokenRef = useRef<string | null>(null);
   const resetKey = `${handoff?.type ?? ''}:${handoff?.declarationId ?? ''}:${handoff?.eventId ?? ''}`;
 
@@ -46,8 +49,18 @@ export function HandoffCheckoutSheet({
   const start = async (input: StartInput) => {
     // Reuse the token across retries: it stays valid until expiry and the
     // server refuses a second charge once the declaration is settled.
-    if (!tokenRef.current) tokenRef.current = await mintHandoffToken(handoff);
-    return initiateHandoffPayment(tokenRef.current, input);
+    try {
+      if (!tokenRef.current) tokenRef.current = await mintHandoffToken(handoff);
+      return await initiateHandoffPayment(tokenRef.current, input);
+    } catch (e) {
+      // The first payment waits for the contract. Nothing was charged; the page that can solve it opens.
+      const event = contractEvent(e);
+      if (event) {
+        onClose();
+        router.push(`/contract/${event}` as never);
+      }
+      throw e;
+    }
   };
 
   return (

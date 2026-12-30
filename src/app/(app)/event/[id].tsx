@@ -8,6 +8,7 @@ import { Alert } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Screen } from '@/components/ui/Screen';
+import { BookingDeal } from '@/features/deal/BookingDeal';
 import { StarInput } from '@/components/ui/Stars';
 import { Sheet } from '@/components/ui/Sheet';
 import { useRole } from '@/features/auth/role';
@@ -671,6 +672,9 @@ ${SHARE_BASE.replace('view-event?id=', 'live-stream?eventId=')}${id}&token=${enc
             ) : null}
           </View>
         ) : null}
+
+        {/* The contract, cancelling, and complaints. Nothing shows while the server does not offer them. */}
+        <BookingDeal eventId={id} active={booking === 'PENDING' || booking === 'ACCEPTED'} onChanged={() => void refresh()} />
 
         {/* Booking progress */}
         {/* Owners get the labelled track below; the plain stepper is the photographer's, and the owner's fallback when there is no track. */}

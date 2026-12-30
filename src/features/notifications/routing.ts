@@ -74,6 +74,12 @@ export function notificationTarget(n: NotificationRouteInput): Href {
       ) as Href;
     }
 
+    // A contract to sign, or an event with a case: the server writes the dashboard's address, for whichever role.
+    const deal = targetLink.match(/^\/user\/(?:client|event-coordinator|photographer)\/(contracts\/event|contracts|events)\/([^/?#]+)/);
+    if (deal && SAFE_ID.test(deal[2])) {
+      return (deal[1] === 'events' ? `/event/${deal[2]}` : deal[1] === 'contracts' ? `/contract/${deal[2]}?by=contract` : `/contract/${deal[2]}`) as Href;
+    }
+
     const candidatesMatch = targetLink.match(/^\/events\/([^/?#]+)\/candidates/);
     if (candidatesMatch && SAFE_ID.test(candidatesMatch[1])) {
       return `/event/candidates?id=${candidatesMatch[1]}` as Href;

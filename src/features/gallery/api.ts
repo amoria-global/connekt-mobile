@@ -83,6 +83,8 @@ export type AlbumDetail = GalleryItem & {
   lockedAt?: string;
   photographer?: string;
   photographerAvatar?: string;
+  /** The rest of the booking is not paid yet: small copies to look at, originals and downloads with the payment. */
+  rest?: { due?: number; currency?: string; by?: string };
   /** Content-album review state (only set for content albums). */
   approvalStatus?: ContentApprovalStatus;
   /** Reviewer's note when the content album was rejected / needs changes. */
@@ -209,6 +211,7 @@ export async function getAlbum(id: string, role?: string | boolean): Promise<Alb
     currency: str(payment.currency) ?? str(d.currency),
     eventId: str(d.eventId) ?? str(payment.eventId),
     currencyId: str(payment.currencyId) ?? str(d.currencyId),
+    rest: d.downloadsLocked === true ? { due: num(d.balanceDue), currency: str(d.balanceCurrency), by: str(d.balanceDueDate) } : undefined,
     archiveFee: num(d.archiveFee),
     archiveCurrency: str(d.archiveCurrency),
     lockedAt: str(d.lockedAt),

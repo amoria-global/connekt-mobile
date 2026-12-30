@@ -10,12 +10,14 @@ import {
   FALLBACK_CURRENCIES,
   KNOWN_CURRENCIES,
   mapSource,
+  mapWaiting,
   readInitiate,
   readVerify,
   withdrawNamespace,
   type DisplayCurrency,
   type InitiateOutcome,
   type VerifyOutcome,
+  type WaitingTicket,
   type WithdrawSource,
 } from './model';
 
@@ -33,6 +35,15 @@ export async function listWithdrawableSources(role: Role | undefined): Promise<W
     throw { status: 502, message: 'Could not read your balance.' } satisfies ApiError;
   }
   return res.data.map(mapSource);
+}
+
+/** Beside the balance, and never in its way: when it cannot be read, nothing is shown. */
+export async function listWaitingTickets(role: Role | undefined): Promise<WaitingTicket[]> {
+  try {
+    return mapWaiting((await api.get<ApiEnvelope<Raw[]> & { waiting?: unknown }>(`/${withdrawNamespace(role)}/withdrawable-sources`))?.waiting);
+  } catch {
+    return [];
+  }
 }
 
 function isReportedAmount(v: unknown): boolean {

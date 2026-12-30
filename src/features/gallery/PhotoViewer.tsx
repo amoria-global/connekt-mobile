@@ -19,7 +19,8 @@ type Props = {
   index: number;
   onIndexChange: (i: number) => void;
   onClose: () => void;
-  onSave: (p: ViewerPhoto) => void;
+  /** Left out where the original may not be taken yet: the button is not there then. */
+  onSave?: (p: ViewerPhoto) => void;
   onShare: (p: ViewerPhoto) => void;
   /** Present for non-photographers only. */
   onReport?: (p: ViewerPhoto) => void;
@@ -132,24 +133,26 @@ export function PhotoViewer({ photos, index, onIndexChange, onClose, onSave, onS
             >
               <Ionicons name="chevron-back" size={20} color={onFill} />
             </Pressable>
-            <Pressable
-              style={[styles.save, saveColor ? { backgroundColor: saveColor } : null, saving && styles.navOff]}
-              onPress={() => current && onSave(current)}
-              disabled={saving}
-              accessibilityRole="button"
-              accessibilityLabel="Save to camera roll"
-            >
-              {saving ? (
-                <ActivityIndicator size="small" color={onFill} />
-              ) : (
-                <>
-                  <Ionicons name="download-outline" size={17} color={onFill} />
-                  <Text style={styles.saveText} maxFontSizeMultiplier={1.2}>
-                    {tr('Save to Camera Roll')}
-                  </Text>
-                </>
-              )}
-            </Pressable>
+            {onSave ? (
+              <Pressable
+                style={[styles.save, saveColor ? { backgroundColor: saveColor } : null, saving && styles.navOff]}
+                onPress={() => current && onSave(current)}
+                disabled={saving}
+                accessibilityRole="button"
+                accessibilityLabel="Save to camera roll"
+              >
+                {saving ? (
+                  <ActivityIndicator size="small" color={onFill} />
+                ) : (
+                  <>
+                    <Ionicons name="download-outline" size={17} color={onFill} />
+                    <Text style={styles.saveText} maxFontSizeMultiplier={1.2}>
+                      {tr('Save to Camera Roll')}
+                    </Text>
+                  </>
+                )}
+              </Pressable>
+            ) : null}
             <Pressable
               style={[styles.nav, index >= photos.length - 1 && styles.navOff]}
               onPress={() => go(index + 1)}
