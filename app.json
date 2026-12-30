@@ -252,6 +252,28 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-31-moments",
+            "date": "2026-12-31",
+            "title": "Wishes for weddings, moments for everything else",
+            "items": [
+              {
+                "icon": "heart-outline",
+                "title": "Share a moment",
+                "body": "Guests send wishes to a wedding. At every other event they now share their moments."
+              },
+              {
+                "icon": "download-outline",
+                "title": "Keep every video",
+                "body": "Hosts can download the videos their guests send, straight to their photos."
+              },
+              {
+                "icon": "language-outline",
+                "title": "In your language",
+                "body": "Who hosts and who photographs an event is now shown in French and Spanish too."
+              }
+            ]
+          },
+          {
             "id": "2026-12-31-video-wishes-on-screen",
             "date": "2026-12-31",
             "title": "Your video wish on the big screen",

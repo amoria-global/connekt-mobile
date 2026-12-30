@@ -58,6 +58,8 @@
  *      backend dedupes by email and returns ACCESS_GRANTED with the
  *      viewerId we persist.
  */
+import { Naming } from '@/features/wishes/Say';
+import { nameOf } from '@/features/wishes/naming';
 import { pic } from '@/utils/pic';
 import { displayName } from '@/utils/publicName';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -1887,7 +1889,7 @@ export default function PublicLiveStreamScreen() {
 
           {giftsEnabled ? <GiftBar given={givenGifts} whole={giftsWhole} onOpen={openGifts} /> : null}
 
-          {guestWishes ? <EventTabs value={guestTab} onChange={setGuestTab} /> : null}
+          {guestWishes ? <Naming event={event.data ? nameOf(event.data) : null}><EventTabs value={guestTab} onChange={setGuestTab} /></Naming> : null}
 
           {liveV2 && id ? (
             <>
@@ -1954,14 +1956,14 @@ export default function PublicLiveStreamScreen() {
 
           {guestWishes && guestTab === 'wishes' && event.data ? (
             <View style={{ flex: 1 }}>
-              <WishesPanel
+              <Naming event={nameOf(event.data)}><WishesPanel
                 eventId={id}
                 title={eventTitle}
                 closed={mapLiveEventInfo(event.data).wishesClosed}
                 viewerId={viewerId}
                 invites={event.data.allowWishInvites}
                 bottomInset={insets.bottom}
-              />
+              /></Naming>
             </View>
           ) : null}
         </View>

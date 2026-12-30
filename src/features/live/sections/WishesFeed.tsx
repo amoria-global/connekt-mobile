@@ -1,3 +1,4 @@
+import { useSay } from '@/features/wishes/Say';
 import { memo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,11 +11,12 @@ import { PillButton, SectionCard, SkelBlock, StateNote } from './shared';
 export type FeedState = 'loading' | 'error' | 'ready';
 
 function WishCard({ wish, onPlay, onMenu }: { wish: Wish; onPlay: (w: Wish) => void; onMenu: (w: Wish) => void }) {
+  const say = useSay();
   const initial = wish.authorName.trim().charAt(0).toUpperCase() || 'G';
   return (
     <View style={s.card}>
       {wish.type === 'video' ? (
-        <Pressable onPress={() => onPlay(wish)} accessibilityRole="button" accessibilityLabel={`Play video wish from ${wish.authorName}`} style={s.thumb}>
+        <Pressable onPress={() => onPlay(wish)} accessibilityRole="button" accessibilityLabel={`${say('Play video wish from')} ${wish.authorName}`} style={s.thumb}>
           {wish.thumbnailUrl ? <Image source={{ uri: wish.thumbnailUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
           <Ionicons name="play" size={22} color={onFill} />
           {wish.durationSeconds ? (
@@ -33,16 +35,16 @@ function WishCard({ wish, onPlay, onMenu }: { wish: Wish; onPlay: (w: Wish) => v
           {wish.authorName}
         </Text>
         {wish.cardUrl ? (
-          <Image source={{ uri: wish.cardUrl }} style={s.wishCard} resizeMode="cover" accessibilityLabel={`Wish card from ${wish.authorName}: ${wish.message}`} />
+          <Image source={{ uri: wish.cardUrl }} style={s.wishCard} resizeMode="cover" accessibilityLabel={`${say('Wish card from')} ${wish.authorName}: ${wish.message}`} />
         ) : wish.message && wish.message !== '[Video Wish]' ? (
           <Text style={s.message} numberOfLines={wish.type === 'video' ? 2 : 4}>
             {wish.message}
           </Text>
         ) : (
-          <Text style={s.message}>Video wish</Text>
+          <Text style={s.message}>{say('Video wish')}</Text>
         )}
       </View>
-      <Pressable onPress={() => onMenu(wish)} accessibilityRole="button" accessibilityLabel={`More options for the wish from ${wish.authorName}`} style={s.menu}>
+      <Pressable onPress={() => onMenu(wish)} accessibilityRole="button" accessibilityLabel={`${say('More options for the wish from')} ${wish.authorName}`} style={s.menu}>
         <Ionicons name="ellipsis-horizontal" size={18} color={V.textSoft} />
       </Pressable>
     </View>
@@ -77,11 +79,12 @@ export const WishesFeed = memo(function WishesFeed({
   onPlay: (w: Wish) => void;
   onMenu: (w: Wish) => void;
 }) {
+  const say = useSay();
   const shown = variant === 'preview' ? wishes.slice(0, 3) : wishes;
   return (
-    <SectionCard title="Wishes & Memories" subtitle={variant === 'preview' ? 'Approved by the host' : undefined}>
+    <SectionCard title={say('Wishes & Memories')} subtitle={variant === 'preview' ? 'Approved by the host' : undefined}>
       {state === 'loading' ? (
-        <View style={s.skel} accessibilityRole="progressbar" accessibilityLabel="Loading wishes">
+        <View style={s.skel} accessibilityRole="progressbar" accessibilityLabel={say('Loading wishes')}>
           {[0, 1, 2].map((i) => (
             <View key={i} style={s.skelRow}>
               <SkelBlock width={44} height={44} radius={22} />
@@ -93,9 +96,9 @@ export const WishesFeed = memo(function WishesFeed({
           ))}
         </View>
       ) : state === 'error' ? (
-        <StateNote icon="cloud-offline-outline" text="Could not load the wishes." actionLabel="Try again" onAction={onRetry} />
+        <StateNote icon="cloud-offline-outline" text={say('Could not load the wishes.')} actionLabel="Try again" onAction={onRetry} />
       ) : shown.length === 0 ? (
-        <StateNote icon="sparkles-outline" text="No wishes yet. Be the first to send one." />
+        <StateNote icon="sparkles-outline" text={say('No wishes yet. Be the first to send one.')} />
       ) : (
         <View style={s.list}>
           {shown.map((w) => (

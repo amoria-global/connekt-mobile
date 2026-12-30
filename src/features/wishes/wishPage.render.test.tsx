@@ -58,7 +58,7 @@ describe('the wish page and Wish invites', () => {
     mockEvent = { ...upcoming, allowWishInvites: false };
     const text = flat((await mount()).root);
     expect(text).toContain('Bible Revival Conference');
-    expect(text).toContain('The host has turned off wish invites for this event');
+    expect(text).toContain('The host has turned off moment invites for this event');
     expect(text).toContain('View event →');
     expect(text).not.toContain('See my card');
   });
@@ -93,7 +93,7 @@ describe('the wish page', () => {
 
   it('says who invited you, from a sanitised name, and hides the line when the name is empty', async () => {
     mockParams = { id: 'e1', from: '<b>Grace</b>' };
-    expect(flat((await mount()).root)).toContain('bGraceb invited you to send a wish for this event.');
+    expect(flat((await mount()).root)).toContain('bGraceb invited you to share a moment for this event.');
     mockParams = { id: 'e1', from: '<>' };
     expect(flat((await mount()).root)).not.toContain('invited you');
   });
@@ -102,7 +102,7 @@ describe('the wish page', () => {
     mockEvent = { ...upcoming, eventDate: '2020-01-01', eventStatus: 'COMPLETED' };
     const text = flat((await mount()).root);
     expect(text).toContain('Bible Revival Conference');
-    expect(text).toContain('Wishes for this event are closed');
+    expect(text).toContain('Moments for this event are closed');
     expect(text).not.toContain('See my card');
     expect(text).toContain('View event →');
   });

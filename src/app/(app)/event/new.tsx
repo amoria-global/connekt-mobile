@@ -786,6 +786,7 @@ export default function NewEventScreen() {
 
             {isCoordinator ? (
               <WishInvitesField
+                event={{ title: live.title, category: live.category }}
                 value={wishInvites}
                 containerRef={holder('wishInvites')}
                 error={shown.wishInvites}
@@ -870,6 +871,7 @@ export default function NewEventScreen() {
 
             {!isCoordinator ? (
               <WishInvitesField
+                event={{ title: live.title, category: live.category }}
                 value={wishInvites}
                 containerRef={holder('wishInvites')}
                 error={shown.wishInvites}

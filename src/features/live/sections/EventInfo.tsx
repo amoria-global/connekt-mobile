@@ -1,3 +1,4 @@
+import { useSharedT } from '@/i18n/sharedStrings';
 import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -21,6 +22,7 @@ export const EventInfo = memo(function EventInfo({
   live: boolean;
   viewerCount: number | null;
 }) {
+  const { tr } = useSharedT();
   const initial = hostName.trim().charAt(0).toUpperCase() || 'C';
   return (
     <View style={s.root}>
@@ -38,7 +40,7 @@ export const EventInfo = memo(function EventInfo({
         </View>
         <View style={s.meta}>
           <Text style={s.host} numberOfLines={1}>
-            Hosted by {hostName}
+            {tr('Hosted by')} {hostName}
           </Text>
           <Text style={s.sub} numberOfLines={1}>
             {live ? 'Live now' : 'Not live'}

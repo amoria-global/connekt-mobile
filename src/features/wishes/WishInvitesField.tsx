@@ -3,6 +3,7 @@
  * event, and the helper. The choice is a radio group; an error is shown under it and announced. One component for every
  * role's create and edit form (the web has the same field with the same copy).
  */
+import { sayFor, type Named } from './naming';
 import { useId } from 'react';
 import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,7 +17,10 @@ export function WishInvitesField({
   disabled,
   onLayout,
   containerRef,
+  event,
 }: {
+  /** What is being made, as far as it is filled in. Until its kind is chosen, the word is wishes. */
+  event?: Named;
   value: boolean | null;
   onChange: (next: boolean) => void;
   error?: string | null;
@@ -29,6 +33,7 @@ export function WishInvitesField({
   const { colors } = useTheme();
   const styles = useStyles();
   const id = useId();
+  const say = sayFor(event?.category ? event : null);
   const option = (label: string, on: boolean) => {
     const selected = value === on;
     return (
@@ -50,14 +55,14 @@ export function WishInvitesField({
   return (
     <View ref={containerRef} onLayout={onLayout} style={[styles.card, !!error && styles.cardError]} nativeID={id}>
       <Text style={styles.label} accessibilityRole="header">
-        {WISH_INVITES_LABEL}
+        {say(WISH_INVITES_LABEL)}
         <Text style={styles.required}> *</Text>
       </Text>
-      <Text style={styles.question}>{WISH_INVITES_QUESTION}</Text>
+      <Text style={styles.question}>{say(WISH_INVITES_QUESTION)}</Text>
       <View
         style={[styles.well, !!error && styles.wellError]}
         accessibilityRole="radiogroup"
-        accessibilityLabel={`${WISH_INVITES_LABEL}. ${WISH_INVITES_QUESTION}`}
+        accessibilityLabel={say(`${WISH_INVITES_LABEL}. ${WISH_INVITES_QUESTION}`)}
         accessibilityHint={error ?? undefined}
       >
         {option('Enable', true)}
@@ -69,7 +74,7 @@ export function WishInvitesField({
           <Text style={styles.err}>{error}</Text>
         </View>
       ) : (
-        <Text style={styles.helper}>{WISH_INVITES_HELPER}</Text>
+        <Text style={styles.helper}>{say(WISH_INVITES_HELPER)}</Text>
       )}
     </View>
   );
