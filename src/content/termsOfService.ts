@@ -9,7 +9,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
     {
       id: 'terms-of-use',
       title: 'Terms and Conditions',
-      content: `Last updated: 1 February 2027
+      content: `Last updated: 31 December 2026
 
 These Terms and Conditions represent the legally binding agreement governing your access to and use of the Amoria Connekyt platform, including our website, mobile applications, event management tools, and streaming services.
 
