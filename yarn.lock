@@ -4040,6 +4040,11 @@ expo-glass-effect@^57.0.4, expo-glass-effect@~57.0.4:
   resolved "https://registry.npmjs.org/expo-glass-effect/-/expo-glass-effect-57.0.4.tgz"
   integrity sha512-/AG2Kljbqfgxu+GchI2YFIbxiF9cPsIpCy4iNDzlRiZk9rvR6BwRfB6gfQVu3V2ExaoGf2h5IsEnqVI5MYNBAg==
 
+expo-haptics@~57.0.3:
+  version "57.0.3"
+  resolved "https://registry.yarnpkg.com/expo-haptics/-/expo-haptics-57.0.3.tgz#0a5c8dd099ed4f9121d19ec200ce2e1b11eaa454"
+  integrity sha512-qucUXtwtJdtECKSQK5D6TQBc/0SxKj7s5wQ4mrfSxhZsHrS9a4rcxINl/gbruMaY9spTXStco32ST4pV0vXmxw==
+
 expo-image-loader@~57.0.1:
   version "57.0.1"
   resolved "https://registry.npmjs.org/expo-image-loader/-/expo-image-loader-57.0.1.tgz"
