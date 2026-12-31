@@ -265,7 +265,12 @@
                 "icon": "heart-outline",
                 "title": "Weddings stay weddings",
                 "body": "Roses, seals and hearts are kept for weddings and anniversaries."
-              }
+              },
+                {
+                  "icon": "pricetag-outline",
+                  "title": "Say what you are hosting",
+                  "body": "When you host an event you now choose its category, so its page and cards fit it from the start."
+                }
             ]
           },
           {

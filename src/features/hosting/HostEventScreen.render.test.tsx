@@ -121,6 +121,21 @@ describe('HostEventScreen', () => {
     expect(mockPost).not.toHaveBeenCalled();
   });
 
+  it('does not let a host post without saying what kind of event it is', async () => {
+    serve(eligibility({}));
+    const r = await mount();
+    await act(async () => {
+      await byLabel(r, 'Add a cover photo').props.onPress();
+      field(r, 'Title *').props.onChangeText('Rooftop set');
+      byLabel(r, 'Enable').props.onPress();
+    });
+    await act(async () => {
+      await titled(r, 'Publish and go live').props.onPress();
+    });
+    expect(text(r)).toContain('Choose what kind of event it is.');
+    expect(mockPost).not.toHaveBeenCalled();
+  });
+
   it('keeps only optional fields under More options, and the two publish buttons in different colours', async () => {
     serve(eligibility({}));
     const r = await mount();
@@ -149,6 +164,7 @@ describe('HostEventScreen', () => {
     });
     await act(async () => {
       field(r, 'Title *').props.onChangeText('Rooftop set');
+      byLabel(r, 'Concert').props.onPress();
     });
     await act(async () => {
       await titled(r, 'Publish and go live').props.onPress();
@@ -179,6 +195,7 @@ describe('HostEventScreen', () => {
     });
     await act(async () => {
       field(r, 'Title *').props.onChangeText('Rooftop set');
+      byLabel(r, 'Concert').props.onPress();
     });
     await act(async () => {
       byLabel(r, 'Enable').props.onPress();
@@ -191,7 +208,7 @@ describe('HostEventScreen', () => {
     await settle();
     expect(mockPost).toHaveBeenCalledTimes(1);
     expect(mockPost.mock.calls[0][0]).toBe('/photographer/hosted-events');
-    expect(mockPost.mock.calls[0][1]).toMatchObject({ allowWishInvites: true });
+    expect(mockPost.mock.calls[0][1]).toMatchObject({ allowWishInvites: true, eventType: 'Concert' });
     expect(mockUpload).toHaveBeenCalledWith('ev1', expect.objectContaining({ uri: 'file:///cover.jpg' }), false);
     expect(mockPublish).toHaveBeenCalledWith('ev1', false);
     expect(mockReplace).toHaveBeenCalledWith('/stream/control/ev1');
@@ -206,6 +223,7 @@ describe('HostEventScreen', () => {
     });
     await act(async () => {
       field(r, 'Title *').props.onChangeText('Rooftop set');
+      byLabel(r, 'Concert').props.onPress();
     });
     await act(async () => {
       byLabel(r, 'Enable').props.onPress();

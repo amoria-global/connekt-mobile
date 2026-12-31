@@ -29,7 +29,7 @@ import { useWishWords, type Way } from './words';
 
 export interface WishEvent { id: string; title: string; photo?: string | null; day?: string }
 const CAMERA = require('../../../assets/wishes/camera.webp');
-const FRIENDS = require('../../../assets/wishes/friends.webp');
+const GUEST = require('../../../assets/wishes/guest.webp');
 /** Where no hearts belong, the three ways carry plain signs. */
 const SIGNS: Record<Way, keyof typeof Ionicons.glyphMap> = { card: 'create-outline', video: 'videocam-outline', invite: 'people-outline' };
 export const HEART = require('../../../assets/wishes/heart.webp');
@@ -157,7 +157,7 @@ function Phone({ name, photo, accent }: { name: string; photo?: string | null; a
   if (look !== 'love') return (
     <View style={[styles.phone, styles.upright]}>
       {/* At a farewell nobody laughs: the picture of the event stands there. */}
-      {look === 'light' ? <Image source={FRIENDS} style={styles.fill} contentFit="cover" /> : photo ? <Image source={pic(photo, 640)} style={styles.fill} contentFit="cover" /> : null}
+      {look === 'light' ? <Image source={GUEST} style={styles.fill} contentFit="cover" /> : photo ? <Image source={pic(photo, 640)} style={styles.fill} contentFit="cover" /> : null}
       {name.trim() ? <View style={[styles.tag, { borderLeftColor: accent ?? T.pink }]}><Text style={styles.tagText} numberOfLines={1}>{name.trim()}</Text></View> : null}
     </View>
   );

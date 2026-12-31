@@ -73,11 +73,12 @@ export type HostForm = {
   startTime: string;
   paid: boolean;
   price: string;
+  category: string;
   /** null until the host chooses; the form blocks both publish buttons until then. */
   allowWishInvites?: boolean | null;
 };
 
-export type HostFormErrors = Partial<Record<'title' | 'date' | 'startTime' | 'price' | 'cover' | 'wishInvites', string>>;
+export type HostFormErrors = Partial<Record<'title' | 'date' | 'startTime' | 'price' | 'cover' | 'category' | 'wishInvites', string>>;
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -86,6 +87,7 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export function validateHostForm(form: HostForm, hasCover: boolean, today: string): HostFormErrors {
   const errors: HostFormErrors = {};
   if (form.title.trim().length < 3) errors.title = 'Give your event a title of at least 3 characters.';
+  if (!form.category.trim()) errors.category = 'Choose what kind of event it is.';
   if (!DATE.test(form.date) || Number.isNaN(Date.parse(form.date))) errors.date = 'Use the format YYYY-MM-DD.';
   else if (form.date < today) errors.date = 'The date cannot be in the past.';
   if (form.startTime.trim() !== '' && !TIME.test(form.startTime.trim())) errors.startTime = 'Use 24-hour time, like 18:30.';
@@ -97,6 +99,15 @@ export function validateHostForm(form: HostForm, hasCover: boolean, today: strin
   if (invites) errors.wishInvites = invites;
   if (!hasCover) errors.cover = 'Add a cover photo.';
   return errors;
+}
+
+/** What the server offers today, for when its list does not come: a slow line must not stop a host from posting. */
+const KNOWN_CATEGORIES = ['Wedding', 'Birthday', 'Concert', 'Entertainment', 'Conference', 'Corporate', 'Graduation', 'Religious', 'Sports', 'Fashion', 'Cultural', 'Gathering', 'Academic', 'Anniversary', 'Baby Shower', 'Other'];
+/** The ones hosts need most first, "Other" last. */
+export function sortCategories(names?: string[] | null): string[] {
+  if (!names?.length) return KNOWN_CATEGORIES;
+  const at = (n: string) => { const i = KNOWN_CATEGORIES.indexOf(n); return n === 'Other' ? 999 : i < 0 ? 500 : i; };
+  return [...names].sort((a, b) => at(a) - at(b));
 }
 
 export type HostedBucket = 'upcoming' | 'live' | 'ended';
