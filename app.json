@@ -264,8 +264,30 @@
               {
                 "icon": "create-outline",
                 "title": "Signed before it is paid",
-                "body": "From 1 February 2027 the photographer answers first, you both sign on the screen, and only then you pay."
+                "body": "From today the photographer answers first, you both sign the contract in the app, and only then you pay. Bookings you have already made stay as they are."
               }
+            ]
+          },
+          {
+            "id": "2026-12-31-event-colours",
+            "date": "2026-12-31",
+            "title": "Cards in the colours of the event",
+            "items": [
+              {
+                "icon": "color-palette-outline",
+                "title": "Every event in its own colours",
+                "body": "At concerts, launches, conferences and other events, the cards now take their colours from the event's own poster."
+              },
+              {
+                "icon": "heart-outline",
+                "title": "Weddings stay weddings",
+                "body": "Roses, seals and hearts are kept for weddings and anniversaries."
+              },
+                {
+                  "icon": "pricetag-outline",
+                  "title": "Say what you are hosting",
+                  "body": "When you host an event you now choose its category, so its page and cards fit it from the start."
+                }
             ]
           },
           {
@@ -275,8 +297,8 @@
             "items": [
               {
                 "icon": "document-text-outline",
-                "title": "New terms from 1 February 2027",
-                "body": "How a booking is paid, when the photographer receives each part, and what comes back when plans change, in plain words. Bookings made before that day keep the rules they were made with."
+                "title": "New terms for new bookings",
+                "body": "How a booking is paid, when the photographer receives each part, and what comes back when plans change, in plain words. Bookings made before 31 December 2026 keep the rules they were made with."
               }
             ]
           },

@@ -1,6 +1,6 @@
 import { useLanguage } from '@/store/language';
-import { allAsMoments } from './naming';
-import { useMoments } from './Say';
+import { allAsMoments, isWedding, lookOf, type Look, type Named } from './naming';
+import { useLook, useMoments } from './Say';
 import { HEARTFELT_LINE } from './wishPage';
 
 export type Way = 'card' | 'video' | 'invite';
@@ -29,9 +29,26 @@ const es: WishWords = {
   share: 'Compartir el enlace', save: 'Guardar el código QR', saved: 'El código QR está en tus fotos.', noAccess: 'Permite el acceso a tus fotos para guardar el código QR.', noSave: 'No se pudo guardar. Inténtalo otra vez.', inviteNote: 'Abren el enlace o escanean el código, ven el evento y envían su deseo. No necesitan cuenta.', shareText: (t) => `${t}: envía un deseo o un vídeo, estés donde estés.`, qr: 'Código QR del enlace para deseos',
 };
 export const WISH_WORDS = { en, fr, es };
-/** The same words with moments in them, for every event that is no wedding (naming.ts). Made once for each language. */
-const MOMENTS = new Map<WishWords, WishWords>();
-const withMoments = (w: WishWords) => { let m = MOMENTS.get(w); if (!m) { m = allAsMoments(w); MOMENTS.set(w, m); } return m; };
-export const wishWords = (language?: string, moments = false): WishWords => { const w = WISH_WORDS[(language ?? 'en') as keyof typeof WISH_WORDS] ?? en; return moments ? withMoments(w) : w; };
-/** `own` says it for a screen that knows its event but stands outside of its Naming. */
-export const useWishWords = (own?: boolean): WishWords => { const around = useMoments(); return wishWords(useLanguage((s) => s.language), own ?? around); };
+/** What is said otherwise where no hearts belong: at every event that is no wedding, and more quietly at a farewell. */
+const LIGHT: Record<keyof typeof WISH_WORDS, Pick<WishWords, 'title' | 'line' | 'heart' | 'ways' | 'videoNote'>> = {
+  en: { title: 'Share your *moment*', line: 'It goes up on the event screen once the host says yes.', heart: 'Not everyone can be there. Send them the link, and they share a moment from wherever they are.', videoNote: 'Good light, a place of your choice behind you, and your name on it.', ways: { card: 'Write a card', video: 'Record a video', invite: 'Invite others' } },
+  fr: { title: 'Partagez votre *moment*', line: 'Il passe à l’écran de l’événement dès que l’hôte dit oui.', heart: 'Tout le monde ne peut pas être là. Envoyez-leur le lien : ils partagent un moment, où qu’ils soient.', videoNote: 'Une belle lumière, le décor de votre choix derrière vous, et votre nom dessus.', ways: { card: 'Écrire une carte', video: 'Filmer une vidéo', invite: 'Inviter' } },
+  es: { title: 'Comparte tu *momento*', line: 'Sale en la pantalla del evento cuando el anfitrión dice que sí.', heart: 'No todos pueden estar allí. Envíales el enlace y compartirán un momento desde donde estén.', videoNote: 'Buena luz, el lugar que elijas detrás de ti y tu nombre encima.', ways: { card: 'Escribir una tarjeta', video: 'Grabar un vídeo', invite: 'Invitar' } },
+};
+const CALM: Record<keyof typeof WISH_WORDS, Partial<WishWords>> = {
+  en: { title: 'Share a *memory*', hero: 'Share a memory' }, fr: { title: 'Partagez un *souvenir*', hero: 'Partager un souvenir' }, es: { title: 'Comparte un *recuerdo*', hero: 'Compartir un recuerdo' },
+};
+/** The words of an event: wishes at a wedding, moments elsewhere (naming.ts), and those above. Made once for each. */
+const MADE = new Map<string, WishWords>();
+export const wishWords = (language?: string, moments = false, look: Look = 'love'): WishWords => {
+  const at = (language && language in WISH_WORDS ? language : 'en') as keyof typeof WISH_WORDS, key = `${at}|${moments}|${look}`, kept = MADE.get(key);
+  if (kept) return kept;
+  const said = moments ? allAsMoments(WISH_WORDS[at]) : WISH_WORDS[at], made = look === 'love' ? said : { ...said, ...LIGHT[at], ...(look === 'calm' ? CALM[at] : {}) };
+  MADE.set(key, made);
+  return made;
+};
+/** `own` is for a screen that knows its event but stands outside of its Naming. */
+export const useWishWords = (own?: Named | null): WishWords => {
+  const around = useMoments(), look = useLook(), language = useLanguage((s) => s.language);
+  return own ? wishWords(language, !isWedding(own), lookOf(own)) : wishWords(language, around, look);
+};

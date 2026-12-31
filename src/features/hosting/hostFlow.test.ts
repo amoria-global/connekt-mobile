@@ -2,7 +2,7 @@ import type { PickedImage } from '@/services/imagePicker';
 import { bucketOf, runHostFlow, validateHostForm, type HostDeps } from './hostFlow';
 import type { HostedEventInput } from './api';
 
-const input: HostedEventInput = { title: 'Rooftop set', eventDate: '2026-11-10', allowWishInvites: true };
+const input: HostedEventInput = { title: 'Rooftop set', eventType: 'Concert', eventDate: '2026-11-10', allowWishInvites: true };
 const cover = { uri: 'file:///c.jpg' } as PickedImage;
 
 function deps(over: Partial<HostDeps> = {}): jest.Mocked<HostDeps> {
@@ -78,7 +78,11 @@ describe('runHostFlow', () => {
 });
 
 describe('validateHostForm', () => {
-  const ok = { title: 'Rooftop set', date: '2026-11-10', startTime: '', paid: false, price: '', allowWishInvites: true as boolean | null };
+  const ok = { title: 'Rooftop set', date: '2026-11-10', startTime: '', paid: false, price: '', category: 'Concert', allowWishInvites: true as boolean | null };
+
+  it('requires a category', () => {
+    expect(validateHostForm({ ...ok, category: '' }, true, '2026-11-01')).toEqual({ category: 'Choose what kind of event it is.' });
+  });
 
   it('requires a Wish invites choice, and accepts either one', () => {
     expect(validateHostForm({ ...ok, allowWishInvites: null }, true, '2026-11-01')).toEqual({ wishInvites: 'Choose whether viewers can invite others' });

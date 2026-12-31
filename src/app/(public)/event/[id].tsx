@@ -30,7 +30,7 @@
  *   • Donation link (non-cancelled events)
  */
 import { Naming } from '@/features/wishes/Say';
-import { isWedding, nameOf } from '@/features/wishes/naming';
+import { lookOf, nameOf } from '@/features/wishes/naming';
 import { pic } from '@/utils/pic';
 import { HeaderHelpButton } from '@/components/help/HeaderHelpButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -253,7 +253,8 @@ export default function PublicEventDetailScreen() {
     useCallback(() => getPublicEventDetailed(id), [id]),
   );
   // A wedding has wishes, every other event has moments.
-  const wish = useWishWords(!!data && !isWedding(nameOf(data)));
+  const wish = useWishWords(data ? nameOf(data) : null);
+  const hearts = lookOf(data ? nameOf(data) : null) === 'love';
 
   // The price this viewer's place resolves to. A failed lookup leaves the event's default price on screen.
   const [effectivePrice, setEffectivePrice] = useState<EffectivePrice | null>(null);
@@ -745,7 +746,7 @@ export default function PublicEventDetailScreen() {
 
           {wishes ? (
             <Pressable onPress={toWishes} style={({ pressed }) => [styles.wishPill, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel={wish.hero}>
-              <Image source={HEART} style={styles.wishHeart} />
+              {hearts ? <Image source={HEART} style={styles.wishHeart} /> : <Ionicons name="create-outline" size={19} color={styles.wishPillText.color} />}
               <Text style={styles.wishPillText}>{wish.hero}</Text>
             </Pressable>
           ) : null}
@@ -1003,7 +1004,7 @@ export default function PublicEventDetailScreen() {
             </Pressable>
           ) : null}
           <View style={styles.stickyRow}>
-          {wishes ? <Pressable onPress={toWishes} style={styles.stickyHeart} accessibilityRole="button" accessibilityLabel={wish.hero}><Image source={HEART} style={styles.stickyHeartPic} /></Pressable> : null}
+          {wishes ? <Pressable onPress={toWishes} style={styles.stickyHeart} accessibilityRole="button" accessibilityLabel={wish.hero}>{hearts ? <Image source={HEART} style={styles.stickyHeartPic} /> : <Ionicons name="create-outline" size={22} color={colors.text} />}</Pressable> : null}
           <View style={styles.flexOne}>
           <CtaButton
             cta={cta!}
