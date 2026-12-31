@@ -79,6 +79,29 @@
     "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
+    "path" : "/api/admin/booking-cases",
+    "controller" : "AdminBookingCaseApiController#list",
+    "params" : [ {
+      "name" : "open",
+      "required" : false
+    }, {
+      "name" : "page",
+      "required" : false
+    }, {
+      "name" : "size",
+      "required" : false
+    } ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/admin/booking-cases/{id}/decide",
+    "controller" : "AdminBookingCaseApiController#decide",
+    "body" : {
+      "type" : "DecisionRequest",
+      "properties" : [ "note", "percent" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "GET",
     "path" : "/api/admin/bookings/all",
     "controller" : "AdminBookingApiController#getBookings",
     "params" : [ {
@@ -3209,6 +3232,43 @@
     }
   }, {
     "method" : "GET",
+    "path" : "/api/remote/booking-cases/event/{eventId}",
+    "controller" : "BookingCaseController#look",
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/remote/booking-cases/event/{eventId}/cancel",
+    "controller" : "BookingCaseController#cancel",
+    "body" : {
+      "type" : "CancelRequest",
+      "properties" : [ "note", "percent", "reason" ]
+    },
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/remote/booking-cases/event/{eventId}/complaint",
+    "controller" : "BookingCaseController#complain",
+    "body" : {
+      "type" : "ComplaintRequest",
+      "properties" : [ "note", "reason" ]
+    },
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/remote/booking-cases/{id}/answer",
+    "controller" : "BookingCaseController#answer",
+    "body" : {
+      "type" : "AnswerRequest",
+      "properties" : [ "text" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/remote/booking-cases/{id}/withdraw",
+    "controller" : "BookingCaseController#withdraw",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "GET",
     "path" : "/api/remote/bookings",
     "controller" : "BookingController#getMyBookings"
   }, {
@@ -3337,6 +3397,43 @@
     "method" : "GET",
     "path" : "/api/remote/collaborator/workspaces",
     "controller" : "CollaboratorWorkspaceController#picker"
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/contracts/event/{eventId}",
+    "controller" : "ContractController#forEvent",
+    "pathVariables" : [ "eventId" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/contracts/{id}",
+    "controller" : "ContractController#read",
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/contracts/{id}/pdf",
+    "controller" : "ContractController#pdf",
+    "pathVariables" : [ "id" ],
+    "params" : [ {
+      "name" : "lang",
+      "required" : false
+    } ]
+  }, {
+    "method" : "PUT",
+    "path" : "/api/remote/contracts/{id}/portfolio",
+    "controller" : "ContractController#portfolio",
+    "body" : {
+      "type" : "PortfolioRequest",
+      "properties" : [ "ok" ]
+    },
+    "pathVariables" : [ "id" ]
+  }, {
+    "method" : "POST",
+    "path" : "/api/remote/contracts/{id}/sign",
+    "controller" : "ContractController#sign",
+    "body" : {
+      "type" : "SignRequest",
+      "properties" : [ "adult", "electronic", "language", "name", "portfolio", "read", "sha256" ]
+    },
+    "pathVariables" : [ "id" ]
   }, {
     "method" : "GET",
     "path" : "/api/remote/coordinator/analytics",
@@ -5714,7 +5811,7 @@
     "controller" : "HybridBookingController#selectPhotographer",
     "body" : {
       "type" : "SelectPhotographerRequestDTO",
-      "properties" : [ "candidateId", "escrowPercentage", "eventId", "notes", "packageId", "photographerId" ]
+      "properties" : [ "agreedPrice", "candidateId", "escrowPercentage", "eventId", "notes", "packageId", "photographerId" ]
     },
     "pathVariables" : [ "id" ],
     "params" : [ {
@@ -5881,7 +5978,7 @@
     "controller" : "HybridBookingController#selectPhotographer",
     "body" : {
       "type" : "SelectPhotographerRequestDTO",
-      "properties" : [ "candidateId", "escrowPercentage", "eventId", "notes", "packageId", "photographerId" ]
+      "properties" : [ "agreedPrice", "candidateId", "escrowPercentage", "eventId", "notes", "packageId", "photographerId" ]
     },
     "pathVariables" : [ "id" ],
     "params" : [ {
@@ -5894,7 +5991,7 @@
     "controller" : "HybridBookingController#selectPhotographer",
     "body" : {
       "type" : "SelectPhotographerRequestDTO",
-      "properties" : [ "candidateId", "escrowPercentage", "eventId", "notes", "packageId", "photographerId" ]
+      "properties" : [ "agreedPrice", "candidateId", "escrowPercentage", "eventId", "notes", "packageId", "photographerId" ]
     },
     "pathVariables" : [ "id" ],
     "params" : [ {
@@ -8185,6 +8282,10 @@
     "method" : "GET",
     "path" : "/api/remote/public/hybrid/options",
     "controller" : "HybridProfileController#options"
+  }, {
+    "method" : "GET",
+    "path" : "/api/remote/public/money-rules",
+    "controller" : "BookingCaseController#rules"
   }, {
     "method" : "POST",
     "path" : "/api/remote/public/newsletter/subscribe",
