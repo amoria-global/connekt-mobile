@@ -66,6 +66,7 @@ import { chipColors } from '@/features/photobooks/statusChip';
 import { reportContent } from '@/features/moderation/api';
 import { ReportSheet } from '@/features/moderation/ReportSheet';
 import { useAsync } from '@/hooks/useAsync';
+import { RestDue } from '@/features/deal/RestDue';
 import { pickPhotos } from '@/services/imagePicker';
 import { savePhotoToGallery } from '@/utils/gallerySaver';
 import { isApiError } from '@/store/auth';
@@ -761,6 +762,7 @@ export default function AlbumDetailScreen() {
             ) : null}
 
             {/* Section Header with 3-col / 2-col Toggle */}
+            {data?.rest && !data.locked ? <RestDue rest={data.rest} onPay={data.eventId ? () => router.push(`/event/${data.eventId}` as never) : undefined} /> : null}
             {!locked && images.length > 0 ? (
               <View style={styles.photosSectionHead}>
                 <View style={styles.photosCountGroup}>
@@ -836,7 +838,7 @@ export default function AlbumDetailScreen() {
         index={viewerIndex}
         onIndexChange={setViewerIndex}
         onClose={() => setViewerIndex(-1)}
-        onSave={onSaveActivePhoto}
+        onSave={data?.rest ? undefined : onSaveActivePhoto}
         onShare={onShareActivePhoto}
         onReport={
           isPhotographer

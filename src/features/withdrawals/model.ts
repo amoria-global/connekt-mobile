@@ -36,7 +36,20 @@ export type WithdrawSource = {
   /** USD. */
   availableBalance: number;
   isGiftWithdrawal: boolean;
+  /** The same money in the francs it came in as. Paid out exactly so (backend docs/MONEY-RULES.md). */
+  availableRwf?: number;
 };
+
+/** Ticket money that waits for its event. No date: the event was cancelled and the buyers come first. */
+export type WaitingTicket = { id: string; event: string; usd: number; from?: string; cancelled: boolean };
+export function mapWaiting(rows: unknown): WaitingTicket[] {
+  if (!Array.isArray(rows)) return [];
+  return rows.map((r: Raw) => ({ id: String(r.eventId ?? ''), event: String(r.event ?? ''), usd: num(r.amount), from: typeof r.from === 'string' ? r.from : undefined, cancelled: r.cancelled === true })).filter((t) => t.id && t.usd > 0);
+}
+/** Francs have a rate of their own in each part of the wallet: what came in, not what the dollar is worth today. */
+export function inItsFrancs<T extends { code: string; rate: number }>(currency: T, source: WithdrawSource | null): T {
+  return currency.code === 'RWF' && source?.availableRwf && source.availableBalance > 0 ? { ...currency, rate: source.availableRwf / source.availableBalance } : currency;
+}
 
 type Raw = Record<string, unknown>;
 
@@ -58,6 +71,7 @@ export function mapSource(r: Raw): WithdrawSource {
     label: source === 'BALANCE' ? BOOKING_SOURCE_LABEL : typeof r.label === 'string' && r.label ? r.label : 'Available balance',
     availableBalance: num(r.availableBalance),
     isGiftWithdrawal: r.isGiftWithdrawal === true,
+    ...(num(r.availableRwf) > 0 ? { availableRwf: num(r.availableRwf) } : {}),
   };
 }
 

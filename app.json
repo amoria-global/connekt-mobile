@@ -252,6 +252,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-31-clear-money",
+            "date": "2026-12-31",
+            "title": "Clear words about your money",
+            "items": [
+              {
+                "icon": "document-text-outline",
+                "title": "New terms from 1 February 2027",
+                "body": "How a booking is paid, when the photographer receives each part, and what comes back when plans change, in plain words. Bookings made before that day keep the rules they were made with."
+              }
+            ]
+          },
+          {
             "id": "2026-12-31-moments",
             "date": "2026-12-31",
             "title": "Wishes for weddings, moments for everything else",

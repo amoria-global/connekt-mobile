@@ -23,6 +23,7 @@ import { maskAccountNumber } from '@/features/paymentAccounts/model';
 import {
   getDisplayCurrencies,
   initiateWithdrawal,
+  listWaitingTickets,
   listWithdrawableSources,
   resendWithdrawalOtp,
   verifyWithdrawal,
@@ -43,7 +44,9 @@ import {
   verificationCopy,
   type Verification,
   type WithdrawSource,
+  inItsFrancs,
 } from '@/features/withdrawals/model';
+import { WaitingTickets } from '@/features/withdrawals/WaitingTickets';
 import { BalanceHero } from '@/features/withdrawals/BalanceHero';
 import { useAsync } from '@/hooks/useAsync';
 import { listWalletMovements, type Movement } from '@/features/wallet/api';
@@ -69,6 +72,7 @@ export default function WithdrawScreen() {
   const { role } = useRole();
 
   const sources = useAsync(useCallback(() => listWithdrawableSources(role), [role]));
+  const waiting = useAsync(useCallback(() => listWaitingTickets(role), [role]));
   const accounts = useAsync(useCallback(() => listPaymentAccounts(role), [role]));
   const currencies = useAsync(useCallback(() => getDisplayCurrencies(), []));
   const movements = useAsync(useCallback(() => listWalletMovements(0, 50), []));
@@ -99,7 +103,7 @@ export default function WithdrawScreen() {
   const [failure, setFailure] = useState<{ message: string; kyc: boolean; twoFactor?: boolean } | null>(null);
 
   const currencyList = currencies.data ?? FALLBACK_CURRENCIES;
-  const currency = currencyList.find((c) => c.code === currencyCode) ?? currencyList[0];
+  const shownIn = currencyList.find((c) => c.code === currencyCode) ?? currencyList[0];
   // 0 when the backend gave no RWF rate: no donation presets are offered then.
   const rwfRate = currencyList.find((c) => c.code === 'RWF')?.rate ?? 0;
 
@@ -107,6 +111,7 @@ export default function WithdrawScreen() {
   const allWithdrawable = totalWithdrawable(sourceList);
   const source: WithdrawSource | null =
     sourceList.find((s) => s.source === sourceKey) ?? sourceList[0] ?? null;
+  const currency = inItsFrancs(shownIn, source);
 
   const accountList = accounts.data ?? [];
   const selectedId =
@@ -404,6 +409,8 @@ export default function WithdrawScreen() {
                 currency={currency}
                 usd={currencyList.find((c) => c.code === 'USD') ?? FALLBACK_CURRENCIES[1]}
               />
+
+              {waiting.data?.length ? <WaitingTickets list={waiting.data} inFrancs={rwfRate} /> : null}
 
               {sourceList.length > 1 ? (
                 <View style={styles.section}>
