@@ -252,6 +252,28 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-31-event-colours",
+            "date": "2026-12-31",
+            "title": "Cards in the colours of the event",
+            "items": [
+              {
+                "icon": "color-palette-outline",
+                "title": "Every event in its own colours",
+                "body": "At concerts, launches, conferences and other events, the cards now take their colours from the event's own poster."
+              },
+              {
+                "icon": "heart-outline",
+                "title": "Weddings stay weddings",
+                "body": "Roses, seals and hearts are kept for weddings and anniversaries."
+              },
+                {
+                  "icon": "pricetag-outline",
+                  "title": "Say what you are hosting",
+                  "body": "When you host an event you now choose its category, so its page and cards fit it from the start."
+                }
+            ]
+          },
+          {
             "id": "2026-12-31-clear-money",
             "date": "2026-12-31",
             "title": "Clear words about your money",
