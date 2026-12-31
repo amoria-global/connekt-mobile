@@ -176,7 +176,7 @@ export function AppPreloader({ fontsLoaded = false, message, onFinish }: AppPrel
         ]}
         onPress={handleFinish}
         accessibilityRole="progressbar"
-        accessibilityLabel="Amoria Connekyt. Tap to continue"
+        accessibilityLabel="Connekyt. Tap to continue"
         accessible={true}
       >
         {showVideo ? (
@@ -205,7 +205,7 @@ export function AppPreloader({ fontsLoaded = false, message, onFinish }: AppPrel
                   fontsLoaded ? { fontFamily: fonts.bold } : { fontWeight: '700' },
                 ]}
               >
-                Amoria Connekyt.
+                Connekyt.
               </Text>
               <Text
                 style={[
