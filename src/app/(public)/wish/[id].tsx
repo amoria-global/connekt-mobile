@@ -5,7 +5,7 @@
  * event shows the closed message instead of the form.
  */
 import { Naming } from '@/features/wishes/Say';
-import { nameOf, sayFor } from '@/features/wishes/naming';
+import { lookOf, nameOf, sayFor } from '@/features/wishes/naming';
 import { pic } from '@/utils/pic';
 import { useCallback } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -99,7 +99,7 @@ export default function WishPageScreen() {
             <>
               {invited ? (
                 <View style={styles.invited}>
-                  <Ionicons name="heart" size={16} color={colors.accent} />
+                  <Ionicons name={lookOf(event) === 'love' ? 'heart' : 'mail-open-outline'} size={16} color={colors.accent} />
                   <Text style={styles.invitedText}>{invited}</Text>
                 </View>
               ) : null}

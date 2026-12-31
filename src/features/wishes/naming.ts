@@ -12,6 +12,18 @@ export function isWedding(e: Named): boolean {
   return WEDDING.some((w) => said.includes(w) || kind.includes(w));
 }
 
+/**
+ * How the place where guests write looks (owner's word of 2026-12-31: flowers and hearts are for weddings). `love` has them, `light` is clean
+ * and stands in the colours of the event's own picture, `calm` is the same without anything that celebrates, for a farewell. Same rule as on
+ * the website and in the server's choice of cards.
+ */
+export type Look = 'love' | 'light' | 'calm';
+export function lookOf(e?: Named | null): Look {
+  if (!e || isWedding(e) || /anniversary/i.test(e.category ?? '')) return 'love';
+  const said = `${e.title ?? ''} ${Array.isArray(e.tags) ? e.tags.join(' ') : e.tags ?? ''}`.toLowerCase();
+  return FAREWELL.some((w) => said.includes(w)) ? 'calm' : 'light';
+}
+
 /** Reads those three from an event as the server sends it. */
 export const nameOf = (e: { title?: string | null; eventTags?: string | string[] | null; eventCategory?: { name?: string | null } | string | null }): Named => ({ title: e.title, tags: e.eventTags, category: typeof e.eventCategory === 'string' ? e.eventCategory : e.eventCategory?.name });
 

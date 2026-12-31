@@ -7,6 +7,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
@@ -19,6 +20,7 @@ import { fontSize, fontWeight, fonts, makeStyles, radii, spacing } from '@/theme
 import { wishThings as T } from '@/theme/wishes';
 import { pic } from '@/utils/pic';
 import { saveQrToPhotos } from './saveQr';
+import { useLook } from './Say';
 import { useCards, type Design } from './useCards';
 import { cardPreviewUrl, cardSampleUrl } from './WishCardFlow';
 import { WishForm } from './WishForm';
@@ -27,6 +29,9 @@ import { useWishWords, type Way } from './words';
 
 export interface WishEvent { id: string; title: string; photo?: string | null; day?: string }
 const CAMERA = require('../../../assets/wishes/camera.webp');
+const FRIENDS = require('../../../assets/wishes/friends.webp');
+/** Where no hearts belong, the three ways carry plain signs. */
+const SIGNS: Record<Way, keyof typeof Ionicons.glyphMap> = { card: 'create-outline', video: 'videocam-outline', invite: 'people-outline' };
 export const HEART = require('../../../assets/wishes/heart.webp');
 
 /** The pen is a thin letter, so it is set much larger than the words beside it; outside makeStyles, which would shrink it. */
@@ -46,26 +51,28 @@ export function PenTitle({ text, style }: { text: string; style?: StyleProp<Text
 export function WishTable({ event, invites = true, live = false, via, bare = false }: { event: WishEvent; invites?: boolean; live?: boolean; via?: 'invite'; /** Without its own panel round it, as on the wish screen. */ bare?: boolean }) {
   const styles = useStyles();
   const w = useWishWords();
+  const look = useLook();
+  const light = look !== 'love';
   const cards = useCards(event.id);
   const [way, setWay] = useState<Way>('card');
   const [front, setFront] = useState(0);
   const [draft, setDraft] = useState({ name: '', message: '' });
   const ways: Way[] = invites ? ['card', 'video', 'invite'] : ['card', 'video'];
   return (
-    <View style={bare ? styles.bare : styles.table} testID="wish-table">
-      <PenTitle text={live ? w.titleLive : w.title} />
-      <Text style={styles.line}>{w.line}</Text>
-      <View style={styles.ways} accessibilityRole="tablist">
+    <View style={bare ? styles.bare : [styles.table, light && styles.tableLight]} testID="wish-table">
+      <PenTitle text={live ? w.titleLive : w.title} style={light && styles.start} />
+      <Text style={[styles.line, light && styles.start]}>{w.line}</Text>
+      <View style={[styles.ways, light && styles.track]} accessibilityRole="tablist">
         {ways.map((k) => (
-          <Pressable key={k} onPress={() => setWay(k)} accessibilityRole="tab" accessibilityLabel={w.ways[k]} accessibilityState={{ selected: way === k }} style={({ pressed }) => [styles.way, way === k && styles.wayOn, pressed && styles.pressed]}>
-            <Thing way={k} />
-            <Text style={styles.wayText} numberOfLines={2}>{w.ways[k]}</Text>
+          <Pressable key={k} onPress={() => setWay(k)} accessibilityRole="tab" accessibilityLabel={w.ways[k]} accessibilityState={{ selected: way === k }} style={({ pressed }) => [light ? styles.tab : styles.way, way === k && (light ? styles.tabOn : styles.wayOn), pressed && styles.pressed]}>
+            {light ? <Ionicons name={SIGNS[k]} size={19} color={way === k ? styles.tabTextOn.color : styles.tabText.color} /> : <Thing way={k} />}
+            <Text style={light ? [styles.tabText, way === k && styles.tabTextOn] : styles.wayText} numberOfLines={2}>{w.ways[k]}</Text>
           </Pressable>
         ))}
       </View>
       {way === 'card' ? <Fan event={event} designs={cards.designs} front={front} onFront={setFront} name={draft.name} message={draft.message} /> : null}
-      {way === 'video' ? <Phone name={draft.name} /> : null}
-      {way === 'invite' && invites ? <Invite event={event} name={draft.name} /> : <WishForm eventId={event.id} event={event} only={way === 'video' ? 'video' : 'card'} via={via} start={cards.designs[front]?.id} lines={cards.lines} initialName={draft.name} onDraft={setDraft} />}
+      {way === 'video' ? <Phone name={draft.name} photo={event.photo} accent={cards.second} /> : null}
+      {way === 'invite' && invites ? <Invite event={event} name={draft.name} accent={cards.accent} /> : <WishForm eventId={event.id} event={event} only={way === 'video' ? 'video' : 'card'} via={via} start={cards.designs[front]?.id} lines={cards.lines} initialName={draft.name} onDraft={setDraft} />}
     </View>
   );
 }
@@ -87,6 +94,7 @@ function Fan({ event, designs, front, onFront, name, message }: { event: WishEve
   const styles = useStyles();
   const w = useWishWords();
   const hand = useHand();
+  const light = useLook() !== 'love';
   const [words, setWords] = useState<{ name: string; message: string } | null>(null);
   const [printed, setPrinted] = useState<string | null>(null);
   useEffect(() => {
@@ -100,20 +108,31 @@ function Fan({ event, designs, front, onFront, name, message }: { event: WishEve
   const said = message.trim() || w.sample;
   const tone = now?.tone;
   const script = hand ? 'AlexBrush' : fonts.bold;
+  const clean = !!tone?.clean;
   return (
     <View style={styles.cards}>
-      <View style={styles.fan}>
-        {n > 2 ? <Pressable onPress={() => onFront((front + 2) % n)} accessible={false} style={[styles.card, styles.second]}><Image source={{ uri: cardSampleUrl(event.id, designs[(front + 2) % n].id) }} style={styles.fill} contentFit="cover" transition={200} /></Pressable> : null}
-        {n > 1 ? <Pressable onPress={() => onFront((front + 1) % n)} accessible={false} style={[styles.card, styles.first]}><Image source={{ uri: cardSampleUrl(event.id, designs[(front + 1) % n].id) }} style={styles.fill} contentFit="cover" transition={200} /></Pressable> : null}
-        <View style={[styles.card, styles.front, { backgroundColor: tone?.dark ? T.draftDark : T.draft }]} accessible accessibilityLabel={`${event.title}. ${said}`}>
-          <View style={[styles.draft, { borderColor: tone?.rule ?? T.draftLine }]}>
+      <View style={[styles.fan, light && styles.fanLight]}>
+        {n > 2 ? <Pressable onPress={() => onFront((front + 2) % n)} accessible={false} style={[styles.card, light ? styles.behindFar : styles.second]}><Image source={{ uri: cardSampleUrl(event.id, designs[(front + 2) % n].id) }} style={styles.fill} contentFit="cover" transition={200} /></Pressable> : null}
+        {n > 1 ? <Pressable onPress={() => onFront((front + 1) % n)} accessible={false} style={[styles.card, light ? styles.behind : styles.first]}><Image source={{ uri: cardSampleUrl(event.id, designs[(front + 1) % n].id) }} style={styles.fill} contentFit="cover" transition={200} /></Pressable> : null}
+        <View style={[styles.card, light ? styles.frontLight : styles.front, { backgroundColor: tone?.dark ? T.draftDark : clean ? T.code : T.draft }]} accessible accessibilityLabel={`${event.title}. ${said}`}>
+          {clean ? (
+            <View style={styles.plain}>
+              <View style={[styles.plainPic, { borderRightColor: tone?.rule ?? T.draftLine }]}>{event.photo ? <Image source={pic(event.photo, 256)} style={styles.fill} contentFit="contain" /> : null}</View>
+              <View style={styles.plainSaid}>
+                <Text style={{ color: tone?.title ?? T.draftInk, fontFamily: fonts.bold, fontSize: 14 }} numberOfLines={3}>{event.title}</Text>
+                <View style={[styles.plainBar, { backgroundColor: tone?.rule ?? T.draftLine }]} />
+                <Text style={{ flex: 1, color: tone?.ink ?? T.draftInk, fontFamily: fonts.regular, fontSize: said.length > 190 ? 8.5 : said.length > 70 ? 11 : 14 }} numberOfLines={said.length > 190 ? 12 : 7}>{said}</Text>
+                <Text style={{ color: tone?.script ?? T.draftInk, fontFamily: script, fontSize: 17 }} numberOfLines={1}>{name.trim()}</Text>
+              </View>
+            </View>
+          ) : <View style={[styles.draft, { borderColor: tone?.rule ?? T.draftLine }]}>
             <View style={[styles.arch, { borderColor: tone?.rule ?? T.draftLine }]}>{event.photo ? <Image source={pic(event.photo, 256)} style={styles.fill} contentFit="cover" /> : null}</View>
             <View style={styles.said}>
               <Text style={[styles.draftTitle, { color: tone?.title ?? T.draftInk }]} numberOfLines={2}>{event.title.toUpperCase()}</Text>
               <Text style={{ color: tone?.ink ?? T.draftInk, fontFamily: script, fontSize: said.length > 120 ? 13 : said.length > 60 ? 17 : 23, textAlign: 'center' }} numberOfLines={5}>{said}</Text>
               <Text style={{ color: tone?.script ?? T.draftSign, fontFamily: script, fontSize: 17 }} numberOfLines={1}>{name.trim()}</Text>
             </View>
-          </View>
+          </View>}
           {now && !message.trim() ? <Image source={{ uri: cardSampleUrl(event.id, now.id, 640) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={220} /> : null}
           {url && fresh ? <Image key={url} source={{ uri: url }} style={[StyleSheet.absoluteFill, printed !== url && styles.unseen]} contentFit="cover" onLoad={() => setPrinted(url)} /> : null}
         </View>
@@ -131,9 +150,17 @@ function Fan({ event, designs, front, onFront, name, message }: { event: WishEve
   );
 }
 
-function Phone({ name }: { name: string }) {
+function Phone({ name, photo, accent }: { name: string; photo?: string | null; accent?: string }) {
   const styles = useStyles();
   const hand = useHand();
+  const look = useLook();
+  if (look !== 'love') return (
+    <View style={[styles.phone, styles.upright]}>
+      {/* At a farewell nobody laughs: the picture of the event stands there. */}
+      {look === 'light' ? <Image source={FRIENDS} style={styles.fill} contentFit="cover" /> : photo ? <Image source={pic(photo, 640)} style={styles.fill} contentFit="cover" /> : null}
+      {name.trim() ? <View style={[styles.tag, { borderLeftColor: accent ?? T.pink }]}><Text style={styles.tagText} numberOfLines={1}>{name.trim()}</Text></View> : null}
+    </View>
+  );
   return (
     <View style={styles.phone}>
       <Image source={CAMERA} style={styles.fill} contentFit="cover" />
@@ -142,8 +169,9 @@ function Phone({ name }: { name: string }) {
   );
 }
 
-function Invite({ event, name }: { event: WishEvent; name: string }) {
+function Invite({ event, name, accent }: { event: WishEvent; name: string; accent?: string }) {
   const styles = useStyles();
+  const light = useLook() !== 'love';
   const w = useWishWords();
   const user = useAuth((s) => s.user);
   const account = accountIdentity(user);
@@ -167,7 +195,16 @@ function Invite({ event, name }: { event: WishEvent; name: string }) {
   };
   return (
     <View style={styles.invite}>
-      <View style={styles.envelope}>
+      {light ? (
+        <View style={styles.pass}>
+          {event.photo ? <View style={styles.passPic}><Image source={pic(event.photo, 640)} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={18} /><Image source={pic(event.photo, 640)} style={styles.fill} contentFit="contain" /></View> : null}
+          <View style={[styles.passLow, { borderTopColor: accent ?? T.envelope[0] }]}>
+            <Text style={styles.letterTitle} numberOfLines={2}>{event.title}</Text>
+            {event.day ? <Text style={styles.letterDay} numberOfLines={1}>{event.day}</Text> : null}
+            <View style={styles.qr} accessible accessibilityRole="image" accessibilityLabel={w.qr}><BrandedQr value={link} eventId={event.id} size="100%" accessibilityLabel={w.qr} /></View>
+          </View>
+        </View>
+      ) : <View style={styles.envelope}>
         <LinearGradient colors={T.envelopeBack} style={styles.envBack} />
         <LinearGradient colors={T.letter} style={styles.letter}>
           <Text style={styles.letterTitle} numberOfLines={2}>{event.title}</Text>
@@ -176,7 +213,7 @@ function Invite({ event, name }: { event: WishEvent; name: string }) {
         </LinearGradient>
         <Svg style={styles.envFront} viewBox="0 0 320 190" preserveAspectRatio="none"><Path d="M0 0L165 118L0 190Z" fill={T.flapLeft} /><Path d="M320 0L155 118L320 190Z" fill={T.flapRight} /><Path d="M0 190L160 78L320 190Z" fill={T.envelope[0]} /></Svg>
         <Image source={HEART} style={styles.seal} />
-      </View>
+      </View>}
       <Text style={styles.heart}>{w.heart}</Text>
       <Button title={w.share} onPress={() => void share()} variant="accent" />
       <Button title={w.save} onPress={() => void save()} loading={saving} variant="outline" />
@@ -202,6 +239,28 @@ const useStyles = makeStyles((c) =>
   StyleSheet.create({
     table: { borderRadius: radii.xl, borderWidth: 1.5, borderColor: T.pink, backgroundColor: c.surface, padding: spacing.lg, gap: spacing.md },
     bare: { gap: spacing.md },
+    // Every event that is no wedding: no pink frame, straight cards, plain signs.
+    tableLight: { borderWidth: 1, borderColor: c.stroke },
+    start: { textAlign: 'left' },
+    track: { gap: 4, padding: 4, borderRadius: radii.lg, backgroundColor: c.well },
+    tab: { flex: 1, minHeight: 58, alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 6, paddingHorizontal: 2, borderRadius: radii.md, borderWidth: 1, borderColor: 'transparent' },
+    tabOn: { backgroundColor: c.surface, borderColor: c.stroke },
+    tabText: { color: c.textMuted, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, textAlign: 'center' },
+    tabTextOn: { color: c.text },
+    fanLight: { aspectRatio: 1500 / 1090 },
+    behindFar: { left: 0, top: '12%', width: '100%', transform: [{ translateY: -28 }, { scale: 0.88 }] },
+    behind: { left: 0, top: '12%', width: '100%', transform: [{ translateY: -15 }, { scale: 0.94 }] },
+    frontLight: { left: 0, top: '12%', width: '100%' },
+    plain: { flex: 1, flexDirection: 'row' },
+    plainPic: { width: '43%', height: '100%', backgroundColor: T.draftDark, borderRightWidth: 3 },
+    plainSaid: { flex: 1, paddingLeft: 18, paddingRight: 14, paddingVertical: 20 },
+    plainBar: { width: 22, height: 2.5, borderRadius: 2, marginTop: 8, marginBottom: 14 },
+    upright: { transform: [] },
+    tag: { position: 'absolute', left: 14, right: 14, bottom: 24, paddingLeft: 9, borderLeftWidth: 3.5 },
+    tagText: { color: T.script, fontSize: 18, fontFamily: fonts.bold, textShadowColor: T.scriptShadow, textShadowRadius: 10 },
+    pass: { alignSelf: 'center', width: '100%', maxWidth: 300, borderRadius: 18, overflow: 'hidden', backgroundColor: T.code, borderWidth: 1, borderColor: c.stroke },
+    passPic: { width: '100%', aspectRatio: 16 / 10, overflow: 'hidden', backgroundColor: T.draftDark },
+    passLow: { alignItems: 'center', gap: 4, padding: spacing.md, borderTopWidth: 4 },
     title: { color: c.text, fontSize: 27, fontFamily: fonts.bold, textAlign: 'center' },
     pen: { color: c.accent },
     line: { color: c.textMuted, fontSize: fontSize.sm, textAlign: 'center' },
