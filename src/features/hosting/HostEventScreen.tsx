@@ -23,7 +23,7 @@ import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { SkeletonList } from '@/components/ui/Skeleton';
 import { Segmented } from '@/components/ui/Segmented';
 import { useAsync } from '@/hooks/useAsync';
-import { publishEvent, uploadEventPhoto } from '@/features/events/api';
+import { listEventCategories, publishEvent, uploadEventPhoto } from '@/features/events/api';
 import { listCurrencies } from '@/features/reference/api';
 import { pickPhoto, type PickedImage } from '@/services/imagePicker';
 import { isApiError } from '@/store/auth';
@@ -41,7 +41,7 @@ import {
   type HostingEligibility,
 } from './api';
 import { confirmYear, isFarFuture } from '@/features/events/farFutureDate';
-import { runHostFlow, validateHostForm, type HostFormErrors, type HostProgress } from './hostFlow';
+import { runHostFlow, sortCategories, validateHostForm, type HostFormErrors, type HostProgress } from './hostFlow';
 
 const CURRENCY_ORDER = ['RWF', 'USD', 'EUR', 'KES'];
 
@@ -66,8 +66,11 @@ export default function HostEventScreen() {
 
   const eligibility = useAsync(getHostingEligibility);
   const currencies = useAsync(useCallback(() => listCurrencies(), []));
+  const offered = useAsync(useCallback(() => listEventCategories(), []));
+  const categories = useMemo(() => sortCategories(offered.data), [offered.data]);
 
   const [title, setTitle] = useState('');
+  const [category, setCategory] = useState('');
   const [date, setDate] = useState(todayYmd());
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
@@ -134,11 +137,11 @@ export default function HostEventScreen() {
 
   const submit = async (goLive: boolean) => {
     if (inFlight.current) return;
-    const found = validateHostForm({ title, date, startTime, paid, price, allowWishInvites: wishInvites }, !!cover, todayYmd());
+    const found = validateHostForm({ title, date, startTime, paid, price, category, allowWishInvites: wishInvites }, !!cover, todayYmd());
     setErrors(found);
     if (Object.keys(found).length > 0 || !cover) {
       // The choice has no default, so a missing one is the likeliest reason to stop: bring the field into view.
-      if (found.wishInvites && !found.cover && !found.title && !found.price) {
+      if (found.wishInvites && !found.cover && !found.title && !found.category && !found.price) {
         scrollRef.current?.scrollTo({ y: Math.max(wishInvitesY.current - 12, 0), animated: true });
       }
       return;
@@ -162,6 +165,7 @@ export default function HostEventScreen() {
       const currencyId = currencyList.find((c) => c.code === currencyCode)?.id;
       const input: HostedEventInput = {
         title: title.trim(),
+        eventType: category,
         eventDate: date,
         startTime: startTime.trim() || undefined,
         endTime: endTime.trim() || undefined,
@@ -264,6 +268,30 @@ export default function HostEventScreen() {
         />
 
         <View style={styles.group}>
+          <Text style={styles.label}>{`${tr('What kind of event?')} *`}</Text>
+          <View style={styles.kinds}>
+            {categories.map((c) => (
+              <Pressable
+                key={c}
+                disabled={busy}
+                hitSlop={4}
+                onPress={() => {
+                  setCategory(c);
+                  setErrors((x) => ({ ...x, category: undefined }));
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={tr(c)}
+                accessibilityState={{ selected: category === c }}
+                style={[styles.kind, category === c && styles.kindOn]}
+              >
+                <Text style={[styles.kindText, category === c && styles.kindTextOn]}>{tr(c)}</Text>
+              </Pressable>
+            ))}
+          </View>
+          {errors.category ? <Text style={[styles.err, { color: colors.error }]} accessibilityRole="alert">{tr(errors.category)}</Text> : null}
+        </View>
+
+        <View style={styles.group}>
           <Text style={styles.label}>{tr('Ticket')}</Text>
           <Segmented
             value={paid ? 'paid' : 'free'}
@@ -319,7 +347,7 @@ export default function HostEventScreen() {
         ) : null}
 
         <WishInvitesField
-          event={{ title, category: 'Live show' }}
+          event={{ title, category: category || 'Live show' }}
           value={wishInvites}
           disabled={busy}
           error={errors.wishInvites}
@@ -414,6 +442,11 @@ const useStyles = makeStyles((c) => ({
   scroll: { flex: 1 },
   lead: { color: c.textSoft, fontSize: 14 },
   group: { gap: spacing.sm },
+  kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  kind: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radii.full, borderWidth: 1, borderColor: c.border, backgroundColor: c.card },
+  kindOn: { backgroundColor: c.primary, borderColor: c.primary },
+  kindText: { color: c.textSoft, fontSize: 14, fontWeight: '600' },
+  kindTextOn: { color: c.textOnPrimary },
   label: { color: c.textSoft, fontSize: 13, fontWeight: '600' },
   cover: {
     height: 160,

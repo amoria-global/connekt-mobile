@@ -28,6 +28,8 @@ export type HostingEligibility = {
 
 export type HostedEventInput = {
   title: string;
+  /** The name of the category. The event page and its cards are dressed by it (owner's order of 2026-12-31: a host has to choose one). */
+  eventType: string;
   description?: string;
   /** YYYY-MM-DD */
   eventDate: string;
