@@ -105,7 +105,7 @@ Use delivered content in accordance with the agreed license terms. Unless specif
     {
       id: 'client-initiated',
       title: 'Payments & Fees',
-      content: `Everything for a booking is paid through Amoria Connekyt. We receive the money, hold part of it until the work is done, and pass it on. The rules below apply to bookings made from 1 February 2027. Earlier bookings follow the rules that were in force when they were made.
+      content: `Everything for a booking is paid through Amoria Connekyt. We receive the money, hold part of it until the work is done, and pass it on. The rules below apply to bookings made from 31 December 2026. Earlier bookings follow the rules that were in force when they were made.
 
 1. How a Booking Is Paid
 The creator accepts, both sides sign the contract, and the client then pays the first part, within 48 hours. If it has not arrived by the time shown, the booking ends and the date is free again. If the price is paid in two parts, the second part is due 3 days after the photos have been delivered. Until it is paid, the photos can be looked at, and downloads open with the payment.

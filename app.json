@@ -252,6 +252,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-31-booking-order",
+            "date": "2026-12-31",
+            "title": "Booking in clear steps",
+            "items": [
+              {
+                "icon": "list-outline",
+                "title": "What happens when",
+                "body": "Booking now says plainly what you pay first and what later, and when the photographer gets the last part."
+              },
+              {
+                "icon": "create-outline",
+                "title": "Signed before it is paid",
+                "body": "From today the photographer answers first, you both sign the contract in the app, and only then you pay. Bookings you have already made stay as they are."
+              }
+            ]
+          },
+          {
             "id": "2026-12-31-event-colours",
             "date": "2026-12-31",
             "title": "Cards in the colours of the event",
@@ -280,8 +297,8 @@
             "items": [
               {
                 "icon": "document-text-outline",
-                "title": "New terms from 1 February 2027",
-                "body": "How a booking is paid, when the photographer receives each part, and what comes back when plans change, in plain words. Bookings made before that day keep the rules they were made with."
+                "title": "New terms for new bookings",
+                "body": "How a booking is paid, when the photographer receives each part, and what comes back when plans change, in plain words. Bookings made before 31 December 2026 keep the rules they were made with."
               }
             ]
           },
