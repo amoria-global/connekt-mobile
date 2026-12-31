@@ -146,7 +146,7 @@ export async function ensureAndroidChannels(): Promise<void> {
     bypassDnd: true,
   });
   await safeSetChannel('default', {
-    name: 'Amoria Connect Notifications',
+    name: 'Connekyt Notifications',
     importance: Notifications.AndroidImportance.MAX,
     vibrationPattern: [0, 250, 250, 250],
     lightColor: lightPalette.primary,

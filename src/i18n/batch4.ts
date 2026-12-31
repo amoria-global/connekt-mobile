@@ -431,8 +431,8 @@ export const batch4En = {
   b4_searchCurrencyPlaceholder: 'Search currency (e.g. USD, EUR, RWF)…',
 
   // 11. about.tsx
-  b4_aboutTitle: 'About Amoria Connekyt',
-  b4_aboutSubtitle: 'The Smart Way to Capture Life',
+  b4_aboutTitle: 'About Connekyt',
+  b4_aboutSubtitle: 'The All-in-One MediaTech Marketplace',
   b4_aboutMissionTitle: 'Our Mission',
   b4_aboutMissionBody:
     'To empower creators and communities through technology that connects people, promotes emotional wellness, and transforms creative work into meaningful global opportunities.',
@@ -496,7 +496,7 @@ export const batch4En = {
   b4_trustSubtitle: 'Protecting our community',
   b4_trustSec1Title: 'Trust & Safety',
   b4_trustSec1Content:
-    'Safety, security, and trust are the foundations of the Amoria Connekyt community. We are committed to creating an environment where clients feel secure booking creative services and professionals feel safe delivering them.',
+    'Safety, security, and trust are the foundations of the Connekyt community. We are committed to creating an environment where clients feel secure booking creative services and professionals feel safe delivering them.',
   b4_trustSec2Title: 'Identity Verification (KYC)',
   b4_trustSec2Content:
     'We require identity verification for creators receiving payments and for high-value client transactions to prevent fraud and build a trustworthy community. This includes verifying government-issued IDs and cross-referencing information.',
@@ -545,7 +545,7 @@ export const batch4En = {
     'Everything you need to know about booking photographers and managing your sessions',
   b4_hcHowToBook: 'How to Book',
   b4_hcBookingIntro:
-    'Booking a photographer on Amoria Connekyt is simple and secure. Our platform connects you with professional photographers who match your specific needs, budget, and style preferences.',
+    'Booking a photographer on Connekyt is simple and secure. Our platform connects you with professional photographers who match your specific needs, budget, and style preferences.',
   b4_hcFindingPhotographer: 'Finding Your Photographer',
   b4_hcFindStep1Title: '1. Location & Availability:',
   b4_hcFindStep1Desc:
@@ -591,10 +591,10 @@ export const batch4En = {
 
   // 19. help-center/my-account.tsx
   b4_hcMyAccountSubtitle:
-    'Complete guide to creating, managing, and optimizing your Amoria Connekyt account',
+    'Complete guide to creating, managing, and optimizing your Connekyt account',
   b4_hcCreatingAccount: 'Creating Your Account',
   b4_hcCreateIntro:
-    'Create your Amoria Connekyt account in minutes and join our vibrant photography community. Our streamlined registration process ensures you can start booking photographers or accepting bookings quickly and securely.',
+    'Create your Connekyt account in minutes and join our vibrant photography community. Our streamlined registration process ensures you can start booking photographers or accepting bookings quickly and securely.',
   b4_hcRegStepsTitle: 'Registration Steps:',
   b4_hcRegStep1Title: '1. Navigate to Sign Up:',
   b4_hcRegStep1Desc: 'Click "Sign Up" on the app.',
@@ -615,7 +615,7 @@ export const batch4En = {
     'Designed for professional photographers to showcase work and earn income.',
   b4_hcManagingProfile: 'Managing Your Profile',
   b4_hcManageIntro:
-    'Your profile is your digital identity on Amoria Connekyt. Keeping it up-to-date ensures you make the best impression.',
+    'Your profile is your digital identity on Connekyt. Keeping it up-to-date ensures you make the best impression.',
   b4_hcUpdatingProfileTitle: 'Updating Your Profile:',
   b4_hcUpdateStep1Title: '1. Access Settings:',
   b4_hcUpdateStep1Desc: 'Navigate to "My Account" and tap "Edit Profile".',
@@ -690,7 +690,7 @@ export const batch4En = {
 
   // 21. help-center/payment.tsx
   b4_hcPaymentSubtitle:
-    'Learn how payments, escrow, refunds, and earnings work on Amoria Connekyt',
+    'Learn how payments, escrow, refunds, and earnings work on Connekyt',
   b4_hcHowEscrowWorks: 'How Escrow Works',
   b4_hcEscrowIntro:
     'Our escrow system ensures both clients and photographers are protected throughout the booking process.',
@@ -730,7 +730,7 @@ export const batch4En = {
     'Check if your photo exceeds the 20MB limit or is not in JPG/PNG format.',
   b4_hcAppCrashingTitle: 'App Crashing',
   b4_hcAppCrashingDesc:
-    'Ensure you have the latest version of the Amoria Connekyt app installed.',
+    'Ensure you have the latest version of the Connekyt app installed.',
   b4_hcContactSupportTitle: 'Contact Support',
   b4_hcContactSupportBody:
     'If you still need help, please reach out to us at support@connekyt.com or use the Contact Us page.',
@@ -1193,8 +1193,8 @@ export const batch4Fr: Record<keyof typeof batch4En, string> = {
   b4_searchCurrencyPlaceholder: 'Rechercher une devise (ex. USD, EUR, RWF)…',
 
   // 11. about.tsx
-  b4_aboutTitle: "À propos d'Amoria Connekyt",
-  b4_aboutSubtitle: 'La façon intelligente de capturer la vie',
+  b4_aboutTitle: "À propos de Connekyt",
+  b4_aboutSubtitle: 'La marketplace MediaTech tout-en-un',
   b4_aboutMissionTitle: 'Notre mission',
   b4_aboutMissionBody:
     "Donner aux créateurs et aux communautés les moyens d'agir grâce à une technologie qui connecte les gens, favorise le bien-être émotionnel et transforme le travail créatif en opportunités mondiales significatives.",
@@ -1259,7 +1259,7 @@ export const batch4Fr: Record<keyof typeof batch4En, string> = {
   b4_trustSubtitle: 'Protéger notre communauté',
   b4_trustSec1Title: 'Confiance et sécurité',
   b4_trustSec1Content:
-    'La sûreté, la sécurité et la confiance sont les fondements de la communauté Amoria Connekyt. Nous nous engageons à créer un environnement où les clients se sentent en sécurité pour réserver des services créatifs et où les professionnels se sentent en confiance pour les fournir.',
+    'La sûreté, la sécurité et la confiance sont les fondements de la communauté Connekyt. Nous nous engageons à créer un environnement où les clients se sentent en sécurité pour réserver des services créatifs et où les professionnels se sentent en confiance pour les fournir.',
   b4_trustSec2Title: "Vérification d'identité (KYC)",
   b4_trustSec2Content:
     "Nous exigeons une vérification d'identité pour les créateurs recevant des paiements et pour les transactions clients de grande valeur afin de prévenir la fraude et de bâtir une communauté digne de confiance. Cela inclut la vérification des pièces d'identité officielles et le recoupement des informations.",
@@ -1309,7 +1309,7 @@ export const batch4Fr: Record<keyof typeof batch4En, string> = {
     'Tout ce que vous devez savoir sur la réservation de photographes et la gestion de vos séances',
   b4_hcHowToBook: 'Comment réserver',
   b4_hcBookingIntro:
-    'Réserver un photographe sur Amoria Connekyt est simple et sécurisé. Notre plateforme vous met en relation avec des photographes professionnels qui correspondent à vos besoins, votre budget et votre style.',
+    'Réserver un photographe sur Connekyt est simple et sécurisé. Notre plateforme vous met en relation avec des photographes professionnels qui correspondent à vos besoins, votre budget et votre style.',
   b4_hcFindingPhotographer: 'Trouver votre photographe',
   b4_hcFindStep1Title: '1. Lieu et disponibilité :',
   b4_hcFindStep1Desc:
@@ -1359,10 +1359,10 @@ export const batch4Fr: Record<keyof typeof batch4En, string> = {
 
   // 19. help-center/my-account.tsx
   b4_hcMyAccountSubtitle:
-    'Guide complet pour créer, gérer et optimiser votre compte Amoria Connekyt',
+    'Guide complet pour créer, gérer et optimiser votre compte Connekyt',
   b4_hcCreatingAccount: 'Créer votre compte',
   b4_hcCreateIntro:
-    "Créez votre compte Amoria Connekyt en quelques minutes et rejoignez notre communauté dynamique de photographie. Notre processus d'inscription simplifié vous permet de commencer à réserver des photographes ou à accepter des réservations rapidement et en toute sécurité.",
+    "Créez votre compte Connekyt en quelques minutes et rejoignez notre communauté dynamique de photographie. Notre processus d'inscription simplifié vous permet de commencer à réserver des photographes ou à accepter des réservations rapidement et en toute sécurité.",
   b4_hcRegStepsTitle: "Étapes d'inscription :",
   b4_hcRegStep1Title: "1. Accéder à l'inscription :",
   b4_hcRegStep1Desc: "Cliquez sur « S'inscrire » dans l'application.",
@@ -1383,7 +1383,7 @@ export const batch4Fr: Record<keyof typeof batch4En, string> = {
     'Conçu pour les photographes professionnels afin de présenter leur travail et générer des revenus.',
   b4_hcManagingProfile: 'Gérer votre profil',
   b4_hcManageIntro:
-    'Votre profil est votre identité numérique sur Amoria Connekyt. Le maintenir à jour vous assure de faire la meilleure impression.',
+    'Votre profil est votre identité numérique sur Connekyt. Le maintenir à jour vous assure de faire la meilleure impression.',
   b4_hcUpdatingProfileTitle: 'Mettre à jour votre profil :',
   b4_hcUpdateStep1Title: '1. Accéder aux paramètres :',
   b4_hcUpdateStep1Desc:
@@ -1468,7 +1468,7 @@ export const batch4Fr: Record<keyof typeof batch4En, string> = {
 
   // 21. help-center/payment.tsx
   b4_hcPaymentSubtitle:
-    'Découvrez comment fonctionnent les paiements, le séquestre, les remboursements et les revenus sur Amoria Connekyt',
+    'Découvrez comment fonctionnent les paiements, le séquestre, les remboursements et les revenus sur Connekyt',
   b4_hcHowEscrowWorks: 'Comment fonctionne le séquestre',
   b4_hcEscrowIntro:
     'Notre système de séquestre garantit la protection des clients et des photographes tout au long du processus de réservation.',
@@ -1512,7 +1512,7 @@ export const batch4Fr: Record<keyof typeof batch4En, string> = {
     "Vérifiez si votre photo dépasse la limite de 20 Mo ou n'est pas au format JPG/PNG.",
   b4_hcAppCrashingTitle: "Plantage de l'application",
   b4_hcAppCrashingDesc:
-    "Assurez-vous d'avoir installé la dernière version de l'application Amoria Connekyt.",
+    "Assurez-vous d'avoir installé la dernière version de l'application Connekyt.",
   b4_hcContactSupportTitle: 'Contacter le support',
   b4_hcContactSupportBody:
     "Si vous avez encore besoin d'aide, veuillez nous contacter à support@connekyt.com ou utiliser la page Nous contacter.",
@@ -1976,8 +1976,8 @@ export const batch4Es: Record<keyof typeof batch4En, string> = {
   b4_searchCurrencyPlaceholder: 'Buscar moneda (ej. USD, EUR, RWF)…',
 
   // 11. about.tsx
-  b4_aboutTitle: 'Acerca de Amoria Connekyt',
-  b4_aboutSubtitle: 'La forma inteligente de capturar la vida',
+  b4_aboutTitle: 'Acerca de Connekyt',
+  b4_aboutSubtitle: 'El marketplace MediaTech todo en uno',
   b4_aboutMissionTitle: 'Nuestra misión',
   b4_aboutMissionBody:
     'Empoderar a los creadores y las comunidades a través de tecnología que conecta a las personas, promueve el bienestar emocional y transforma el trabajo creativo en oportunidades globales significativas.',
@@ -2042,7 +2042,7 @@ export const batch4Es: Record<keyof typeof batch4En, string> = {
   b4_trustSubtitle: 'Protegiendo a nuestra comunidad',
   b4_trustSec1Title: 'Confianza y seguridad',
   b4_trustSec1Content:
-    'La seguridad y la confianza son los cimientos de la comunidad Amoria Connekyt. Estamos comprometidos a crear un entorno donde los clientes se sientan seguros al reservar servicios creativos y los profesionales se sientan seguros al prestarlos.',
+    'La seguridad y la confianza son los cimientos de la comunidad Connekyt. Estamos comprometidos a crear un entorno donde los clientes se sientan seguros al reservar servicios creativos y los profesionales se sientan seguros al prestarlos.',
   b4_trustSec2Title: 'Verificación de identidad (KYC)',
   b4_trustSec2Content:
     'Requerimos verificación de identidad para los creadores que reciben pagos y para transacciones de alto valor de clientes para prevenir el fraude y construir una comunidad confiable. Esto incluye verificar documentos de identidad oficiales y cruzar información.',
@@ -2091,7 +2091,7 @@ export const batch4Es: Record<keyof typeof batch4En, string> = {
     'Todo lo que necesitas saber sobre cómo reservar fotógrafos y gestionar tus sesiones',
   b4_hcHowToBook: 'Cómo reservar',
   b4_hcBookingIntro:
-    'Reservar un fotógrafo en Amoria Connekyt es simple y seguro. Nuestra plataforma te conecta con fotógrafos profesionales que se adaptan a tus necesidades, presupuesto y preferencias de estilo.',
+    'Reservar un fotógrafo en Connekyt es simple y seguro. Nuestra plataforma te conecta con fotógrafos profesionales que se adaptan a tus necesidades, presupuesto y preferencias de estilo.',
   b4_hcFindingPhotographer: 'Encontrar a tu fotógrafo',
   b4_hcFindStep1Title: '1. Ubicación y disponibilidad:',
   b4_hcFindStep1Desc:
@@ -2141,10 +2141,10 @@ export const batch4Es: Record<keyof typeof batch4En, string> = {
 
   // 19. help-center/my-account.tsx
   b4_hcMyAccountSubtitle:
-    'Guía completa para crear, administrar y optimizar tu cuenta de Amoria Connekyt',
+    'Guía completa para crear, administrar y optimizar tu cuenta de Connekyt',
   b4_hcCreatingAccount: 'Crear tu cuenta',
   b4_hcCreateIntro:
-    'Crea tu cuenta de Amoria Connekyt en minutos y únete a nuestra vibrante comunidad fotográfica. Nuestro proceso de registro ágil garantiza que puedas comenzar a reservar fotógrafos o aceptar reservas de forma rápida y segura.',
+    'Crea tu cuenta de Connekyt en minutos y únete a nuestra vibrante comunidad fotográfica. Nuestro proceso de registro ágil garantiza que puedas comenzar a reservar fotógrafos o aceptar reservas de forma rápida y segura.',
   b4_hcRegStepsTitle: 'Pasos de registro:',
   b4_hcRegStep1Title: '1. Ir a Registrarse:',
   b4_hcRegStep1Desc: 'Haz clic en "Registrarse" en la aplicación.',
@@ -2166,7 +2166,7 @@ export const batch4Es: Record<keyof typeof batch4En, string> = {
     'Diseñada para que los fotógrafos profesionales muestren su trabajo y generen ingresos.',
   b4_hcManagingProfile: 'Administrar tu perfil',
   b4_hcManageIntro:
-    'Tu perfil es tu identidad digital en Amoria Connekyt. Mantenerlo actualizado garantiza que causes la mejor impresión.',
+    'Tu perfil es tu identidad digital en Connekyt. Mantenerlo actualizado garantiza que causes la mejor impresión.',
   b4_hcUpdatingProfileTitle: 'Actualizar tu perfil:',
   b4_hcUpdateStep1Title: '1. Acceder a configuración:',
   b4_hcUpdateStep1Desc: 'Ve a "Mi cuenta" y toca "Editar perfil".',
@@ -2248,7 +2248,7 @@ export const batch4Es: Record<keyof typeof batch4En, string> = {
 
   // 21. help-center/payment.tsx
   b4_hcPaymentSubtitle:
-    'Aprende cómo funcionan los pagos, el depósito en garantía, los reembolsos y las ganancias en Amoria Connekyt',
+    'Aprende cómo funcionan los pagos, el depósito en garantía, los reembolsos y las ganancias en Connekyt',
   b4_hcHowEscrowWorks: 'Cómo funciona el depósito en garantía',
   b4_hcEscrowIntro:
     'Nuestro sistema de depósito en garantía asegura que tanto los clientes como los fotógrafos estén protegidos durante todo el proceso de reserva.',
@@ -2290,7 +2290,7 @@ export const batch4Es: Record<keyof typeof batch4En, string> = {
     'Verifica si tu foto supera el límite de 20 MB o no está en formato JPG/PNG.',
   b4_hcAppCrashingTitle: 'Cierre inesperado de la aplicación',
   b4_hcAppCrashingDesc:
-    'Asegúrate de tener instalada la última versión de la aplicación Amoria Connekyt.',
+    'Asegúrate de tener instalada la última versión de la aplicación Connekyt.',
   b4_hcContactSupportTitle: 'Contactar a soporte',
   b4_hcContactSupportBody:
     'Si aún necesitas ayuda, escríbenos a support@connekyt.com o usa la página Contáctanos.',
