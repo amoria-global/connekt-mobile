@@ -137,6 +137,7 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
     // ── In-app payment (step 4) ──────────────────────────────────────────
     // After the booking is created we keep the declaration (or event) id and
     // offer "Pay now", which completes the payment in HandoffCheckoutSheet.
+    const [signFirst, setSignFirst] = useState(false);
     const [payHandoff, setPayHandoff] = useState<{ declarationId?: string; eventId?: string } | null>(null);
     const [checkoutOpen, setCheckoutOpen] = useState(false);
 
@@ -320,8 +321,13 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
             : null,
         );
         const createdEventId = (bookingRes?.data?.event as { id?: string } | undefined)?.id;
+        // From the day the contracts begin the photographer answers first, both sign, and then the first part is paid.
+        const later = (bookingRes?.data as { payAfterContract?: boolean } | undefined)?.payAfterContract === true;
+        setSignFirst(later);
         setPayHandoff(
-          declarationId
+          later
+            ? null
+            : declarationId
             ? { declarationId }
             : createdEventId
               ? { eventId: createdEventId }
@@ -445,8 +451,8 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
 
   <div class="foot">
     This is a record of your booking request, not a payment receipt. The booking is confirmed once the
-    photographer accepts it and your ${depositPct === 100 ? 'payment' : 'deposit'} is received; payments are held
-    in Connekyt escrow and released to the photographer according to the payment plan.
+    photographer accepts it and your ${depositPct === 100 ? 'payment' : 'deposit'} is received; payments go
+    through Connekyt, and the last part reaches the photographer only when the photos are there.
   </div>
 </body></html>`;
 
@@ -1087,9 +1093,11 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
                   <View style={styles.successIconCircle}>
                     <Ionicons name="checkmark" size={44} color={onFill} />
                   </View>
-                  <Text style={styles.successTitle}>{tr('Booking Reserved!')}</Text>
+                  <Text style={styles.successTitle}>{signFirst ? tr('Your booking is on its way') : tr('Booking Reserved!')}</Text>
                   <Text style={styles.successSubtitle}>
-                    {tr('Your event has been recorded. To secure your date, pay now or later from Payments.')}
+                    {signFirst
+                      ? tr('The photographer answers first. Then you both sign the contract here, and after that you pay the first part.')
+                      : tr('Your event has been recorded. To secure your date, pay now or later from Payments.')}
                   </Text>
 
                   <View style={styles.summaryCard}>
@@ -1129,7 +1137,9 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
                     </>
                   ) : (
                     <Text style={styles.handoffHint}>
-                      {tr('Your request has been sent to the photographer. Once accepted, you can pay from Payments.')}
+                      {signFirst
+                        ? tr('We tell you as soon as there is an answer.')
+                        : tr('Your request has been sent to the photographer. Once accepted, you can pay from Payments.')}
                     </Text>
                   )}
 
@@ -1234,9 +1244,9 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
 
                         <View style={styles.milestonesContainer}>
                           {[
-                            { key: 'half' as const, label: 'Pay 50% Deposit Now', desc: '50% now, 50% before event date' },
-                            { key: 'seventy' as const, label: 'Pay 70% Deposit Now', desc: '70% now, 30% before event date' },
-                            { key: 'full' as const, label: 'Pay Full Amount Now', desc: 'Complete entire payment securely today' },
+                            { key: 'half' as const, label: 'Half first', desc: 'The other half later' },
+                            { key: 'seventy' as const, label: '70% first', desc: 'The other 30% later' },
+                            { key: 'full' as const, label: 'Everything at once', desc: 'Nothing left to pay later' },
                           ].map(opt => {
                             const sel = milestoneOption === opt.key;
                             return (
@@ -1260,9 +1270,9 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
                         <View style={styles.splitCard}>
                           {(() => {
                             const splits = {
-                              full: [{ label: 'Full payment upfront', pct: 100 }],
-                              half: [{ label: 'Deposit (50%)', pct: 50 }, { label: 'Balance before event (50%)', pct: 50 }],
-                              seventy: [{ label: 'Deposit (70%)', pct: 70 }, { label: 'Balance before event (30%)', pct: 30 }],
+                              full: [{ label: 'Everything at once', pct: 100 }],
+                              half: [{ label: 'First part (50%)', pct: 50 }, { label: 'Later (50%)', pct: 50 }],
+                              seventy: [{ label: 'First part (70%)', pct: 70 }, { label: 'Later (30%)', pct: 30 }],
                             };
                             return splits[milestoneOption].map((m, i, arr) => (
                               <View key={i} style={[styles.splitRow, i === arr.length - 1 && { borderBottomWidth: 0 }]}>
@@ -1284,17 +1294,17 @@ const BookingBottomSheetComponent: React.ForwardRefRenderFunction<BottomSheet, B
                   <View style={styles.handoffNoticeBanner}>
                     <Ionicons name="globe-outline" size={18} color={colors.primary} />
                     <Text style={styles.handoffNoticeText}>
-                      {tr('After you confirm, you can pay securely in the app.')}
+                      {tr('You pay here in the app, never outside it.')}
                     </Text>
                   </View>
 
                   <View style={styles.escrowCard}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                       <Ionicons name="shield-checkmark" size={18} color={colors.success} />
-                      <Text style={styles.escrowTitle}>{tr('Connekyt Escrow Protection')}</Text>
+                      <Text style={styles.escrowTitle}>{tr('Paid through Connekyt')}</Text>
                     </View>
                     <Text style={styles.escrowBody}>
-                      {tr('Your money is held in escrow by Connekyt, not sent directly to the photographer. We release funds only when your event is delivered.')}
+                      {tr('The last part goes to the photographer only when your photos are there.')}
                     </Text>
                   </View>
 

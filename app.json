@@ -252,6 +252,23 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-31-booking-order",
+            "date": "2026-12-31",
+            "title": "Booking in clear steps",
+            "items": [
+              {
+                "icon": "list-outline",
+                "title": "What happens when",
+                "body": "Booking now says plainly what you pay first and what later, and when the photographer gets the last part."
+              },
+              {
+                "icon": "create-outline",
+                "title": "Signed before it is paid",
+                "body": "From 1 February 2027 the photographer answers first, you both sign on the screen, and only then you pay."
+              }
+            ]
+          },
+          {
             "id": "2026-12-31-clear-money",
             "date": "2026-12-31",
             "title": "Clear words about your money",
