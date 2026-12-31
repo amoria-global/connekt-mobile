@@ -11,15 +11,15 @@ export const TERMS_SECTIONS: LegalSection[] = [
       title: 'Terms and Conditions',
       content: `Last updated: 31 December 2026
 
-These Terms and Conditions represent the legally binding agreement governing your access to and use of the Amoria Connekyt platform, including our website, mobile applications, event management tools, and streaming services.
+These Terms and Conditions represent the legally binding agreement governing your access to and use of the Connekyt platform, including our website, mobile applications, event management tools, and streaming services.
 
-By creating an account, providing or booking creative services, or interacting with any feature of Amoria Connekyt, you agree to these Terms in full.
+By creating an account, providing or booking creative services, or interacting with any feature of Connekyt, you agree to these Terms in full.
 
 KEY DEFINITIONS:
 
-• Platform: The Amoria Connekyt website, mobile app, and supporting systems that connect photographers, videographers, and clients.
+• Platform: The Connekyt website, mobile app, and supporting systems that connect photographers, videographers, and clients.
 
-• Client: Any person or business booking photography, videography, or media services through Amoria Connekyt.
+• Client: Any person or business booking photography, videography, or media services through Connekyt.
 
 • Creator: A photographer, videographer, or media professional offering creative services via the Platform.
 
@@ -29,35 +29,35 @@ KEY DEFINITIONS:
 
 • Content: Any photo, video, audio, text, or other media uploaded or shared on the Platform.
 
-• User Account: A registered profile that allows access to Amoria Connekyt's services and features.
+• User Account: A registered profile that allows access to Connekyt's services and features.
 
 SCOPE OF SERVICES:
 
-Amoria Connekyt is a global platform that connects photographers, videographers, and clients in a secure, transparent, and performance-driven environment.
+Connekyt is a global platform that connects photographers, videographers, and clients in a secure, transparent, and performance-driven environment.
 
 It helps creative professionals grow their brands, save time, and earn fairly, while enabling clients to discover and book trusted talent with ease.
 
-Through verified ratings, transparent agreements, and secure digital workflows, Amoria Connekyt promotes creativity, accountability, and emotional connection.
+Through verified ratings, transparent agreements, and secure digital workflows, Connekyt promotes creativity, accountability, and emotional connection.
 
-By empowering people to capture, share, and relive meaningful moments, Amoria Connekyt strengthens families, communities, and mental wellbeing through visual storytelling.`
+By empowering people to capture, share, and relive meaningful moments, Connekyt strengthens families, communities, and mental wellbeing through visual storytelling.`
     },
     {
       id: 'user-agreement',
       title: 'Account Registration',
-      content: `Creating an account on Amoria Connekyt is your gateway to connecting with creative professionals or showcasing your photography and videography talents. Account registration comes with important responsibilities and requirements designed to protect all users and maintain platform integrity.
+      content: `Creating an account on Connekyt is your gateway to connecting with creative professionals or showcasing your photography and videography talents. Account registration comes with important responsibilities and requirements designed to protect all users and maintain platform integrity.
 
 1. Registration Requirements
-To create an account on Amoria Connekyt, you must be at least 18 years old. This age requirement is not arbitrary. It's mandated by legal regulations protecting minors and ensuring that all users can enter into legally binding agreements. During registration, you must provide accurate, complete, and up-to-date information including your full legal name, valid email address, phone number, and location.
+To create an account on Connekyt, you must be at least 18 years old. This age requirement is not arbitrary. It's mandated by legal regulations protecting minors and ensuring that all users can enter into legally binding agreements. During registration, you must provide accurate, complete, and up-to-date information including your full legal name, valid email address, phone number, and location.
 
 You must maintain a valid, actively monitored email address as this is our primary channel for important communications including booking confirmations, payment notifications, security alerts, and policy updates. For users who wish to engage in financial transactions, whether receiving payments as a creator or booking services as a client, you must complete our Know Your Customer (KYC) identity verification process.
 
 2. Account Responsibility
-When you create an account on Amoria Connekyt, you accept full responsibility for all activities conducted under that account. You must maintain the security of your login credentials by choosing strong, unique passwords that combine letters, numbers, and special characters.
+When you create an account on Connekyt, you accept full responsibility for all activities conducted under that account. You must maintain the security of your login credentials by choosing strong, unique passwords that combine letters, numbers, and special characters.
 
 Never share your account credentials with others. If you suspect unauthorized access (perhaps you notice unfamiliar login locations, unexpected bookings, or changes you didn't make), notify us immediately through our support channels.
 
 3. Account Suspension
-Amoria Connekyt reserves the right to suspend accounts when we detect activities that violate our terms of service or pose risks to other users. Suspension may occur for fraudulent activities, misuse of platform features, harassment, discrimination, or attempts to bypass platform fees.
+Connekyt reserves the right to suspend accounts when we detect activities that violate our terms of service or pose risks to other users. Suspension may occur for fraudulent activities, misuse of platform features, harassment, discrimination, or attempts to bypass platform fees.
 
 4. Account Termination
 You have the right to close your account at any time by accessing your account settings or contacting our support team. Upon voluntary account closure, we will deactivate your profile, remove you from search results, and cease sending promotional communications.`
@@ -65,7 +65,7 @@ You have the right to close your account at any time by accessing your account s
     {
       id: 'photographer-membership',
       title: 'Creator Responsibilities',
-      content: `As a creative professional on Amoria Connekyt, you play a vital role in maintaining the quality, trust, and integrity of our platform. Your responsibilities extend beyond simply providing creative services.
+      content: `As a creative professional on Connekyt, you play a vital role in maintaining the quality, trust, and integrity of our platform. Your responsibilities extend beyond simply providing creative services.
 
 1. Professional Standards
 Creators must maintain professional standards in all interactions with clients, other creators, and platform staff. This includes timely communication, delivering work as agreed, maintaining appropriate conduct at events and sessions, and representing yourself honestly in your portfolio and capabilities.
@@ -85,13 +85,13 @@ Deliver final work within the agreed timeframe. If delays are unavoidable, commu
     {
       id: 'cost-and-fees',
       title: 'Client Responsibilities',
-      content: `As a client using Amoria Connekyt, you have responsibilities that ensure smooth, professional interactions and help maintain the quality of our creative community.
+      content: `As a client using Connekyt, you have responsibilities that ensure smooth, professional interactions and help maintain the quality of our creative community.
 
 1. Clear Communication
 Provide clear, detailed briefs for your creative needs. Include event details, preferred style, specific shots or coverage requirements, timeline expectations, and any restrictions or special considerations. Clear communication prevents misunderstandings and ensures you receive the results you envision.
 
 2. Timely Payments
-Honor your payment commitments as agreed in booking terms. Everything for a booking is paid through Amoria Connekyt, which passes it on to the creator in parts, as described under Payments & Fees. Attempting to circumvent the platform's payment system is a violation of these terms.
+Honor your payment commitments as agreed in booking terms. Everything for a booking is paid through Connekyt, which passes it on to the creator in parts, as described under Payments & Fees. Attempting to circumvent the platform's payment system is a violation of these terms.
 
 3. Respectful Interaction
 Treat creators with the same professionalism you expect. This includes being punctual for scheduled sessions, providing adequate working conditions, respecting creative expertise and professional boundaries, and providing constructive feedback rather than abusive criticism.
@@ -105,7 +105,7 @@ Use delivered content in accordance with the agreed license terms. Unless specif
     {
       id: 'client-initiated',
       title: 'Payments & Fees',
-      content: `Everything for a booking is paid through Amoria Connekyt. We receive the money, hold part of it until the work is done, and pass it on. The rules below apply to bookings made from 31 December 2026. Earlier bookings follow the rules that were in force when they were made.
+      content: `Everything for a booking is paid through Connekyt. We receive the money, hold part of it until the work is done, and pass it on. The rules below apply to bookings made from 31 December 2026. Earlier bookings follow the rules that were in force when they were made.
 
 1. How a Booking Is Paid
 The creator accepts, both sides sign the contract, and the client then pays the first part, within 48 hours. If it has not arrived by the time shown, the booking ends and the date is free again. If the price is paid in two parts, the second part is due 3 days after the photos have been delivered. Until it is paid, the photos can be looked at, and downloads open with the payment.
@@ -167,7 +167,7 @@ Where the law gives a consumer a right to withdraw or to a refund that cannot be
     {
       id: 'privacy-policy',
       title: 'Privacy Policy',
-      content: `Your privacy is important to Amoria Connekyt. This Privacy Policy explains how we collect, use, protect, and share your personal information.
+      content: `Your privacy is important to Connekyt. This Privacy Policy explains how we collect, use, protect, and share your personal information.
 
 1. Information We Collect
 We collect information you provide directly (name, email, phone, payment details, portfolio content), information collected automatically (device information, IP address, browser type, usage patterns, location data), and information from third parties (social media profiles when you connect accounts, payment processor data, identity verification services).
@@ -176,7 +176,7 @@ We collect information you provide directly (name, email, phone, payment details
 Your information is used to provide and improve our services, process transactions and payments, verify identity and prevent fraud, communicate about bookings, updates, and promotions, personalize your experience, comply with legal obligations, and resolve disputes and enforce our terms.
 
 3. Information Sharing
-We share information with service providers who assist our operations (payment processors, cloud hosting, analytics), when required by law or legal process, to protect the rights, property, or safety of Amoria Connekyt, our users, or the public, with your consent, and in aggregated, anonymized form for research or business purposes.
+We share information with service providers who assist our operations (payment processors, cloud hosting, analytics), when required by law or legal process, to protect the rights, property, or safety of Connekyt, our users, or the public, with your consent, and in aggregated, anonymized form for research or business purposes.
 
 4. Data Security
 We implement industry-standard security measures including encryption, secure servers, access controls, and regular security audits. However, no method of transmission over the Internet is 100% secure, and we cannot guarantee absolute security.
@@ -193,7 +193,7 @@ We retain personal data for as long as necessary to provide our services, comply
     {
       id: 'cookie-policy',
       title: 'Cookie Policy',
-      content: `Amoria Connekyt uses cookies and similar tracking technologies to enhance your experience, analyze usage, and support our marketing efforts.
+      content: `Connekyt uses cookies and similar tracking technologies to enhance your experience, analyze usage, and support our marketing efforts.
 
 1. What Are Cookies?
 Cookies are small text files placed on your device when you visit our website. They help us recognize your device, remember your preferences, and understand how you use our platform.
@@ -220,7 +220,7 @@ Cookie retention periods vary by type. Essential cookies typically expire when y
     {
       id: 'client-payment',
       title: 'Client Payment Agreement',
-      content: `This Client Payment Agreement outlines the terms governing financial transactions when you book creative services through Amoria Connekyt.
+      content: `This Client Payment Agreement outlines the terms governing financial transactions when you book creative services through Connekyt.
 
 1. Payment Authorization
 By paying for a booking, you authorize the charge of the agreed amount through one of our licensed payment partners. Mobile money is processed by PawaPay, and cards, where they are offered, by Pesapal. We never see or store your mobile money PIN or your card number. You confirm that you may use the payment method and that your details are correct.
@@ -243,7 +243,7 @@ Please make a complaint on the platform before you ask a bank or a mobile money 
     {
       id: 'photographer-payment',
       title: 'Photographer Payment Agreement',
-      content: `This Photographer Payment Agreement outlines how creators receive compensation for services provided through Amoria Connekyt.
+      content: `This Photographer Payment Agreement outlines how creators receive compensation for services provided through Connekyt.
 
 1. Earnings and Payouts
 Your earnings reach your wallet in the three parts described under Payments & Fees, after our service fee. You can take them out at any time. Every withdrawal is looked at by our team before it is sent, normally within 1 to 5 business days.
@@ -255,7 +255,7 @@ We keep one service fee, a percentage of the booking price. The rate that applie
 You can withdraw to MTN Mobile Money, Airtel Money, or a bank account where that is offered. It is free. You need a verified identity, a payout account in your own name, and two-step login.
 
 4. Tax Responsibility
-Creators are responsible for reporting their earnings and paying applicable taxes in their jurisdiction. Amoria Connekyt may provide earnings summaries or tax documents as required by law, but we do not provide tax advice. Consult a qualified tax professional for guidance specific to your situation.
+Creators are responsible for reporting their earnings and paying applicable taxes in their jurisdiction. Connekyt may provide earnings summaries or tax documents as required by law, but we do not provide tax advice. Consult a qualified tax professional for guidance specific to your situation.
 
 5. Payment Disputes
 If a client disputes a payment after service delivery, the disputed amount may be held pending resolution. Our dispute resolution team will review evidence from both parties and make a determination. Creators are encouraged to document their work thoroughly to support their position in any disputes.
@@ -266,19 +266,19 @@ Earnings in inactive accounts (no login for 12+ months) may be subject to dorman
     {
       id: 'connekyt-team',
       title: 'Connekyt Team Agreement',
-      content: `The Connekyt Team Agreement outlines the expectations, responsibilities, and standards for all team members, contractors, and partners who contribute to building and maintaining the Amoria Connekyt platform.
+      content: `The Connekyt Team Agreement outlines the expectations, responsibilities, and standards for all team members, contractors, and partners who contribute to building and maintaining the Connekyt platform.
 
 1. Confidentiality
-All team members must maintain strict confidentiality regarding proprietary information, user data, business strategies, technical implementations, and any other non-public information encountered during their work with Amoria Connekyt. This obligation extends beyond the termination of any working relationship.
+All team members must maintain strict confidentiality regarding proprietary information, user data, business strategies, technical implementations, and any other non-public information encountered during their work with Connekyt. This obligation extends beyond the termination of any working relationship.
 
 2. Data Handling
 Team members with access to user data must follow our data protection policies strictly. This includes accessing data only as necessary for their role, never sharing data outside authorized channels, following encryption and security protocols, reporting any data breaches or security concerns immediately, and completing regular data protection training.
 
 3. Code of Conduct
-Team members represent Amoria Connekyt and must maintain professional conduct at all times. This includes treating all users, colleagues, and partners with respect and dignity, avoiding conflicts of interest, not using their position for personal gain at the expense of users, maintaining transparency in all dealings, and upholding our non-discrimination policies.
+Team members represent Connekyt and must maintain professional conduct at all times. This includes treating all users, colleagues, and partners with respect and dignity, avoiding conflicts of interest, not using their position for personal gain at the expense of users, maintaining transparency in all dealings, and upholding our non-discrimination policies.
 
 4. Intellectual Property
-All work produced by team members in the course of their duties is the intellectual property of Amoria Connekyt unless explicitly agreed otherwise. This includes code, designs, documentation, processes, and inventions related to the platform.
+All work produced by team members in the course of their duties is the intellectual property of Connekyt unless explicitly agreed otherwise. This includes code, designs, documentation, processes, and inventions related to the platform.
 
 5. Compliance
 Team members must comply with all applicable laws, regulations, and company policies. This includes anti-corruption laws, data protection regulations, employment laws, and any industry-specific regulations applicable to our operations.`
@@ -286,10 +286,10 @@ Team members must comply with all applicable laws, regulations, and company poli
     {
       id: 'non-discrimination',
       title: 'Non-discrimination Statement',
-      content: `Amoria Connekyt is committed to creating an inclusive, welcoming, and discrimination-free environment for all users, creators, clients, and team members.
+      content: `Connekyt is committed to creating an inclusive, welcoming, and discrimination-free environment for all users, creators, clients, and team members.
 
 1. Our Commitment
-We believe that creativity knows no boundaries. Every person deserves equal access to creative services and opportunities, regardless of their background. Amoria Connekyt prohibits discrimination based on race, ethnicity, or national origin, color, religion or spiritual beliefs, gender identity or expression, sexual orientation, age, disability (physical or mental), marital or family status, socioeconomic status, political opinion, HIV/AIDS status, or any other characteristic protected by applicable law.
+We believe that creativity knows no boundaries. Every person deserves equal access to creative services and opportunities, regardless of their background. Connekyt prohibits discrimination based on race, ethnicity, or national origin, color, religion or spiritual beliefs, gender identity or expression, sexual orientation, age, disability (physical or mental), marital or family status, socioeconomic status, political opinion, HIV/AIDS status, or any other characteristic protected by applicable law.
 
 2. Platform Policies
 Creators may not refuse service based on any protected characteristic. Clients may not discriminate in their selection of creators based on protected characteristics. All users must treat others with respect and dignity in all platform interactions. Content that promotes hatred, violence, or discrimination against any group is strictly prohibited.
@@ -306,19 +306,19 @@ Operating globally means respecting diverse cultural norms and practices. While 
     {
       id: 'intellectual-property',
       title: 'Intellectual Property',
-      content: `Intellectual property rights are fundamental to the creative services marketplace. This section clarifies ownership, licensing, and usage rights for all content on the Amoria Connekyt platform.
+      content: `Intellectual property rights are fundamental to the creative services marketplace. This section clarifies ownership, licensing, and usage rights for all content on the Connekyt platform.
 
 1. Creator-Owned Content
-Photographers and videographers retain ownership of their original creative works (photos, videos, edits) unless explicitly transferred through a written agreement. Uploading content to Amoria Connekyt does not transfer ownership to the platform. Creators grant Amoria Connekyt a limited, non-exclusive license to display portfolio content on the platform for marketing and promotional purposes.
+Photographers and videographers retain ownership of their original creative works (photos, videos, edits) unless explicitly transferred through a written agreement. Uploading content to Connekyt does not transfer ownership to the platform. Creators grant Connekyt a limited, non-exclusive license to display portfolio content on the platform for marketing and promotional purposes.
 
 2. Platform Content
-The Amoria Connekyt brand, logo, website design, software code, algorithms, and all platform-generated content are owned by Amoria Global Tech Ltd. Users may not copy, modify, distribute, or create derivative works from platform content without explicit written permission.
+The Connekyt brand, logo, website design, software code, algorithms, and all platform-generated content are owned by Amoria Global Tech Ltd. Users may not copy, modify, distribute, or create derivative works from platform content without explicit written permission.
 
 3. Client Licenses
 When a client pays for creative services, they receive a license to use the delivered content as specified in the booking agreement. Standard licenses typically cover personal, non-commercial use. Extended or commercial licenses must be explicitly negotiated and agreed upon with the creator. The specific license terms are outlined at the time of booking.
 
 4. User-Generated Content
-Content uploaded by users (reviews, comments, messages, profile information) grants Amoria Connekyt a worldwide, non-exclusive, royalty-free license to use, display, and distribute that content in connection with platform operations. Users warrant that they have the right to share any content they upload.
+Content uploaded by users (reviews, comments, messages, profile information) grants Connekyt a worldwide, non-exclusive, royalty-free license to use, display, and distribute that content in connection with platform operations. Users warrant that they have the right to share any content they upload.
 
 5. DMCA and Takedown Procedures
 We respect intellectual property rights and respond to valid infringement notices. If you believe your intellectual property has been infringed on our platform, contact us with a detailed description of the claimed infringement, and we will investigate and take appropriate action.`
@@ -362,7 +362,7 @@ Write to support@connekyt.com and we will help.`,
     {
       id: 'policies-compliance',
       title: 'Policies and Compliance',
-      content: `Amoria Connekyt maintains comprehensive policies to ensure legal compliance, user safety, and platform integrity across all jurisdictions where we operate.
+      content: `Connekyt maintains comprehensive policies to ensure legal compliance, user safety, and platform integrity across all jurisdictions where we operate.
 
 1. Anti-Money Laundering (AML)
 We comply with AML regulations applicable to our operations. This includes monitoring transactions for suspicious activity, reporting suspicious transactions to relevant authorities, maintaining records of financial transactions, conducting enhanced due diligence for high-risk transactions, and cooperating with law enforcement investigations.
@@ -377,23 +377,23 @@ We actively moderate content on our platform to prevent illegal content, harmful
 We may update our platform, features, and policies from time to time. Material changes to these Terms will be communicated through email notifications, platform announcements, and updated effective dates on policy documents. Continued use after updates constitutes acceptance of revised terms.
 
 5. Regulatory Compliance
-Amoria Connekyt complies with applicable laws and regulations in all jurisdictions where we operate, including Rwanda's Data Protection and Privacy Law No. 058/2021, GDPR for EU users, consumer protection laws, employment and labor regulations, and tax and financial reporting requirements.
+Connekyt complies with applicable laws and regulations in all jurisdictions where we operate, including Rwanda's Data Protection and Privacy Law No. 058/2021, GDPR for EU users, consumer protection laws, employment and labor regulations, and tax and financial reporting requirements.
 
 6. User Live Streaming and Broadcasts
-Amoria Connekyt lets users broadcast their own live video, including self-streamed private events. If you broadcast a live stream, you are solely responsible for your broadcast content and must comply with our community standards and applicable law. You may not stream illegal, harmful, infringing, or otherwise prohibited content. Amoria Connekyt is not liable for user-generated live streams, and we may pause, terminate, or remove any stream that violates these Terms or our community guidelines, and may suspend accounts of repeat or serious violators.
+Connekyt lets users broadcast their own live video, including self-streamed private events. If you broadcast a live stream, you are solely responsible for your broadcast content and must comply with our community standards and applicable law. You may not stream illegal, harmful, infringing, or otherwise prohibited content. Connekyt is not liable for user-generated live streams, and we may pause, terminate, or remove any stream that violates these Terms or our community guidelines, and may suspend accounts of repeat or serious violators.
 
 7. Reporting and Blocking
-Amoria Connekyt provides in-app tools that let users report content and other users, and block or hide other users. We review reported content and take appropriate action, which may include removing content, issuing warnings, suspending accounts, or permanent bans depending on the severity of the violation.`
+Connekyt provides in-app tools that let users report content and other users, and block or hide other users. We review reported content and take appropriate action, which may include removing content, issuing warnings, suspending accounts, or permanent bans depending on the severity of the violation.`
     },
     {
       id: 'legal-terms',
       title: 'Legal Terms and Jurisdiction',
-      content: `These Legal Terms establish the formal legal framework governing our entire relationship with users of the Amoria Connekyt platform.
+      content: `These Legal Terms establish the formal legal framework governing our entire relationship with users of the Connekyt platform.
 
 1. Limitation of Liability
-To the maximum extent permitted by applicable law, Amoria Connekyt's total liability for any claims arising from or related to these Terms or your use of the platform shall not exceed the total fees paid by you to Amoria Connekyt in the twelve (12) months preceding the claim.
+To the maximum extent permitted by applicable law, Connekyt's total liability for any claims arising from or related to these Terms or your use of the platform shall not exceed the total fees paid by you to Connekyt in the twelve (12) months preceding the claim.
 
-Amoria Connekyt is not liable for indirect, incidental, special, consequential, or punitive damages. We are not responsible for losses arising from user-to-user interactions, third-party service failures, content posted by users, or events beyond our reasonable control.
+Connekyt is not liable for indirect, incidental, special, consequential, or punitive damages. We are not responsible for losses arising from user-to-user interactions, third-party service failures, content posted by users, or events beyond our reasonable control.
 
 2. Dispute Resolution
 The parties first try to agree through the platform, then with a mediator in Kigali within 30 days. What is still open after that is settled by binding arbitration in Kigali, under the Rwandan law on arbitration.
@@ -407,13 +407,13 @@ These Terms are governed by the laws of the Republic of Rwanda. Where a dispute 
 The official governing language of these Terms is English. Translations in other languages are provided for convenience only. In case of conflict, the English version prevails.
 
 5. Force Majeure
-Amoria Connekyt is not liable for delays or failures caused by events beyond reasonable control including natural disasters, pandemics, war, government actions, cyber attacks, or infrastructure failures.
+Connekyt is not liable for delays or failures caused by events beyond reasonable control including natural disasters, pandemics, war, government actions, cyber attacks, or infrastructure failures.
 
 6. Entire Agreement
-These Terms, together with our Privacy Policy and incorporated policies, constitute the entire agreement between you and Amoria Connekyt. No other agreements modify these Terms unless agreed to in writing.
+These Terms, together with our Privacy Policy and incorporated policies, constitute the entire agreement between you and Connekyt. No other agreements modify these Terms unless agreed to in writing.
 
 7. Contact Information
-Amoria Connekyt is owned and operated by Amoria Global Tech Ltd., registered in Kigali, Rwanda.
+Connekyt is owned and operated by Amoria Global Tech Ltd., registered in Kigali, Rwanda.
 • General: info@amoriaglobal.com
 • Legal: legal@amoriaglobal.com
 • Privacy: privacy@amoriaglobal.com

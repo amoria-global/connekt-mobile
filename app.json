@@ -252,6 +252,18 @@
       "releaseNotes": {
         "releases": [
           {
+            "id": "2026-12-31-one-name",
+            "date": "2026-12-31",
+            "title": "Simply Connekyt",
+            "items": [
+              {
+                "icon": "sparkles-outline",
+                "title": "One name everywhere",
+                "body": "Amoria Connekyt is now just Connekyt, from the opening screen to the help pages. Your account, bookings and photos stay as they are."
+              }
+            ]
+          },
+          {
             "id": "2026-12-31-booking-order",
             "date": "2026-12-31",
             "title": "Booking in clear steps",
