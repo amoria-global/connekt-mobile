@@ -1,0 +1,157 @@
+# Contrato de servicios de fotografía
+Número {{number}}, hecho en Connekyt el {{date}}.
+
+## 1. Quién hace este contrato
+**El Cliente:** {{client}}, cuenta {{clientRef}}.
+**El Fotógrafo:** {{photographer}}, que trabaja como {{studio}}, cuenta {{photographerRef}}.
+**Connekyt** es la plataforma de Amoria Global Tech Ltd, registrada en Kigali, Ruanda. Connekyt no hace las fotos. Pone en contacto a las dos partes, guarda el dinero y lo entrega. Connekyt acepta las obligaciones y los derechos que le da la parte C y puede hacerlos valer por sí misma, aunque no firma.
+
+## 2. Lo que se reserva
+{{facts}}
+
+## 3. Cuándo empieza este contrato
+- El contrato obliga a las dos partes en cuanto ambas lo han firmado en Connekyt.
+- La reserva es firme, y la fecha queda guardada, cuando llega el primer pago.
+- Mientras no haya llegado el primer pago, cada parte puede todavía retirarse sin deber nada a la otra. Si Connekyt muestra una hora límite para ese pago y pasa, la reserva termina por sí sola.
+
+# Parte A. El trabajo
+
+## 4. Lo que hace el Fotógrafo
+- El Fotógrafo hace en persona el trabajo descrito en la cláusula 2, con el equipo adecuado y uno de repuesto para todo aquello de lo que depende el día.
+- El Fotógrafo trabaja con la capacidad y el cuidado de un profesional, en el estilo de su portafolio en Connekyt. El Cliente ha visto ese portafolio y eligió al Fotógrafo por ello.
+- Qué momentos se toman, qué fotos se eligen y cómo se editan es decisión artística del Fotógrafo, dentro de lo reservado. Nadie puede prometer una foto o un momento concreto.
+- Otra persona puede sustituir al Fotógrafo solo si el Cliente lo acepta antes en Connekyt.
+- Los archivos sin editar no forman parte del trabajo, salvo que lo diga la cláusula 2.
+
+## 5. Lo que hace el Cliente
+- El Cliente da los datos correctos de la hora, el lugar, el programa y las personas importantes, al menos tres días antes de la fecha.
+- El Cliente consigue todos los permisos que pide el lugar y unas condiciones de trabajo seguras. Si el trabajo dura más de cinco horas, el Cliente se ocupa de una pausa, una comida y agua.
+- El Cliente informa a los invitados de que se harán fotos y vídeos.
+- Lo que falte porque el evento se retrasó, se negó el acceso, una norma del lugar no lo permitía o un invitado estorbaba no es culpa del Fotógrafo.
+
+## 6. Más tiempo o más trabajo
+- Más horas, más fotos u otros extras se acuerdan en Connekyt, con su precio, antes de hacerse.
+- Lo que no se acordó allí no se debe.
+
+## 7. La entrega
+- Las fotos terminadas se entregan en Connekyt: {{delivery}}.
+- El Cliente las mira en los 7 días siguientes a la entrega. En ese plazo puede pedir una vez, en una sola lista, correcciones razonables de lo que se puede corregir, como la luz, el color o el encuadre.
+- Si el Cliente no comunica nada en Connekyt en esos 7 días, el trabajo se considera aceptado. Un defecto oculto, que no se podía ver, puede comunicarse en cuanto se descubra.
+- Si la entrega se retrasa, el Cliente puede fijar en Connekyt una última fecha de al menos 7 días. Si esa fecha también pasa, se aplica la cláusula 17.
+
+## 8. Guardar los archivos
+- El Cliente descarga las fotos y guarda su propia copia. Los álbumes de Connekyt pasan al archivo después del tiempo que allí se indica, y recuperarlos puede tener un coste.
+- El Fotógrafo guarda las fotos terminadas al menos 90 días después de la entrega. Después no tiene obligación de guardarlas.
+
+# Parte B. Derechos, privacidad y cambios de planes
+
+## 9. De quién son las fotos
+- Las partes acuerdan por escrito, como permiten los artículos 316, 318, 322 y 323 de la Ley ruandesa n.º 055/2024 de protección de la propiedad intelectual, que el Fotógrafo conserva los derechos económicos de las fotos y los vídeos.
+- El Fotógrafo da al Cliente una licencia para usarlos. **Derechos:** copiar, imprimir, compartir, publicar y mostrar las fotos y los vídeos. **Fin:** {{usage}}. **Duración:** mientras la ley proteja las obras. **Territorio:** todo el mundo. **Pago:** el precio de la cláusula 2 incluye la licencia, que empieza cuando ese precio está pagado por completo.
+- La licencia no es exclusiva. El Cliente no puede vender las fotos, dar a otros el derecho de usarlas en un negocio ni presentarlas a concursos como propias, salvo acuerdo escrito del Fotógrafo.
+- Los derechos morales del Fotógrafo, como el de ser nombrado autor, siguen siendo del Fotógrafo, porque la ley no permite cederlos.
+
+## 10. Mostrar las fotos como ejemplo del trabajo
+- El Fotógrafo puede mostrar algunas fotos en su portafolio **solo si el Cliente dijo que sí al firmar**. La respuesta está junto a la firma del Cliente.
+- El Cliente puede retirar ese sí en cualquier momento en Connekyt. Las fotos se quitan entonces del portafolio en 14 días.
+
+## 11. Las personas de las fotos y los datos personales
+- Las dos partes cumplen la Ley ruandesa n.º 058/2021 de protección de datos personales y privacidad.
+- El Cliente se asegura de que las personas fotografiadas lo sepan, y de que los padres o tutores estén de acuerdo cuando se trata de niños.
+- El Fotógrafo usa los datos personales solo para este trabajo, los guarda con seguridad y no los pasa a nadie.
+
+## 12. Si cancela el Cliente
+| Cuándo cancela el Cliente en Connekyt | Lo que recupera el Cliente |
+| Más de 7 días antes de la fecha | Todo lo pagado, menos los costes de los servicios de pago |
+| De 3 a 7 días antes de la fecha | La mitad de lo pagado |
+| Menos de 3 días antes de la fecha, o no hay nadie | Nada |
+- El Fotógrafo guardó la fecha y rechazó otros trabajos. Las cantidades de arriba son una estimación justa de esa pérdida, no un castigo.
+- Si la ley da al Cliente un derecho de desistimiento al que no se puede renunciar, ese derecho se mantiene. El Cliente pide al Fotógrafo que empiece a prepararse en cuanto llegue el primer pago.
+
+## 13. Si cancela el Fotógrafo
+- El Cliente recupera todo lo que se pagó por esta reserva.
+- Connekyt ayuda al Cliente a encontrar a otro fotógrafo, si lo desea. No puede prometer que alguien esté libre.
+- Cancelar a menudo, tarde o no presentarse tiene en la cuenta del Fotógrafo los efectos que describen las Condiciones del servicio.
+
+## 14. Otra fecha
+La fecha puede cambiarse una vez sin coste si el Cliente lo pide en Connekyt más de 7 días antes y el Fotógrafo está libre en la nueva fecha. Si no, un cambio cuenta como cancelación, salvo que ambos acuerden otra cosa en Connekyt.
+
+## 15. Lo que nadie puede evitar
+- Nadie tiene la culpa de lo que no podía prever ni impedir, como una enfermedad grave, un accidente, un desastre natural o una orden de las autoridades. La persona afectada lo dice en Connekyt en cuanto puede.
+- Las dos partes buscan entonces una nueva fecha. Si no se encuentra en 30 días, el Cliente recupera lo pagado por la parte que no se hizo.
+
+## 16. Lo que uno debe al otro cuando algo sale mal
+- El Fotógrafo responde de la pérdida directa causada por su culpa, hasta el precio de esta reserva. Si se pierden fotos por su culpa, el Cliente recupera la parte del precio que les corresponde.
+- Ninguna de las partes responde de pérdidas indirectas, como un beneficio perdido.
+- Estos límites no se aplican al daño causado a propósito o por negligencia grave, a las lesiones de una persona, ni donde la ley no permita un límite.
+
+## 17. Terminar el contrato antes
+- Cada parte puede terminar el contrato si la otra lo incumple gravemente y no lo corrige en un plazo razonable fijado en Connekyt.
+- El Fotógrafo puede parar e irse si a él, o a alguien que le acompaña, lo amenazan, lo acosan o lo ponen en peligro. Eso cuenta como cancelación tardía del Cliente.
+- El trabajo bien hecho hasta entonces se paga.
+
+# Parte C. Connekyt
+
+## 18. Lo que Connekyt es y lo que no es
+- Connekyt es un intermediario. El Fotógrafo es independiente. No es empleado, representante ni socio de Connekyt, y se ocupa de sus impuestos, permisos, equipo y seguros.
+- El servicio de fotografía lo debe solo el Fotógrafo, y el precio, solo el Cliente. Connekyt no promete cómo saldrá el trabajo, cómo se comportará cada uno ni que un evento tenga lugar.
+- Las comprobaciones, las notas y las sugerencias de Connekyt ayudan a elegir. No son una garantía.
+
+## 19. El dinero
+- Las dos partes piden a Connekyt que reciba, guarde y entregue los pagos de esta reserva. Un pago que llega a Connekyt cuenta como pagado al Fotógrafo.
+- {{release}}
+- El Cliente paga el resto en el plazo de la cláusula 2. Mientras no esté pagado, la licencia de la cláusula 9 no ha empezado, y Connekyt puede pausar las descargas del álbum.
+- Connekyt descuenta del pago su tarifa de servicio. La tarifa se muestra en la cuenta del Fotógrafo. El dinero guardado no genera intereses.
+- Connekyt puede retener dinero mientras haya una reclamación abierta, mientras comprueba un pago que puede ser un fraude, o cuando la ley o una autoridad lo piden.
+- El coste de un servicio de pago por devolver dinero lo paga la parte que lo causó.
+
+## 20. Las reclamaciones, y quién decide sobre el dinero guardado
+- Las reclamaciones se hacen en Connekyt, con lo que las prueba: en los 7 días siguientes a la fecha sobre el trabajo del día, en los 7 días siguientes a la entrega sobre las fotos.
+- Connekyt pregunta a la otra parte, que tiene 5 días para responder. Connekyt decide después, normalmente en 14 días, qué pasa con el dinero **que todavía guarda**: pagarlo, devolverlo o repartirlo.
+- Las dos partes aceptan que Connekyt pague según esa decisión. No tienen ninguna reclamación contra Connekyt por una decisión tomada con honestidad y según lo que se le mostró.
+- La decisión trata del dinero guardado y de nada más. Las dos partes conservan su derecho de acudir a un mediador, un árbitro o un tribunal la una contra la otra.
+
+## 21. Seguir en Connekyt
+- Todo lo de esta reserva se paga a través de Connekyt. La parte que pida u ofrezca un pago fuera pierde la protección de este contrato para ese pago.
+- Durante 12 meses, la misma regla vale para cualquier nueva reserva entre estas dos partes que haya empezado en Connekyt. Si la evitan, la parte que lo propuso debe a Connekyt la tarifa de servicio que habría correspondido, y Connekyt puede cerrar la cuenta.
+
+## 22. Pagos reclamados de vuelta
+El Cliente usa la cláusula 20 antes de pedir a un banco o a un servicio de dinero móvil que le devuelva un pago. Si un pago se reclama de vuelta sin una buena razón, el Cliente debe otra vez la cantidad, con los costes que eso causó.
+
+## 23. Lo que cuenta como prueba
+Los registros de Connekyt, como los mensajes, las horas, los archivos enviados, las firmas y los pagos, son prueba entre las partes y Connekyt, salvo que alguien demuestre que son falsos.
+
+## 24. Hasta dónde responde Connekyt de una pérdida
+- Connekyt responde siempre de entregar o devolver el dinero que guarda.
+- Por todo lo demás, Connekyt responde ante cada parte hasta las tarifas de servicio que recibió de esa parte en los 12 meses anteriores, y no de pérdidas indirectas.
+- Connekyt no responde de lo que hizo o dejó de hacer el Cliente, el Fotógrafo, un invitado, el lugar, un servicio de pago o una red.
+- Estos límites no se aplican al daño que Connekyt cause a propósito o por negligencia grave, ni donde la ley no permita un límite.
+
+## 25. Reclamaciones de otras personas
+Si otra persona reclama contra Connekyt porque el Cliente o el Fotógrafo incumplió este contrato, la ley o los derechos de alguien, la parte que incumplió se hace cargo de la reclamación y de sus costes razonables.
+
+## 26. Lo que Connekyt puede hacer con los archivos
+Las dos partes permiten a Connekyt, gratis y en todo el mundo, guardar los archivos, hacer copias más pequeñas, y mostrarlos y enviarlos a las personas que las partes elijan, mientras el álbum esté en Connekyt. Connekyt no usa las fotos en su publicidad sin el acuerdo aparte de alguien con derecho a darlo.
+
+# Parte D. Lo último
+
+## 27. Los cambios, y qué más se aplica
+- Este contrato solo se cambia en Connekyt, con el acuerdo de ambas partes.
+- Lo que este contrato pide decir, solicitar o comunicar en Connekyt puede hacerse con un mensaje allí, o por correo a support@connekyt.com.
+- También se aplican las Condiciones del servicio de Connekyt. Si difieren sobre esta reserva, este contrato va primero.
+- Si una cláusula no es válida, las demás se mantienen y la ley llena el hueco.
+
+## 28. La ley, y la forma de resolver un desacuerdo
+- Se aplica la ley de la República de Ruanda.
+- Las partes intentan primero ponerse de acuerdo en Connekyt, después por la cláusula 20, después con un mediador en Kigali en 30 días.
+- Lo que siga abierto se resuelve como dicen las Condiciones del servicio, por arbitraje en Kigali. Un Cliente que reserva como particular conserva todos los derechos que la ley le da para acudir al tribunal competente.
+
+## 29. Firmar en una pantalla
+- Las dos partes aceptan firmar electrónicamente, como permite la Ley ruandesa n.º 18/2010. Escribir el nombre completo y pulsar «Firmar» tiene el mismo efecto que firmar en papel.
+- Connekyt guarda el texto exactamente como se mostró, la hora, el nombre escrito y los detalles técnicos de la firma. Las dos partes reciben una copia.
+- Este contrato existe en inglés, francés y español. Si las versiones difieren, cuenta la inglesa, salvo que la ley diga otra cosa.
+
+## 30. Lo que cada uno confirma al firmar
+- Tengo al menos 18 años, y puedo firmar por mí o por la organización que nombré.
+- He leído este contrato, tuve tiempo de pedir consejo y estoy de acuerdo con él.
+- Sé que nada de esto me quita un derecho al que la ley no me permite renunciar.

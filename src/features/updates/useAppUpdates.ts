@@ -17,6 +17,7 @@
  *   - Uses a centralized Zustand store so the root layout modal, floating banner,
  *     and profile settings stay in sync in real time.
  */
+import { isPreview } from '@/preview/address';
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 import Constants from 'expo-constants';
@@ -106,7 +107,8 @@ export const useUpdatesStore = create<AppUpdatesState>((set) => ({
   updateId: null,
   channel: null,
   isEmbeddedLaunch: true,
-  devPreviewOpen: true,
+  // Not over the sample world, where every start would begin with it (preview/README.md).
+  devPreviewOpen: !isPreview,
 
   setStatus: (status) => set({ status }),
   setChecking: (isChecking) =>

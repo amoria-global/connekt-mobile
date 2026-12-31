@@ -12,6 +12,9 @@
  * See docs/META_SDK.md.
  */
 module.exports = ({ config }) => {
+  // The separate "Connekyt Dev" app on the team's phones (preview/README.md). A store build never sets this.
+  if (process.env.APP_VARIANT === 'development') return require('./preview/devApp')(config);
+
   const appID = (process.env.META_APP_ID || '').trim();
   const clientToken = (process.env.META_CLIENT_TOKEN || '').trim();
   if (!appID || !clientToken) return config;

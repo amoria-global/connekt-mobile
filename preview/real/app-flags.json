@@ -1,0 +1,7 @@
+{
+  "_comment": "Remote switches the mobile app reads (features/live/appFlags.ts). mode is off, allowlist or all. Anything unknown means off, except the two liveNoCapture switches (Android, iPhone): those block screenshots of live shows and stop only at off. Changing this file takes a website deploy, not an app update. Never put personal emails here: the file is public.",
+  "liveGuestWishes": { "mode": "all", "allowlist": [] },
+  "liveViewerV2": { "mode": "all", "allowlist": [] },
+  "liveNoCapture": { "mode": "all" },
+  "liveNoCaptureIos": { "mode": "all" }
+}

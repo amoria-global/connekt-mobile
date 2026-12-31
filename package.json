@@ -85,6 +85,8 @@
   },
   "scripts": {
     "start": "expo start",
+    "preview": "node preview/start.js",
+    "preview:anywhere": "node preview/start.js --anywhere",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo run:android",
     "ios": "expo run:ios",

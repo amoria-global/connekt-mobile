@@ -10,6 +10,7 @@
  * machine's LAN IP, not localhost, so the phone can reach it).
  */
 import Constants from 'expo-constants';
+import { isPreview, PREVIEW_API, PREVIEW_WEB, previewOrigin } from '@/preview/address';
 
 type Extra = { apiBaseUrl?: string };
 
@@ -27,7 +28,7 @@ const GOOGLE_ANDROID_CLIENT_ID = '728809448366-p7n5gjov2ubgkcl0poun7argihmgk71c.
 
 export const env = {
   /** Base URL of the amoria-connect (Spring Boot) API, including /api/remote. */
-  apiBaseUrl:
+  apiBaseUrl: isPreview ? `${previewOrigin()}${PREVIEW_API}` :
     process.env.EXPO_PUBLIC_API_BASE_URL ??
     extra.apiBaseUrl ??
     'https://backend.connekyt.com/api/remote',
@@ -37,7 +38,7 @@ export const env = {
    * the browser — the app opens `${webBaseUrl}/user/auth/signup` and the web
    * bounces back into the app via the `connekt://` deep link on success.
    */
-  webBaseUrl: process.env.EXPO_PUBLIC_WEB_BASE_URL ?? 'https://connekyt.com',
+  webBaseUrl: isPreview ? `${previewOrigin()}${PREVIEW_WEB}` : process.env.EXPO_PUBLIC_WEB_BASE_URL ?? 'https://connekyt.com',
 
   /**
    * CARTO Basemaps key for map tiles (a temporary stopgap until we serve our own). It is public by nature (it is in every tile URL),
@@ -54,7 +55,7 @@ export const env = {
    * verification lives on the dashboard, and the app opens it in the in-app
    * browser rather than reimplementing it (CONN-ONB-1).
    */
-  dashboardBaseUrl:
+  dashboardBaseUrl: isPreview ? `${previewOrigin()}${PREVIEW_WEB}` :
     process.env.EXPO_PUBLIC_DASHBOARD_BASE_URL ?? 'https://dashboard.connekyt.com',
 
   /** Network request timeout in milliseconds. */

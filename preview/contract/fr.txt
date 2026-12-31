@@ -1,0 +1,157 @@
+# Contrat de prestation photographique
+Numéro {{number}}, conclu sur Connekyt le {{date}}.
+
+## 1. Qui conclut ce contrat
+**Le Client :** {{client}}, compte {{clientRef}}.
+**Le Photographe :** {{photographer}}, qui travaille sous le nom de {{studio}}, compte {{photographerRef}}.
+**Connekyt** est la plateforme d’Amoria Global Tech Ltd, enregistrée à Kigali, au Rwanda. Connekyt ne prend pas les photos. Elle met les deux parties en relation, garde l’argent en sécurité et le transmet. Connekyt accepte les obligations et les droits que la partie C lui donne et peut s’en prévaloir elle-même, bien qu’elle ne signe pas.
+
+## 2. Ce qui est réservé
+{{facts}}
+
+## 3. Quand ce contrat commence
+- Le contrat engage les deux parties dès que toutes deux l’ont signé sur Connekyt.
+- La réservation est ferme, et la date est gardée, une fois le premier paiement arrivé.
+- Tant que le premier paiement n’est pas arrivé, chaque partie peut encore se retirer sans rien devoir à l’autre. Si Connekyt indique une heure limite pour ce paiement et qu’elle passe, la réservation prend fin d’elle-même.
+
+# Partie A. Le travail
+
+## 4. Ce que fait le Photographe
+- Le Photographe réalise lui-même le travail décrit à l’article 2, avec un matériel adapté et du matériel de secours pour tout ce dont la journée dépend.
+- Le Photographe travaille avec le savoir-faire et le soin d’un professionnel, dans le style de son portfolio sur Connekyt. Le Client a vu ce portfolio et a choisi le Photographe pour cette raison.
+- Les moments pris, les photos retenues et la façon de les retoucher relèvent du choix artistique du Photographe, dans la limite de ce qui est réservé. Personne ne peut promettre une photo ou un moment précis.
+- Une autre personne ne peut remplacer le Photographe que si le Client l’accepte d’abord sur Connekyt.
+- Les fichiers non retouchés ne font pas partie du travail, sauf si l’article 2 le prévoit.
+
+## 5. Ce que fait le Client
+- Le Client donne les bonnes informations sur l’heure, le lieu, le programme et les personnes importantes, au moins trois jours avant la date.
+- Le Client obtient toutes les autorisations que le lieu demande et assure des conditions de travail sûres. Si le travail dure plus de cinq heures, le Client prévoit une pause, un repas et de l’eau.
+- Le Client informe les invités que des photos et des vidéos seront prises.
+- Ce qui manque parce que l’événement a pris du retard, que l’accès a été refusé, qu’une règle du lieu l’interdisait ou qu’un invité gênait n’est pas une faute du Photographe.
+
+## 6. Plus de temps ou plus de travail
+- Des heures, des photos ou d’autres prestations en plus se décident sur Connekyt, avec leur prix, avant d’être faites.
+- Ce qui n’y a pas été convenu n’est pas dû.
+
+## 7. La livraison
+- Les photos terminées sont livrées sur Connekyt : {{delivery}}.
+- Le Client les regarde dans les 7 jours qui suivent la livraison. Dans ce délai, il peut demander une seule fois, en une seule liste, des corrections raisonnables de ce qui peut être corrigé, comme la lumière, la couleur ou le cadrage.
+- Si le Client ne signale rien sur Connekyt dans ces 7 jours, le travail est considéré comme accepté. Un défaut caché, qui ne pouvait pas être vu, peut encore être signalé dès sa découverte.
+- Si la livraison est en retard, le Client peut fixer sur Connekyt une dernière date, à 7 jours au moins. Si cette date passe aussi, l’article 17 s’applique.
+
+## 8. La conservation des fichiers
+- Le Client télécharge les photos et en garde sa propre copie. Les albums sur Connekyt passent aux archives après la durée indiquée, et les faire revenir peut coûter des frais.
+- Le Photographe garde les photos terminées au moins 90 jours après la livraison. Après cela, il n’est plus tenu de les garder.
+
+# Partie B. Droits, vie privée et changements
+
+## 9. À qui sont les photos
+- Les parties conviennent par écrit, comme le permettent les articles 316, 318, 322 et 323 de la loi rwandaise no 055/2024 sur la protection de la propriété intellectuelle, que le Photographe garde les droits économiques sur les photos et les vidéos.
+- Le Photographe donne au Client une licence pour les utiliser. **Droits :** copier, imprimer, partager, publier et montrer les photos et les vidéos. **But :** {{usage}}. **Durée :** aussi longtemps que la loi protège les œuvres. **Territoire :** le monde entier. **Rémunération :** le prix de l’article 2 comprend la licence, qui commence quand ce prix est entièrement payé.
+- La licence n’est pas exclusive. Le Client ne peut pas vendre les photos, donner à d’autres le droit de les utiliser à des fins commerciales ni les présenter à un concours comme les siennes, sauf accord écrit du Photographe.
+- Les droits moraux du Photographe, comme le droit d’être nommé comme auteur, restent au Photographe, car la loi ne permet pas de les céder.
+
+## 10. Montrer les photos comme exemple du travail
+- Le Photographe peut montrer quelques photos dans son portfolio **seulement si le Client a dit oui en signant**. La réponse figure à côté de la signature du Client.
+- Le Client peut retirer son accord à tout moment sur Connekyt. Les photos sont alors retirées du portfolio dans les 14 jours.
+
+## 11. Les personnes sur les photos et les données personnelles
+- Les deux parties respectent la loi rwandaise no 058/2021 relative à la protection des données personnelles et de la vie privée.
+- Le Client s’assure que les personnes photographiées le savent, et que les parents ou tuteurs sont d’accord lorsqu’il s’agit d’enfants.
+- Le Photographe utilise les données personnelles seulement pour ce travail, les garde en sécurité et ne les transmet pas.
+
+## 12. Si le Client annule
+| Quand le Client annule sur Connekyt | Ce que le Client récupère |
+| Plus de 7 jours avant la date | Tout ce qui a été payé, moins les frais des services de paiement |
+| De 3 à 7 jours avant la date | La moitié de ce qui a été payé |
+| Moins de 3 jours avant la date, ou personne n’est là | Rien |
+- Le Photographe a gardé la date libre et refusé d’autres travaux. Les sommes ci-dessus sont une estimation juste de cette perte, et non une punition.
+- Si la loi donne au Client un droit de rétractation auquel il ne peut pas renoncer, ce droit demeure. Le Client demande au Photographe de commencer à se préparer dès l’arrivée du premier paiement.
+
+## 13. Si le Photographe annule
+- Le Client récupère tout ce qui a été payé pour cette réservation.
+- Connekyt aide le Client à trouver un autre photographe, s’il le souhaite. Elle ne peut pas promettre que quelqu’un soit libre.
+- Annuler souvent, tard, ou ne pas venir a sur le compte du Photographe les effets décrits dans les Conditions d’utilisation.
+
+## 14. Une autre date
+La date peut être déplacée une fois sans frais si le Client le demande sur Connekyt plus de 7 jours avant et si le Photographe est libre à la nouvelle date. Sinon, un déplacement vaut annulation, sauf si les deux parties conviennent d’autre chose sur Connekyt.
+
+## 15. Ce à quoi personne ne peut rien
+- Personne n’est en faute pour ce qu’il ne pouvait ni prévoir ni empêcher, comme une maladie grave, un accident, une catastrophe naturelle ou une décision des autorités. La personne concernée le dit sur Connekyt dès que possible.
+- Les deux parties cherchent alors une nouvelle date. Si aucune n’est trouvée dans les 30 jours, le Client récupère ce qui a été payé pour la partie non réalisée.
+
+## 16. Ce que l’un doit à l’autre en cas de problème
+- Le Photographe répond de la perte directe causée par sa faute, dans la limite du prix de cette réservation. Si des photos sont perdues par sa faute, le Client récupère la part du prix qui leur correspond.
+- Aucune partie ne répond d’une perte indirecte, comme un manque à gagner.
+- Ces limites ne s’appliquent pas au dommage causé volontairement ou par négligence grave, à la blessure d’une personne, ni partout où la loi ne permet pas de limite.
+
+## 17. Mettre fin au contrat plus tôt
+- Chaque partie peut mettre fin au contrat si l’autre y manque gravement et ne corrige pas la situation dans un délai raisonnable fixé sur Connekyt.
+- Le Photographe peut arrêter et partir si lui-même, ou une personne qui l’accompagne, est menacé, harcelé ou mis en danger. Cela vaut annulation tardive par le Client.
+- Le travail bien fait jusque-là est payé.
+
+# Partie C. Connekyt
+
+## 18. Ce que Connekyt est, et ce qu’elle n’est pas
+- Connekyt est un intermédiaire. Le Photographe est indépendant. Il n’est ni employé, ni représentant, ni associé de Connekyt, et s’occupe lui-même de ses impôts, autorisations, matériel et assurances.
+- Le service photographique est dû par le Photographe seul, et le prix par le Client seul. Connekyt ne promet pas le résultat du travail, le comportement de chacun, ni la tenue d’un événement.
+- Les vérifications, les notes et les suggestions sur Connekyt aident à choisir. Elles ne sont pas une garantie.
+
+## 19. L’argent
+- Les deux parties demandent à Connekyt de recevoir, de garder et de transmettre les paiements de cette réservation. Un paiement arrivé chez Connekyt vaut paiement au Photographe.
+- {{release}}
+- Le Client paie le reste dans le délai de l’article 2. Tant qu’il n’est pas payé, la licence de l’article 9 n’a pas commencé, et Connekyt peut suspendre les téléchargements de l’album.
+- Connekyt prélève ses frais de service sur le paiement. Ces frais sont indiqués dans le compte du Photographe. L’argent gardé ne produit pas d’intérêts.
+- Connekyt peut retenir l’argent tant qu’une réclamation est ouverte, pendant la vérification d’un paiement peut-être frauduleux, ou lorsque la loi ou une autorité le demande.
+- Les frais d’un service de paiement pour renvoyer l’argent sont à la charge de la partie qui les a causés.
+
+## 20. Les réclamations, et qui décide de l’argent gardé
+- Toute réclamation se fait sur Connekyt, avec ce qui la prouve : dans les 7 jours qui suivent la date pour le travail du jour, dans les 7 jours qui suivent la livraison pour les photos.
+- Connekyt interroge l’autre partie, qui a 5 jours pour répondre. Connekyt décide ensuite, normalement dans les 14 jours, du sort de l’argent **qu’elle garde encore** : le verser, le rendre ou le partager.
+- Les deux parties acceptent que Connekyt paie selon cette décision. Elles n’ont aucun recours contre Connekyt pour une décision prise honnêtement et sur la base de ce qui lui a été montré.
+- La décision concerne l’argent gardé et rien d’autre. Les deux parties gardent leur droit de saisir un médiateur, un arbitre ou un tribunal l’une contre l’autre.
+
+## 21. Rester sur Connekyt
+- Tout ce qui concerne cette réservation est payé par Connekyt. La partie qui demande ou propose un paiement en dehors perd la protection de ce contrat pour ce paiement.
+- Pendant 12 mois, la même règle vaut pour toute nouvelle réservation entre ces deux parties qui a commencé sur Connekyt. Si elles la contournent, la partie qui l’a proposé doit à Connekyt les frais de service qui auraient été dus, et Connekyt peut fermer le compte.
+
+## 22. Les paiements repris
+Le Client utilise l’article 20 avant de demander à une banque ou à un service de paiement mobile de reprendre un paiement. Si un paiement est repris sans bonne raison, le Client doit à nouveau la somme, avec les frais que cela a causés.
+
+## 23. Ce qui sert de preuve
+Les enregistrements de Connekyt, comme les messages, les heures, les fichiers envoyés, les signatures et les paiements, servent de preuve entre les parties et Connekyt, sauf si quelqu’un montre qu’ils sont faux.
+
+## 24. Jusqu’où Connekyt répond d’une perte
+- Connekyt répond toujours de la transmission ou de la restitution de l’argent qu’elle garde.
+- Pour tout le reste, Connekyt répond envers chaque partie dans la limite des frais de service reçus de cette partie au cours des 12 mois précédents, et non d’une perte indirecte.
+- Connekyt ne répond pas de ce que le Client, le Photographe, un invité, le lieu, un service de paiement ou un réseau a fait ou n’a pas fait.
+- Ces limites ne s’appliquent pas au dommage que Connekyt cause volontairement ou par négligence grave, ni partout où la loi ne permet pas de limite.
+
+## 25. Les demandes d’autres personnes
+Si une autre personne fait une demande contre Connekyt parce que le Client ou le Photographe n’a pas respecté ce contrat, la loi ou les droits d’autrui, la partie en faute prend en charge cette demande et ses frais raisonnables.
+
+## 26. Ce que Connekyt peut faire des fichiers
+Les deux parties permettent à Connekyt, gratuitement et dans le monde entier, de conserver les fichiers, d’en faire des copies plus petites, et de les montrer et de les envoyer aux personnes que les parties choisissent, tant que l’album est sur Connekyt. Connekyt n’utilise pas les photos dans sa publicité sans l’accord séparé d’une personne qui a le droit de le donner.
+
+# Partie D. Pour finir
+
+## 27. Les changements, et ce qui s’applique aussi
+- Ce contrat ne se modifie que sur Connekyt, avec l’accord des deux parties.
+- Ce que ce contrat demande de dire, de demander ou de signaler sur Connekyt peut se faire par un message sur la plateforme, ou par e-mail à support@connekyt.com.
+- Les Conditions d’utilisation de Connekyt s’appliquent aussi. En cas de différence au sujet de cette réservation, ce contrat passe en premier.
+- Si une clause n’est pas valable, les autres restent, et la loi comble le vide.
+
+## 28. La loi, et la façon de régler un désaccord
+- La loi de la République du Rwanda s’applique.
+- Les parties essaient d’abord de s’entendre sur Connekyt, puis par l’article 20, puis avec un médiateur à Kigali dans les 30 jours.
+- Ce qui reste ouvert ensuite est réglé comme le prévoient les Conditions d’utilisation, par arbitrage à Kigali. Un Client qui réserve à titre privé garde tous les droits que la loi lui donne de saisir le tribunal compétent.
+
+## 29. Signer sur un écran
+- Les deux parties acceptent de signer électroniquement, comme le permet la loi rwandaise no 18/2010. Écrire son nom complet et appuyer sur « Signer » a le même effet que signer sur papier.
+- Connekyt garde le texte exactement tel qu’il a été montré, l’heure, le nom écrit et les détails techniques de la signature. Les deux parties reçoivent une copie.
+- Ce contrat existe en anglais, en français et en espagnol. Si les versions diffèrent, la version anglaise compte, sauf si la loi en dispose autrement.
+
+## 30. Ce que chacun confirme en signant
+- J’ai au moins 18 ans, et je peux signer pour moi ou pour l’organisation que j’ai nommée.
+- J’ai lu ce contrat, j’ai eu le temps de demander conseil, et je l’accepte.
+- Je sais que rien ici ne m’enlève un droit auquel la loi ne me permet pas de renoncer.

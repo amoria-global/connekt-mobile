@@ -65,3 +65,7 @@ app.json.backup
 # Gradle output of local native modules
 modules/*/android/build/
 modules/*/android/.gradle/
+
+# The preview's sample photos (sources in preview/README.md) and its list of gaps
+/preview/pics/
+/preview/unanswered.log

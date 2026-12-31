@@ -1,0 +1,157 @@
+# Contract for photography services
+Number {{number}}, made through Connekyt on {{date}}.
+
+## 1. Who makes this contract
+**The Client:** {{client}}, account {{clientRef}}.
+**The Photographer:** {{photographer}}, working as {{studio}}, account {{photographerRef}}.
+**Connekyt** is the platform of Amoria Global Tech Ltd, registered in Kigali, Rwanda. Connekyt does not take the photos. It brings the two together, keeps the money safe and passes it on. Connekyt accepts the duties and rights that Part C gives it, and may rely on them itself, although it does not sign.
+
+## 2. What is booked
+{{facts}}
+
+## 3. When this contract begins
+- The contract binds both sides as soon as both have signed it in Connekyt.
+- The booking is firm, and the date is kept, once the first payment has arrived.
+- Until the first payment has arrived, either side may still step back without owing the other anything. If Connekyt shows a last time for that payment and it passes, the booking ends by itself.
+
+# Part A. The work
+
+## 4. What the Photographer does
+- The Photographer does the work described in clause 2, in person, with proper equipment and a spare for anything the day depends on.
+- The Photographer works with the skill and care of a professional, in the style shown in their portfolio on Connekyt. The Client has seen that portfolio and chose the Photographer because of it.
+- Which moments are taken, which photos are chosen and how they are edited is the Photographer's artistic decision, within what was booked. Nobody can promise one particular photo or moment.
+- Somebody else may take the Photographer's place only if the Client agrees in Connekyt first.
+- Unedited files are not part of the work, unless clause 2 says so.
+
+## 5. What the Client does
+- The Client gives correct details of the time, the place, the programme and the people who matter, at least three days before the date.
+- The Client arranges every permission the place asks for, and safe conditions to work in. If the work lasts more than five hours, the Client sees to a break, a meal and water.
+- The Client tells the guests that photos and videos will be taken.
+- What is missed because the event ran late, access was refused, a rule of the place did not allow it, or a guest stood in the way is not a fault of the Photographer.
+
+## 6. More time or more work
+- More hours, more photos or other extras are agreed in Connekyt, with their price, before they are done.
+- What was not agreed there is not owed.
+
+## 7. Delivery
+- The finished photos are delivered in Connekyt: {{delivery}}.
+- The Client looks at them within 7 days of delivery. Within that time the Client may ask once, in one list, for reasonable corrections of what can be corrected, such as light, colour or cropping.
+- If the Client reports nothing in Connekyt within those 7 days, the work counts as accepted. A hidden fault that could not be seen may still be reported as soon as it is found.
+- If delivery is late, the Client may set a last date of at least 7 days in Connekyt. If that date passes too, clause 17 applies.
+
+## 8. Keeping the files
+- The Client downloads the photos and keeps a copy of their own. Albums on Connekyt move to the archive after the time shown there, and bringing one back may cost a fee.
+- The Photographer keeps the finished photos for at least 90 days after delivery. After that there is no duty to keep them.
+
+# Part B. Rights, privacy, and changes of plan
+
+## 9. Whose photos they are
+- The parties agree in writing, as Articles 316, 318, 322 and 323 of Rwandan Law No. 055/2024 on the protection of intellectual property allow, that the Photographer keeps the economic rights in the photos and videos.
+- The Photographer gives the Client a licence to use them. **Rights:** to copy, print, share, post and show the photos and videos. **Purpose:** {{usage}}. **Duration:** as long as the works are protected by law. **Territory:** the whole world. **Payment:** the price in clause 2 includes the licence, and it begins once that price is paid in full.
+- The licence is not exclusive. The Client may not sell the photos, give others the right to use them for business, or enter them in competitions as their own, unless the Photographer agrees in writing.
+- The Photographer's moral rights, such as the right to be named as the author, stay with the Photographer, because the law does not allow them to be given away.
+
+## 10. Showing the photos as an example of the work
+- The Photographer may show a few of the photos in their own portfolio **only if the Client said yes when signing**. The answer stands beside the Client's signature.
+- The Client may take back a yes at any time in Connekyt. The photos are then removed from the portfolio within 14 days.
+
+## 11. People in the photos and personal data
+- Both sides follow Rwandan Law No. 058/2021 on the protection of personal data and privacy.
+- The Client makes sure that people who are photographed know about it, and that parents or guardians agree where children are concerned.
+- The Photographer uses personal data only for this work, keeps it safe, and does not pass it on.
+
+## 12. If the Client cancels
+| When the Client cancels in Connekyt | What the Client gets back |
+| More than 7 days before the date | Everything paid, less the costs of the payment services |
+| 3 to 7 days before the date | Half of what was paid |
+| Less than 3 days before the date, or nobody is there | Nothing |
+- The Photographer kept the date free and turned other work away. The sums above are a fair estimate of that loss, not a punishment.
+- If the law gives the Client a right to withdraw that cannot be given up, that right stays. The Client asks the Photographer to begin preparing as soon as the first payment arrives.
+
+## 13. If the Photographer cancels
+- The Client gets back everything that was paid for this booking.
+- Connekyt helps the Client to find another photographer, if the Client wants that. It cannot promise that somebody is free.
+- Cancelling often, late, or not appearing has the effects on the Photographer's account that the Terms of Service describe.
+
+## 14. Another date
+The date may be moved once without a charge if the Client asks in Connekyt more than 7 days before, and the Photographer is free on the new date. Otherwise a move counts as a cancellation, unless both agree on something else in Connekyt.
+
+## 15. What nobody can help
+- Nobody is at fault for what they could not foresee or prevent, such as serious illness, an accident, a natural disaster, or an order of the authorities. Whoever is affected says so in Connekyt as soon as they can.
+- The two then look for a new date. If none is found within 30 days, the Client gets back what was paid for the part that was not done.
+
+## 16. What one owes the other when something goes wrong
+- The Photographer answers for direct loss caused by their fault, up to the price of this booking. If photos are lost through their fault, the Client gets back the part of the price that belongs to them.
+- Neither side answers for indirect loss, such as lost profit.
+- These limits do not apply to harm done on purpose or through gross negligence, to injury to a person, or wherever the law does not allow a limit.
+
+## 17. Ending the contract early
+- Either side may end the contract if the other seriously breaks it and does not put it right within a fair time set in Connekyt.
+- The Photographer may stop and leave if they, or somebody with them, are threatened, harassed or put in danger. That counts as a late cancellation by the Client.
+- Work that was done well until then is paid for.
+
+# Part C. Connekyt
+
+## 18. What Connekyt is, and what it is not
+- Connekyt is an intermediary. The Photographer is independent. They are not an employee, agent or partner of Connekyt, and take care of their own taxes, permits, equipment and insurance.
+- The photography service is owed by the Photographer alone, and the price by the Client alone. Connekyt does not promise how the work will turn out, how anybody will behave, or that an event will take place.
+- Checks, ratings and suggestions on Connekyt help with a choice. They are not a guarantee.
+
+## 19. The money
+- Both sides ask Connekyt to receive, hold and pass on the payments for this booking. A payment that reaches Connekyt counts as paid to the Photographer.
+- {{release}}
+- The Client pays the rest by the time in clause 2. Until it is paid, the licence in clause 9 has not begun, and Connekyt may pause downloads from the album.
+- Connekyt takes its service fee out of the payment. The fee is shown in the Photographer's account. Money that is held earns no interest.
+- Connekyt may hold back money while a complaint is open, while it checks a payment that may be fraud, or when the law or an authority asks for it.
+- The cost of a payment service for sending money back is carried by whoever caused it.
+
+## 20. Complaints, and who decides about money that is held
+- Whoever has a complaint reports it in Connekyt, with what proves it: within 7 days of the date about the work on the day, within 7 days of delivery about the photos.
+- Connekyt asks the other side, who has 5 days to answer. Connekyt then decides, normally within 14 days, what happens to the money **that it still holds**: to pay it out, to give it back, or to divide it.
+- Both sides accept that Connekyt pays by that decision. They have no claim against Connekyt because of a decision it made honestly and on what it was shown.
+- The decision is about the money that is held and nothing else. Both sides keep their right to go to a mediator, an arbitrator or a court against each other.
+
+## 21. Staying on Connekyt
+- Everything for this booking is paid through Connekyt. Whoever asks for payment outside it, or offers it, loses the protection of this contract for that payment.
+- For 12 months the same rule applies to any new booking between these two that began on Connekyt. If they go around it, whoever proposed it owes Connekyt the service fee that would have been due, and Connekyt may close the account.
+
+## 22. Payments that are called back
+The Client uses clause 20 before asking a bank or a mobile money service to call a payment back. If a payment is called back without a good reason, the Client owes the sum again, with the costs that this caused.
+
+## 23. What counts as proof
+The records of Connekyt, such as messages, times, files that were sent, signatures and payments, are proof between the parties and Connekyt, unless somebody shows that they are wrong.
+
+## 24. How far Connekyt answers for loss
+- Connekyt always answers for passing on or giving back the money that it holds.
+- For everything else, Connekyt answers to each side for no more than the service fees it received from that side in the 12 months before, and not for indirect loss.
+- Connekyt does not answer for what the Client, the Photographer, a guest, the place, a payment service or a network did or failed to do.
+- These limits do not apply to harm that Connekyt does on purpose or through gross negligence, or wherever the law does not allow a limit.
+
+## 25. Claims of others
+If somebody else makes a claim against Connekyt because the Client or the Photographer broke this contract, the law or another person's rights, the one who broke it carries the claim and its reasonable costs.
+
+## 26. What Connekyt may do with the files
+Both sides allow Connekyt, without charge and in the whole world, to store the files, to make smaller copies of them, and to show and send them to the people the parties choose, for as long as the album is on Connekyt. Connekyt does not use the photos in advertising unless somebody with the right to say so agrees to it separately.
+
+# Part D. The last things
+
+## 27. Changes, and what else applies
+- This contract is changed only in Connekyt, with both agreeing.
+- What this contract asks somebody to say, ask or report in Connekyt can be done with a message there, or by email to support@connekyt.com.
+- The Terms of Service of Connekyt apply as well. Where the two differ about this booking, this contract comes first.
+- If one clause does not hold, the others stay, and the law fills the gap.
+
+## 28. Law, and the way to settle a dispute
+- The law of the Republic of Rwanda applies.
+- The parties first try to agree in Connekyt, then through clause 20, then with a mediator in Kigali within 30 days.
+- What is still open after that is settled as the Terms of Service say, by arbitration in Kigali. A Client who books as a private person keeps every right the law gives them to go to the competent court.
+
+## 29. Signing on a screen
+- Both sides agree to sign electronically, as Rwandan Law No. 18/2010 allows. Typing the full name and pressing "Sign" has the same effect as signing on paper.
+- Connekyt keeps the text exactly as it was shown, the time, the name that was typed and the technical details of the signing. Both sides receive a copy.
+- This contract exists in English, French and Spanish. If the versions differ, the English one counts, unless the law says otherwise.
+
+## 30. What both confirm by signing
+- I am at least 18 years old, and I may sign for myself or for the organisation I named.
+- I have read this contract, I had time to ask for advice, and I agree with it.
+- I know that nothing here takes away a right that the law does not allow me to give up.
