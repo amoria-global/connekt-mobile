@@ -252,7 +252,7 @@ export default function AppLayout() {
         <Stack.Screen name="host/index" options={{ title: 'My hosted events' }} />
         <Stack.Screen name="host/new" options={{ title: 'Host an event' }} />
         <Stack.Screen name="event/[id]" options={{ title: t('navEvent') }} />
-        <Stack.Screen name="event/geo-pricing" options={{ title: t('navGeoPricing') }} />
+        <Stack.Screen name="event/geo-pricing" options={{ title: NEXT ? '' : t('navGeoPricing') }} />
         <Stack.Screen
           name="event/hybrid-wizard"
           options={{
@@ -312,7 +312,7 @@ export default function AppLayout() {
         <Stack.Screen name="clients" options={{ title: t('navClients') }} />
         <Stack.Screen name="client/[id]" options={{ title: t('navClient') }} />
         <Stack.Screen name="two-factor" options={{ title: t('navTwoFactor') }} />
-        <Stack.Screen name="tv-devices" options={{ title: t('navManageTvs') }} />
+        <Stack.Screen name="tv-devices" options={{ title: NEXT ? '' : t('navManageTvs') }} />
         <Stack.Screen
           name="connect-to-tv"
           options={{ title: t('navConnectToTv'), presentation: 'fullScreenModal', headerShown: false }}

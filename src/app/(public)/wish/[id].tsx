@@ -23,6 +23,10 @@ import { invitesOn, WISH_INVITES_OFF_NOTICE } from '@/features/wishes/wishInvite
 import { useAsync } from '@/hooks/useAsync';
 import { fontSize, fontWeight, makeStyles, onFill, radii, spacing, useTheme } from '@/theme';
 import { EVENT_COVER_PLACEHOLDER } from '@/utils/placeholders';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Wish: (require('@/next/hall/Wish') as typeof import('@/next/hall/Wish')).default, Wait: (require('@/next/hall/One') as typeof import('@/next/hall/One')).HallWait } : null;
 
 export default function WishPageScreen() {
   const { colors } = useTheme();
@@ -30,7 +34,7 @@ export default function WishPageScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
-  const { data, loading, error } = useAsync(useCallback(() => getPublicEventDetailed(id), [id]));
+  const { data, loading, error, refresh } = useAsync(useCallback(() => getPublicEventDetailed(id), [id]));
 
   const back = (
     <Pressable
@@ -44,6 +48,8 @@ export default function WishPageScreen() {
     </Pressable>
   );
 
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/' as Href));
+  if (next && (loading || error || !data || data.title === 'Untitled event')) return <next.Wait lost={loading ? false : 'not-found'} again={() => void refresh()} back={leave} />;
   if (loading) {
     return (
       <Screen padded={false} edges={[]}>
@@ -74,6 +80,8 @@ export default function WishPageScreen() {
   const event = nameOf(data), say = sayFor(event);
   const line = invitedByLine(from), invited = line && say(line);
   const chip = [when.date.toUpperCase(), when.time.split(' · ')[0]].filter(Boolean).join(' · ');
+
+  if (next) return <Naming event={event}><next.Wish title={data.title} src={data.eventPhoto ? pic(data.eventPhoto, 1080) : EVENT_COVER_PLACEHOLDER} date={data.eventDate} start={data.startTime} place={data.location} back={leave} see={() => router.push(`/(public)/event/${id}` as unknown as Href)} invited={invited || null} closed={open ? null : invitesAllowed ? say('Wishes for this event are closed') : say(WISH_INVITES_OFF_NOTICE)} table={<WishTable event={{ id, title: data.title, photo: data.eventPhoto, day: when.date }} via="invite" bare />} /></Naming>;
 
   return (
     <Screen padded={false} edges={[]}>

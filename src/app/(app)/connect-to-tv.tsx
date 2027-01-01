@@ -7,8 +7,13 @@ import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { confirmTvPairing } from '@/features/tv/api';
 import { isApiError } from '@/store/auth';
+import { extractTarget } from '@/features/tv/payCode';
 import { useLanguage } from '@/store/language';
 import { spacing, radii, fontSize, fontWeight, fonts, makeStyles, useTheme, onFill, onMedia } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Scan: (require('@/next/live/Tv') as typeof import('@/next/live/Tv')).Scan } : null;
 
 /** The TV's QR encodes {"code":"AB3K9Z"} — fall back to raw text as the code. */
 function extractPairingCode(scanned: string): string {
@@ -40,6 +45,12 @@ export default function ConnectToTvScreen() {
     async (result: BarcodeScanningResult) => {
       if (handledRef.current) return;
       handledRef.current = true;
+      // The code beside a show is for paying, not for connecting: it goes where it belongs.
+      const bill = extractTarget(result.data);
+      if (bill) {
+        router.replace({ pathname: '/pay-on-tv', params: bill } as unknown as Href);
+        return;
+      }
       setStatus('connecting');
 
       const pairingCode = extractPairingCode(result.data).trim().toUpperCase();
@@ -60,6 +71,8 @@ export default function ConnectToTvScreen() {
     setMessage(null);
     setStatus('scanning');
   };
+
+  if (next) return <next.Scan type back={() => leaveScreen(router)} read={(data) => void onScanned({ data } as BarcodeScanningResult)} state={status === 'scanning' ? 'scan' : status === 'connecting' ? 'busy' : status === 'success' ? 'done' : 'bad'} bad={message} again={tryAgain} />;
 
   return (
     <Screen padded={false} edges={['top', 'bottom']}>

@@ -22,41 +22,24 @@
  * explains that buying is not available here.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useRouter, type Href } from 'expo-router';
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
+import { extractTarget } from '@/features/tv/payCode';
 import { getPublicEventDetailed } from '@/features/events/api';
 import { digitalPurchasesEnabled } from '@/features/payments/policy';
 import { isApiError } from '@/store/auth';
 import { useLanguage } from '@/store/language';
 import { spacing, radii, fontSize, fonts, makeStyles, useTheme, onFill, onMedia } from '@/theme';
 import { formatPrice } from '@/utils/format';
+import { NEXT } from '@/next/shell/flag';
 
-/**
- * The TV encodes a full pay-to-watch URL. Pull eventId + device out of it,
- * tolerating either a bare URL or (defensively) a raw JSON payload.
- */
-function extractTarget(scanned: string): { eventId: string; device: string } | null {
-  const raw = scanned.trim();
-  try {
-    const url = new URL(raw);
-    const eventId = url.searchParams.get('eventId');
-    const device = url.searchParams.get('device');
-    if (eventId && device) return { eventId, device };
-  } catch {
-    // Not a URL — fall through to a regex sweep.
-  }
-  const eventId = /[?&]eventId=([^&\s]+)/.exec(raw)?.[1];
-  const device = /[?&]device=([^&\s]+)/.exec(raw)?.[1];
-  if (eventId && device) {
-    return { eventId: decodeURIComponent(eventId), device: decodeURIComponent(device) };
-  }
-  return null;
-}
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Scan: (require('@/next/live/Tv') as typeof import('@/next/live/Tv')).Scan, Bill: (require('@/next/live/Tv') as typeof import('@/next/live/Tv')).Bill } : null;
 
 function feeLabel(fee: number, freeText: string, code?: string | null, symbol?: string | null): string {
   if (!fee || fee <= 0) return freeText;
@@ -74,7 +57,9 @@ export default function PayOnTvScreen() {
   const { t } = useLanguage();
   const router = useRouter();
   const [permission, requestPermission] = useCameraPermissions();
-  const [target, setTarget] = useState<{ eventId: string; device: string } | null>(null);
+  // The camera for connecting a TV hands over a code for paying, should it see one.
+  const given = useLocalSearchParams<{ eventId?: string; device?: string }>();
+  const [target, setTarget] = useState<{ eventId: string; device: string } | null>(given.eventId && given.device ? { eventId: given.eventId, device: given.device } : null);
   const [scanError, setScanError] = useState<string | null>(null);
   const handledRef = useRef(false);
 
@@ -106,6 +91,8 @@ export default function PayOnTvScreen() {
       />
     );
   }
+
+  if (next) return <next.Scan back={() => leaveScreen(router)} read={(data) => onScanned({ data } as BarcodeScanningResult)} state="scan" bad={scanError} again={rescan} />;
 
   return (
     <Screen padded={false} edges={['top', 'bottom']}>
@@ -179,6 +166,7 @@ function PayPanel({
   const { colors, gradients } = useTheme();
   const { t } = useLanguage();
   const [title, setTitle] = useState<string>('');
+  const [cover, setCover] = useState<string | undefined>();
   const [fee, setFee] = useState<number>(0);
   const [feeCode, setFeeCode] = useState<string | undefined>();
   const [feeSymbol, setFeeSymbol] = useState<string | undefined>();
@@ -194,6 +182,7 @@ function PayPanel({
         const ev = await getPublicEventDetailed(eventId);
         if (cancelled) return;
         setTitle(ev.title || '');
+        setCover(ev.eventPhoto ?? undefined);
         setFee(ev.streamFee ?? 0);
         setFeeCode(ev.streamFeeCurrencyAbbreviation ?? undefined);
         setFeeSymbol(ev.streamFeeCurrencySymbol ?? undefined);
@@ -221,6 +210,8 @@ function PayPanel({
     );
     setHandedOff(true);
   };
+
+  if (next) return <next.Bill title={loading ? null : title} src={cover} price={fee > 0 ? totalLabel : null} lost={loadError} back={() => leaveScreen(router)} done={onDone} pay={onPayOnWeb} other={onBack} sent={handedOff} may={digitalPurchasesEnabled} />;
 
   if (loading) {
     return (

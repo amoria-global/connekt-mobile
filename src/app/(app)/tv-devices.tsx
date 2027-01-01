@@ -8,10 +8,15 @@ import { DataList } from '@/components/ui/DataList';
 import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { listTvDevices, removeTvDevice } from '@/features/tv/api';
+import { isTvOnline } from '@/features/tv/pick';
 import type { TvDevice } from '@/features/tv/types';
 import { useAsync } from '@/hooks/useAsync';
 import { useLanguage } from '@/store/language';
 import { spacing, radii, fontSize, fontWeight, makeStyles, useTheme } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Sets: (require('@/next/live/Tv') as typeof import('@/next/live/Tv')).Sets } : null;
 
 export default function TvDevicesScreen() {
   const { colors } = useTheme();
@@ -33,6 +38,8 @@ export default function TvDevicesScreen() {
       },
     ]);
   };
+
+  if (next) return <next.Sets list={data ? data.map((d) => ({ id: String(d.id), name: d.deviceLabel, on: isTvOnline(d), seen: d.lastSeenAt, since: d.pairedAt })) : null} lost={!!error && !data && !loading} again={refresh} add={() => router.push('/connect-to-tv' as Href)} pay={() => router.push('/pay-on-tv' as Href)} remove={async (id) => { await removeTvDevice(id); await refresh(); }} />;
 
   return (
     <Screen padded={false}>

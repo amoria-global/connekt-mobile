@@ -85,13 +85,13 @@ export function FrontRow({ says, onLove }: { says: Say[]; onLove: () => void }) 
 
 export type TalkView = {
   says: Say[]; /** Without it there is no front row: the host sees the messages alone. */ love?: () => void; open: boolean; toggle?: () => void; emojis: string[]; react: (e: string) => void; floats?: ReactNode; draft: string; setDraft: (v: string) => void; send: () => void; sending: boolean; film?: () => void; filming?: boolean; may: boolean; bad?: string | null; bottom: number;
-  gifts?: { on: boolean; toggle: () => void }; reply?: { name: string; stop: () => void } | null; /** What the messages come through: nothing is said while it is well. */ line?: 'ok' | 'back' | 'gone'; again?: () => void; input?: Ref<TextInput>;
+  gifts?: { on: boolean; toggle: () => void }; reply?: { name: string; stop: () => void } | null; /** What the messages come through: nothing is said while it is well. */ line?: 'ok' | 'back' | 'gone'; again?: () => void;
 };
 /** The messages, the front row, and the field one writes in. */
-export function Talk({ s }: { s: TalkView }) {
-  return <Dark><TalkIn s={s} /></Dark>;
+export function Talk({ s, input }: { s: TalkView; input?: Ref<TextInput> }) {
+  return <Dark><TalkIn s={s} input={input} /></Dark>;
 }
-function TalkIn({ s }: { s: TalkView }) {
+function TalkIn({ s, input }: { s: TalkView; input?: Ref<TextInput> }) {
   const w = useRoomSay(), c = useFrontWords(), l = useLook(), roll = useRef<ScrollView>(null), stuck = useRef(true), [away, setAway] = useState(false), last = s.says[s.says.length - 1]?.id, ready = !s.sending && !!s.draft.trim();
   useEffect(() => { if (!stuck.current) return undefined; const t = setTimeout(() => roll.current?.scrollToEnd({ animated: true }), 60); return () => clearTimeout(t); }, [last, s.open]);
   return (
@@ -111,7 +111,7 @@ function TalkIn({ s }: { s: TalkView }) {
         {s.emojis.length > 0 && <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 12 }}>{s.emojis.map((e) => <Pressable key={e} accessibilityRole="button" accessibilityLabel={w.react(e)} onPress={() => { feel(); s.react(e); }} style={({ pressed }) => ({ flex: 1, minWidth: 44, height: 46, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 1.3 : 1 }] })}><T style={{ fontSize: 26, lineHeight: 34 }}>{e}</T></Pressable>)}</View>}
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingTop: 4, paddingBottom: Math.max(s.bottom, 10) }}>
           {!!s.film && (s.filming ? <View style={{ width: 44, height: 46, justifyContent: 'center' }}><ActivityIndicator color={l.pink} /></View> : <Round icon="videocam-outline" label={w.film} onPress={s.sending ? undefined : s.film} />)}
-          <TextInput ref={s.input} value={s.draft} onChangeText={s.setDraft} editable={!s.sending} placeholder={s.may ? w.say : w.join} placeholderTextColor={FIXED.onDarkSoft} accessibilityLabel={w.say} returnKeyType="send" onSubmitEditing={s.send} maxFontSizeMultiplier={1.6} style={{ flex: 1, minHeight: 46, borderRadius: 23, paddingHorizontal: 18, paddingVertical: 10, backgroundColor: FIXED.glass, borderWidth: 1, borderColor: FIXED.line, color: FIXED.white, fontFamily: F.text, fontSize: 17 }} />
+          <TextInput ref={input} value={s.draft} onChangeText={s.setDraft} editable={!s.sending} placeholder={s.may ? w.say : w.join} placeholderTextColor={FIXED.onDarkSoft} accessibilityLabel={w.say} returnKeyType="send" onSubmitEditing={s.send} maxFontSizeMultiplier={1.6} style={{ flex: 1, minHeight: 46, borderRadius: 23, paddingHorizontal: 18, paddingVertical: 10, backgroundColor: FIXED.glass, borderWidth: 1, borderColor: FIXED.line, color: FIXED.white, fontFamily: F.text, fontSize: 17 }} />
           <Pressable disabled={!ready} accessibilityRole="button" accessibilityState={{ disabled: !ready }} accessibilityLabel={w.send} onPress={() => { feel('press'); s.send(); }} style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: ready ? l.pink : FIXED.glass }}>{s.sending ? <ActivityIndicator color={FIXED.white} /> : <Ionicons name="arrow-up" size={23} color={ready ? FIXED.white : FIXED.onDarkSoft} />}</Pressable>
         </View>
       </View> : null}

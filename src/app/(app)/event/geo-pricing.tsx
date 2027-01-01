@@ -29,6 +29,10 @@ import { LocationRulesField } from '@/features/geopricing/LocationRulesField';
 import { diffRules, ruleFromServer, type LocationRule } from '@/features/geopricing/locationRules';
 import { useLocationRules } from '@/features/geopricing/useLocationRules';
 import { spacing, radii, fontSize, fonts, makeStyles, useTheme } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Places: (require('@/next/events/Places') as typeof import('@/next/events/Places')).default } : null;
 
 export default function GeoPricingScreen() {
   const { colors } = useTheme();
@@ -104,6 +108,25 @@ export default function GeoPricingScreen() {
     setSaving(false);
   };
 
+  const field = <LocationRulesField
+      expanded={geo.expanded}
+      onToggle={geo.toggle}
+      rules={geo.rules}
+      onRulesChange={geo.setRules}
+      draft={geo.draft}
+      onDraftChange={geo.onDraftChange}
+      locations={geo.locations}
+      locationsStatus={geo.status}
+      onRetryLocations={geo.retry}
+      currencies={currencies.data ?? []}
+      defaultCurrencyId={defaultCurrencyId}
+      message={geo.message}
+      ruleErrors={geo.ruleErrors}
+      allowBlock={!isPackage}
+      testID="geo-manager"
+    />;
+  if (next) return <next.Places events={!packageId ? (eventsAsync.data ?? []).map((e) => ({ id: String(e.id), name: e.title })) : []} now={activeTargetId} pick={(x) => setSelectedEventId(x)} price={config.data?.defaultPrice != null ? `${config.data.defaultCurrencyAbbreviation ?? ''} ${Number(config.data.defaultPrice).toLocaleString('en-US')}`.trim() : null} loading={config.loading && !config.data} lost={!!config.error} again={() => config.refresh()} field={field} bad={error} dirty={dirty} saving={saving} save={onSave} pack={isPackage} none={!activeTargetId && !eventsAsync.loading} />;
+
   return (
     <Screen padded={false}>
       <ScreenHeader duplicatesHeader title="Location pricing & access" />
@@ -147,23 +170,7 @@ export default function GeoPricingScreen() {
             <Text style={styles.introText}>{'We could not load the saved rules. Pull to try again, or reopen this screen.'}</Text>
           </View>
         ) : (
-          <LocationRulesField
-            expanded={geo.expanded}
-            onToggle={geo.toggle}
-            rules={geo.rules}
-            onRulesChange={geo.setRules}
-            draft={geo.draft}
-            onDraftChange={geo.onDraftChange}
-            locations={geo.locations}
-            locationsStatus={geo.status}
-            onRetryLocations={geo.retry}
-            currencies={currencies.data ?? []}
-            defaultCurrencyId={defaultCurrencyId}
-            message={geo.message}
-            ruleErrors={geo.ruleErrors}
-            allowBlock={!isPackage}
-            testID="geo-manager"
-          />
+          field
         )}
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
