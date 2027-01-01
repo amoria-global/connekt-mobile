@@ -23,6 +23,10 @@ import { parsePhone } from '@/lib/phoneKit';
 import { isApiError, useAuth } from '@/store/auth';
 import { useLanguage } from '@/store/language';
 import { brandMarks, spacing, radii, fontSize, fontWeight, fonts, makeStyles, useTheme, type Palette } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Accounts: (require('@/next/money/Withdraw') as typeof import('@/next/money/Withdraw')).Accounts } : null;
 
 const KIND_STYLE = (c: Palette): Record<PaymentAccount['kind'], { icon: 'phone-portrait-outline' | 'business-outline'; tint: string }> => ({
   mtn: { icon: 'phone-portrait-outline', tint: brandMarks.mtn },
@@ -78,6 +82,26 @@ export default function PaymentAccountsScreen() {
       ],
     );
   };
+
+  const addSheet = (
+    <AddAccountSheet
+      visible={adding}
+      role={role}
+      hasAccounts={list.length > 0}
+      defaultPhoneIso2={parsePhone(userPhone ?? '').country?.iso2 ?? 'RW'}
+      onClose={() => setAdding(false)}
+      onSaved={() => {
+        setAdding(false);
+        accounts.refresh();
+      }}
+    />
+  );
+  if (next) return (
+    <>
+      <next.Accounts s={{ list, loading: accounts.loading && !accounts.data, bad: !!accounts.error && !accounts.data, again: accounts.refresh, busy: busyId, add: () => setAdding(true), first: (a) => void onMakeDefault(a), drop: onRemove, words: { title: t('b1_payAccTitle'), line: t('b1_payAccSubtitle'), main: t('b1_payAccDefault'), makeMain: t('b1_payAccMakeDefault'), remove: t('b1_payAccRemove'), none: t('b1_payAccEmptyTitle'), noneLine: t('b1_payAccEmptyBody') } }} />
+      {addSheet}
+    </>
+  );
 
   return (
     <Screen padded={false} edges={[]}>
@@ -183,17 +207,7 @@ export default function PaymentAccountsScreen() {
         </View>
       </ScrollView>
 
-      <AddAccountSheet
-        visible={adding}
-        role={role}
-        hasAccounts={list.length > 0}
-        defaultPhoneIso2={parsePhone(userPhone ?? '').country?.iso2 ?? 'RW'}
-        onClose={() => setAdding(false)}
-        onSaved={() => {
-          setAdding(false);
-          accounts.refresh();
-        }}
-      />
+      {addSheet}
     </Screen>
   );
 }

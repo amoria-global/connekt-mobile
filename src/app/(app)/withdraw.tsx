@@ -56,6 +56,10 @@ import { formatDate, formatPrice } from '@/utils/format';
 import { currencyPrefix } from '@/utils/currencyPrefix';
 import { useCurrency } from '@/store/currency';
 import { useSharedT } from '@/i18n/sharedStrings';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Withdraw: (require('@/next/money/Withdraw') as typeof import('@/next/money/Withdraw')).default } : null;
 
 type Step = 'form' | 'verify' | 'done' | 'failed';
 type Donation = { mode: 'unset' } | { mode: 'skip' } | { mode: 'preset'; value: number } | { mode: 'custom'; text: string };
@@ -195,7 +199,8 @@ export default function WithdrawScreen() {
     if (!amountText.trim() || !(typed > 0)) return setFormError('Enter the amount to withdraw.');
     if (amountProblem) return setFormError(amountProblem);
     if (!selectedId) return setFormError('Add a payment account to receive the money.');
-    if (donation.mode === 'unset') return setFormError('Choose a donation, or tap "No thanks".');
+    // In the new look a donation is offered, never asked for: saying nothing is a no, as on the website.
+    if (donation.mode === 'unset' && !next) return setFormError('Choose a donation, or tap "No thanks".');
     if (donation.mode === 'custom' && !(donationDisplay > 0)) {
       return setFormError('Enter a donation amount, or tap "No thanks".');
     }
@@ -268,6 +273,18 @@ export default function WithdrawScreen() {
       setVerifyError(isApiError(e) ? e.message : 'Could not resend the code.');
     }
   };
+
+  if (next) {
+    const inWords = (usd: number) => formatDisplay(floorTo(usdToDisplay(usd, currency), currency.decimals), currency), fee = verification?.fee, net = fee ? usdToDisplay(fee.netAmount, currency) : null;
+    return <next.Withdraw s={{
+      step, loading: (sources.loading && !sources.data) || (accounts.loading && !accounts.data), lost: sources.data ? undefined : sources.error ?? undefined, again: () => { void sources.refresh(); void accounts.refresh(); void waiting.refresh(); }, have: inWords(allWithdrawable),
+      waiting: (waiting.data ?? []).map((t) => ({ ...t, sum: inWords(t.usd) })), sources: sourceList.map((x) => { const c = inItsFrancs(shownIn, x); return { key: x.source, label: x.label, sum: formatDisplay(floorTo(usdToDisplay(x.availableBalance, c), c.decimals), c) }; }), source: source?.source ?? null, setSource: (k) => { setSourceKey(k); setAmountText(''); },
+      amount: amountText, setAmount: setAmountText, code: currency.code, setCode: (c) => { setCurrencyCode(c); setDonation({ mode: 'unset' }); }, codes: currencyList.map((c) => c.code), wrong: amountProblem ?? undefined, half: available > 0 ? String(floorTo(available * 0.5, currency.decimals)) : undefined, all: available > 0 ? String(available) : undefined,
+      accounts: accountList, account: selectedId, setAccount: setMethodId, toAccounts: () => router.push('/payment-accounts' as Href), gifts: donationPresets(rwfRate, currency).map((v) => ({ value: v, shown: formatDisplay(v, currency) })), gift: donation.mode === 'preset' ? donation.value : donation.mode === 'custom' ? 'own' : null, setGift: (g) => setDonation(g === null ? { mode: 'unset' } : g === 'own' ? { mode: 'custom', text: '' } : { mode: 'preset', value: g }), own: donation.mode === 'custom' ? donation.text : '', setOwn: (v) => setDonation({ mode: 'custom', text: v.replace(/[^0-9.,]/g, '') }),
+      bad: formError ?? undefined, busy, go: () => void onContinue(), slip: { amount: formatDisplay(typed, currency), fee: fee && fee.totalFee > 0 ? formatDisplay(usdToDisplay(fee.totalFee, currency), currency) : undefined, gift: donationDisplay > 0 ? formatDisplay(donationDisplay, currency) : undefined, get: net != null ? formatDisplay(receiveAfterDonation(net, donationDisplay), currency) : undefined, tooMuch: net != null && donationTooLarge(net, donationDisplay) },
+      sentTo: verification?.maskedDestination, otp, setOtp, codeBad: verifyError ?? undefined, left: remaining, verify: () => void onVerify(), resend: () => void onResend(), resendIn: cooldown, back: startOver, why: failure?.kyc ? 'kyc' : failure?.twoFactor ? 'two' : 'other', whyLine: failure?.message, leave: () => (router.canGoBack() ? router.back() : router.replace('/wallet' as Href)), toKyc: () => router.push('/kyc' as Href), toTwo: () => router.push('/two-factor' as Href),
+    }} />;
+  }
 
   // ── Result screens ─────────────────────────────────────────────────────
   if (step === 'done' || step === 'failed') {
