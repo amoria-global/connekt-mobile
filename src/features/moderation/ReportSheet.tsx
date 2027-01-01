@@ -17,6 +17,10 @@ import { useSharedT } from '@/i18n/sharedStrings';
 import { REPORT_REASONS, REPORT_TARGET_LABEL, type ReportTarget } from './api';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 import { glassTile } from '@/components/ui/GlassCard';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Report: (require('@/next/live/Small') as typeof import('@/next/live/Small')).Report } : null;
 
 type Props = {
   visible: boolean;
@@ -83,6 +87,8 @@ export function ReportSheet({ visible, onClose, targetType, submit, subject }: P
   };
 
   const label = REPORT_TARGET_LABEL[targetType];
+
+  if (next) return <next.Report open={visible} close={onClose} subject={subject} reasons={reasons} reason={reason} setReason={setReason} note={description} setNote={setDescription} busy={submitting} send={onSubmit} />;
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>

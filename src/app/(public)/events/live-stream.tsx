@@ -58,7 +58,9 @@
  *      backend dedupes by email and returns ACCESS_GRANTED with the
  *      viewerId we persist.
  */
-import { Naming } from '@/features/wishes/Say';
+import { Naming, useSay } from '@/features/wishes/Say';
+import { useSharedT } from '@/i18n/sharedStrings';
+import { eventStartMs } from '@/features/events/eventStatus';
 import { nameOf } from '@/features/wishes/naming';
 import { pic } from '@/utils/pic';
 import { displayName } from '@/utils/publicName';
@@ -162,6 +164,10 @@ import { RoundButton } from '@/features/streams/viewer/components/LiveOverlay';
 import { buildStreamShareUrl } from '@/features/streams/viewer/utils';
 import { mapLiveEventInfo } from '@/features/live/liveEventInfo';
 import { EventTabs, WatchOnTv, WishesPanel, type LiveTab } from '@/features/live/sections';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Glass: (require('@/next/live/Room') as typeof import('@/next/live/Room')).Glass, HostLine: (require('@/next/live/Room') as typeof import('@/next/live/Room')).HostLine, Talk: (require('@/next/live/Room') as typeof import('@/next/live/Room')).Talk, Air: (require('@/next/live/Room') as typeof import('@/next/live/Room')).Air, Curtain: (require('@/next/live/Room') as typeof import('@/next/live/Room')).Curtain, Foyer: (require('@/next/live/Room') as typeof import('@/next/live/Room')).Foyer, Who: (require('@/next/live/Room') as typeof import('@/next/live/Room')).Who, Taken: (require('@/next/live/Room') as typeof import('@/next/live/Room')).Taken, RoomMenu: (require('@/next/live/Room') as typeof import('@/next/live/Room')).RoomMenu, RoomTabs: (require('@/next/live/Room') as typeof import('@/next/live/Room')).RoomTabs, CodeDoor: (require('@/next/live/Room') as typeof import('@/next/live/Room')).CodeDoor, Wait: (require('@/next/hall/One') as typeof import('@/next/hall/One')).HallWait, Btn: (require('@/next/kit') as typeof import('@/next/kit')).Btn, Say: (require('@/next/kit') as typeof import('@/next/kit')).T } : null;
 const tr = (k: TranslationKey) => translate(useLanguage.getState().language, k);
 
 /** The side-rail toggles' "on" state: a white wash over the glass. */
@@ -224,6 +230,17 @@ function WelcomeSplash({ eventTitle, onDismiss }: { eventTitle?: string; onDismi
       </View>
     </Animated.View>
   );
+}
+
+/** The two rooms of the page; the second one is named after the event. */
+function RoomTabsHere(p: { value: LiveTab; onChange: (t: LiveTab) => void }) {
+  const say = useSay();
+  return next ? <next.RoomTabs {...p} wishes={say('Wishes & Memories')} /> : null;
+}
+function FoyerWays({ ended, details, photos, bad }: { ended: boolean; details: () => void; photos: () => void; bad: string | null }) {
+  const { tr: t } = useSharedT();
+  if (!next) return null;
+  return <>{bad ? <next.Say c={onFill}>{bad}</next.Say> : null}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{ended ? <next.Btn title={t('Find my photos')} onPress={photos} /> : null}<next.Btn tone="glass" title={t('View details')} onPress={details} /></View></>;
 }
 
 // ─── Chat message rows ───────────────────────────────────────────────────
@@ -691,7 +708,13 @@ function LiveChatPanel({
 
 // ─── Main screen ───────────────────────────────────────────────────────────
 
-export default function PublicLiveStreamScreen() {
+/** A link to another live opened from here starts afresh: nothing of the first one stays. */
+export default function PublicLiveStream() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return <PublicLiveStreamScreen key={id} />;
+}
+
+function PublicLiveStreamScreen() {
   useLanguage();
   const styles = useStyles();
   const clearance = useStackClearance();
@@ -1636,7 +1659,9 @@ export default function PublicLiveStreamScreen() {
    * fullscreen chat would never have shown this form. PAID events: "Verify your access"
    * (name, email, phone). FREE events: name and email only, which registers the viewer.
    */
-  const renderInfoModal = (open: boolean) => (
+  const renderInfoModal = (open: boolean) => next ? (
+    <next.Who open={open} close={closeInfoModal} paid={status.isPaid} gift={!!pendingGift} name={accountName} setName={setInfoName} mail={accountEmail} setMail={setInfoEmail} phone={<PhoneInput dark defaultIso2="RW" onChange={setInfoPhone} />} busy={infoBusy} bad={infoError} go={onSubmitViewerInfo} buy={status.isPaid && digitalPurchasesEnabled ? () => { closeInfoModal(); router.push(`/(public)/events/pay?id=${id}` as unknown as Href); } : undefined} />
+  ) : (
     <Sheet
       visible={open}
       title={status.isPaid ? 'Verify your access' : pendingGift ? 'Send your gift' : 'Join the chat'}
@@ -1720,6 +1745,10 @@ export default function PublicLiveStreamScreen() {
     </>
   );
 
+  /** The messages as the new room draws them. */
+  const says = useMemo(() => (next ? visibleChats.map((c) => { const own = isOwnChat(c); return { id: c.id, name: c.viewerName || c.senderName || 'Guest', face: c.avatar, text: c.videoUrl ? '' : c.message, own, host: !own && !!hostName && (c.viewerName || '').trim().toLowerCase() === hostName.trim().toLowerCase(), gift: (c.chatType ?? c.type ?? '').toUpperCase() === 'GIFT' ? c.giftMeta ?? '{}' : null, film: c.videoUrl ? <ChatVideoBubble uri={c.videoUrl} /> : undefined, hold: own ? undefined : () => onLongPressChat(c) }; }) : []), [visibleChats, isOwnChat, hostName, onLongPressChat]);
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/explore-events'));
+
   // Kept out of this event (or the place could not be confirmed): no stream, no price, no pay button.
   if (event.data?.regionBlock) {
     return (
@@ -1731,6 +1760,9 @@ export default function PublicLiveStreamScreen() {
     );
   }
 
+  const nobody = !event.loading && (!event.data || event.data.title === 'Untitled event');
+  if (next && (!event.data || nobody)) return <><Stack.Screen options={{ headerShown: false }} /><next.Wait lost={event.loading ? false : event.data || /not found|404/i.test(event.error ?? '') ? 'not-found' : 'offline'} again={() => void event.refresh()} back={leave} /></>;
+
   return (
     <>
       <Stack.Screen options={{ headerShown: false, orientation: chatFullscreen ? 'landscape' : 'portrait' }} />
@@ -1738,6 +1770,7 @@ export default function PublicLiveStreamScreen() {
       {status.isLive && !isMiniPlayer ? (
         // ── LIVE: YouTube style layout ──
         <View style={styles.ytRoot}>
+          {next ? <next.Air src={eventThumbSource} /> : null}
           {/* 1. Edge-to-edge 16:9 player stage; back, LIVE and the controls float over it as glass. */}
           <View style={[styles.ytStageWrap, { paddingTop: insets.top }]}>
             <View style={styles.ytStage}>
@@ -1762,7 +1795,7 @@ export default function PublicLiveStreamScreen() {
                 <>
                   <Image source={eventThumbSource} style={StyleSheet.absoluteFill} contentFit="cover" />
                   <View style={styles.placeholderScrim} />
-                  <View style={styles.placeholderContent}>
+                  {next ? <View style={[styles.placeholderContent, { paddingHorizontal: 24 }]}><next.Curtain small busy={accessLoading || accessGranted} kind={accessLoading ? 'checking' : accessGranted ? 'starting' : status.isPaid ? 'pass' : 'starting'} /></View> : <View style={styles.placeholderContent}>
                     {accessLoading ? (
                       <>
                         <ActivityIndicator color={darkPalette.active} size="large" />
@@ -1786,7 +1819,7 @@ export default function PublicLiveStreamScreen() {
                         <Text style={styles.placeholderText}>{tr('b4_hangTightStreamLoading')}</Text>
                       </>
                     )}
-                  </View>
+                  </View>}
                 </>
               )}
 
@@ -1820,7 +1853,7 @@ export default function PublicLiveStreamScreen() {
 
               {/* Glass controls: back, LIVE, viewers on top; donate, volume, fullscreen below. Auto-hide after 3s. */}
               {!chatFullscreen ? (
-                <StageControls
+next ? <next.Glass opacity={stageChrome.opacity} visible={stageChrome.visible} live={status.isLive} viewerCount={viewerCount} muted={isMuted} onBack={leave} onToggleMute={() => setIsMuted((m) => !m)} onFullscreen={enterFullscreen} onDonate={onDonate} onTouch={stageChrome.show} topRight={<RoundButton icon="ellipsis-horizontal" label="More" onPress={() => setV2Sheet('more')} />} /> : <StageControls
                   opacity={stageChrome.opacity}
                   visible={stageChrome.visible}
                   live={status.isLive}
@@ -1845,11 +1878,11 @@ export default function PublicLiveStreamScreen() {
               ) : null}
             </View>
           </View>
-          <LiveEdge />
+          {next ? null : <LiveEdge />}
 
           {/* Invite-token entry (if token needed and not paid) */}
           {!manifestUrl && !status.isPaid ? (
-            <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
+            next ? <next.CodeDoor code={tokenInput} setCode={setTokenInput} go={onJoinWithToken} busy={tokenBusy} details={() => router.replace(`/(public)/event/${id}` as unknown as Href)} /> : <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
               <View style={styles.tokenCard}>
                 <Text style={styles.tokenLabel}>{tr('b4_haveAnInviteToken')}</Text>
                 <Input
@@ -1878,22 +1911,22 @@ export default function PublicLiveStreamScreen() {
           ) : null}
 
           {/* 2. Host bar: live ring, title, Gift and Like (both use the existing handlers). */}
-          <HostBar
+          {next ? <next.HostLine title={eventTitle} hostName={hostDisplayName} hostImage={hostImage} live={status.isLive} onGift={giftsEnabled ? () => openGifts(null) : undefined} onLike={() => onSendReaction('❤️')} /> : <HostBar
             title={eventTitle}
             hostName={hostDisplayName}
             hostImage={hostImage}
             live={status.isLive}
             onGift={giftsEnabled ? () => openGifts(null) : undefined}
             onLike={() => onSendReaction('❤️')}
-          />
+          />}
 
           {giftsEnabled ? <GiftBar given={givenGifts} whole={giftsWhole} onOpen={openGifts} /> : null}
 
-          {guestWishes ? <Naming event={event.data ? nameOf(event.data) : null}><EventTabs value={guestTab} onChange={setGuestTab} /></Naming> : null}
+          {guestWishes ? <Naming event={event.data ? nameOf(event.data) : null}>{next ? <RoomTabsHere value={guestTab} onChange={setGuestTab} /> : <EventTabs value={guestTab} onChange={setGuestTab} />}</Naming> : null}
 
-          {liveV2 && id ? (
+          {(next || liveV2) && id ? (
             <>
-              <LiveMoreSheet
+              {next ? <next.RoomMenu open={v2Sheet === 'more'} close={() => setV2Sheet(null)} ways={{ tv: () => setV2Sheet('tv'), qr: () => setV2Sheet('qr'), invite: guestWishes && event.data?.allowWishInvites ? () => setGuestTab('wishes') : undefined, rate: () => setRateStreamOpen(true), report: () => setReportStreamOpen(true) }} /> : <LiveMoreSheet
                 visible={v2Sheet === 'more'}
                 onClose={() => setV2Sheet(null)}
                 reducedMotion={false}
@@ -1902,7 +1935,7 @@ export default function PublicLiveStreamScreen() {
                 onInvite={guestWishes && event.data?.allowWishInvites ? () => setGuestTab('wishes') : undefined}
                 onReport={() => setReportStreamOpen(true)}
                 onRate={() => setRateStreamOpen(true)}
-              />
+              />}
               <LiveQrCard
                 visible={v2Sheet === 'qr'}
                 onClose={() => setV2Sheet(null)}
@@ -1920,9 +1953,9 @@ export default function PublicLiveStreamScreen() {
           {/* 3. Live Chat — fills remaining screen below meta. Kept mounted under the wishes tab so chat, gifts and reactions keep running. */}
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            style={[styles.ytChatWrapper, guestWishes && guestTab === 'wishes' ? { display: 'none' } : null]}
+            style={[styles.ytChatWrapper, next ? { backgroundColor: 'transparent' } : null, guestWishes && guestTab === 'wishes' ? { display: 'none' } : null]}
           >
-            <LiveChatPanel
+            {next ? <next.Talk s={{ says, love: () => onSendReaction('❤️'), open: !chatMinimized, toggle: () => setChatMinimized((m) => !m), emojis: REACTION_EMOJIS, react: onSendReaction, floats: <FloatingReactions items={floatingEmoji} style={{ position: 'absolute', right: 16, bottom: 120, width: 80, height: 260, zIndex: 3 }} />, draft: chatDraft, setDraft: setChatDraft, send: onSendChat, sending: chatSending, film: onSendVideoWish, filming: videoSending, may: !!viewerId, bad: chatError, bottom: insets.bottom }} /> : <LiveChatPanel
               layout="youtube"
               hostName={hostName}
               chats={visibleChats}
@@ -1951,7 +1984,7 @@ export default function PublicLiveStreamScreen() {
               insetBottom={insets.bottom}
               isMuted={isMuted}
               onToggleMute={() => setIsMuted((m) => !m)}
-            />
+            />}
           </KeyboardAvoidingView>
 
           {guestWishes && guestTab === 'wishes' && event.data ? (
@@ -1967,6 +2000,10 @@ export default function PublicLiveStreamScreen() {
             </View>
           ) : null}
         </View>
+      ) : next && !(status.isLive && isMiniPlayer) ? (
+        <next.Foyer kind={status.isCancelled ? 'off' : status.isEnded ? 'ended' : 'soon'} src={eventThumbSource} title={eventTitle} back={leave} starts={status.isEnded || status.isCancelled ? null : eventStartMs({ eventDate: event.data?.eventDate, startTime: event.data?.startTime })} onZero={() => void event.refresh()}>
+          <FoyerWays ended={status.isEnded && !status.isCancelled} details={() => (id ? router.push(`/(public)/event/${id}` as never) : router.back())} photos={() => router.push({ pathname: '/find-photos', params: { eventId: id, eventTitle: String(event.data?.title ?? '') } } as never)} bad={tokenError} />
+        </next.Foyer>
       ) : (
         // ── NOT LIVE or MINI-PLAYER BROWSE: boxed 16:9 card + details/status below ────
         <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -2224,12 +2261,12 @@ export default function PublicLiveStreamScreen() {
       </Modal>
 
       {/* Welcome splash */}
-      {splashVisible ? (
+      {splashVisible && !next ? (
         <WelcomeSplash eventTitle={eventTitle} onDismiss={() => setSplashVisible(false)} />
       ) : null}
 
       {/* Device-conflict modal */}
-      <Sheet
+      {next ? <next.Taken open={conflictOpen} close={() => setConflictOpen(false)} busy={conflictBusy} again={onRetryDeviceAccess} /> : <Sheet
         visible={conflictOpen}
         title={tr('b4_watchingOnAnotherDeviceTitle')}
         subtitle="Only one device can watch on the same paid ticket at a time. It'll free up automatically once the other device stops watching. Tap retry to check."
@@ -2241,7 +2278,7 @@ export default function PublicLiveStreamScreen() {
               onPress={onRetryDeviceAccess}
               loading={conflictBusy}
             />
-      </Sheet>
+      </Sheet>}
 
       {renderInfoModal(infoModalOpen && !chatFullscreen)}
       <VideoConsentModal visible={!!readyVideo && !chatFullscreen} onAgree={sendAgreedVideo} onCancel={() => setReadyVideo(null)} cancelLabel="Don't send" />

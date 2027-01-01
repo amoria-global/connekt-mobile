@@ -11,6 +11,10 @@ import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 import { useSharedT } from '@/i18n/sharedStrings';
 import { fetchStreamRating, MAX_RATING_COMMENT, submitStreamRating } from './rating';
 import { fontSize, fontWeight, makeStyles, spacing, useTheme } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Rate: (require('@/next/live/Small') as typeof import('@/next/live/Small')).Rate } : null;
 
 type Props = {
   visible: boolean;
@@ -65,6 +69,8 @@ export function RateStreamSheet({ visible, onClose, eventId, viewerId, subject }
       setBusy(false);
     }
   };
+
+  if (next) return <next.Rate open={visible} close={onClose} subject={subject} stars={stars} setStars={setStars} note={comment} setNote={(t) => setComment(t.slice(0, MAX_RATING_COMMENT))} busy={busy} bad={error} done={done} send={send} />;
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>

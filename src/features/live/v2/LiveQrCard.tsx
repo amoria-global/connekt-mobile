@@ -11,6 +11,10 @@ import { V } from '@/features/streams/viewer/viewerTheme';
 import { BrandedQr } from '@/features/qr/BrandedQrView';
 import { saveQrToPhotos } from '@/features/wishes/saveQr';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { ShareCard: (require('@/next/live/Small') as typeof import('@/next/live/Small')).ShareCard } : null;
 
 export const LiveQrCard = memo(function LiveQrCard({
   visible,
@@ -49,6 +53,7 @@ export const LiveQrCard = memo(function LiveQrCard({
     { key: 'save', icon: 'download-outline', label: 'Save QR', onPress: save },
     { key: 'tv', icon: 'tv-outline', label: 'TV', onPress: () => { onClose(); onTv(); } },
   ];
+  if (next) return <next.ShareCard open={visible} close={onClose} title={title} cover={cover} link={link} note={note} whatsapp={whatsapp} telegram={() => { Linking.openURL(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(title)}`).catch(share); }} more={share} save={save} tv={() => { onClose(); setTimeout(onTv, 320); }} code={visible ? <BrandedQr value={link} eventId={eventId} size="100%" accessibilityLabel="QR code for this live" /> : null} />;
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <GlassScrim onPress={onClose} style={{ flex: 1, justifyContent: 'flex-end' }}>

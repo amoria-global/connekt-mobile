@@ -9,6 +9,10 @@ import { isTvOnline, pickDefaultTv, readLastTvId, rememberLastTvId } from '@/fea
 import { useAuth, isApiError } from '@/store/auth';
 import { makeStyles, spacing, fontSize, fontWeight, radii, useTheme } from '@/theme';
 import { V } from '@/features/streams/viewer/viewerTheme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { TvPick: (require('@/next/live/Small') as typeof import('@/next/live/Small')).TvPick } : null;
 
 /**
  * Send to TV: a TV icon in the live page header. With an obvious TV (the only one, or the one used last) it sends in one
@@ -108,6 +112,8 @@ function TvPickerSheet({
   useEffect(() => {
     if (signedIn) void fetchDevices();
   }, [fetchDevices, signedIn]);
+
+  if (next) return <next.TvPick close={onClose} signedIn={signedIn} sets={load.state === 'ready' ? load.devices.map((d) => ({ id: d.id, name: d.deviceLabel, on: isTvOnline(d) })) : null} lost={load.state === 'error' ? load.message : null} again={fetchDevices} send={(x) => { const d = load.state === 'ready' ? load.devices.find((v) => v.id === x) : null; if (d) void send(d); }} sending={sendingId} sent={sentTo} bad={problem} connect={onConnect} signIn={onSignIn} locked={sendingId !== null} />;
 
   return (
     <Sheet title="Send to your TV" subtitle={title} onClose={onClose} busy={sendingId !== null}>

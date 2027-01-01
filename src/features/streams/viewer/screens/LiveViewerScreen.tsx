@@ -1,6 +1,8 @@
-import { Naming } from '@/features/wishes/Say';
+import { Naming, useSay } from '@/features/wishes/Say';
+import { useSharedT } from '@/i18n/sharedStrings';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   BackHandler,
   Keyboard,
   KeyboardAvoidingView,
@@ -10,6 +12,7 @@ import {
   useWindowDimensions,
   type TextInput,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as ScreenOrientation from '@/utils/safeScreenOrientation';
@@ -25,7 +28,7 @@ import { useFloatingReactions } from '../hooks/useFloatingReactions';
 import { useStreamChat } from '../hooks/useStreamChat';
 import { useStreamPlayback } from '../hooks/useStreamPlayback';
 import { useViewerChrome } from '../hooks/useViewerChrome';
-import type { ChatMode, LiveViewerUIState, ReplyTarget } from '../types';
+import type { ChatMode, LiveViewerUIState, PlaybackPhase, ReplyTarget } from '../types';
 import { isGiftChat, mapStreamToViewerModel } from '../utils';
 import { CHAT_SIDE_WIDTH, V, VIDEO_ASPECT, WIDE_BREAKPOINT } from '../viewerTheme';
 import { ChatOverlayFeed } from '../components/ChatOverlayFeed';
@@ -52,6 +55,10 @@ import { StreamStateOverlay } from '../components/StreamStateOverlay';
 import { ViewerError, ViewerSkeleton } from '../components/ViewerStates';
 
 import { onMedia } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { HostLine: (require('@/next/live/Room') as typeof import('@/next/live/Room')).HostLine, Talk: (require('@/next/live/Room') as typeof import('@/next/live/Room')).Talk, Air: (require('@/next/live/Room') as typeof import('@/next/live/Room')).Air, Curtain: (require('@/next/live/Room') as typeof import('@/next/live/Room')).Curtain, RoomMenu: (require('@/next/live/Room') as typeof import('@/next/live/Room')).RoomMenu, RoomTabs: (require('@/next/live/Room') as typeof import('@/next/live/Room')).RoomTabs, Wait: (require('@/next/hall/One') as typeof import('@/next/hall/One')).HallWait, Btn: (require('@/next/kit') as typeof import('@/next/kit')).Btn } : null;
 type UIAction =
   | { type: 'set'; patch: Partial<LiveViewerUIState> }
   | { type: 'toggle'; key: 'chatOpen' | 'fullscreen' };
@@ -69,7 +76,27 @@ function uiReducer(s: LiveViewerUIState, a: UIAction): LiveViewerUIState {
   return { ...s, [a.key]: !s[a.key] };
 }
 
-export default function LiveViewerScreen() {
+/** What the older rail sent as keys, as the faces people press. */
+const EMOJI: Record<string, string> = { '❤️': 'heart', '🔥': 'flame', '👏': 'clap', '⭐': 'star', '🚀': 'rocket' };
+function Tabs(p: { value: LiveTab; onChange: (t: LiveTab) => void }) {
+  const say = useSay();
+  return next ? <next.RoomTabs {...p} wishes={say('Wishes & Memories')} /> : null;
+}
+/** What the picture says while there is none. */
+function Between({ src, phase, retrying, retry, back }: { src?: string | null; phase: PlaybackPhase; retrying: boolean; retry: () => void; back: () => void }) {
+  const { tr } = useSharedT();
+  if (!next || phase === 'playing') return null;
+  if (phase === 'buffering') return <ActivityIndicator color={onMedia.text} size="large" style={StyleSheet.absoluteFill} />;
+  const kind = phase === 'ended' ? 'ended' : phase === 'waiting' ? 'waiting' : phase === 'connecting' ? 'starting' : 'line';
+  return <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, backgroundColor: onMedia.black }]}>{src ? <Image source={{ uri: src }} contentFit="cover" style={[StyleSheet.absoluteFill, { opacity: 0.45 }]} /> : null}<next.Curtain small kind={kind} busy={phase === 'connecting' || retrying}>{phase === 'error' || phase === 'reconnecting' ? <next.Btn small tone="glass" title={tr('Try again')} busy={retrying} onPress={retry} /> : phase === 'ended' ? <next.Btn small tone="glass" title={tr('Back')} onPress={back} /> : null}</next.Curtain></View>;
+}
+
+export default function LiveViewer() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return <LiveViewerScreen key={id} />;
+}
+
+function LiveViewerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -83,7 +110,7 @@ export default function LiveViewerScreen() {
 
   const eventInfo = useLiveEventInfo(pb.data?.eventId);
   // The new live layout (reference: one screen for app and web). Remote switch, off unless app-flags.json turns it on.
-  const v2 = useAppFlag('liveViewerV2', useAuth((a) => a.user?.email ?? null));
+  const v2Flag = useAppFlag('liveViewerV2', useAuth((a) => a.user?.email ?? null)), v2 = !!next || v2Flag;
   const [v2Sheet, setV2Sheet] = useState<null | 'more' | 'qr' | 'tv'>(null);
   const [reportStreamOpen, setReportStreamOpen] = useState(false);
   const [rateStreamOpen, setRateStreamOpen] = useState(false);
@@ -204,6 +231,7 @@ export default function LiveViewerScreen() {
   const shownChats = useMemo(() => (mode === 'gifts' ? chat.chats.filter(isGiftChat) : chat.chats), [chat.chats, mode]);
 
   /* ── screen-level states ── */
+  if (next && !pb.data) return <><Stack.Screen options={{ headerShown: false }} /><next.Wait lost={pb.loading ? false : 'offline'} again={() => pb.refresh()} back={goBack} /></>;
   if (pb.loading && !pb.data) {
     return (
       <>
@@ -241,7 +269,7 @@ export default function LiveViewerScreen() {
       fullscreen={fs}
       onTap={onVideoTap}
     >
-      <StreamStateOverlay phase={pb.phase} retrying={pb.retrying} onRetry={pb.retry} onBack={goBack} />
+      {next ? <Between src={eventInfo?.coverUrl ?? pb.data?.thumbnail} phase={pb.phase} retrying={pb.retrying} retry={pb.retry} back={goBack} /> : <StreamStateOverlay phase={pb.phase} retrying={pb.retrying} onRetry={pb.retry} onBack={goBack} />}
       <GiftOverlay
         events={chat.giftEvents}
         bannerBottom={fs ? 64 : 48}
@@ -301,7 +329,7 @@ export default function LiveViewerScreen() {
       />
       {v2 && model.eventId ? (
         <>
-          <LiveMoreSheet
+          {next ? <next.RoomMenu open={v2Sheet === 'more'} close={() => setV2Sheet(null)} ways={{ tv: () => setV2Sheet('tv'), qr: () => setV2Sheet('qr'), invite: eventInfo?.allowWishInvites ? () => setTab('wishes') : undefined, refresh: pb.retry, rate: () => setRateStreamOpen(true), report: () => setReportStreamOpen(true) }} /> : <LiveMoreSheet
             visible={v2Sheet === 'more'}
             onClose={() => setV2Sheet(null)}
             reducedMotion={reduced}
@@ -311,7 +339,7 @@ export default function LiveViewerScreen() {
             onRefresh={pb.retry}
             onReport={() => setReportStreamOpen(true)}
             onRate={() => setRateStreamOpen(true)}
-          />
+          />}
           <RateStreamSheet
             visible={rateStreamOpen}
             onClose={() => setRateStreamOpen(false)}
@@ -376,7 +404,10 @@ export default function LiveViewerScreen() {
     );
   }
 
-  const chatPanel = (
+  const host = model.creatorName.trim().toLowerCase();
+  const chatPanel = next ? (
+    <next.Talk s={{ says: shownChats.map((c) => ({ id: c.id, name: c.sender || 'Viewer', text: c.message, host: !!host && (c.sender ?? '').trim().toLowerCase() === host, gift: isGiftChat(c) ? c.giftMeta ?? '{}' : null, answer: isGiftChat(c) ? undefined : () => onReplyTo(c) })), love: () => react('heart'), open: ui.chatOpen, toggle: toggleChat, emojis: keyboardUp ? [] : Object.keys(EMOJI), react: (e) => react(EMOJI[e]), draft, setDraft, send: onSend, sending: chat.sending, may: true, bottom: insets.bottom, gifts: { on: mode === 'gifts', toggle: () => setMode(mode === 'gifts' ? 'all' : 'gifts') }, reply: reply ? { name: reply.sender, stop: () => setReply(null) } : null, line: chat.connection === 'reconnecting' ? 'back' : chat.connection === 'unavailable' ? 'gone' : 'ok', again: chat.retryConnection, input: inputRef }} />
+  ) : (
     <LiveChat
       chats={shownChats}
       totalCount={chat.chats.length}
@@ -401,7 +432,7 @@ export default function LiveViewerScreen() {
   );
 
   const watchOnTv = model.eventId ? <WatchOnTv eventId={model.eventId} title={model.title} /> : undefined;
-  const info = v2 ? (
+  const info = next ? <next.HostLine title={model.title} hostName={eventInfo?.hostName ?? model.creatorName} hostImage={eventInfo?.hostAvatar} live={model.isLive && pb.phase !== 'ended'} onGift={giftsEnabled ? openGift : undefined} onLike={() => react('heart')} /> : v2 ? (
     <LiveHostRow
       title={model.title}
       hostName={eventInfo?.hostName ?? model.creatorName}
@@ -438,7 +469,7 @@ export default function LiveViewerScreen() {
             <LivePlayer>{video}</LivePlayer>
             {info}
             {gifts}
-            <Naming event={eventInfo?.naming}><EventTabs value={tab} onChange={setTab} /></Naming>
+            <Naming event={eventInfo?.naming}>{next ? <Tabs value={tab} onChange={setTab} /> : <EventTabs value={tab} onChange={setTab} />}</Naming>
             {tab === 'live' ? (
               <View style={styles.railRow}>
                 <ReactionRail onReact={react} onGift={giftsEnabled ? openGift : undefined} />
@@ -463,18 +494,19 @@ export default function LiveViewerScreen() {
     >
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="light" />
+      {next ? <next.Air src={eventInfo?.coverUrl} /> : null}
       {keyboardUp || v2 ? null : <EventHeader title={model.title} onBack={goBack} onShare={openShare} topInset={insets.top} extra={watchOnTv} />}
       <LivePlayer topInset={keyboardUp || v2 ? insets.top : 0}>{video}</LivePlayer>
       {keyboardUp ? null : (
         <>
           {info}
           {gifts}
-          <Naming event={eventInfo?.naming}><EventTabs value={tab} onChange={setTab} /></Naming>
+          <Naming event={eventInfo?.naming}>{next ? <Tabs value={tab} onChange={setTab} /> : <EventTabs value={tab} onChange={setTab} />}</Naming>
         </>
       )}
       {tab === 'live' ? (
         <>
-          {keyboardUp ? null : (
+          {keyboardUp || next ? null : (
             <View style={styles.railRow}>
               <ReactionRail onReact={react} onGift={giftsEnabled ? openGift : undefined} />
             </View>

@@ -36,6 +36,7 @@ export const SHARED_STRINGS: Record<string, { fr: string; es: string }> = {
   'Retry': { fr: 'Réessayer', es: 'Reintentar' },
   'Cancel': { fr: 'Annuler', es: 'Cancelar' },
   'Done': { fr: 'Terminé', es: 'Listo' },
+  'View details': { fr: 'Voir les détails', es: 'Ver los detalles' },
   'Back': { fr: 'Retour', es: 'Atrás' },
   'Close': { fr: 'Fermer', es: 'Cerrar' },
   'Save': { fr: 'Enregistrer', es: 'Guardar' },
