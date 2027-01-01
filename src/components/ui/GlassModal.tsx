@@ -21,6 +21,7 @@ import { Platform, Pressable, StyleSheet, View, type PressableProps, type StyleP
 import { BlurView } from 'expo-blur';
 import { GlassSurface, glassScrim, useGlassEdge } from '@/components/ui/GlassCard';
 import { darkPalette, makeStyles, useTheme, type Palette } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
 
 /** The dim behind a glass modal, with the screen below it frosted. Closes the modal when pressed outside the panel. */
 export function GlassScrim({
@@ -42,7 +43,7 @@ export function GlassScrim({
   const { isDark } = useTheme();
   return (
     <View style={[styles.fill, style]}>
-      {clear ? null : (
+      {clear || NEXT ? null : (
         <BlurView
           intensity={Platform.OS === 'ios' ? 30 : 50}
           tint={isDark ? 'dark' : 'light'}
@@ -68,7 +69,7 @@ export function GlassScrim({
  */
 export function GlassSheetHost({
   variant = 'sheet',
-  radius = 28,
+  radius = NEXT ? 24 : 28,
   style,
   children,
   ...rest
@@ -108,6 +109,7 @@ export function GlassSheetHost({
 
 /** A text field on glass: a faint frosted fill and a hairline, like the sign-in fields. */
 export function glassField(c: Palette): { backgroundColor: string; borderColor: string; borderWidth: number } {
+  if (NEXT) return { backgroundColor: c.card, borderColor: c.border, borderWidth: 1 };
   return c === darkPalette
     ? { backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(255,255,255,0.14)', borderWidth: 1 }
     : { backgroundColor: 'rgba(255,255,255,0.62)', borderColor: 'rgba(15,18,23,0.12)', borderWidth: 1 };

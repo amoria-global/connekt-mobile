@@ -423,6 +423,7 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider>
+      <Looking>
       <NavigationChrome>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SafeAreaProvider>
@@ -459,8 +460,17 @@ export default function RootLayout() {
         </SafeAreaProvider>
       </GestureHandlerRootView>
       </NavigationChrome>
+      </Looking>
     </ThemeProvider>
   );
+}
+
+/** Gives the pieces of the new look its day or its night, wherever they stand. */
+function Looking({ children }: { children: React.ReactNode }) {
+  const { isDark } = useTheme();
+  if (!NEXT) return <>{children}</>;
+  const { LookProvider: Look } = require('@/next/kit') as typeof import('@/next/kit');
+  return <Look day={!isDark}>{children}</Look>;
 }
 
 /**

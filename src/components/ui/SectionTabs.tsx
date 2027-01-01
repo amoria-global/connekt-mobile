@@ -7,10 +7,14 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { darkPalette, fontSize, fonts, makeStyles, onFill, radii, shadows, useTheme } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look draws this piece itself (src/next/bridge.tsx). Loaded only behind the switch, so tests and releases never touch it. */
+const next = NEXT ? (require('@/next/bridge') as typeof import('@/next/bridge')) : null;
 
 export type SectionTab<K extends string> = { key: K; label: string; icon: keyof typeof Ionicons.glyphMap };
 
-export function SectionTabs<K extends string>({ tabs, value, onChange, label = 'Sections' }: { tabs: readonly SectionTab<K>[]; value: K; onChange: (k: K) => void; label?: string }) {
+function OldSectionTabs<K extends string>({ tabs, value, onChange, label = 'Sections' }: { tabs: readonly SectionTab<K>[]; value: K; onChange: (k: K) => void; label?: string }) {
   const styles = useStyles();
   const { colors, gradients } = useTheme();
   return (
@@ -54,3 +58,5 @@ const useStyles = makeStyles((c) => ({
   pill: { borderRadius: radii.md },
   text: { fontFamily: fonts.semibold, fontSize: fontSize.xs },
 }));
+
+export const SectionTabs: typeof OldSectionTabs = next ? (next.Words as unknown as typeof OldSectionTabs) : OldSectionTabs;

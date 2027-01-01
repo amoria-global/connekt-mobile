@@ -6,10 +6,14 @@ import { Pressable, Text, View } from 'react-native';
 import { useRole } from '@/features/auth/role';
 import { useSharedT } from '@/i18n/sharedStrings';
 import { darkPalette, fonts, fontSize, makeStyles, radii, shadows, spacing } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look draws this piece itself (src/next/bridge.tsx). Loaded only behind the switch, so tests and releases never touch it. */
+const next = NEXT ? (require('@/next/bridge') as typeof import('@/next/bridge')) : null;
 
 type Option<T extends string> = { label: string; value: T };
 
-export function Segmented<T extends string>({
+function OldSegmented<T extends string>({
   value,
   options,
   onChange,
@@ -42,9 +46,6 @@ export function Segmented<T extends string>({
   );
 }
 
-/** The kit name. */
-export const SegmentedControl = Segmented;
-
 const useStyles = makeStyles((c) => ({
   wrap: {
     flexDirection: 'row',
@@ -71,3 +72,7 @@ const useStyles = makeStyles((c) => ({
   segText: { fontSize: fontSize.sm, fontFamily: fonts.semibold, color: c.textMuted, textAlign: 'center' },
   segTextOn: { color: c.textOnPrimary },
 }));
+
+export const Segmented: typeof OldSegmented = next ? (next.Segments as unknown as typeof OldSegmented) : OldSegmented;
+/** The kit name. */
+export const SegmentedControl = Segmented;

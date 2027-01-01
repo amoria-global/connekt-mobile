@@ -7,6 +7,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { View } from 'react-native';
 import { alpha, glowRgb, makeStyles, radii, shadows, useTheme } from '@/theme';
 import { chipColors, type ChipTone } from './StatusChip';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look draws this piece itself (src/next/bridge.tsx). Loaded only behind the switch, so tests and releases never touch it. */
+const next = NEXT ? (require('@/next/bridge') as typeof import('@/next/bridge')) : null;
 
 type Props = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -24,7 +28,7 @@ const GLOW: Partial<Record<ChipTone, string>> = {
   pending: glowRgb.pending,
 };
 
-export function IconTile({ icon, tone = 'primary', size = 'md', glow = false }: Props) {
+function OldIconTile({ icon, tone = 'primary', size = 'md', glow = false }: Props) {
   const styles = useStyles();
   const { colors, gradients, isDark } = useTheme();
   const { fg, bg } = chipColors(colors, gradients, isDark, tone);
@@ -48,3 +52,5 @@ export function IconTile({ icon, tone = 'primary', size = 'md', glow = false }: 
 const useStyles = makeStyles(() => ({
   tile: { borderRadius: radii.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 }));
+
+export const IconTile: typeof OldIconTile = next ? (next.IconSign as unknown as typeof OldIconTile) : OldIconTile;

@@ -43,7 +43,7 @@ import { Input } from '@/components/ui/Input';
 import { useAsync } from '@/hooks/useAsync';
 import { useNow } from '@/hooks/useNow';
 import { isApiError } from '@/store/auth';
-import { bucketOf } from '@/features/photographer/schedule';
+import { bucketOf, clock12 } from '@/features/photographer/schedule';
 import { SectionTabs } from '@/components/ui/SectionTabs';
 import { EventsToolbar, type EventsLayout } from './EventsToolbar';
 import { EventsCalendar, type CalendarMode } from './EventsCalendar';
@@ -69,24 +69,6 @@ import { EventQrSheet } from './EventQrSheet';
 import { useLanguage } from '@/store/language';
 import { useTabBarClearance } from '@/hooks/useScrollClearance';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
-
-/** "8:20 PM" from an "HH:mm[:ss]" or ISO time. */
-function fmtTime(t?: string): string {
-  if (!t) return '';
-  const hm = /^(d{1,2}):(d{2})/.exec(t);
-  let h: number;
-  let m: number;
-  if (hm) {
-    h = Number(hm[1]);
-    m = Number(hm[2]);
-  } else {
-    const d = new Date(t);
-    if (Number.isNaN(d.getTime())) return '';
-    h = d.getHours();
-    m = d.getMinutes();
-  }
-  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
-}
 
 /** "Jun 26, 2026". */
 function fmtShortDate(iso?: string): string {
@@ -448,7 +430,7 @@ function AcceptBookingSheet({
                 <SheetMeta icon="calendar-outline" text={fmtShortDate(event.eventDate)} />
                 <SheetMeta
                   icon="time-outline"
-                  text={[fmtTime(event.startTime), fmtTime(event.endTime)].filter(Boolean).join(' · ')}
+                  text={[clock12(event.startTime), clock12(event.endTime)].filter(Boolean).join(' · ')}
                 />
                 {event.clientName ? <SheetMeta icon="person-outline" text={event.clientName} /> : null}
                 {event.location ? <SheetMeta icon="location-outline" text={event.location} /> : null}

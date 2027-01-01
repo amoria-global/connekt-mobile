@@ -14,6 +14,10 @@ import { useSyncExternalStore } from 'react';
 import { Alert as NativeAlert, Modal, Pressable, ScrollView, Text, View, type AlertButton, type AlertOptions } from 'react-native';
 import { useAuth } from '@/store/auth';
 import { spacing, radii, fontSize, fontWeight, makeStyles } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look draws this piece itself (src/next/bridge.tsx). Loaded only behind the switch, so tests and releases never touch it. */
+const next = NEXT ? (require('@/next/bridge') as typeof import('@/next/bridge')) : null;
 
 type Request = { id: number; title: string; message?: string; buttons: AlertButton[]; cancelable: boolean };
 
@@ -45,7 +49,7 @@ function hasHost(): boolean {
 
 function alert(...args: [title: string, message?: string, buttons?: AlertButton[], options?: AlertOptions]) {
   // Forward exactly what was given, so the native fallback is indistinguishable from calling it directly.
-  if (!isPhotographerSession() || !hasHost()) {
+  if ((!NEXT && !isPhotographerSession()) || !hasHost()) {
     NativeAlert.alert(...args);
     return;
   }
@@ -93,6 +97,7 @@ export function DialogHost() {
     if (cancel) press(cancel);
     else if (req.cancelable) dismiss(req.id);
   };
+  if (next) return <next.Question title={req.title} message={req.message} buttons={req.buttons} onPress={(b) => press(b as AlertButton)} onBack={onBack} />;
   const stacked = req.buttons.length > 2 || req.buttons.some((b) => (b.text ?? '').length > 14);
 
   return (

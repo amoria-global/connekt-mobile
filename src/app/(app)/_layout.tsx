@@ -34,6 +34,10 @@ import { Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 import { Platform, View } from 'react-native';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look draws this piece itself (src/next/bridge.tsx). Loaded only behind the switch, so tests and releases never touch it. */
+const next = NEXT ? (require('@/next/bridge') as typeof import('@/next/bridge')) : null;
 
 function extractCandidateIdFromLink(raw?: unknown): string | undefined {
   if (typeof raw !== 'string') return undefined;
@@ -217,7 +221,7 @@ export default function AppLayout() {
           headerRight: () => (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               {isShared ? <WorkspaceChip /> : null}
-              <HeaderHelpButton />
+              {NEXT ? null : <HeaderHelpButton />}
             </View>
           ),
           // The header is the page itself, so a pushed screen reads as one piece of Midnight Glass.
@@ -227,6 +231,7 @@ export default function AppLayout() {
           contentStyle: { backgroundColor: c.background },
           headerBackButtonDisplayMode: 'minimal', // chevron only, no "‹ Home" text
           headerShadowVisible: false,
+          ...(next ? { headerTitle: next.HeadTitle as never } : {}),
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

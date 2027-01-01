@@ -18,6 +18,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { alpha, density, fonts, hitSlopFor, makeStyles, onFill, radii, shadows, useTheme } from '@/theme';
 import type { Palette } from '@/theme';
 import { chipColors, type ChipTone } from './StatusChip';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look draws this piece itself (src/next/bridge.tsx). Loaded only behind the switch, so tests and releases never touch it. */
+const next = NEXT ? (require('@/next/bridge') as typeof import('@/next/bridge')) : null;
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -227,7 +231,7 @@ export function NavGroup({ children, style }: { children: ReactNode; style?: Sty
 }
 
 /** A navigation row: coloured icon tile, title and caption, optional badge, and the chevron. */
-export function NavRow({ icon, tone = 'primary', title, caption, onPress, badge, accessibilityLabel }: TileProps) {
+function OldNavRow({ icon, tone = 'primary', title, caption, onPress, badge, accessibilityLabel }: TileProps) {
   const st = useTile();
   const { colors } = useTheme();
   return (
@@ -280,3 +284,5 @@ export function StatGrid({ items }: { items: { key: string; label: string; value
     </View>
   );
 }
+
+export const NavRow: typeof OldNavRow = next ? (next.NavRow as unknown as typeof OldNavRow) : OldNavRow;

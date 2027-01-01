@@ -7,6 +7,10 @@
  */
 import { Pressable, Text, View } from 'react-native';
 import { alpha, fonts, fontSize, makeStyles, radii, spacing, useTheme, type Palette, type Gradients } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look draws this piece itself (src/next/bridge.tsx). Loaded only behind the switch, so tests and releases never touch it. */
+const next = NEXT ? (require('@/next/bridge') as typeof import('@/next/bridge')) : null;
 
 export type ChipTone = 'primary' | 'accent' | 'live' | 'active' | 'pending' | 'success' | 'error' | 'neutral';
 
@@ -39,7 +43,7 @@ type Props = {
   compact?: boolean;
 };
 
-export function StatusChip({ label, tone = 'primary', dot = false, count, onPress, selected = false, accessibilityLabel, compact = false }: Props) {
+function OldStatusChip({ label, tone = 'primary', dot = false, count, onPress, selected = false, accessibilityLabel, compact = false }: Props) {
   const styles = useStyles();
   const { colors, gradients, isDark } = useTheme();
   const { fg, bg } = chipColors(colors, gradients, isDark, tone);
@@ -103,3 +107,5 @@ const useStyles = makeStyles(() => ({
   countText: { fontSize: fontSize.xs, fontFamily: fonts.bold },
   pressed: { opacity: 0.85 },
 }));
+
+export const StatusChip: typeof OldStatusChip = next ? (next.StatusChip as unknown as typeof OldStatusChip) : OldStatusChip;

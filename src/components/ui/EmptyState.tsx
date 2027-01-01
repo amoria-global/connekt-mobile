@@ -10,6 +10,10 @@ import { useSharedT } from '@/i18n/sharedStrings';
 import { Button, GhostButton, PrimaryButton } from './Button';
 import { GlassCard } from './GlassCard';
 import { IconTile } from './IconTile';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look draws this piece itself (src/next/bridge.tsx). Loaded only behind the switch, so tests and releases never touch it. */
+const next = NEXT ? (require('@/next/bridge') as typeof import('@/next/bridge')) : null;
 
 type Action = {
   label: string;
@@ -31,7 +35,7 @@ type Props = {
   card?: boolean;
 };
 
-export function EmptyState({ icon, title, message, action, secondary, art, card = true }: Props) {
+function OldEmptyState({ icon, title, message, action, secondary, art, card = true }: Props) {
   const styles = useStyles();
   const { tr } = useSharedT();
   const body = (
@@ -97,3 +101,5 @@ const useStyles = makeStyles((c) => ({
   actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.md, marginTop: spacing.sm, alignSelf: 'stretch' },
   action: { flexGrow: 1, flexBasis: 140 },
 }));
+
+export const EmptyState: typeof OldEmptyState = next ? (next.EmptyState as unknown as typeof OldEmptyState) : OldEmptyState;

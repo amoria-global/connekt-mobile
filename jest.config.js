@@ -12,6 +12,8 @@
  */
 module.exports = {
   preset: 'jest-expo',
+  // The animation library asks for its native half as soon as it is loaded. Its own resolver gives tests the half that needs no phone (jest.resolver.js).
+  resolver: '<rootDir>/jest.resolver.js',
   // Always use worker processes. On a one-core runner jest goes in band, and there the run exits 1 although every
   // test passed (jest-expo's lazy global fetch logs after the test environment is gone). Two workers avoid it.
   maxWorkers: 2,
@@ -19,7 +21,7 @@ module.exports = {
   // needs. Without transformIgnorePatterns, node_modules ships untranspiled
   // Flow/JSX and every RN import throws a syntax error.
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg)',
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|standard-navigation|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg)',
   ],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',

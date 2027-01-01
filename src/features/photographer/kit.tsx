@@ -25,13 +25,17 @@ import { alpha, fonts, makeStyles, radii, shadows, spacing, tracking, useTheme }
 import { GlassCard } from '@/components/ui/GlassCard';
 import { Skeleton as Pulse } from '@/components/ui/Skeleton';
 import { useSharedT } from '@/i18n/sharedStrings';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look draws this piece itself (src/next/bridge.tsx). Loaded only behind the switch, so tests and releases never touch it. */
+const next = NEXT ? (require('@/next/bridge') as typeof import('@/next/bridge')) : null;
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
 /** Minimum comfortable touch size (iOS 44pt, Android 48dp). */
 export const TOUCH = 48;
 
-export function SectionHeader({
+function OldSectionHeader({
   title,
   subtitle,
   actionLabel,
@@ -127,7 +131,7 @@ export function HCarousel<T>({
   );
 }
 
-export function MetricCard({
+function OldMetricCard({
   label,
   value,
   caption,
@@ -205,7 +209,7 @@ export function MetricCard({
 }
 
 /** Filled primary, outlined secondary, or quiet tertiary action. Always has a text label. */
-export function ActionButton({
+function OldActionButton({
   label,
   icon,
   onPress,
@@ -298,7 +302,7 @@ export function ActionButton({
 }
 
 /** Small rounded icon tile, the prototype marker at the start of every information row. */
-export function IconTile({
+function OldIconTile({
   icon,
   tone = 'primary',
   size = 34,
@@ -329,7 +333,7 @@ export function IconTile({
 }
 
 /** A status as a small icon and a word in its own colour (never colour alone, and lighter than a pill in a dense row). */
-export function StatusText({ label, tone, icon }: { label: string; tone: 'success' | 'warning' | 'error' | 'info' | 'neutral' | 'live' | 'active'; icon?: IconName }) {
+function OldStatusText({ label, tone, icon }: { label: string; tone: 'success' | 'warning' | 'error' | 'info' | 'neutral' | 'live' | 'active'; icon?: IconName }) {
   const { colors } = useTheme();
   const { tr } = useSharedT();
   const fg = { success: colors.success, warning: colors.pending, error: colors.error, info: colors.link, neutral: colors.textMuted, live: colors.liveText, active: colors.active }[tone];
@@ -344,7 +348,7 @@ export function StatusText({ label, tone, icon }: { label: string; tone: 'succes
   );
 }
 
-export function Chip({
+function OldChip({
   label,
   selected,
   onPress,
@@ -375,7 +379,7 @@ export function Chip({
 }
 
 /** Segmented tabs (Overview / Analytics / Activity, Week / Month / Year). */
-export function SegmentedTabs<K extends string>({
+function OldSegmentedTabs<K extends string>({
   tabs,
   value,
   onChange,
@@ -419,7 +423,7 @@ export function SegmentedTabs<K extends string>({
 }
 
 /** Status carried by an icon and a word, never by colour alone. */
-export function StatusBadge({
+function OldStatusBadge({
   label,
   tone,
   icon,
@@ -460,7 +464,7 @@ export function Skeleton({ height, width = '100%', radius = radii.sm }: { height
 }
 
 /** Placeholder card with the same footprint as the content it stands in for, so layout does not jump. */
-export function SkeletonCard({ height = 96 }: { height?: number }) {
+function OldSkeletonCard({ height = 96 }: { height?: number }) {
   const styles = useStyles();
   return (
     <View style={styles.cardWrap} accessibilityLabel="Loading" accessibilityRole="progressbar">
@@ -473,7 +477,7 @@ export function SkeletonCard({ height = 96 }: { height?: number }) {
   );
 }
 
-export function ErrorNotice({
+function OldErrorNotice({
   message,
   onRetry,
   compact,
@@ -506,7 +510,7 @@ export function ErrorNotice({
   );
 }
 
-export function EmptyNote({
+function OldEmptyNote({
   icon = 'file-tray-outline',
   title,
   body,
@@ -553,7 +557,7 @@ export function EmptyNote({
 }
 
 /** Raised surface used by every block in the workspace. */
-export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+function OldCard({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const styles = useStyles();
   // The gutter sits on an outer view so the glass keeps its own shadow and corner clip.
   const { marginHorizontal, marginTop, marginBottom, margin, ...inner } = (StyleSheet.flatten([styles.card, style]) ?? {}) as ViewStyle;
@@ -710,3 +714,16 @@ export const useStyles = makeStyles((c) => ({
 function Gap() {
   return <View style={{ width: spacing.md }} />;
 }
+
+export const SectionHeader: typeof OldSectionHeader = next ? (next.SectionHeader as unknown as typeof OldSectionHeader) : OldSectionHeader;
+export const MetricCard: typeof OldMetricCard = next ? (next.MetricCard as unknown as typeof OldMetricCard) : OldMetricCard;
+export const ActionButton: typeof OldActionButton = next ? (next.ActionButton as unknown as typeof OldActionButton) : OldActionButton;
+export const IconTile: typeof OldIconTile = next ? (next.Sign as unknown as typeof OldIconTile) : OldIconTile;
+export const StatusText: typeof OldStatusText = next ? (next.State as unknown as typeof OldStatusText) : OldStatusText;
+export const Chip: typeof OldChip = next ? (next.Chip as unknown as typeof OldChip) : OldChip;
+export const SegmentedTabs: typeof OldSegmentedTabs = next ? (next.KitTabs as unknown as typeof OldSegmentedTabs) : OldSegmentedTabs;
+export const StatusBadge: typeof OldStatusBadge = next ? (next.State as unknown as typeof OldStatusBadge) : OldStatusBadge;
+export const SkeletonCard: typeof OldSkeletonCard = next ? (next.SkeletonCard as unknown as typeof OldSkeletonCard) : OldSkeletonCard;
+export const ErrorNotice: typeof OldErrorNotice = next ? (next.ErrorNotice as unknown as typeof OldErrorNotice) : OldErrorNotice;
+export const EmptyNote: typeof OldEmptyNote = next ? (next.EmptyNote as unknown as typeof OldEmptyNote) : OldEmptyNote;
+export const Card: typeof OldCard = next ? (next.Section as unknown as typeof OldCard) : OldCard;

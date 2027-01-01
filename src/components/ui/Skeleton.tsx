@@ -6,6 +6,10 @@ import { useEffect, useState } from 'react';
 import { Animated, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
 import { makeStyles, motion, radii, spacing, useReducedMotion } from '@/theme';
 import { GlassCard } from './GlassCard';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look draws this piece itself (src/next/bridge.tsx). Loaded only behind the switch, so tests and releases never touch it. */
+const next = NEXT ? (require('@/next/bridge') as typeof import('@/next/bridge')) : null;
 
 export function Skeleton({ width = '100%', height = 14, radius = radii.sm, style }: { width?: DimensionValue; height?: number; radius?: number; style?: StyleProp<ViewStyle> }) {
   const styles = useStyles();
@@ -26,7 +30,7 @@ export function Skeleton({ width = '100%', height = 14, radius = radii.sm, style
 }
 
 /** A glass card of skeleton rows: icon, title and a caption line, `rows` times. */
-export function SkeletonList({ rows = 3, accessibilityLabel = 'Loading' }: { rows?: number; accessibilityLabel?: string }) {
+function OldSkeletonList({ rows = 3, accessibilityLabel = 'Loading' }: { rows?: number; accessibilityLabel?: string }) {
   const styles = useStyles();
   return (
     <View style={styles.list} accessibilityRole="progressbar" accessibilityLabel={accessibilityLabel}>
@@ -49,3 +53,5 @@ const useStyles = makeStyles((c) => ({
   card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, borderRadius: radii.lg },
   lines: { flex: 1, gap: spacing.sm },
 }));
+
+export const SkeletonList: typeof OldSkeletonList = next ? (next.SkeletonList as unknown as typeof OldSkeletonList) : OldSkeletonList;

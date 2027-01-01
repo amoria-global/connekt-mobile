@@ -18,6 +18,10 @@ import { LanguageButton } from './LanguageButton';
 import { NotificationButton, TopBarIconButton } from './NotificationButton';
 import { ProfileButton } from './ProfileButton';
 import { selectIsShared, useWorkspace } from '@/store/workspace';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look draws this piece itself (src/next/bridge.tsx). Loaded only behind the switch, so tests and releases never touch it. */
+const next = NEXT ? (require('@/next/bridge') as typeof import('@/next/bridge')) : null;
 
 const BAR_HEIGHT = 60;
 
@@ -43,7 +47,7 @@ export type TopBarProps = {
  * Help lives here on the tab screens rather than floating at the bottom right, where it sat over
  * whatever scrolled beneath it (the View shoot button on Home). See helpButtonLayout.
  */
-export function TopBar({ back, onBack }: TopBarProps = {}) {
+function OldTopBar({ back, onBack }: TopBarProps = {}) {
   const styles = useStyles();
   const { colors, isDark } = useTheme();
   const router = useRouter();
@@ -145,3 +149,5 @@ const useStyles = makeStyles((c) => ({
   },
   sep: { color: c.textMuted, fontFamily: fonts.semibold, fontSize: 13 },
 }));
+
+export const TopBar: typeof OldTopBar = next ? (next.TopBar as unknown as typeof OldTopBar) : OldTopBar;

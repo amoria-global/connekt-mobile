@@ -4,6 +4,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 import { spacing, fontSize, fontWeight, makeStyles, useTheme } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look draws this piece itself (src/next/bridge.tsx). Loaded only behind the switch, so tests and releases never touch it. */
+const next = NEXT ? (require('@/next/bridge') as typeof import('@/next/bridge')) : null;
 
 /**
  * Bottom sheet for forms and option lists, drawn from the app's tokens.
@@ -87,9 +91,11 @@ export function Sheet({
               <View style={styles.handle} />
               <View style={styles.head}>
                 <View style={styles.headText}>
-                  <Text style={styles.title} accessibilityRole="header" numberOfLines={2}>
-                    {title}
-                  </Text>
+                  {next ? <next.SheetTitle title={title} /> : (
+                    <Text style={styles.title} accessibilityRole="header" numberOfLines={2}>
+                      {title}
+                    </Text>
+                  )}
                   {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
                 </View>
                 <Pressable
