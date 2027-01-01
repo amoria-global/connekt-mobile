@@ -45,7 +45,7 @@ const LINE = [['36405505', 0.04, 62, -5, 1], ['32005355', 0.33, 84, 2, 1.18], ['
 
 /** The line with three prints above; everything to press below, where the thumb is. */
 function Door({ onIn }: { onIn: () => void }) {
-  const l = useLook(), w = useWords().open, safe = useSafeAreaInsets(), { width: W, height: H } = useWindowDimensions(), [mail, setMail] = useState(''), top = Math.max(262, H * 0.39), p = W * 0.3;
+  const l = useLook(), w = useWords().open, safe = useSafeAreaInsets(), { width: W, height: H } = useWindowDimensions(), [mail, setMail] = useState(''), top = Math.max(262, H * 0.43), p = Math.min(W * 0.33, H * 0.17);
   const other = (icon: 'logo-google' | 'logo-apple', name: string) => (
     <Pressable key={name} accessibilityRole="button" accessibilityLabel={name} onPress={() => { feel(); onIn(); }} style={{ flex: 1, minHeight: 48, borderRadius: 24, borderWidth: 1.5, borderColor: l.edge, flexDirection: 'row', gap: 9, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={19} color={l.ink} /><T k="label">{name}</T></Pressable>
   );
@@ -68,7 +68,7 @@ function Door({ onIn }: { onIn: () => void }) {
         </Pressable>
         <View style={{ flexDirection: 'row', alignItems: 'center', height: 54, borderRadius: 27, borderWidth: 1.5, borderColor: l.edge, backgroundColor: l.card, paddingLeft: 20, paddingRight: 4 }}>
           <TextInput value={mail} onChangeText={setMail} accessibilityLabel={w.mail} placeholder={w.mail} placeholderTextColor={l.mute} autoCapitalize="none" autoComplete="username" keyboardType="email-address" style={{ flex: 1, minWidth: 0, height: 50, fontFamily: F.text, fontSize: 18, color: l.ink }} />
-          <Btn title={w.on} tone="navy" small onPress={onIn} style={{ minHeight: 44, borderRadius: 22 }} />
+          <Btn title={w.on} tone="navy" small onPress={onIn} style={{ minHeight: 44, borderRadius: 22, alignSelf: 'center' }} />
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>{other('logo-google', 'Google')}{other('logo-apple', 'Apple')}</View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 18 }}><Btn title={w.guest} tone="text" small onPress={onIn} /><Btn title={w.fresh} tone="text" small onPress={onIn} /></View>

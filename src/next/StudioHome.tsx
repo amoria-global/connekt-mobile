@@ -1,5 +1,5 @@
 /** The studio at a glance: today's shoot, the week as a strip of film, and what waits for an answer. Money is there, but it does not shout. */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,7 +16,7 @@ const WEEK: { n: number; shoot?: string; at?: string }[] = [{ n: 28 }, { n: 29, 
 const NOW = 3;
 
 export default function StudioHome({ go }: { go: (to: 'album' | 'profile') => void }) {
-  const l = useLook(), all = useWords(), w = all.studio, d = all.dial, safe = useSafeAreaInsets(), { width: W } = useWindowDimensions(), [closed, setClosed] = useState<number[]>([6]), [seen, setSeen] = useState(false), [answered, setAnswered] = useState(false), calm = useReducedMotion();
+  const l = useLook(), all = useWords(), w = all.studio, d = all.dial, safe = useSafeAreaInsets(), { width: W } = useWindowDimensions(), [closed, setClosed] = useState<number[]>([6]), [seen, setSeen] = useState(false), [answered, setAnswered] = useState(false), calm = useReducedMotion(), film = useRef<ScrollView>(null);
   return (
     <View style={{ flex: 1, backgroundColor: l.page }}>
       <ScrollView contentContainerStyle={{ paddingBottom: DIAL + safe.bottom + 50 }} showsVerticalScrollIndicator={false}>
@@ -32,7 +32,7 @@ export default function StudioHome({ go }: { go: (to: 'album' | 'profile') => vo
         </View>
 
         <View style={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 12, gap: 2 }}><Pen text={w.week} k="h2" /><T c={l.soft}>{w.weekLine}</T></View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ backgroundColor: FIXED.film }} contentContainerStyle={{ paddingHorizontal: 14 }} contentOffset={{ x: 150, y: 0 }}>
+        <ScrollView ref={film} horizontal showsHorizontalScrollIndicator={false} onContentSizeChange={() => film.current?.scrollTo({ x: 104 * (NOW - 0.6), animated: false })} style={{ backgroundColor: FIXED.film }} contentContainerStyle={{ paddingHorizontal: 14 }}>
           {WEEK.map((x, i) => {
             const shut = closed.includes(i), day = w.days[i], state = x.shoot ? x.at! : shut ? w.closed : w.free;
             return (

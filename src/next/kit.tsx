@@ -28,9 +28,9 @@ export function feel(kind: 'tick' | 'press' | 'done' = 'tick') {
 
 const SIZE = { h1: [36, 38], h2: [27, 30], h3: [21, 24], body: [17, 23], fine: [15.5, 20], label: [16.5, 20] } as const;
 export type Kind = keyof typeof SIZE;
-export function T({ k = 'body', c, b, style, ...p }: TextProps & { k?: Kind; c?: string; /** Bold in running text. */ b?: boolean }) {
+export function T({ k = 'body', c, b, part, style, ...p }: TextProps & { k?: Kind; c?: string; /** Bold in running text. */ b?: boolean; /** One word of a heading that is announced as a whole. */ part?: boolean }) {
   const l = useLook(), [size, line] = SIZE[k], heading = k[0] === 'h';
-  return <Text maxFontSizeMultiplier={heading ? 1.35 : 1.7} accessibilityRole={heading ? 'header' : undefined} {...p} style={[{ fontFamily: heading || b || k === 'label' ? F.bold : F.text, fontSize: size, lineHeight: line, color: c ?? (k === 'fine' ? l.soft : l.ink) }, style]} />;
+  return <Text maxFontSizeMultiplier={heading ? 1.35 : 1.7} accessibilityRole={heading && !part ? 'header' : undefined} {...p} style={[{ fontFamily: heading || b || k === 'label' ? F.bold : F.text, fontSize: size, lineHeight: line, color: c ?? (k === 'fine' ? l.soft : l.ink) }, style]} />;
 }
 
 /** One handwritten word, in the two colours of the brand. */
@@ -51,7 +51,7 @@ export function Pen({ text, k = 'h1', plain, center }: { text: string; k?: 'h1' 
   const size = SIZE[k][0], parts = text.split(/(\{[^}]+\}\S*)/).flatMap((x) => (x.startsWith('{') ? [x] : x.split(/\s+/))).filter(Boolean);
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={text.replace(/[{}]/g, '')} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start', columnGap: size * 0.24, rowGap: 2 }}>
-      {parts.map((x, i) => { const m = /^\{([^}]+)\}(\S*)$/.exec(x); return m ? <View key={i} style={{ flexDirection: 'row' }}><Ink word={m[1]} size={size} plain={plain} />{!!m[2] && <T k={k} c={plain}>{m[2]}</T>}</View> : <T key={i} k={k} c={plain}>{x}</T>; })}
+      {parts.map((x, i) => { const m = /^\{([^}]+)\}(\S*)$/.exec(x); return m ? <View key={i} style={{ flexDirection: 'row' }}><Ink word={m[1]} size={size} plain={plain} />{!!m[2] && <T part k={k} c={plain}>{m[2]}</T>}</View> : <T part key={i} k={k} c={plain}>{x}</T>; })}
     </View>
   );
 }

@@ -296,6 +296,9 @@ function useProtectedRoute() {
     // Wait for the onboarding flag before routing an unauthenticated user.
     if (status === 'unauthenticated' && seen === null) return;
 
+    // The screens of the overhaul are looked at without signing in (src/app/(public)/next, a developer's computer only).
+    if (__DEV__ && (segments as string[]).includes('next')) return;
+
     const group = segments[0];
     const inAuthGroup = group === '(auth)';
     const inOnboarding = group === '(onboarding)';
@@ -412,6 +415,8 @@ export default function RootLayout() {
   }, [fontsLoaded]);
 
   useProtectedRoute();
+  // They stand alone there, without what the present app lays over every screen.
+  const alone = __DEV__ && (useSegments() as string[]).includes('next');
 
   return (
     <ThemeProvider>
@@ -425,8 +430,8 @@ export default function RootLayout() {
             <Stack.Screen name="(app)" />
           </Stack>
           {/* Festive season look (1 December to 5 January): snow, Santa hats and bells. Never takes a touch. */}
-          <FestiveOverlay />
-          {!preloaderDone ? (
+          {!alone && <FestiveOverlay />}
+          {!preloaderDone && !alone ? (
             <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
               <AppPreloader
                 fontsLoaded={fontsLoaded}
@@ -435,7 +440,7 @@ export default function RootLayout() {
             </View>
           ) : null}
           {/* Help: on every screen, bottom right. Waits for the intro video; steps aside where it would cover a control. */}
-          <GlobalHelpButton ready={preloaderDone} />
+          {!alone && <GlobalHelpButton ready={preloaderDone} />}
           {/* Mandatory OTA update prompt (blocking, one action) */}
           <UpdatePromptModal />
           {/* Toasts and decision sheets raised by showError() from any screen. */}

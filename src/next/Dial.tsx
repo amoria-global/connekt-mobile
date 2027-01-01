@@ -7,6 +7,7 @@ import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedProps, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Brackets, F, feel, FIXED, OUT, useLook, type Icon } from './kit';
@@ -38,6 +39,8 @@ export default function Dial({ rooms, at, onGo, shutter }: Props) {
   return (
     <GestureDetector gesture={push}>
       <View accessibilityRole="tablist" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: DIAL + safe.bottom }}>
+        {/* What scrolls by goes dim before it reaches the button, so no word is read behind it. */}
+        <LinearGradient pointerEvents="none" colors={[l.dark ? 'rgba(11, 17, 29, 0)' : 'rgba(255, 255, 255, 0)', l.page]} style={{ position: 'absolute', left: 0, right: 0, top: -46, height: 74 }} />
         <Svg width={W} height={DIAL + safe.bottom} style={{ position: 'absolute' }}>
           <Path d={`${arc(R)} V${DIAL + safe.bottom} H0 Z`} fill={l.dial} /><Path d={arc(R)} stroke={l.dark ? l.edge : l.edge} strokeWidth={1} fill="none" />
           <AnimatedPath d={arc(R - 8)} stroke={l.tick} strokeWidth={7} strokeDasharray="1.6 7.6" fill="none" animatedProps={marks} />

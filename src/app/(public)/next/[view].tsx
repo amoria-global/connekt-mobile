@@ -18,14 +18,14 @@ import StudioHome from '@/next/StudioHome';
 const SCREENS = [['opening', 'Opening and signing in'], ['home', 'Home for a client'], ['live', 'An event that is live'], ['profile', 'A photographer and booking'], ['album', 'An album and its photos'], ['studio', 'The studio of a photographer']] as const;
 
 export default function Next() {
-  const { screen, look, at } = useLocalSearchParams<{ screen: string; look?: string; at?: string }>(), router = useRouter(), day = look === 'day';
+  const { view: screen, look, at } = useLocalSearchParams<{ view: string; look?: string; at?: string }>(), router = useRouter(), day = look === 'day';
   const [ready] = useFonts({ AlexBrush: require('../../../../assets/fonts/AlexBrush-Regular.ttf') });
   if (!__DEV__) return <Redirect href="/" />;
   if (!ready) return null;
   const to = (s: string, more = '') => router.push(`/next/${s}?look=${day ? 'day' : 'night'}${more}` as Href), back = () => (router.canGoBack() ? router.back() : router.replace('/next/all' as Href));
   const dark = !day || ['opening', 'live', 'album', 'studio'].includes(screen);
   return (
-    <LookProvider day={day}>
+    <LookProvider key={`${screen}${at ?? ''}`} day={day}>
       <Stack.Screen options={{ headerShown: false }} /><StatusBar style={dark ? 'light' : 'dark'} />
       {screen === 'opening' ? <Opening onIn={() => to('home')} hold={at === 'lens'} /> : screen === 'home' ? <ClientHome go={(s) => to(s)} /> : screen === 'live' ? <Live back={back} /> : screen === 'profile' ? <Profile back={back} sheet={at === 'sheet'} /> : screen === 'album' ? <Album back={back} viewer={at === 'viewer' ? 3 : undefined} developing={at === 'darkroom'} /> : screen === 'studio' ? <StudioHome go={(s) => to(s)} /> : <All open={to} turn={() => router.replace(`/next/all?look=${day ? 'night' : 'day'}` as Href)} />}
     </LookProvider>

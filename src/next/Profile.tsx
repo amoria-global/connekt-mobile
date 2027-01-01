@@ -16,17 +16,19 @@ const METAL = [FIXED.silver, FIXED.gold, FIXED.diamond];
 const LEAD = 4, TAKEN = new Set([2, 5, 9, 14, 15, 20, 23, 28]);
 
 export default function Profile({ back, sheet }: { back: () => void; /** Opens with the calendar, for a picture of it. */ sheet?: boolean }) {
-  const l = useLook(), all = useWords(), w = all.profile, safe = useSafeAreaInsets(), { width: W } = useWindowDimensions(), [open, setOpen] = useState(!!sheet), [kept, setKept] = useState(false), [day, setDay] = useState<number | null>(16), p = W * 0.6;
+  const l = useLook(), all = useWords(), w = all.profile, safe = useSafeAreaInsets(), { width: W, height: H } = useWindowDimensions(), [open, setOpen] = useState(!!sheet), [kept, setKept] = useState(false), [day, setDay] = useState<number | null>(16), p = W * 0.6;
+  // A name is written by hand as large as it fits on one line; a long one is set in type.
+  const pen = Math.min(38, (W - 52) / (w.name.length * 0.66));
   return (
     <View style={{ flex: 1, backgroundColor: l.page }}>
       <ScrollView contentContainerStyle={{ paddingBottom: safe.bottom + 118 }} showsVerticalScrollIndicator={false}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: safe.top + 4, paddingHorizontal: 10 }}><Round icon="chevron-back" label={all.back} onPress={back} /><View style={{ flexDirection: 'row' }}><Round icon={kept ? 'heart' : 'heart-outline'} label={w.keep} onPress={() => setKept(!kept)} /><Round icon="share-outline" label={all.album.share} /></View></View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: safe.top + 4, paddingHorizontal: 10 }}><Round icon="chevron-back" label={all.back} onPress={back} /><View style={{ flexDirection: 'row' }}><Round icon="chatbubble-outline" label={w.write} /><Round icon={kept ? 'heart' : 'heart-outline'} label={w.keep} onPress={() => setKept(!kept)} /><Round icon="share-outline" label={all.album.share} /></View></View>
         <View style={{ height: p * 1.24, marginTop: 2 }}>
           <Print src={FACE} w={p} h={p * 1.08} turn={-4} edge={9} style={{ position: 'absolute', left: 20, top: 6 }} />
           <Print src={pic('2074911')} w={W * 0.36} h={W * 0.4} turn={5} style={{ position: 'absolute', right: 18, top: p * 0.52 }} />
         </View>
         <View style={{ paddingHorizontal: 20, gap: 5 }}>
-          <View accessible accessibilityRole="header" accessibilityLabel={w.name} style={{ marginTop: 8, marginBottom: 4 }}><Ink word={w.name} size={38} plain={l.ink} /></View>
+          <View accessible accessibilityRole="header" accessibilityLabel={w.name} style={{ marginTop: 8, marginBottom: 4 }}>{pen >= 25 ? <Ink word={w.name} size={pen} plain={l.ink} /> : <T part k="h1">{w.name}</T>}</View>
           <T b>{w.kinds}</T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 4 }}><Fact icon="location-outline" text={w.city} /><Fact icon="star" text={w.stars} gold /></View>
         </View>
@@ -51,10 +53,10 @@ export default function Profile({ back, sheet }: { back: () => void; /** Opens w
 
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 12, paddingBottom: safe.bottom + 12, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: l.dial, borderTopWidth: 1, borderColor: l.edge }}>
         <View style={{ flex: 1 }}><T k="h3" accessibilityRole="none">{w.from}</T><T k="fine" c={l.good}>{w.free}</T></View>
-        <Round icon="chatbubble-outline" label={w.write} /><Btn title={w.book} onPress={() => setOpen(true)} style={{ minWidth: 112 }} />
+        <Btn title={w.book} onPress={() => setOpen(true)} style={{ minWidth: 112 }} />
       </View>
 
-      <Sheet open={open} onClose={() => setOpen(false)} title={w.sheet} high={0.78}>
+      <Sheet open={open} onClose={() => setOpen(false)} title={w.sheet} high={H < 760 ? 0.84 : 0.7}>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 16, gap: 14 }}>
           <T c={l.soft}>{w.today}</T>
           <T k="h3">{w.month}</T>
