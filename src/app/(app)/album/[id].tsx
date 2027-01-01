@@ -68,7 +68,7 @@ import { ReportSheet } from '@/features/moderation/ReportSheet';
 import { useAsync } from '@/hooks/useAsync';
 import { RestDue } from '@/features/deal/RestDue';
 import { pickPhotos } from '@/services/imagePicker';
-import { savePhotoToGallery } from '@/utils/gallerySaver';
+import { saveOriginals } from '@/features/gallery/saveOriginals';
 import { isApiError } from '@/store/auth';
 import { spacing, radii, fontSize, fonts, makeStyles, useTheme, onFill, swatch, type SwatchTone, onMedia } from '@/theme';
 import { formatPrice } from '@/utils/format';
@@ -80,6 +80,10 @@ import { AlbumShareSheet } from '@/features/gallery/AlbumShareSheet';
 import { FreeAlbumAccessSheet } from '@/features/gallery/FreeAlbumAccessSheet';
 import { PublishPriceSheet } from '@/features/gallery/PublishPriceSheet';
 import { albumShareUrl } from '@/features/gallery/albumShare';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { One: (require('@/next/photos/One') as typeof import('@/next/photos/One')).default, Shape: (require('@/next/kit') as typeof import('@/next/kit')).Shape, Missing: (require('@/next/kit') as typeof import('@/next/kit')).Missing, Page: (require('@/next/page') as typeof import('@/next/page')).Page } : null;
 
 const APPROVAL_META: Record<string, { label: string; tone: SwatchTone; }> = {
   DRAFT: { label: 'Draft', tone: 'neutral' as const },
@@ -289,14 +293,10 @@ export default function AlbumDetailScreen() {
     if (!photo.url) return;
     setSavingPhoto(true);
     try {
-      const filename = `connekt-photo-${photo.id}.jpg`;
-      const res = await savePhotoToGallery(photo.url, filename, {
-        notifyOnSuccess: true,
-        customSuccessMessage: 'Photo successfully saved to your camera roll.',
-      });
-      if (!res.success && res.error) {
-        Alert.alert('Save failed', res.error);
-      }
+      // The full photo, not the small copy of the grid.
+      const res = await saveOriginals([{ photo, n: images.findIndex((i) => i.id === photo.id) + 1 }], data?.name ?? '');
+      if (res.saved) Alert.alert('Saved to Photos', 'Photo successfully saved to your camera roll.');
+      else Alert.alert('Save failed', res.closed ? 'Allow Connekyt to add photos in the settings of your phone.' : 'Please try again.');
     } catch {
       Alert.alert('Could not save', 'Please try again.');
     } finally {
@@ -371,6 +371,7 @@ export default function AlbumDetailScreen() {
     ]);
   };
 
+  if (next && !data) return <><Stack.Screen options={{ headerShown: false }} /><next.Page style={{ paddingTop: insets.top + 60 }}>{loading ? <><next.Shape h={width * 0.9} /><next.Shape h={220} /></> : <next.Missing say={error ?? ''} again={tr('Try again')} onAgain={() => void refresh()} />}</next.Page></>;
   if (loading && !data) {
     return (
       <Screen padded={false} edges={[]}>
@@ -443,10 +444,29 @@ export default function AlbumDetailScreen() {
   const canSubmit = isContent && (approval === 'DRAFT' || approval === 'REJECTED');
   const coverUrl = data?.coverPhoto || images[0]?.url;
 
+  const surface = next && data ? (
+    <next.One
+      album={data}
+      role={isPhotographer ? 'Photographer' : role === 'Coordinator' ? 'Coordinator' : 'Client'}
+      back={() => (router.canGoBack() ? router.back() : router.replace('/gallery' as never))}
+      refresh={refresh}
+      loading={loading}
+      busy={busy}
+      onReport={setReportImageId}
+      onRestore={digitalPurchasesEnabled ? onUnlock : undefined}
+      owner={isPhotographer ? {
+        face: faceStatus, add: onAddPhotos, share: onShareAlbum, qr: shareLink ? () => { setJustPublished(false); setShareOpen(true); } : undefined, who: data.isFreeAlbum ? () => setAccessOpen(true) : undefined,
+        send: !isContent && !(data.isStandalone && !data.isFreeAlbum) ? onSendToClient : undefined, publish: !isContent ? onPublishToFaceSearch : undefined, review: canSubmit ? () => void onSubmitForReview() : undefined, remove: onDelete, takeOut: onRemovePhoto,
+      } : undefined}
+    />
+  ) : null;
+
   return (
     <Screen padded={false} edges={[]}>
       <Stack.Screen options={{ headerShown: false }} />
 
+      {surface ?? (
+      <>
       {/* Modern Top App Bar */}
       <View style={[styles.topBar, { paddingTop: Math.max(insets.top + 6, 16) }]}>
         <Pressable
@@ -1027,6 +1047,9 @@ export default function AlbumDetailScreen() {
           </GlassSheetHost>
         </GlassScrim>
       </Modal>
+
+      </>
+      )}
 
       {/* Report Sheet */}
       <ReportSheet

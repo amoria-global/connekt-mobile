@@ -36,7 +36,7 @@ import { getEventStatus } from '@/features/events/eventStatus';
 import { EventOverflowMenu } from '@/features/hosting/EventOverflowMenu';
 import { HostWishInvitesRow } from '@/features/wishes/HostWishInvitesRow';
 import { invitesOn } from '@/features/wishes/wishInvites';
-import { publishActionFor } from '@/features/hosting/publishFlow';
+import { publishActionFor, unpublishCopy } from '@/features/hosting/publishFlow';
 import { SatisfactionSurveySheet } from '@/features/events/SatisfactionSurveySheet';
 import { submitSatisfactionSurvey, type SatisfactionSurvey } from '@/features/events/survey';
 import { submitReview } from '@/features/reviews/api';
@@ -54,6 +54,10 @@ import { useCurrency } from '@/store/currency';
 import { useLanguage } from '@/hooks/useLanguage';
 import { translate, type TranslationKey } from '@/i18n/translations';
 import { useStackClearance } from '@/hooks/useScrollClearance';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { One: (require('@/next/events/One') as typeof import('@/next/events/One')).One, Shape: (require('@/next/kit') as typeof import('@/next/kit')).Shape } : null;
 const tr = (k: TranslationKey) => translate(useLanguage.getState().language, k);
 
 const SHARE_BASE = 'https://connekyt.com/user/events/view-event?id=';
@@ -196,6 +200,16 @@ export default function EventDetailScreen() {
         },
       ],
     );
+  };
+
+  /** Says first who is affected: bookings and sold tickets, when the server can tell. */
+  const askUnpublish = async () => {
+    if (s === 'ONGOING' || isStreamLive) return onUnpublish();
+    const copy = unpublishCopy(await getUnpublishImpact(id).catch(() => undefined));
+    Alert.alert(copy.title, [copy.body, copy.warning].filter(Boolean).join('\n\n'), [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Unpublish', style: 'destructive', onPress: () => run('publish', () => unpublishEvent(id, isCoordinator)) },
+    ]);
   };
 
   const openQr = () => {
@@ -476,9 +490,13 @@ ${SHARE_BASE.replace('view-event?id=', 'live-stream?eventId=')}${id}&token=${enc
   if (loading && !data) {
     return (
       <Screen padded={false} edges={[]}>
+        {next ? (
+          <View style={{ padding: 20, gap: 18 }}><next.Shape h={340} /><next.Shape h={50} w="60%" /><next.Shape h={110} /></View>
+        ) : (
         <View style={styles.centered}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
+        )}
       </Screen>
     );
   }
@@ -487,9 +505,13 @@ ${SHARE_BASE.replace('view-event?id=', 'live-stream?eventId=')}${id}&token=${enc
   if (error && !data) {
     return (
       <Screen padded={false} edges={[]}>
+        {next ? (
+          <View style={{ padding: 20, gap: 18 }}><next.Shape h={340} /><next.Shape h={50} w="60%" /><next.Shape h={110} /></View>
+        ) : (
         <View style={styles.centered}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
+        )}
       </Screen>
     );
   }
@@ -541,8 +563,32 @@ ${SHARE_BASE.replace('view-event?id=', 'live-stream?eventId=')}${id}&token=${enc
   const cleanDesc = cleanEventDescription(ev?.description);
   const offerBrief = parseEventOfferBrief(ev?.description || ev?.notes);
 
+  const searching = isOpenHybrid(ev?.bookingMode, ev?.status, false);
+  const surface = next && ev ? (
+    <next.One
+      event={ev}
+      photographer={isPhotog}
+      owner={ownsEvents}
+      busy={busy}
+      money={effectiveAmount ? money : null}
+      brief={offerBrief}
+      about={cleanDesc || undefined}
+      search={ev.photographerName || ['COMPLETED', 'CANCELLED', 'CANCELED'].includes(s) ? null : !searching ? 'none' : s === 'HYBRID_TIMEOUT' || s === 'MATCHING_FAILED' ? 'ended' : s === 'CANDIDATES_AVAILABLE' || s === 'MATCHES_AWAITING_SELECTION' ? 'ready' : 'looking'}
+      can={{ accept: isPhotog && isPending, album: canCreateAlbum, stream: canGoLive, finish: canMarkComplete, golive: ownerCanGoLive, pause: canPause && ev.streamStatus !== 'ended', confirm: canConfirmDone, waitAlbum: awaitingConfirmation && !canConfirmDone && ownsEvents, remove: canDelete }}
+      on={{
+        accept: () => void onAcceptBooking(), decline: () => setDeclineOpen(true), album: onPhotographerCreateAlbum, stream: onPhotographerGoLive, finish: onPhotographerMarkCompleted, publish: onPublish, unpublish: () => void askUnpublish(), pause: () => void onPause(), resume: () => void onResume(), remove: onDelete,
+        confirm: () => (canConfirmDone ? setCompletionOpen(true) : Alert.alert(tr('b3_evdet_waiting_album_title'), 'Once the photographer delivers your album you can confirm the event and release their final payment.')),
+        rate: () => setReviewOpen(true), qr: openQr, share: () => void onShare(), code: () => void onShareAccessCode(), wishes: openWishes, answers: () => router.push(`/event/candidates?id=${id}` as never), post: () => setRepostOpen(true), control: openStreamControl, refresh: () => void refresh(),
+        instead: () => (searching ? void run('to-direct', async () => { await convertToDirectRescue(id); router.push('/photographers' as never); }) : router.push('/photographers' as never)),
+      }}
+      deal={<BookingDeal eventId={id} active={booking === 'PENDING' || booking === 'ACCEPTED'} onChanged={() => void refresh()} />}
+      invites={ownsEvents ? <Naming event={ev}><HostWishInvitesRow eventId={id} initial={invitesOn(ev.allowWishInvites)} asCoordinator={isCoordinator} /></Naming> : undefined}
+    />
+  ) : null;
+
   return (
     <Screen padded={false} edges={[]}>
+      {surface ?? (
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingBottom: clearance }]}
         keyboardShouldPersistTaps="handled"
@@ -885,6 +931,7 @@ ${SHARE_BASE.replace('view-event?id=', 'live-stream?eventId=')}${id}&token=${enc
           </InfoCard>
         ) : null}
       </ScrollView>
+      )}
 
       {/* Rate photographer sheet */}
       <Sheet

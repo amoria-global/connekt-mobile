@@ -24,4 +24,9 @@ export const FIXED = {
   silver: ['#aab4c0', '#e9edf2', '#c3cbd5', '#f7f9fb', '#b4bdc9'] as const, gold: ['#c9942e', '#f6dc8f', '#dcae4c', '#fff1c2', '#d1a03c'] as const, diamond: ['#9fd4f2', '#e8e2ff', '#ffd9ee', '#d9f6ff', '#bcb4f5'] as const, metalInk: '#14181f',
   /** The card of the wallet, the brown edge of a film, and its picture that was never taken. */
   steel: ['#06306f', '#1a5bb5', '#083A85', '#12509f'] as const, celluloid: '#1a130d', frame: '#2b211a', scratch: '#6b5a4c', amber: '#f3b562', wood: ['#8a5f3c', '#5a3820', '#3a2414'] as const,
+  /** Frames of oak and black wood, the card behind a photo, a leather album, and the rooms they hang in. */
+  oak: ['#dcb98a', '#bf9159', '#cda470', '#a97b45'] as const, ebony: ['#3b3b40', '#1d1d1f', '#2a2a2e', '#101011'] as const, mat: '#faf7ef', corner: '#37312a', cornerEdge: '#6b6052', penInk: '#26334f', plaster: '#cfc8ba', leaf: '#1c1916', linen: '#b9aa90', leather: ['#6a3f22', '#4a2a14', '#35190a'] as const, foil: '#ecd08a',
+  ribbon: ['#8e0f4e', '#e0287f'] as const,
 };
+/** The cloth of a photobook and the ink of its name, the same as on the website. */
+export const CLOTHS: [cloth: string, ink: string][] = [['#1f3d6b', '#f3dca4'], ['#7a1f3d', '#f7d9c0'], ['#2f5446', '#eadfb8'], ['#b4552d', '#fff0dc'], ['#3a3350', '#e6c9f0'], ['#c9a25a', '#3a2408'], ['#8c2f6b', '#ffe3f2'], ['#27606b', '#e2f4ee']];

@@ -370,6 +370,8 @@ function answer(who, m, u, body = '') {
     if (m === 'GET' && /^\/public\/(hybrid\/options|events\/categories|geo\/locations)$/.test(p) && fs.existsSync(f))
       return JSON.parse(fs.readFileSync(f, 'utf8'));
   }
+  const own = m === 'GET' && p.match(/photographer\/albums\/(\w+)$/);
+  if (own && albums().some((x) => x.id === own[1])) return answer(who, 'GET', u.replace('/photographer/albums/', '/customer/albums/'));
   if (/photographer\/albums$/.test(p) && m === 'GET' && !fresh && !u.search.includes('plain')) {
     const C = (id, title, st, o = {}) => ({
       id,

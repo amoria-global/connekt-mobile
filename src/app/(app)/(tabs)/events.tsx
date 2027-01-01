@@ -7,6 +7,9 @@ import { PhotographerEventsDashboard } from '@/features/events/PhotographerEvent
 import { ClientEventsDashboard } from '@/features/events/ClientEventsDashboard';
 import ExploreEventsScreen from '@/app/(public)/explore-events';
 import { useLanguage } from '@/store/language';
+import { NEXT } from '@/next/shell/flag';
+
+const next = NEXT ? { Mine: (require('@/next/events/Mine') as typeof import('@/next/events/Mine')).default, Studio: (require('@/next/events/Studio') as typeof import('@/next/events/Studio')).default } : null;
 
 export default function EventsScreen() {
   useLanguage((s) => s.language);
@@ -16,6 +19,8 @@ export default function EventsScreen() {
   const params = useLocalSearchParams<{ q?: string; category?: string; getStarted?: string }>();
   const reopenGetStarted = params.getStarted;
   const initialSearch = (params.q || params.category || '').trim();
+
+  if (next) return isPhotographer ? <next.Studio help={reopenGetStarted} /> : <next.Mine organizer={isCoordinator} search={initialSearch} help={reopenGetStarted} />;
 
   if (isPhotographer) {
     /*

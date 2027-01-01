@@ -22,6 +22,7 @@ import { HandoffCheckoutSheet } from '@/features/payments/HandoffCheckoutSheet';
 import {
   acceptPhotobook,
   dismissReceivedPhotobook,
+  deletePhotobookDraft,
   getPhotobook,
   requestPhotobookChanges,
   resubmitPhotobook,
@@ -41,6 +42,10 @@ import { useLanguage } from '@/store/language';
 import { useAuth } from '@/store/auth';
 import { formatPrice } from '@/utils/format';
 import { fonts, makeStyles, radii, spacing, useTheme } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { One: (require('@/next/books/One') as typeof import('@/next/books/One')).default, Shape: (require('@/next/kit') as typeof import('@/next/kit')).Shape, Missing: (require('@/next/kit') as typeof import('@/next/kit')).Missing, Page: (require('@/next/page') as typeof import('@/next/page')).Page } : null;
 
 export default function PhotobookDetailScreen() {
   const { colors } = useTheme();
@@ -84,15 +89,17 @@ export default function PhotobookDetailScreen() {
   const canEdit = received && (data?.status === 'SENT_TO_PHOTOGRAPHER' || data?.status === 'PHOTOGRAPHER_EDITING');
   const dirty = !!order && !!data && order.join() !== data.photos.map((p) => p.id).join();
 
-  const run = async (op: () => Promise<void>, fallback = 'load_failed' as CopyKey) => {
+  const run = async (op: () => Promise<void>, fallback = 'load_failed' as CopyKey): Promise<boolean> => {
     setBusy(true);
     setErr(null);
     try {
       await op();
       setOrder(null);
       await refresh();
+      return true;
     } catch (e) {
       setErr(isApiError(e) ? (e.status === 403 ? t('refused') : e.message) : t(fallback));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -117,6 +124,7 @@ export default function PhotobookDetailScreen() {
     setMoving(null);
   };
 
+  if (next && !data) return <><Stack.Screen options={{ title: t('title'), headerShown: true }} /><next.Page>{loading ? <><next.Shape h={320} /><next.Shape h={120} /></> : <next.Missing say={t('load_failed')} again={t('retry')} onAgain={() => void refresh()} />}</next.Page></>;
   if (loading && !data) {
     return (
       <Screen>
@@ -162,6 +170,47 @@ export default function PhotobookDetailScreen() {
         : b.status === 'PHOTOGRAPHER_EDITING'
           ? t('w_editing', { name: who || '…' })
           : t('w_with', { name: who || '…' });
+
+  const handoff = (
+    <HandoffCheckoutSheet
+      visible={!!payDeclarationId}
+      onClose={() => setPayDeclarationId(null)}
+      onSettled={() => void refresh()}
+      handoff={payDeclarationId ? { type: 'BOOKING_DECLARATION', declarationId: payDeclarationId } : null}
+      title={b.name}
+      subtitle={t('act_pay_body')}
+    />
+  );
+  if (next)
+    return (
+      <>
+        <Stack.Screen options={{ title: t('title'), headerShown: true }} />
+        <next.One
+          book={b}
+          photos={photos}
+          received={received}
+          canEdit={canEdit}
+          dirty={dirty}
+          busy={busy}
+          error={err}
+          action={action}
+          digital={digitalPurchasesEnabled}
+          refresh={refresh}
+          deeds={{
+            send: () => run(() => sendPhotobookToClient(id)),
+            accept: () => run(() => acceptPhotobook(id)),
+            changes: (text) => run(() => requestPhotobookChanges(id, text)),
+            resubmit: () => run(async () => { if (dirty) await savePhotographerEdits(id, { mediaIds: photos.map((p) => p.id) }); await resubmitPhotobook(id); }),
+            close: () => run(async () => { await dismissReceivedPhotobook(id); router.back(); }),
+            save: () => run(() => savePhotographerEdits(id, { mediaIds: photos.map((p) => p.id) })),
+            remove: async () => { setBusy(true); setErr(null); try { await deletePhotobookDraft(id); router.back(); return true; } catch (e) { setErr(isApiError(e) ? e.message : t('load_failed')); return false; } finally { setBusy(false); } },
+            pay: () => (b.paymentDeclarationId ? setPayDeclarationId(b.paymentDeclarationId) : router.push('/payments' as Href)),
+            order: setOrder,
+          }}
+        />
+        {handoff}
+      </>
+    );
 
   return (
     <Screen padded={false} edges={['top']}>

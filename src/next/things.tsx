@@ -117,14 +117,14 @@ export function Film({ days, onPress }: { days: Shot[]; onPress?: (d: Shot) => v
 }
 
 /** An album: a pile of prints, the last one on top. */
-export function Pile({ src, title, line, fresh, size, onPress }: { src: string[]; title: string; line: string; /** The word on the flag of something one has not seen yet. */ fresh?: string; size: number; onPress: () => void }) {
+export function Pile({ src, title, line, fresh, size, onPress, room = 0 }: { src: string[]; title: string; line: string; /** The word on the flag of something one has not seen yet. */ fresh?: string; size: number; onPress: () => void; /** Kept free beside the words, for the three dots. */ room?: number }) {
   const l = useLook(), w = size - 18, h = Math.round(w * 1.08), sheet = (turn: number, x: number, y: number) => ({ position: 'absolute' as const, left: 9 + x, top: 8 + y, width: w, height: h, borderRadius: 2, padding: 6, backgroundColor: FIXED.paper, transform: [{ rotate: `${turn}deg` }], boxShadow: '0 2px 9px rgba(0,0,0,0.4)' });
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={[title, line, fresh].filter(Boolean).join(', ')} onPress={() => { feel(); onPress(); }} style={({ pressed }) => ({ width: size, gap: 2, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
       <View style={{ height: h + 20 }}>{[src[2] ?? src[0], src[1] ?? src[0], src[0]].map((u, i) => <View key={i} style={sheet([-5, 4, -0.8][i], [-4, 4, 0][i], [3, 1, 0][i])}><Image source={{ uri: u }} style={{ flex: 1 }} contentFit="cover" contentPosition="top" transition={180} /></View>)}
         {!!fresh && <View style={{ position: 'absolute', left: 0, top: 12, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: l.pink, transform: [{ rotate: '-7deg' }], borderRadius: 2 }}><T b c={FIXED.white}>{fresh}</T></View>}
       </View>
-      <T b numberOfLines={2} style={{ fontSize: 18 }}>{title}</T><T k="fine">{line}</T>
+      <View style={{ paddingRight: room, gap: 2 }}><T b numberOfLines={2} style={{ fontSize: 18 }}>{title}</T><T k="fine">{line}</T></View>
     </Pressable>
   );
 }

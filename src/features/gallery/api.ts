@@ -64,6 +64,8 @@ export type GalleryItem = {
   isStandalone?: boolean;
   isFreeAlbum?: boolean;
   faceRecognitionEnabled?: boolean;
+  /** Opens the album for whoever has it, on the lists that carry it (the client's). */
+  shareCode?: string;
 };
 
 export type AlbumImage = { id: ID; url?: string; fullUrl?: string; caption?: string };
@@ -145,6 +147,7 @@ function mapGallery(r: Raw): GalleryItem {
     isStandalone: r.albumType === 'standalone' || r.standalone === true || r.isStandalone === true,
     isFreeAlbum: r.freeAlbum === true || r.isFreeAlbum === true,
     faceRecognitionEnabled: r.faceRecognitionEnabled === true,
+    shareCode: str(r.shareCode),
   };
 }
 
@@ -568,6 +571,12 @@ export async function deleteAlbum(id: string): Promise<void> {
   if (res?.action !== 1) {
     throw { status: 400, message: res?.message || 'Could not delete the album.' } satisfies ApiError;
   }
+}
+
+/** Takes an album out of the list of the person it was sent to, for good (the web's Remove album). */
+export async function removeMyAlbum(id: string): Promise<void> {
+  const res = await api.delete<ApiEnvelope<Raw>>(`/customer/albums/${encodeURIComponent(id)}`);
+  if (res?.action !== 1) throw { status: 400, message: res?.message || '' } satisfies ApiError;
 }
 
 /** Removes one photo from an album the photographer owns (the web's remove photo, `DELETE /photographer/albums/{id}/images/{imageId}`). */

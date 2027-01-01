@@ -7,7 +7,7 @@
  * (that doubled inset was the empty gap under the header).
  */
 import { useCallback, useMemo, useState } from 'react';
-import { useFocusEffect, useRouter, type Href } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { FlatList, Pressable, RefreshControl, Text, TextInput, View } from 'react-native';
 import { CreateFab, FAB_SPACE, useFabCollapse } from '@/features/events/CreateFab';
@@ -25,6 +25,10 @@ import { PhotobookListSkeleton, PhotobookRow } from '@/features/photobooks/Photo
 import { pbCopy, type CopyKey } from '@/features/photobooks/copy';
 import { bucketCounts, filterBooks, type FilterKey, type Shelf } from '@/features/photobooks/model';
 import { fonts, makeStyles, radii, spacing, useTheme } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Shelf: (require('@/next/books/Shelf') as typeof import('@/next/books/Shelf')).default } : null;
 
 const FILTERS: { key: FilterKey; label: CopyKey }[] = [
   { key: 'all', label: 'f_all' },
@@ -34,6 +38,12 @@ const FILTERS: { key: FilterKey; label: CopyKey }[] = [
 ];
 
 export default function PhotobooksScreen() {
+  const { isPhotographer } = useRole();
+  const { received } = useLocalSearchParams<{ received?: string }>();
+  return next ? <next.Shelf photographer={isPhotographer} got={received === '1'} /> : <OlderPhotobooks />;
+}
+
+function OlderPhotobooks() {
   const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();

@@ -203,6 +203,16 @@ export async function sendPhotobookToClient(id: string): Promise<void> {
   }
 }
 
+/** How the book looks to everybody who opens it. The name goes along because the server wants it. */
+export async function keepBookLook(book: { id: string; name: string }, layout: string): Promise<void> {
+  requireOk(await api.put(`/customer/events/photobook/${encodeURIComponent(book.id)}`, { name: book.name, layout }));
+}
+
+/** Removes a draft that was never sent. Its photos stay where they are. */
+export async function deletePhotobookDraft(id: string): Promise<void> {
+  requireOk(await api.delete(`/customer/events/photobook/${encodeURIComponent(id)}`));
+}
+
 /** The owner accepts a book that is ready to review. */
 export async function acceptPhotobook(id: string): Promise<void> {
   requireOk(await api.post(`/customer/events/photobook/${encodeURIComponent(id)}/accept`));

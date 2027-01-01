@@ -44,12 +44,22 @@ import { spacing, radii, fonts, makeStyles, useTheme, onFill } from '@/theme';
 import { useLanguage } from '@/store/language';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 import { glassTile } from '@/components/ui/GlassCard';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Gallery: (require('@/next/photos/Gallery') as typeof import('@/next/photos/Gallery')).default } : null;
 
 type AlbumFilter = 'all' | 'event' | 'personal' | 'locked';
 type AlbumSort = 'newest' | 'oldest' | 'photos_desc' | 'name_asc';
 type LayoutMode = 'grid' | 'list';
 
 export default function GalleryScreen() {
+  const { role, isPhotographer } = useRole();
+  if (next) return <next.Gallery role={isPhotographer ? 'Photographer' : role === 'Coordinator' ? 'Coordinator' : 'Client'} />;
+  return <OlderGallery />;
+}
+
+function OlderGallery() {
   const { colors } = useTheme();
   const { t } = useLanguage();
   const styles = useStyles();

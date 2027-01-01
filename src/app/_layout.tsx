@@ -452,6 +452,7 @@ export default function RootLayout() {
           {/* Toasts and decision sheets raised by showError() from any screen. */}
           <ErrorHost />
           {/* "Where from?" for every upload button: camera, gallery, files and cloud drives. */}
+          {NEXT ? <Deeds /> : null}
           <UploadSourceHost />
           <StudioHost />
           {/* Screens are theme-aware now, so the status bar follows suit:
@@ -463,6 +464,12 @@ export default function RootLayout() {
       </Looking>
     </ThemeProvider>
   );
+}
+
+/** What can be done with one thing, over every page. */
+function Deeds() {
+  const { DeedsHost } = require('@/next/page') as typeof import('@/next/page');
+  return <DeedsHost />;
 }
 
 /** Gives the pieces of the new look its day or its night, wherever they stand. */
