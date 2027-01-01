@@ -3960,6 +3960,11 @@ expo-build-properties@~57.0.22:
     resolve-from "^5.0.0"
     semver "^7.6.0"
 
+expo-calendar@~57.0.7:
+  version "57.0.7"
+  resolved "https://registry.yarnpkg.com/expo-calendar/-/expo-calendar-57.0.7.tgz#aaf3accaf85500b2e807185d068fbb3f9858b9c1"
+  integrity sha512-NrSl7YzA+Y9ID8qR5idmdrGnt+2Dhw/UTTPR+2zENnqh2SUnQmJoNxZgQc2jii1hfWTo9OTeRMOi2RQ/aC2y9g==
+
 expo-camera@~57.0.6:
   version "57.0.6"
   resolved "https://registry.npmjs.org/expo-camera/-/expo-camera-57.0.6.tgz"

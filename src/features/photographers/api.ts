@@ -34,6 +34,11 @@ export type PhotographerPackage = {
   includedPhotos?: number;
   includedVideos?: number;
   deliveryDays?: number;
+  /** Where it takes place: at the event, or in the studio of the photographer. */
+  serviceType?: 'OUTDOOR' | 'STUDIO';
+  hasLiveStream?: boolean;
+  /** What is in it, line by line. `included: false` is said on purpose: it is not part of the price. */
+  features?: { name: string; included: boolean }[];
 };
 
 export type PhotographerDetail = Photographer & {
@@ -105,7 +110,8 @@ function mapPhotographer(r: Raw): Photographer {
 
   return {
     id: String(r.id ?? r.slug ?? r.photographerId ?? ''),
-    name: str(r.name) ?? (fullName || 'Photographer'),
+    // The name somebody chose for the public comes first, the same one the list and the website show.
+    name: str(r.displayName) ?? str(r.name) ?? (fullName || 'Photographer'),
     avatar,
     coverImage,
     images: images.length > 0 ? images : (coverImage ? [coverImage] : []),
@@ -139,6 +145,9 @@ function mapPackage(r: Raw): PhotographerPackage {
     includedPhotos: num(r.includedPhotos),
     includedVideos: num(r.includedVideos),
     deliveryDays: num(r.deliveryDays),
+    serviceType: str(r.serviceType) === 'STUDIO' ? 'STUDIO' : 'OUTDOOR',
+    hasLiveStream: r.hasLiveStream === true,
+    features: (Array.isArray(r.features) ? (r.features as Raw[]) : []).slice().sort((a, b) => (num(a?.displayOrder) ?? 0) - (num(b?.displayOrder) ?? 0)).map((f) => ({ name: str(f?.featureName) ?? '', included: f?.isIncluded !== false })).filter((f) => f.name),
   };
 }
 
@@ -188,11 +197,14 @@ export type PhotographerSearch = {
   search?: string;
   category?: string;
   location?: string;
-  /** In US dollars, whatever currency a photographer prices in. */
   minPrice?: number;
   maxPrice?: number;
+  /** The currency the two prices are meant in. Without it the server reads them as US dollars. */
+  priceCurrency?: string;
   minRating?: number;
-  sort?: 'rating' | 'price' | 'name';
+  /** Only people who are free on this day (YYYY-MM-DD). */
+  availableOn?: string;
+  sort?: 'rating' | 'price' | 'name' | 'price_desc' | 'jobs' | 'newest';
   page?: number;
   size?: number;
 };
@@ -405,3 +417,15 @@ export async function getBookedDates(
   }
 }
 
+/** The kinds of events a booking can be for (`GET /public/event-types`). */
+export async function listEventTypes(): Promise<string[]> {
+  const res = requireOk(await api.get<ApiEnvelope<unknown>>('/public/event-types', { skipAuth: true }));
+  const data = (res as { data?: unknown })?.data;
+  return (Array.isArray(data) ? (data as Raw[]) : []).map((t) => str(t?.name)).filter((n): n is string => !!n);
+}
+
+/** None of the packages fits: the wish, the budget and a few words start a talk with the photographer. */
+export async function askForOwnPackage(input: { photographerId: string; proposedPrice: number; currencyCode?: string; photoCount: number; videoCount: number; notes?: string }): Promise<void> {
+  const res = await api.post<ApiEnvelope<Raw>>('/chat/custom-package-request', input);
+  if (res?.action !== 1) throw { status: 400, message: res?.message || '' };
+}

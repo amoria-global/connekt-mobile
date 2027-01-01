@@ -63,6 +63,7 @@ exports.answer = (who, m, p, u, body) => {
     if (!one[2]) return ok(profile(s));
     if (one[2] === 'packages') return ok(packs(s[9]));
     if (one[2] === 'reviews') return ok(reviews());
+    if (one[2] === 'booked-dates') return ok([[3, true], [8, true], [9, false], [15, true], [16, true], [22, false], [33, true]].map(([d, isFullDay]) => ({ date: day(d).slice(0, 10), isFullDay, bookedCount: 1, capacity: 2 })));
     return ok([]);
   }
   if (p === '/public/events/list' || p === '/public/events') {

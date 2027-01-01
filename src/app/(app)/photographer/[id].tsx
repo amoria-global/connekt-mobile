@@ -38,6 +38,10 @@ import { useCurrency } from '@/store/currency';
 import { Sheet } from '@/components/ui/Sheet';
 import { glassTile } from '@/components/ui/GlassCard';
 import { useSharedT } from '@/i18n/sharedStrings';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { One: (require('@/next/people/One') as typeof import('@/next/people/One')).default } : null;
 
 
 function IconButton({ icon, onPress, style }: { icon: keyof typeof Feather.glyphMap; onPress?: () => void; style?: any }) {
@@ -60,6 +64,13 @@ const REPORT_REASONS = [
 ];
 
 export default function PhotographerProfileScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { isCoordinator } = useRole();
+  if (next) return <next.One key={id} id={id} organizer={isCoordinator} />;
+  return <OlderProfile />;
+}
+
+function OlderProfile() {
   // Re-render when the display currency changes (formatPrice reads the store).
   useCurrency((s) => s.currency);
   const { colors } = useTheme();

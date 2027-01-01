@@ -14,12 +14,13 @@ import { Field, Nothing, Sheet, T, useLook, type Icon } from '../kit';
 import { allRooms } from './rooms';
 import { usePlace } from './Shell';
 import { useShellWords } from './words';
+import { localeOf } from '../locale';
 
 type Hit = { id: string; title: string; date?: string };
 type Row = { key: string; name: string; line?: string; href: string; icon: Icon };
 /** Without accents and capitals, so "evenements" finds "Événements". */
 export const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-const day = (s: string | undefined, language: string) => { const d = s ? new Date(s.length === 10 ? `${s}T12:00` : s) : null; return d && !Number.isNaN(+d) ? d.toLocaleDateString(language, { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
+const day = (s: string | undefined, language: string) => { const d = s ? new Date(s.length === 10 ? `${s}T12:00` : s) : null; return d && !Number.isNaN(+d) ? d.toLocaleDateString(localeOf(language), { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
 
 export default function Find({ open, onClose }: { open: boolean; onClose: () => void }) {
   const w = useShellWords(), s = w.search, l = useLook(), place = usePlace(), router = useRouter(), { isPhotographer, isCoordinator } = useRole(), language = useLanguage((x) => x.language), [q, setQ] = useState(''), [mine, setMine] = useState<Row[]>([]), [state, setState] = useState<'' | 'wait' | 'bad'>('');

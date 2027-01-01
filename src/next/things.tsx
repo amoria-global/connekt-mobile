@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle, Line } from 'react-native-svg';
 import { useLanguage } from '@/store/language';
 import { Btn, feel, FIXED, T, useLook, type Icon } from './kit';
+import { localeOf } from './locale';
 
 /** A day said in the language of the app. Dates without an hour are that day everywhere in the world. */
 export const dayOf = (s: string) => new Date(s.length === 10 ? `${s}T12:00` : s);
@@ -17,7 +18,7 @@ export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** A leaf torn from a wall calendar. */
 export function Leaf({ date, small }: { date: string; small?: boolean }) {
-  const language = useLanguage((s) => s.language), d = dayOf(date), say = (o: Intl.DateTimeFormatOptions) => capital(d.toLocaleDateString(language, o));
+  const language = useLanguage((s) => s.language), d = dayOf(date), say = (o: Intl.DateTimeFormatOptions) => capital(d.toLocaleDateString(localeOf(language), o));
   return (
     <View accessible accessibilityLabel={say({ weekday: 'long', day: 'numeric', month: 'long' })} style={{ minWidth: small ? 46 : 76, paddingHorizontal: small ? 7 : 10, paddingVertical: small ? 5 : 8, alignItems: 'center', borderRadius: 3, backgroundColor: FIXED.paper }}>
       {!small && <T k="fine" c={FIXED.paperSoft}>{say({ weekday: 'long' })}</T>}
@@ -78,7 +79,9 @@ export function Request({ date, title, lines, clock, yes, no, onYes, onNo, onPre
   );
 }
 
-type Metal = 'steel' | 'silver' | 'gold' | 'diamond';
+export type Metal = 'steel' | 'silver' | 'gold' | 'diamond';
+/** The metal a package is made of, read from its name as on the website. */
+export const metalOf = (name: string): Metal => { const n = name.toLowerCase(); return /diamond|platin|premium|vip/.test(n) ? 'diamond' : /gold|or\b/.test(n) ? 'gold' : /silver|basic|bronze|argent/.test(n) ? 'silver' : 'steel'; };
 /** A card of polished metal. Steel holds money; silver, gold and diamond are earned. */
 export function Card({ metal = 'steel', children }: { metal?: Metal; children: ReactNode }) {
   return (
@@ -103,8 +106,8 @@ export function Film({ days, onPress }: { days: Shot[]; onPress?: (d: Shot) => v
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 20 }}>
       <View style={{ backgroundColor: FIXED.celluloid, borderRadius: 3 }}>{holes}
         <View style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 6 }}>
-          {days.map((x) => { const d = dayOf(x.date), now = d.toDateString() === today, name = now ? w.today : capital(d.toLocaleDateString(language, { weekday: 'short' })); return (
-            <Pressable key={x.date + (x.title ?? '')} disabled={!x.title || !onPress} accessibilityRole={x.title ? 'button' : undefined} accessibilityLabel={`${capital(d.toLocaleDateString(language, { weekday: 'long', day: 'numeric', month: 'long' }))}${x.title ? `, ${x.title}` : ''}`} onPress={() => { feel(); onPress?.(x); }} style={{ width: wide, height: high, borderRadius: 2, overflow: 'hidden', backgroundColor: FIXED.frame }}>
+          {days.map((x) => { const d = dayOf(x.date), now = d.toDateString() === today, name = now ? w.today : capital(d.toLocaleDateString(localeOf(language), { weekday: 'short' })); return (
+            <Pressable key={x.date + (x.title ?? '')} disabled={!x.title || !onPress} accessibilityRole={x.title ? 'button' : undefined} accessibilityLabel={`${capital(d.toLocaleDateString(localeOf(language), { weekday: 'long', day: 'numeric', month: 'long' }))}${x.title ? `, ${x.title}` : ''}`} onPress={() => { feel(); onPress?.(x); }} style={{ width: wide, height: high, borderRadius: 2, overflow: 'hidden', backgroundColor: FIXED.frame }}>
               {x.src ? <Image source={{ uri: x.src }} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" transition={180} /> : !x.title && <Svg width={wide} height={high} style={{ position: 'absolute' }}><Line x1={wide * 0.12} y1={2} x2={wide * 0.94} y2={high - 2} stroke={FIXED.scratch} strokeWidth={1.2} /></Svg>}
               {x.src && <LinearGradient colors={[FIXED.deep, FIXED.veil, FIXED.veil, FIXED.deep]} locations={[0, 0.42, 0.5, 1]} style={{ position: 'absolute', width: '100%', height: '100%' }} />}
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5, padding: 8 }}><T b c={now ? FIXED.amber : FIXED.onDark} style={{ fontSize: 24, lineHeight: 26 }}>{d.getDate()}</T><T k="fine" c={now ? FIXED.amber : FIXED.onDarkSoft}>{name}</T></View>

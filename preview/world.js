@@ -276,6 +276,28 @@ function answer(who, m, u, body = '') {
     q = u.search,
     fresh = who.startsWith('new'),
     role = who.replace('new', '');
+  // Booking somebody. With `?pay` in the name of the event the older order is played: paid at once, before anybody signs.
+  if (/public\/platform\/config/.test(p)) return ok({ booking: { contractFirst: true } });
+  if (/public\/event-types/.test(p)) return ok(['Anniversary', 'Baby Shower', 'Birthday', 'Concert', 'Conference', 'Engagement', 'Graduation', 'Sports', 'Wedding', 'Workshop'].map((name, i) => ({ id: 't' + i, name })));
+  if (/events\/book$/.test(p) && m === 'POST') return /offline/.test(body) ? undefined : ok(/\?pay/.test(body) ? { event: { id: 'e1' }, declarationId: 'dec1', paymentAmount: 40000, currencyAbbreviation: 'RWF' } : { event: { id: 'e1' }, payAfterContract: true });
+  if (/custom-package-request/.test(p)) return ok({});
+  // The directory of photographers: cards, their filters and the free days.
+  if (/public\/photographers\/cards\/options/.test(p)) return ok({ categories: ['Wedding', 'Portrait', 'Fashion', 'Graduation'], locations: ['Kigali', 'Musanze', 'rubavu', 'Huye'] });
+  if (/public\/photographers\/cards/.test(p)) {
+    const q = u.searchParams;
+    const all = [['x1', 'Nshuti Frames', '34521459', 'Kigali', ['Wedding', 'Portrait'], 4.9, 38, 80000, true, WED.slice(2, 6)], ['x2', 'Grace Mutesi', '37967337', 'Musanze', ['Portrait', 'Fashion'], 4.6, 12, 60000, true, WED.slice(4, 8)], ['x3', 'Emmanuel Habyarimana Of The Very Long Named Studio', null, 'rubavu', ['Graduation'], 0, 0, 0, false, FEST.slice(0, 2)], ['x4', 'Lume Creatives', '6450169', 'Kigali', ['Wedding', 'Fashion', 'Portrait', 'Graduation'], 4.2, 5, 350000, true, FEST.slice(1, 5)], ['x5', 'aline uwase', '34060932', 'Huye', ['Wedding'], 0, 0, 120000, false, []]];
+    const hit = all.filter(([, n, , city, k]) => (!q.get('search') || n.toLowerCase().includes(q.get('search').toLowerCase())) && (!q.get('category') || k.includes(q.get('category'))) && (!q.get('location') || city === q.get('location')));
+    return ok({ content: fresh ? [] : hit.map(([id, name, face, city, specialties, rating, reviewCount, startingPrice, verified, pictures]) => ({ id, name, avatar: face && pic(face), cover: pic(pictures[0] ?? '32005355'), pictures: pictures.map(pic), city, specialties, rating, reviewCount, completedEvents: reviewCount, startingPrice, currency: 'RWF', verified, currentStatus: 'available' })), totalElements: hit.length, totalPages: 1 });
+  }
+  if (/customer\/photographers\/bookmarks/.test(p)) return ok([{ photographerId: 'x2' }]);
+  if (/photographers\/bookmark\//.test(p)) return ok({});
+  if (/public\/specialties/.test(p)) return ok(['Wedding', 'Portraits', 'Baby Shower', 'Drone'].map((name) => ({ name })));
+  if (/public\/photographers\/x\d\/booked-dates/.test(p)) return ok([[3, true], [8, true], [9, false], [15, true], [16, true], [22, false], [33, true]].map(([d, full]) => ({ date: day(d).slice(0, 10), isFullDay: full, bookedCount: 1, capacity: 2 })));
+  if (/public\/photographers\/x\d\/reviews/.test(p)) return ok(/x3/.test(p) ? [] : [['We forgot there was a camera, and then we saw the photos.', 'Aline', 'Uwase', 5, -30], ['On time, kind with our grandparents, and the album came two days early.', 'Eric', 'Mugisha', 5, -64], ['Good photos. The video took a little longer than we hoped.', 'Diane', 'Ingabire', 4, -120], ['', 'Yves', 'Habimana', 5, -150]].map(([comment, firstName, lastName, rating, d], i) => ({ id: 'rv' + i, comment, rating, createdAt: day(d), reviewer: { firstName, lastName } })));
+  if (/public\/photographers\/x\d$/.test(p)) {
+    const n = p.match(/x\d/)[0];
+    return ok({ id: n, name: n === 'x3' ? 'Emmanuel Habyarimana Of The Very Long Named Studio' : n === 'x2' ? 'Grace Mutesi' : 'Nshuti Frames', firstName: 'Patrick', lastName: 'Nshuti', bio: n === 'x3' ? null : 'I photograph people the way their friends see them. I have worked at weddings, gusaba and graduations all over Rwanda since 2019, mostly with natural light.\n\nI speak Kinyarwanda, English and French.', profilePicture: n === 'x3' ? null : pic(n === 'x1' ? '34521459' : '37967337'), coverPicture: n === 'x3' ? null : pic(WED[3]), specialties: [{ name: 'Wedding' }, { name: 'Portrait' }, { name: 'Gusaba' }], projects: n === 'x3' ? [] : [...WED.slice(0, 8), ...FEST.slice(0, 3)].map((i) => ({ imageUrl: pic(i) })), rating: n === 'x3' ? null : 4.9, reviewCount: n === 'x3' ? 0 : 38, completedEvents: n === 'x3' ? 0 : 41, city: 'Kigali', currentStatus: 'available', isVerified: n !== 'x3' });
+  }
   const me = people[who];
   if (role === 'slow') return null;
   if (/public\/money-rules/.test(p)) return ok({ on: true, coverCosts: 0.03, hoursToPay: 48, confirmDays: 7, daysForTheRest: 3, ticketDays: 3 });

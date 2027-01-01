@@ -10,6 +10,7 @@ import { useLanguage } from '@/store/language';
 import { penned } from './door/words';
 import { Btn, feel, FIXED, Pen, Round, Sheet, T, useLook, type Icon } from './kit';
 import { capital, dayOf, Leaf } from './things';
+import { localeOf } from './locale';
 
 const MORE = { en: { more: (n: string) => `More for ${n}`, close: 'Close' }, fr: { more: (n: string) => `Autres actions pour ${n}`, close: 'Fermer' }, es: { more: (n: string) => `Más para ${n}`, close: 'Cerrar' } };
 const useMore = () => MORE[useLanguage((s) => s.language)];
@@ -131,5 +132,5 @@ export function RoomHead({ title, line, children }: { title: string; line?: stri
 /** "Saturday 14 February, 16:00" in the words of the person. */
 export function useWhen() {
   const language = useLanguage((s) => s.language);
-  return (d?: string | null, time?: string, long = false) => [d ? capital(dayOf(d.slice(0, 10)).toLocaleDateString(language, { weekday: long ? 'long' : 'short', day: 'numeric', month: long ? 'long' : 'short' })) : '', (time ?? '').slice(0, 5)].filter(Boolean).join(', ');
+  return (d?: string | null, time?: string, long = false) => [d ? capital(dayOf(d.slice(0, 10)).toLocaleDateString(localeOf(language), { weekday: long ? 'long' : 'short', day: 'numeric', month: long ? 'long' : 'short' })) : '', (time ?? '').slice(0, 5)].filter(Boolean).join(', ');
 }

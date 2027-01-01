@@ -30,6 +30,10 @@ import { translate, type TranslationKey } from '@/i18n/translations';
 import { useStackClearance } from '@/hooks/useScrollClearance';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 import { glassTile } from '@/components/ui/GlassCard';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Find: (require('@/next/people/Find') as typeof import('@/next/people/Find')).default } : null;
 const tr = (k: TranslationKey) => translate(useLanguage.getState().language, k);
 
 const ITEMS_PER_PAGE = 8;
@@ -88,6 +92,12 @@ function getCategoryIcon(cat: string): keyof typeof Ionicons.glyphMap {
 }
 
 export default function PhotographersScreen() {
+  const { isCoordinator } = useRole();
+  if (next) return <next.Find organizer={isCoordinator} />;
+  return <OlderPhotographers />;
+}
+
+function OlderPhotographers() {
   useLanguage();
   const { colors, isDark } = useTheme();
   const styles = useStyles();

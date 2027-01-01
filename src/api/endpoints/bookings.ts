@@ -31,6 +31,8 @@ export type CreateBookingPayload = {
   /** Whether viewers may invite others to send wishes. The server requires the choice when its platform flag is on. */
   allowWishInvites?: boolean;
   eventType?: string;
+  /** Who the event is for, when an organizer books. */
+  eventOrganizer?: string;
 };
 
 export type CreateBookingResult = {

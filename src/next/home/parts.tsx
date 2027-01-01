@@ -22,6 +22,7 @@ import { capital, Card, dayOf, Waiting } from '../things';
 import { named } from './named';
 import { daysTo, type Kind, type Waits } from './waiting';
 import { useHomeWords } from './words';
+import { localeOf } from '../locale';
 
 export { named } from './named';
 export const clock = (e: EventItem) => (e.startTime ?? '').slice(0, 5);
@@ -30,7 +31,7 @@ export function useGo() { const router = useRouter(); return useCallback((to: st
 /** A day in the words of the person: "Friday 12 January". */
 export function useDay() {
   const language = useLanguage((s) => s.language);
-  return useCallback((d: string, weekday: 'long' | 'short' | 'none' = 'none') => capital(dayOf(d).toLocaleDateString(language, { ...(weekday === 'none' ? {} : { weekday }), day: 'numeric', month: 'long' })), [language]);
+  return useCallback((d: string, weekday: 'long' | 'short' | 'none' = 'none') => capital(dayOf(d).toLocaleDateString(localeOf(language), { ...(weekday === 'none' ? {} : { weekday }), day: 'numeric', month: 'long' })), [language]);
 }
 /** Today by this phone's calendar. It changes when the app is opened again the next morning. */
 export function useToday(): string {

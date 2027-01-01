@@ -40,6 +40,7 @@ import { Goals, Grow } from './Grow';
 import { clock, Failed, Head, Later, named, Part, Pass, Purse, Room, Top, useGo, useToday, WaitsFor } from './parts';
 import { comingUp, daysTo, waitingFor } from './waiting';
 import { useHomeWords } from './words';
+import { localeOf } from '../locale';
 
 const ROOM = { night: require('../../../assets/next/rooms/studio-night.webp'), day: require('../../../assets/next/rooms/studio-day.webp') }, NONE: never[] = [];
 
@@ -146,13 +147,13 @@ function Week({ events, today, mayClose }: { events: EventItem[]; today: string;
         <View><Holes n={days.length} />
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {days.map((d) => {
-              const on = events.filter((e) => eventDay(e) === d && bucketOf(e) !== 'cancelled'), first = on[0], closed = !first && isShut(d), date = dayOf(d), long = capital(date.toLocaleDateString(language, { weekday: 'long', day: 'numeric', month: 'long' })), is = d === today, ink = is ? FIXED.amber : FIXED.white;
+              const on = events.filter((e) => eventDay(e) === d && bucketOf(e) !== 'cancelled'), first = on[0], closed = !first && isShut(d), date = dayOf(d), long = capital(date.toLocaleDateString(localeOf(language), { weekday: 'long', day: 'numeric', month: 'long' })), is = d === today, ink = is ? FIXED.amber : FIXED.white;
               return (
                 <Pressable key={d} disabled={!first && !mayClose} accessibilityRole="button" accessibilityState={first ? undefined : { selected: closed }} accessibilityLabel={first ? `${long}, ${named(first.title)}, ${clock(first)}` : closed ? k.reopen(long) : k.close(long)} onPress={() => { if (first) { feel(); go(on.length > 1 ? '/events' : `/event/${first.id}`); } else void press(d); }}
                   style={{ width: wide, height: high, borderRadius: 3, overflow: 'hidden', backgroundColor: closed ? FIXED.black : FIXED.frame, padding: 8, justifyContent: 'space-between' }}>
                   {first?.coverImage && <><Image source={{ uri: first.coverImage }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} contentFit="cover" contentPosition="top" transition={180} /><LinearGradient colors={[FIXED.shade, FIXED.veil, FIXED.shade, FIXED.deep]} locations={[0, 0.36, 0.56, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} /></>}
                   {closed && <Svg width={wide} height={high} style={{ position: 'absolute' }}><Line x1={wide * 0.14} y1={high * 0.9} x2={wide * 0.88} y2={high * 0.1} stroke={FIXED.scratch} strokeWidth={2} /></Svg>}
-                  <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}><T b c={ink} maxFontSizeMultiplier={1.6} style={{ fontSize: 23, lineHeight: 26 }}>{date.getDate()}</T><T k="fine" b c={ink} maxFontSizeMultiplier={1.6}>{is ? w.next.today : capital(date.toLocaleDateString(language, { weekday: 'short' }))}</T></View>
+                  <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}><T b c={ink} maxFontSizeMultiplier={1.6} style={{ fontSize: 23, lineHeight: 26 }}>{date.getDate()}</T><T k="fine" b c={ink} maxFontSizeMultiplier={1.6}>{is ? w.next.today : capital(date.toLocaleDateString(localeOf(language), { weekday: 'short' }))}</T></View>
                   <View><T b c={first ? FIXED.white : FIXED.onDarkSoft} numberOfLines={2} maxFontSizeMultiplier={1.6} style={{ fontSize: 16, lineHeight: 18 }}>{first ? named(first.title) : closed ? k.off : k.free}</T>{first && <T k="fine" c={bucketOf(first) === 'pending' ? FIXED.amber : FIXED.onDark} numberOfLines={1} maxFontSizeMultiplier={1.6}>{[clock(first), on.length > 1 ? w.more(on.length - 1) : ''].filter(Boolean).join(', ')}</T>}</View>
                 </Pressable>
               );
