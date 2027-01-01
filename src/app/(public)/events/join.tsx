@@ -51,6 +51,10 @@ import { EVENT_COVER_PLACEHOLDER } from '@/utils/placeholders';
 import { formatPrice } from '@/utils/format';
 import { useLanguage } from '@/store/language';
 import { useStackClearance } from '@/hooks/useScrollClearance';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Door: (require('@/next/pay/Seat') as typeof import('@/next/pay/Seat')).Door } : null;
 
 
 type SavedGroupCode = {
@@ -158,6 +162,8 @@ export default function JoinPackageScreen() {
     }
   };
 
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/explore-events'));
+  if (next && !data) return <next.Door s={{ state: loading ? 'wait' : 'lost', back: leave, sum: '', sells: false, buy: leave, many: leave, enter: leave, mine: null, code: '', setCode: setRedeemCode, name: '', setName: setRedeemUsername, busy: false, bad: null, redeem: leave }} />;
   if (loading && !data) {
     return (
       <Screen>
@@ -194,6 +200,13 @@ export default function JoinPackageScreen() {
     if (!digitalPurchasesEnabled) return;
     router.push(`/(public)/events/pay?id=${id}` as unknown as Href);
   };
+
+  if (next) {
+    return <next.Door s={{
+      e: data, back: leave, sum: perPersonLabel, sells: digitalPurchasesEnabled, buy: onBuy, many: () => void openWebCheckout(streamAccessUrl(id)), enter: () => router.replace(`/events/live-stream?id=${id}` as unknown as Href),
+      mine: savedCode ? { code: savedCode.code, left: savedCode.remainingInvites, until: savedCode.expiresAt } : null, code: redeemCode, setCode: (v) => { setRedeemCode(v); setRedeemError(null); }, name: redeemUsername, setName: setRedeemUsername, busy: redeemBusy, bad: redeemError, redeem: () => void onRedeem(),
+    }} />;
+  }
 
   return (
     <Screen padded={false} edges={[]}>

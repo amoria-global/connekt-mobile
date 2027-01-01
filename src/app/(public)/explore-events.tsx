@@ -79,6 +79,10 @@ import { formatPrice } from '@/utils/format';
 import { useCurrency } from '@/store/currency';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 import { glassTile } from '@/components/ui/GlassCard';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { All: (require('@/next/hall/All') as typeof import('@/next/hall/All')).default, useHallWords: (require('@/next/words/hall') as typeof import('@/next/words/hall')).useHallWords } : null;
 
 
 const PAGE_SIZE = 8;
@@ -261,6 +265,7 @@ export default function ExploreEventsScreen() {
     date?: string;
   }>();
 
+  const hall = next?.useHallWords();
   const listRef = useRef<FlatList<PublicEvent>>(null);
   const [tab, setTab] = useState<PublicEventsTab>(() => tabFromStatusParam(params.status));
   const [search, setSearch] = useState('');
@@ -1079,6 +1084,14 @@ export default function ExploreEventsScreen() {
         </View>
       </View>
     ) : null;
+
+  if (next && hall) {
+    return <next.All s={{
+      list: data, pool: storiesList, loading, bad: !!error, refresh: () => void handleRefresh(), listRef, back: () => (router.canGoBack() ? router.back() : router.replace(isAuthenticated ? '/(app)/(tabs)' : '/login')), inside: isAuthenticated, enter: () => (isAuthenticated ? router.replace('/(app)/(tabs)') : router.push('/login')),
+      tab, setTab: switchTab, text: search, setText: setSearch, kind: category, kinds: categoryOptions, setKind: setCategory, place: location, places: locationOptions, setPlace: setLocation, when: dateRange, setWhen: (v) => setDateRange(v as DateRange), order: sortBy, setOrder: setSortBy,
+      page, pages: totalPages, turn: goToPage, total: totalElements, kept: [...saved], keep: toggleSaved, cost: (e) => { const x = priceText(e).amount; return x === 'Free' ? hall.free : x === 'Ticketed' ? tr(x) : x; },
+    }} />;
+  }
 
   if (loading && data.length === 0 && !error) {
     return (

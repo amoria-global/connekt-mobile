@@ -61,6 +61,10 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { translate, type TranslationKey } from '@/i18n/translations';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 import { glassTile } from '@/components/ui/GlassCard';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Give: (require('@/next/pay/Give') as typeof import('@/next/pay/Give')).default, useBasketWords: (require('@/next/words/basket') as typeof import('@/next/words/basket')).useBasketWords } : null;
 const tr = (k: TranslationKey) => translate(useLanguage.getState().language, k);
 
 type Stage = 'form' | 'awaiting' | 'success' | 'unconfirmed';
@@ -197,6 +201,8 @@ export default function PublicDonateScreen() {
   const [donorMessage, setDonorMessage] = useState('');
   const [showDonorDetails, setShowDonorDetails] = useState(false);
 
+  const basket = next?.useBasketWords();
+  const [cause, setCause] = useState(0), [anon, setAnon] = useState(false);
   // Country & Payment Method (Mirrors PhotoCheckoutSheet)
   const eligibility = usePaymentEligibility();
   const { operators, supportsCard } = eligibility;
@@ -389,9 +395,10 @@ export default function PublicDonateScreen() {
         amount: activeAmount,
         currencyId: effectiveCurrencyId,
         currencyCode,
-        donorName: donorName.trim() || undefined,
-        donorEmail: donorEmail.trim() || undefined,
-        message: donorMessage.trim() || undefined,
+        donorName: anon ? undefined : donorName.trim() || undefined,
+        donorEmail: anon ? undefined : donorEmail.trim() || undefined,
+        // What the gift is for stands in front of the words, as the website writes it, so the team can read it.
+        message: [basket && !eventId ? basket.note(basket.causes[cause].name) : '', donorMessage.trim()].filter(Boolean).join(' ') || undefined,
         paymentMethod: isCard ? 'CARD' : 'MOBILE_MONEY',
         eventId,
       });
@@ -460,6 +467,16 @@ export default function PublicDonateScreen() {
       }
     });
   };
+
+  if (next) {
+    const leave = () => (router.canGoBack() ? router.back() : router.replace('/explore-events'));
+    return <next.Give s={{
+      event: eventId ? event.data?.title || ' ' : null, back: leave, stage, raw: amountInputText.replace(/[^0-9]/g, ''), amount: activeAmount, setRaw: handleAmountChange, code: currencyCode, setCode: onSelectCurrency, codes: availableCurrencies.map((c) => ({ id: c.code, code: c.code, name: c.name || c.code })),
+      offers: presetAmounts, pick: onSelectPreset, say: (n) => `${currencyCode} ${n.toLocaleString('en-US')}`, cause, setCause, anon, setAnon, name: donorName, setName: setDonorName, mail: donorEmail, setMail: setDonorEmail, words: donorMessage, setWords: setDonorMessage,
+      ways: { operators, supportsCard, selectedId: selectedTile?.id ?? null, onSelect: setMethod, country, onCountryChange: selectCountry, mobileMoneyState: eligibility.mobileMoney, onRetry: eligibility.retry, disabled: busy }, card: isCard, country, phone, setPhone: handlePhoneChange, numberOk: phoneOk, busy, bad: error,
+      pay: () => void onInitiateDonation(), home: () => { setStage('form'); setDonorMessage(''); setMethod(null); setError(null); }, ask: () => router.push('/contact_us' as never),
+    }} />;
+  }
 
   return (
     <Screen padded={false} edges={[]}>

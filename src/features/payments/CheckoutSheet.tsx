@@ -48,6 +48,10 @@ import { isApiError } from '@/store/auth';
 import { spacing, radii, fontSize, fontWeight, makeStyles, useTheme } from '@/theme';
 import { useSharedT } from '@/i18n/sharedStrings';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { TillSheet: (require('@/next/pay/Till') as typeof import('@/next/pay/Till')).TillSheet } : null;
 
 type Stage = 'form' | 'starting' | 'awaiting' | 'success' | 'failed' | 'unknown';
 type Tile = { id: string; name: string; provider: string; isCard: boolean };
@@ -113,9 +117,15 @@ export function CheckoutSheet({
   const cancelPoll = useRef<(() => void) | null>(null);
   const settledRef = useRef(false);
 
+  // The payment that is still open, by its key. Closing the sheet does not end it: opening it again shows how it stands
+  // instead of a fresh form, so the same thing is never paid twice.
+  const liveKey = useRef<string | null>(null);
+
   // Fresh state each time the sheet opens for a payment.
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || liveKey.current === resetKey) return;
+    cancelPoll.current?.();
+    liveKey.current = null;
     setStage('form');
     setError(null);
     setPhone('');
@@ -159,7 +169,6 @@ export function CheckoutSheet({
   }, [onSettled]);
 
   const close = () => {
-    cancelPoll.current?.();
     onClose();
   };
 
@@ -167,6 +176,9 @@ export function CheckoutSheet({
     if (!selected || !canPay) return;
     setError(null);
     setStage('starting');
+    liveKey.current = resetKey;
+    // Another payment was opened meanwhile, so this answer no longer belongs to what is on the screen.
+    const gone = () => liveKey.current !== resetKey;
     try {
       const message = noteField ? noteFrom(note) : undefined;
       // The country the buyer chose here goes to the server (MNY-23), and a card returns to the app link so the
@@ -194,6 +206,8 @@ export function CheckoutSheet({
         await WebBrowser.openAuthSessionAsync(init.paymentUrl, PAYMENT_RETURN_LINK).catch(() => undefined);
       }
       const outcome = await poll.done;
+      if (gone()) return;
+      if (outcome !== 'unknown') liveKey.current = null;
       if (outcome === 'success') {
         setStage('success');
         settle();
@@ -204,6 +218,7 @@ export function CheckoutSheet({
         setStage('unknown');
       }
     } catch (e) {
+      if (gone()) return;
       // A request that never got an answer may still have reached the gateway, so a prompt can already be on the
       // phone: that is the unknown state with no Pay button, not a failed one (docs/PAYMENTS.md rules 2 and 3). Only a
       // refusal the backend answered brings the form back.
@@ -211,10 +226,19 @@ export function CheckoutSheet({
         setStage('unknown');
         return;
       }
+      liveKey.current = null;
       setError(isApiError(e) ? e.message : 'Could not start the payment. Please try again.');
       setStage('form');
     }
   };
+
+  if (next) {
+    return <next.TillSheet s={{
+      open: visible, close, heading: heading === 'Pay now' ? undefined : heading, title, line: subtitle, sum: amountLabel, stage, card: isCard, country, phone, setPhone: (v) => setPhone(v.replace(/[^0-9+ ]/g, '')), may: canPay, bad: error, pay: () => void onPay(), again: () => { setError(null); setStage('form'); },
+      ways: { operators, supportsCard, selectedId: selected?.id ?? null, onSelect: setMethodId, country, onCountryChange: changeCountry, mobileMoneyState: eligibility.mobileMoney, onRetry: eligibility.retry, disabled: stage === 'starting' },
+      words: noteField ? { label: noteField.label, hint: noteField.placeholder, value: note, set: setNote } : undefined,
+    }} />;
+  }
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>

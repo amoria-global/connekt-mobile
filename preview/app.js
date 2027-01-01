@@ -95,6 +95,9 @@ exports.answer = (who, m, p, u, body) => {
   if (/moderation\/blocks$/.test(p)) return ok([]);
   if (/collaborator\/workspaces$/.test(p)) return ok({ workspaces: [], invitations: [] });
   if (/workspaces\/received$/.test(p)) return ok([]);
+  if (/anonymous-viewer\/[^/]+\/register$/.test(p)) return { action: 1, status: 'PENDING_PAYMENT', needsPayment: true, paymentRequired: true, viewerId: 'v1', name: 'Keza' };
+  if (/anonymous-viewer\/[^/]+\/initiate-payment$/.test(p)) return ok({ refid: 'REF-PREVIEW', status: 'PENDING' });
+  if (/anonymous-viewer\/[^/]+\/payment-status$/.test(p)) return ok({ status: globalThis.paid ? 'SUCCESS' : 'PENDING' });
   if (/payments\/limits$/.test(p)) return ok({ currency: u.searchParams.get('currency') ?? 'RWF', minimum: '100', decimals: 0, wholeNumbersOnly: true, rateStale: false });
   if (/events\/[\w-]+\/viewers$/.test(p)) return ok({ viewerCount: 214 });
   if (/qr-design$/.test(p)) return ok({ colour: '#083A85', style: 'classic', logoUrl: null });

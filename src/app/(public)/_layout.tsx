@@ -1,3 +1,4 @@
+import { NEXT } from '@/next/shell/flag';
 import { Pressable, Text } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -79,8 +80,8 @@ export default function PublicLayout() {
         <Stack.Screen name="wish/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="workspace-invite/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="workspace-setup" options={{ headerShown: false }} />
-        <Stack.Screen name="events/join" options={{ title: t('navJoinEvent') }} />
-        <Stack.Screen name="events/pay" options={{ title: t('navPayment') }} />
+        <Stack.Screen name="events/join" options={{ title: t('navJoinEvent'), headerShown: !NEXT }} />
+        <Stack.Screen name="events/pay" options={{ title: t('navPayment'), headerShown: !NEXT }} />
         <Stack.Screen
           name="events/live-stream"
           options={{

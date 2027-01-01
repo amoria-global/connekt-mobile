@@ -21,6 +21,10 @@ import type { MobileMoneyState } from '@/features/payments/eligibility';
 import type { PaymentOperator } from '@/features/reference/api';
 import { fontSize, fontWeight, makeStyles, radii, spacing, useTheme } from '@/theme';
 import { useSharedT } from '@/i18n/sharedStrings';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Ways: (require('@/next/pay/Till') as typeof import('@/next/pay/Till')).Ways } : null;
 
 type Props = {
   operators: PaymentOperator[];
@@ -60,7 +64,11 @@ function Logo({ source, label, size }: { source: ReturnType<typeof operatorLogo>
   );
 }
 
-export function PaymentMethodPicker({
+export function PaymentMethodPicker(props: Props) {
+  return next ? <next.Ways {...props} /> : <OldPicker {...props} />;
+}
+
+function OldPicker({
   operators,
   supportsCard,
   selectedId,

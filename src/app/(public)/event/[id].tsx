@@ -79,6 +79,10 @@ import { registerForPushNotifications } from '@/features/notifications/push';
 import { useStackClearance } from '@/hooks/useScrollClearance';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 import { cleanEventDescription } from '@/features/hybrid/offerBrief';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { One: (require('@/next/hall/One') as typeof import('@/next/hall/One')).default, Wait: (require('@/next/hall/One') as typeof import('@/next/hall/One')).HallWait, useHallWords: (require('@/next/words/hall') as typeof import('@/next/words/hall')).useHallWords, useSeatWords: (require('@/next/words/seat') as typeof import('@/next/words/seat')).useSeatWords } : null;
 
 /**
  * Web parity (view-event.client.tsx:1507-1538): countdown to event
@@ -237,6 +241,7 @@ export default function PublicEventDetailScreen() {
   useCurrency((s) => s.currency);
   const { t } = useLanguage();
   // Where the wishes stand on the screen, for the heart that leads to them.
+  const hall = next?.useHallWords(), seatWords = next?.useSeatWords();
   const scroller = useRef<ScrollView>(null);
   const bodyAt = useRef(0);
   const wishesAt = useRef(0);
@@ -424,7 +429,7 @@ export default function PublicEventDetailScreen() {
       if (reminderOn) {
         await clearReminder(String(id), who);
         setReminderOn(false);
-        flashReminder('Notification turned off.');
+        flashReminder(hall?.ask.off ?? 'Notification turned off.');
       } else {
         await setReminder(String(id), who);
         setReminderOn(true);
@@ -432,10 +437,10 @@ export default function PublicEventDetailScreen() {
         if (signedIn) {
           // The push needs the phone's permission; ask now, while the person just asked for it.
           void registerForPushNotifications();
-          flashReminder('Done. We will notify you when this event starts.');
+          flashReminder(hall?.ask.on ?? 'Done. We will notify you when this event starts.');
         } else {
           await storage.set('reminderEmail', email ?? '').catch(() => {});
-          flashReminder(`Done. We will email ${email} when this event starts.`);
+          flashReminder(hall?.ask.onMail(email ?? '') ?? `Done. We will email ${email} when this event starts.`);
         }
       }
     } catch (e) {
@@ -540,6 +545,8 @@ export default function PublicEventDetailScreen() {
 
   // ── Loading / Error ────────────────────────────────────────────────────────
 
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/explore-events'));
+  if (next && (!data ? loading || error : !data.id && !data.regionBlock)) return <next.Wait lost={data ? 'not-found' : loading ? false : 'offline'} again={() => void refresh()} back={leave} />;
   if (loading && !data) {
     return (
       <Screen padded={false} edges={[]}>
@@ -644,6 +651,23 @@ export default function PublicEventDetailScreen() {
     !status.isCompleted &&
     !status.isCancelled &&
     cta !== null;
+
+  if (next && hall && seatWords) {
+    const state = status.isLive ? 'LIVE' : status.isCancelled ? 'CANCELLED' : status.isCompleted ? 'ENDED' : 'UPCOMING';
+    const go = () => { if (baseCta?.action === 'webCheckout') router.push(`/(public)/events/pay?id=${id}` as unknown as Href); else if (baseCta?.href) router.push(baseCta.href); };
+    const way = state === 'ENDED' ? { say: hall.photos, go: () => router.push({ pathname: '/find-photos', params: { eventId: String(id), eventTitle: data.title } } as never) }
+      : state === 'CANCELLED' ? { say: seatWords.help, quiet: true, go: () => router.push('/contact_us' as Href) }
+      : !baseCta ? null : baseCta.action === 'reminder' ? { say: reminderOn ? hall.reminded : hall.remind, quiet: reminderOn, busy: reminderBusy, go: () => void onReminderPress() }
+      : baseCta.tone === 'owned' ? { done: seatWords.seated } : baseCta.disabled ? { done: baseCta.label }
+      : { hot: !baseCta.action, say: !baseCta.action ? (status.isPaid ? seatWords.enter : seatWords.watchFree) : isInPersonEvent(shown) ? baseCta.label : status.isLive ? seatWords.buyLive : seatWords.reserve, go };
+    return <next.One s={{
+      e: data, about: desc, tags, starts: eventStartMs(data.eventDate, data.startTime), state, cost: status.isPaid ? price.amount : seatWords.free, paid: status.isPaid, seat: status.isPaid && hasPurchasedAccess, mayClaim: status.isPaid && !hasPurchasedAccess, way, short: fromQr,
+      back: leave, share: () => void onShare(), kept: isSaved, keep: () => void toggleSaved(), reminder: { may: status.isUpcoming && baseCta?.action !== 'reminder', on: reminderOn, busy: reminderBusy, press: () => void onReminderPress() }, again: () => void refresh(), give: () => router.push(`/(public)/donate?eventId=${id}` as unknown as Href),
+      wish: wishes ? { hero: wish.hero, go: toWishes, at: (y) => { wishesAt.current = y; }, table: <Naming event={nameOf(data)}><WishTable bare event={{ id, title: data.title, photo: data.eventPhoto, day: eventWhen(data).date }} invites={invitesOn(data.allowWishInvites)} live={status.isLive} /></Naming> } : null, scroller, note: reminderNote ?? (reminderError && !reminderAsk ? hall.ask.fail : null),
+      claim: { open: verifyOpen, set: setVerifyOpen, name: verifyName, setName: setVerifyName, mail: verifyEmail, setMail: setVerifyEmail, busy: verifyBusy, bad: verifyError, go: () => void onVerifyAccess() }, group: { code: groupCode, set: (v) => { setGroupCode(v); setGroupCodeError(''); }, busy: groupCodeBusy, bad: groupCodeError, go: () => void onRedeemGroupCode() },
+      ask: { open: reminderAsk, shut: () => { if (!reminderBusy) setReminderAsk(false); }, mail: reminderEmail, setMail: (v) => { setReminderEmail(v); setReminderError(null); }, busy: reminderBusy, bad: reminderError, go: () => { if (!isValidReminderEmail(reminderEmail)) setReminderError(hall.ask.bad); else void applyReminder(reminderEmail.trim().toLowerCase()); } },
+    }} />;
+  }
 
   return (
     <Screen padded={false} edges={[]}>

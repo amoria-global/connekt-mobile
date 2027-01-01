@@ -30,3 +30,5 @@ export const FIXED = {
 };
 /** The cloth of a photobook and the ink of its name, the same as on the website. */
 export const CLOTHS: [cloth: string, ink: string][] = [['#1f3d6b', '#f3dca4'], ['#7a1f3d', '#f7d9c0'], ['#2f5446', '#eadfb8'], ['#b4552d', '#fff0dc'], ['#3a3350', '#e6c9f0'], ['#c9a25a', '#3a2408'], ['#8c2f6b', '#ffe3f2'], ['#27606b', '#e2f4ee']];
+/** The sisal of an agaseke, one set of threads for each purpose of a gift, the same as on the website. */
+export const SISAL: string[][] = [['#e9d8b2', '#d6166f', '#14306e'], ['#e9d8b2', '#0f8b94', '#5a22a8', '#f0b419'], ['#e9d8b2', '#2f8f3e', '#f0a41c', '#a8401f'], ['#e9d8b2', '#c8342b', '#1c4fa8', '#14181f']];

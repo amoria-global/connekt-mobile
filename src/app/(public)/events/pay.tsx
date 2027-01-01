@@ -20,6 +20,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PAYMENT_RETURN_LINK, pollStatus } from '@/features/payments/nativeCheckout';
+import { openWebCheckout, streamAccessUrl } from '@/features/payments/webCheckout';
 import { startOutcomeUnknown } from '@/features/payments/startOutcome';
 import { Redirect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { canBuyEventTicket, isInPersonEvent } from '@/features/payments/policy';
@@ -73,6 +74,10 @@ import { translate, type TranslationKey } from '@/i18n/translations';
 import { useStackClearance } from '@/hooks/useScrollClearance';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 import { SheetCornerClose } from '@/components/ui/SheetCloseButton';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Seat: (require('@/next/pay/Seat') as typeof import('@/next/pay/Seat')).default, useTill: (require('@/next/pay/Till') as typeof import('@/next/pay/Till')).useTill } : null;
 const tr = (k: TranslationKey) => translate(useLanguage.getState().language, k);
 
 // The stream-ticket endpoint takes MTN or AIRTEL for mobile money, as before.
@@ -110,6 +115,7 @@ export default function EventPaymentScreen() {
 }
 
 function EventPaymentInner() {
+  const till = next?.useTill();
   const { colors } = useTheme();
   const styles = useStyles();
   const clearance = useStackClearance();
@@ -253,12 +259,14 @@ function EventPaymentInner() {
         setStage('success');
         return;
       }
+      if (till) { setError(till.more.none); return; }
       Alert.alert(
         tr('b4_noPrevPurchaseTitle'),
         'We could not find an active pass for this device. Please complete payment or register with the email used at checkout.',
       );
     } catch {
-      Alert.alert(tr('b4_errorTitle'), 'Could not verify access right now. Please try again.');
+      if (till) setError(till.more.lost);
+      else Alert.alert(tr('b4_errorTitle'), 'Could not verify access right now. Please try again.');
     } finally {
       setBusy(false);
     }
@@ -354,6 +362,17 @@ function EventPaymentInner() {
   };
 
   if (!event.loading && !canBuyEventTicket(event.data)) return <Redirect href="/" />;
+
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/explore-events'));
+  if (next && !regionBlock) {
+    const e = event.data, state = event.loading && !e ? 'wait' as const : !e || event.error ? 'lost' as const : undefined;
+    return <next.Seat s={{
+      e, state, back: leave, sum: totalLabel, here: !!e && isInPersonEvent(e), tv: forTv, stage, signed: loggedIn, name, setName, mail: email, setMail: setEmail, busy, bad: error, on: () => void onRegister(), had: () => void onReconcileAccess(),
+      ways: { operators: streamOperators, supportsCard: eligibility.supportsCard, selectedId: methodId, onSelect: setMethodId, country, onCountryChange: (c) => { setMethodId(null); setPhone(''); void eligibility.changeCountry(c); }, mobileMoneyState: eligibility.mobileMoney === 'loading' ? 'loading' : streamOperators.length > 0 ? 'ready' : 'unavailable', onRetry: eligibility.retry, disabled: busy },
+      card: paymentMethod === 'CARD', country, phone, setPhone, numberOk: isPlausibleMobile(phone, country), pay: () => void onInitiatePayment(), edit: () => { setError(null); setStage('contact'); },
+      sit: () => router.replace(`/events/live-stream?id=${id}${viewerId ? `&viewerId=${viewerId}` : ''}` as unknown as Href), many: forTv ? undefined : () => void openWebCheckout(streamAccessUrl(id)),
+    }} />;
+  }
 
   if (event.loading && !event.data) {
     return (

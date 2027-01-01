@@ -11,7 +11,7 @@
  *   • Auto-settlement via recordAlbumPurchase with permanent unlock code display.
  *   • Success state with instant unlock callback to caller.
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useRef, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -56,6 +56,10 @@ import { formatPrice } from '@/utils/format';
 import { useSharedT } from '@/i18n/sharedStrings';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 import { glassTile } from '@/components/ui/GlassCard';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { PhotosTill: (require('@/next/pay/Photos') as typeof import('@/next/pay/Photos')).PhotosTill } : null;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CARD_GRACE_MS = 180_000; // 3 min grace window for card 3DS / entry
@@ -192,9 +196,18 @@ export function PhotoCheckoutSheet({
   const [activeRefid, setActiveRefid] = useState<string | null>(null);
   const [unlockCode, setUnlockCode] = useState<string | null>(null);
 
+  // The choice whose payment ended without an answer. Opening the same choice again shows that, never a fresh form, so
+  // nobody pays twice for it.
+  const openKey = JSON.stringify(items);
+  const unsureKey = useRef<string | null>(null);
+
   // Reset state on open & prefill from authenticated user
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || unsureKey.current === openKey) return;
+    unsureKey.current = null;
+    setUnconfirmed(false);
+    setAlreadyOwned(false);
+    setArchivedAlbum(false);
     setStage('form');
     setStatusNote('');
     setError(null);
@@ -207,9 +220,10 @@ export function PhotoCheckoutSheet({
       const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ');
       if (fullName) setName(fullName);
       if (user.email) setEmail(user.email);
-      if (user.phone) setPhone(user.phone);
+      // The field takes the number without the country in front of it.
+      if (user.phone) setPhone(user.phone.replace(/[^0-9]/g, '').replace(/^(250|0)(?=7)/, '').slice(0, 10));
     }
-  }, [visible, user]);
+  }, [visible, user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Load geo status (country and methods come from usePaymentEligibility)
   useEffect(() => {
@@ -330,6 +344,7 @@ export function PhotoCheckoutSheet({
 
       if (settled !== 'success') {
         setUnconfirmed(settled === 'pending');
+        if (settled === 'pending') unsureKey.current = openKey;
         setStage('failed');
         setError(
           settled === 'failed'
@@ -350,6 +365,7 @@ export function PhotoCheckoutSheet({
       // Try Again, not a failure (docs/PAYMENTS.md rules 2 and 3).
       if (paymentStarted && !gotRefid && startOutcomeUnknown(err)) {
         setUnconfirmed(true);
+        unsureKey.current = openKey;
         setError(UNCONFIRMED_START_MESSAGE);
         return;
       }
@@ -382,7 +398,7 @@ export function PhotoCheckoutSheet({
     if (!unlockCode) return;
     try {
       await Share.share({
-        message: `My Connekt Photos unlock code is: ${unlockCode}. Use this code to view and download your photos anytime.`,
+        message: `My Connekyt photos unlock code is: ${unlockCode}. Use this code to view and download your photos anytime.`,
       });
     } catch {
       // Ignored
@@ -419,6 +435,14 @@ export function PhotoCheckoutSheet({
     setError(null);
     setStatusNote('');
   };
+
+  if (next) {
+    return <next.PhotosTill s={{
+      open: visible, close: onClose, sum: formatPrice(total, currencySym || undefined), photos: photoCount, makers: photographerCount, stage, end: unconfirmed ? 'unsure' : archivedAlbum ? 'archived' : alreadyOwned ? 'owned' : 'declined', blocked: geo.blocked, name, setName, nameOk, mail: email, setMail: setEmail, mailOk: emailOk,
+      ways: { operators, supportsCard: supportsCard && !geo.disableCards, selectedId: selectedTile?.id ?? null, onSelect: setMethod, country, onCountryChange: selectCountry, mobileMoneyState: eligibility.mobileMoney, onRetry: eligibility.retry, disableMobileMoney: geo.disableMobileMoney, disabled: busy },
+      card: isCard, country, phone, setPhone: handlePhoneChange, numberOk: phoneOk, busy, bad: error, may: canPay, pay: () => void onPay(), again: retry, code: unlockCode, done: handleFinishSuccess, share: () => void handleShareUnlockCode(), bill: () => void handleDownloadInvoice(), billing: invoiceBusy,
+    }} />;
+  }
 
   return (
     <Modal
