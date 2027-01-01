@@ -28,18 +28,20 @@ export function feel(kind: 'tick' | 'press' | 'done' = 'tick') {
 
 const SIZE = { h1: [36, 38], h2: [27, 30], h3: [21, 24], body: [17, 23], fine: [15.5, 20], label: [16.5, 20] } as const;
 export type Kind = keyof typeof SIZE;
+/** How far letters grow with the phone's own setting (src/test/largeText.rule.test.ts). */
+const BIG = 1.6;
 export function T({ k = 'body', c, b, part, style, ...p }: TextProps & { k?: Kind; c?: string; /** Bold in running text. */ b?: boolean; /** One word of a heading that is announced as a whole. */ part?: boolean }) {
   const l = useLook(), [size, line] = SIZE[k], heading = k[0] === 'h';
-  return <Text maxFontSizeMultiplier={heading ? 1.35 : 1.7} accessibilityRole={heading && !part ? 'header' : undefined} {...p} style={[{ fontFamily: heading || b || k === 'label' ? F.bold : F.text, fontSize: size, lineHeight: line, color: c ?? (k === 'fine' ? l.soft : l.ink) }, style]} />;
+  return <Text maxFontSizeMultiplier={BIG} accessibilityRole={heading && !part ? 'header' : undefined} {...p} style={[{ fontFamily: heading || b || k === 'label' ? F.bold : F.text, fontSize: size, lineHeight: line, color: c ?? (k === 'fine' ? l.soft : l.ink) }, style]} />;
 }
 
 /** One handwritten word, in the two colours of the brand. */
 export function Ink({ word, size, plain }: { word: string; size: number; /** One colour, over a photo. */ plain?: string }) {
-  const l = useLook(), id = useId().replace(/\W/g, ''), [w, setW] = useState(0), px = size * 1.5, h = px * 1.3, side = px * 0.24;
+  const l = useLook(), id = useId().replace(/\W/g, ''), [w, setW] = useState(0), grown = Math.min(useWindowDimensions().fontScale || 1, BIG), base = size * 1.5, px = base * grown, h = px * 1.3, line = size * 1.06 * grown, side = px * 0.24;
   return (
-    <View style={{ height: size * 1.06, justifyContent: 'center' }}>
-      <Text accessibilityLabel={word} maxFontSizeMultiplier={1} onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ fontFamily: F.pen, fontSize: px, lineHeight: h, marginVertical: -(h - size * 1.06) / 2, color: plain ?? FIXED.veil }}>{word}</Text>
-      {!plain && w > 0 && <Svg pointerEvents="none" style={{ position: 'absolute', left: -side, top: (size * 1.06 - h) / 2 }} width={w + side * 2} height={h}>
+    <View style={{ height: line, justifyContent: 'center' }}>
+      <Text accessibilityLabel={word} maxFontSizeMultiplier={BIG} onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ fontFamily: F.pen, fontSize: base, lineHeight: base * 1.3, marginVertical: -(h - line) / 2, color: plain ?? FIXED.veil }}>{word}</Text>
+      {!plain && w > 0 && <Svg pointerEvents="none" style={{ position: 'absolute', left: -side, top: (line - h) / 2 }} width={w + side * 2} height={h}>
         <Defs><LinearGradient id={id} x1="0" y1="0" x2="1" y2="0"><Stop offset="0.1" stopColor={l.pen[0]} /><Stop offset="0.95" stopColor={l.pen[1]} /></LinearGradient></Defs>
         <SvgText fill={`url(#${id})`} fontFamily={F.pen} fontSize={px} x={side} y={h * 0.685}>{word}</SvgText></Svg>}
     </View>
@@ -62,7 +64,7 @@ export function Btn({ title, icon, onPress, tone = 'pink', wide, small, style }:
     <Pressable accessibilityRole="button" onPress={() => { feel(tone === 'pink' ? 'press' : 'tick'); onPress?.(); }} hitSlop={small ? 6 : 2}
       style={({ pressed }) => [{ minHeight: small ? 38 : 48, paddingHorizontal: tone === 'text' ? 4 : small ? 15 : 21, borderRadius: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, alignSelf: wide ? 'stretch' : 'flex-start',
         backgroundColor: tone === 'pink' ? l.pink : tone === 'navy' ? l.fill : tone === 'glass' ? FIXED.glass : undefined, borderWidth: tone === 'line' ? 1.5 : tone === 'glass' ? 1 : 0, borderColor: tone === 'glass' ? FIXED.line : l.navy, transform: [{ scale: pressed ? 0.97 : 1 }] }, style]}>
-      {icon && <Ionicons name={icon} size={small ? 17 : 20} color={ink} />}<Text maxFontSizeMultiplier={1.4} style={{ fontFamily: F.bold, fontSize: small ? 16 : 18, color: ink, textDecorationLine: tone === 'text' ? 'underline' : 'none' }}>{title}</Text>
+      {icon && <Ionicons name={icon} size={small ? 17 : 20} color={ink} />}<Text maxFontSizeMultiplier={BIG} style={{ fontFamily: F.bold, fontSize: small ? 16 : 18, color: ink, textDecorationLine: tone === 'text' ? 'underline' : 'none' }}>{title}</Text>
     </Pressable>
   );
 }
@@ -71,7 +73,7 @@ export function Round({ icon, label, onPress, dark, badge }: { icon: Icon; label
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={badge ? `${label}, ${badge}` : label} onPress={() => { feel(); onPress?.(); }} style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? FIXED.glass : pressed ? l.hollow : undefined })}>
       <Ionicons name={icon} size={23} color={dark ? FIXED.onDark : l.ink} />
-      {!!badge && <View style={{ position: 'absolute', top: 2, right: 0, minWidth: 19, height: 19, borderRadius: 10, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center', backgroundColor: l.pink }}><Text maxFontSizeMultiplier={1} style={{ fontFamily: F.bold, fontSize: 13, color: FIXED.white }}>{badge}</Text></View>}
+      {!!badge && <View style={{ position: 'absolute', top: 2, right: 0, minWidth: 19, minHeight: 19, borderRadius: 10, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center', backgroundColor: l.pink }}><Text maxFontSizeMultiplier={BIG} style={{ fontFamily: F.bold, fontSize: 13, color: FIXED.white }}>{badge}</Text></View>}
     </Pressable>
   );
 }
@@ -90,7 +92,7 @@ export function Print({ src, w, h, turn = 0, words, edge = 7, style }: { src: st
   return (
     <View style={[{ width: w, padding: edge, paddingBottom: words ? 6 : edge, borderRadius: 3, backgroundColor: FIXED.paper, transform: [{ rotate: `${turn}deg` }], boxShadow: '0 1px 1px rgba(0,0,0,0.3), 0 14px 26px -8px rgba(0,0,0,0.55)' }, style]}>
       <Image source={typeof src === 'string' ? { uri: src } : src} style={{ width: '100%', height: h, borderRadius: 1.5 }} contentFit="cover" contentPosition={{ left: '50%', top: '22%' }} transition={180} />
-      {!!words && <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: F.pen, fontSize: 27, lineHeight: 36, textAlign: 'center', color: FIXED.paperInk }}>{words}</Text>}
+      {!!words && <Text numberOfLines={1} maxFontSizeMultiplier={BIG} style={{ fontFamily: F.pen, fontSize: 27, lineHeight: 36, textAlign: 'center', color: FIXED.paperInk }}>{words}</Text>}
     </View>
   );
 }

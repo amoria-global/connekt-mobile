@@ -39,8 +39,8 @@ export default function Live({ back }: { back: () => void }) {
   const head = (
     <View style={{ position: 'absolute', left: 12, right: 12, top: safe.top + 4, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <Round icon="chevron-down" label={all.back} onPress={back} dark />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, height: 34, paddingHorizontal: 12, borderRadius: 17, backgroundColor: FIXED.live }}><Animated.View style={[{ width: 8, height: 8, borderRadius: 4, backgroundColor: FIXED.white }, dot]} /><T b c={FIXED.white} maxFontSizeMultiplier={1.2}>{w.air}</T></View>
-      <View accessible accessibilityLabel={w.watching} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}><Ionicons name="eye" size={19} color={FIXED.white} /><T b c={FIXED.white} maxFontSizeMultiplier={1.2} style={{ textShadowColor: FIXED.deep, textShadowRadius: 8 }}>{w.watching.split(' ')[0]}</T></View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 34, paddingHorizontal: 12, borderRadius: 17, backgroundColor: FIXED.live }}><Animated.View style={[{ width: 8, height: 8, borderRadius: 4, backgroundColor: FIXED.white }, dot]} /><T b c={FIXED.white} maxFontSizeMultiplier={1.6}>{w.air}</T></View>
+      <View accessible accessibilityLabel={w.watching} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}><Ionicons name="eye" size={19} color={FIXED.white} /><T b c={FIXED.white} maxFontSizeMultiplier={1.6} style={{ textShadowColor: FIXED.deep, textShadowRadius: 8 }}>{w.watching.split(' ')[0]}</T></View>
       <Round icon="tv-outline" label="TV" dark /><Round icon="ellipsis-horizontal" label={all.more} dark />
     </View>
   );

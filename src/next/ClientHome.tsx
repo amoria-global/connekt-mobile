@@ -70,7 +70,7 @@ function Paper() {
     <View style={{ padding: 18, paddingTop: 16, borderRadius: 3, backgroundColor: FIXED.paper, transform: [{ rotate: '-0.7deg' }], boxShadow: '0 1px 2px rgba(0,0,0,0.2), 0 14px 26px -12px rgba(0,0,0,0.5)' }}>
       <T k="h3" c={FIXED.paperInk} accessibilityRole="none">{w.sign}</T><T c={FIXED.paperSoft}>{w.signLine}</T>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 14, marginTop: 16 }}>
-        <View style={{ flex: 1, borderBottomWidth: 1.5, borderColor: FIXED.paperInk, paddingBottom: 2 }}><Text maxFontSizeMultiplier={1.1} style={{ fontFamily: F.bold, fontSize: 24, lineHeight: 26, color: FIXED.live }}>×</Text></View>
+        <View style={{ flex: 1, borderBottomWidth: 1.5, borderColor: FIXED.paperInk, paddingBottom: 2 }}><Text maxFontSizeMultiplier={1.6} style={{ fontFamily: F.bold, fontSize: 24, lineHeight: 26, color: FIXED.live }}>×</Text></View>
         <Btn title={w.signGo} small />
       </View>
     </View>
@@ -85,7 +85,7 @@ function Pass() {
     <Pressable accessibilityRole="button" accessibilityLabel={`${w.nextName}, ${w.where}, 12 ${w.left}`} onPress={() => feel()} style={{ flexDirection: 'row', minHeight: 132, borderRadius: 12, overflow: 'hidden', backgroundColor: l.dark ? l.card : l.pale, borderWidth: 1, borderColor: l.rule }}>
       <Image source={{ uri: pic('31733150') }} style={{ width: 96 }} contentFit="cover" contentPosition="top" />
       <View style={{ flex: 1, padding: 13, gap: 3, justifyContent: 'center' }}><T k="h3" accessibilityRole="none">{w.nextName}</T><T c={l.soft}>{w.where}</T><T k="fine">{w.by}</T></View>
-      <View style={{ width: 100, borderLeftWidth: 2, borderStyle: 'dashed', borderColor: l.edge, alignItems: 'center', justifyContent: 'center' }}><Text maxFontSizeMultiplier={1.1} style={{ fontFamily: F.bold, fontSize: 48, lineHeight: 50, color: l.pinkInk }}>12</Text><T k="fine" style={{ textAlign: 'center', paddingHorizontal: 6 }}>{w.left}</T></View>
+      <View style={{ width: 100, borderLeftWidth: 2, borderStyle: 'dashed', borderColor: l.edge, alignItems: 'center', justifyContent: 'center' }}><Text maxFontSizeMultiplier={1.6} style={{ fontFamily: F.bold, fontSize: 48, lineHeight: 50, color: l.pinkInk }}>12</Text><T k="fine" style={{ textAlign: 'center', paddingHorizontal: 6 }}>{w.left}</T></View>
       {hole('top')}{hole('bottom')}
     </Pressable>
   );

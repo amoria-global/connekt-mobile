@@ -18,7 +18,7 @@ export default function Album({ back, viewer, developing }: { back: () => void; 
   useEffect(() => { if (!developing) red.value = withDelay(1100, withTiming(0, { duration: 1500, easing: OUT })); }, [developing, red]);
   const lamp = useAnimatedStyle(() => ({ opacity: red.value * 0.9 })), told = useAnimatedStyle(() => ({ opacity: interpolate(red.value, [0.5, 1], [0, 1], 'clamp') }));
   const look = (at: number) => { feel(); const v = refs.current[at]; if (!v?.measureInWindow) return setFrom({ at }); v.measureInWindow((x, y, width, height) => setFrom({ at, box: { x, y, width, height } })); return undefined; };
-  const deed = (icon: Icon, word: string) => <Pressable key={word} accessibilityRole="button" accessibilityLabel={word} onPress={() => feel()} style={{ flex: 1, minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 3 }}><Ionicons name={icon} size={23} color={l.ink} /><T k="fine" b c={l.ink} numberOfLines={1} maxFontSizeMultiplier={1.2}>{word}</T></Pressable>;
+  const deed = (icon: Icon, word: string) => <Pressable key={word} accessibilityRole="button" accessibilityLabel={word} onPress={() => feel()} style={{ flex: 1, minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 3 }}><Ionicons name={icon} size={23} color={l.ink} /><T k="fine" b c={l.ink} numberOfLines={1} maxFontSizeMultiplier={1.6}>{word}</T></Pressable>;
   return (
     <View style={{ flex: 1, backgroundColor: l.page }}>
       <ScrollView contentContainerStyle={{ paddingBottom: safe.bottom + 90 }} showsVerticalScrollIndicator={false}>
@@ -50,7 +50,7 @@ function Viewer({ from, onClose }: { from: { at: number; box?: LayoutRectangle }
   const dark = useAnimatedStyle(() => ({ opacity: grow.value * interpolate(Math.abs(y.value), [0, 260], [1, 0.35], 'clamp') }));
   const move = useAnimatedStyle(() => ({ opacity: from.box ? interpolate(grow.value, [0, 0.2], [0.4, 1], 'clamp') : grow.value, transform: [{ translateX: interpolate(grow.value, [0, 1], [box.x + box.width / 2 - W / 2, 0]) }, { translateY: interpolate(grow.value, [0, 1], [box.y + box.height / 2 - H / 2, 0]) + y.value }, { scale: interpolate(grow.value, [0, 1], [box.width / W, 1]) * interpolate(Math.abs(y.value), [0, 400], [1, 0.8], 'clamp') }] }));
   const go = (n: number) => { list.current?.scrollToIndex({ index: n, animated: !calm }); setAt(n); };
-  const deed = (icon: Icon, word: string, on?: () => void, tint?: string) => <Pressable key={word} accessibilityRole="button" accessibilityLabel={word} onPress={() => { feel(); on?.(); }} style={{ flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 3 }}><Ionicons name={icon} size={24} color={tint ?? FIXED.onDark} /><T k="fine" b c={FIXED.onDark} numberOfLines={1} maxFontSizeMultiplier={1.2}>{word}</T></Pressable>;
+  const deed = (icon: Icon, word: string, on?: () => void, tint?: string) => <Pressable key={word} accessibilityRole="button" accessibilityLabel={word} onPress={() => { feel(); on?.(); }} style={{ flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 3 }}><Ionicons name={icon} size={24} color={tint ?? FIXED.onDark} /><T k="fine" b c={FIXED.onDark} numberOfLines={1} maxFontSizeMultiplier={1.6}>{word}</T></Pressable>;
   const loved = kept.includes(at);
   return (
     <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} accessibilityViewIsModal>

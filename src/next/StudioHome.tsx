@@ -43,7 +43,7 @@ export default function StudioHome({ go }: { go: (to: 'album' | 'profile') => vo
                   {x.shoot && <Image source={{ uri: pic(x.shoot) }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} contentFit="cover" contentPosition="top" />}
                   {x.shoot && <LinearGradient colors={['rgba(5,8,16,0.5)', FIXED.veil, FIXED.shade]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />}
                   {shut && <Animated.View entering={calm ? undefined : FadeIn.duration(180)} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: F.text, fontSize: 92, lineHeight: 104, color: 'rgba(255,96,121,0.55)' }}>×</Text></Animated.View>}
-                  <View style={{ flex: 1, padding: 8, justifyContent: 'space-between' }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T k="fine" b c={FIXED.white} maxFontSizeMultiplier={1.15}>{day}</T><T k="fine" b c={FIXED.white} maxFontSizeMultiplier={1.15}>{x.n}</T></View><T b c={x.shoot ? FIXED.white : FIXED.onDarkSoft} maxFontSizeMultiplier={1.15}>{state}</T></View>
+                  <View style={{ flex: 1, padding: 8, justifyContent: 'space-between' }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T k="fine" b c={FIXED.white} maxFontSizeMultiplier={1.6}>{day}</T><T k="fine" b c={FIXED.white} maxFontSizeMultiplier={1.6}>{x.n}</T></View><T b c={x.shoot ? FIXED.white : FIXED.onDarkSoft} maxFontSizeMultiplier={1.6}>{state}</T></View>
                 </Pressable>
                 <Holes />
               </View>
@@ -70,7 +70,7 @@ export default function StudioHome({ go }: { go: (to: 'album' | 'profile') => vo
 
           <View style={{ marginTop: 18, paddingTop: 20, borderTopWidth: 1, borderColor: l.rule, gap: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Pen text={w.money} k="h2" /><Btn title={seen ? w.hide : w.show} tone="text" small onPress={() => setSeen(!seen)} /></View>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}><View style={{ flex: 1 }}><T c={l.soft}>{w.wallet}</T><Text maxFontSizeMultiplier={1.2} accessibilityLabel={seen ? undefined : w.show} style={{ fontFamily: F.bold, fontSize: 36, lineHeight: 42, color: l.ink }}>{seen ? 'RWF 467,200' : 'RWF ••••••'}</Text><T k="fine">{seen ? w.way2 : ' '}</T></View><Btn title={w.out} tone="line" style={{ marginBottom: 14 }} /></View>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}><View style={{ flex: 1 }}><T c={l.soft}>{w.wallet}</T><Text maxFontSizeMultiplier={1.6} accessibilityLabel={seen ? undefined : w.show} style={{ fontFamily: F.bold, fontSize: 36, lineHeight: 42, color: l.ink }}>{seen ? 'RWF 467,200' : 'RWF ••••••'}</Text><T k="fine">{seen ? w.way2 : ' '}</T></View><Btn title={w.out} tone="line" style={{ marginBottom: 14 }} /></View>
           </View>
         </View>
       </ScrollView>

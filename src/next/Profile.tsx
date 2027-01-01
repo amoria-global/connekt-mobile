@@ -68,7 +68,7 @@ export default function Profile({ back, sheet }: { back: () => void; /** Opens w
                 return (
                   <View key={i} style={{ flex: 1, alignItems: 'center' }}>{there && (
                     <Pressable disabled={taken} accessibilityRole="radio" accessibilityState={{ checked: on, disabled: taken }} accessibilityLabel={`${n} ${w.month}${taken ? `, ${w.taken}` : ''}`} onPress={() => { feel(); setDay(n); }} style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}>
-                      <Brackets on={on} arm={11} style={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center' }}><Text maxFontSizeMultiplier={1.2} style={{ fontFamily: on || i === 5 ? F.bold : F.text, fontSize: 20, color: taken ? l.mute : on ? l.pinkInk : l.ink, textDecorationLine: taken ? 'line-through' : 'none', opacity: taken ? 0.6 : 1 }}>{n}</Text></Brackets>
+                      <Brackets on={on} arm={11} style={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center' }}><Text maxFontSizeMultiplier={1.6} style={{ fontFamily: on || i === 5 ? F.bold : F.text, fontSize: 20, color: taken ? l.mute : on ? l.pinkInk : l.ink, textDecorationLine: taken ? 'line-through' : 'none', opacity: taken ? 0.6 : 1 }}>{n}</Text></Brackets>
                     </Pressable>
                   )}</View>
                 );

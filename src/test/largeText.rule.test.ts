@@ -12,6 +12,8 @@ import * as path from 'path';
 const ROOT = path.join(__dirname, '..');
 const CHROME_ALLOWLIST = [
   'components/PersistentBottomBar.tsx',
+  // The same place in the overhaul: an arc of a fixed height under the thumb. Its words are read aloud in full.
+  'next/Dial.tsx',
   'components/topbar/BrandPill.tsx',
   'components/ui/live/Live.tsx',
   'components/ui/PhoneInput.tsx',
