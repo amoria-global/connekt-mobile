@@ -18,6 +18,10 @@ import { isWholeNumberCurrency, priceError, usePaymentLimitState } from '@/featu
 import type { Currency } from '@/features/reference/api';
 import { useCurrency } from '@/store/currency';
 import { darkPalette, fonts, fontSize, fontWeight, makeStyles, radii, shadows, spacing, useTheme } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { MoneyField: (require('@/next/money/fields') as typeof import('@/next/money/fields')).MoneyField } : null;
 
 /**
  * The currency a money form starts on: the last one this device used, else the account's own currency, else RWF.
@@ -131,6 +135,25 @@ export function MoneyInput({
 
   const helperId = error ?? minimum ?? '';
   const borderColor = error ? colors.error : focused ? colors.primaryLight : colors.stroke;
+
+  if (next) {
+    return (
+      <>
+        <next.MoneyField label={label} value={value} code={code} onText={(t) => onChangeText(rawFromInput(t, code, whole))} onPick={() => setPickerOpen(true)} placeholder={placeholder} disabled={disabled} whole={whole} error={error} limit={showLimits ? limit : null} approx={approx} onFocus={() => onFocus?.()} testID={testID} />
+        <CurrencyPickerSheet
+          visible={pickerOpen}
+          onClose={() => setPickerOpen(false)}
+          currencies={currencies}
+          suggested={suggested}
+          selectedId={currencyId}
+          onSelect={(c) => {
+            const full = currencies.find((x) => x.id === c.id);
+            if (full) choose(full);
+          }}
+        />
+      </>
+    );
+  }
 
   return (
     <View style={styles.wrap} testID={testID}>

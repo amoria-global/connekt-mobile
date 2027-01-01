@@ -36,6 +36,8 @@ export type CreateEventInput = {
   /** The currency the stream fee is charged in; without it the server defaults a paid stream to RWF. */
   streamFeeCurrencyId?: string;
   currency?: string;
+  /** What each of a group saves on the ticket, in percent. Left out, the saved one stays. */
+  groupDiscountPercentage?: number;
   maxGuests?: number;
   eventVisibility?: string;
   organizer?: string;
@@ -59,6 +61,8 @@ export type CreateEventInput = {
 
 /** Normalized event item used by the UI. */
 export type EventItem = {
+  /** What each of a group saves on the ticket, in percent. */
+  groupDiscountPercentage?: number;
   id: ID;
   title: string;
   eventDate?: string;

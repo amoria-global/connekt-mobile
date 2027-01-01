@@ -1,9 +1,9 @@
 /** The shared parts of the overhaul: type, the pen, buttons, brackets, prints and the sheet that follows a finger. */
 import { createContext, useContext, useEffect, useId, useMemo, useState, type ReactNode, type Ref } from 'react';
-import { ActivityIndicator, BackHandler, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, BackHandler, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle, Modal } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Stop, Text as SvgText } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -102,7 +102,7 @@ export function Print({ src, w, h, turn = 0, words, edge = 7, style }: { src: st
 /** How many sheets are open. The dial steps aside for them, so that it never covers a button of theirs. */
 export const useSheets = create<{ open: number }>(() => ({ open: 0 }));
 
-export function Sheet({ open, onClose, title, children, high = 0.82, fit, closeLabel = 'Close' }: { open: boolean; onClose: () => void; title: string; children: ReactNode; high?: number; /** As high as what is in it. */ fit?: boolean; closeLabel?: string }) {
+export function Sheet({ open, onClose, title, children, high = 0.82, fit, over, closeLabel = 'Close' }: { open: boolean; onClose: () => void; title: string; children: ReactNode; high?: number; /** As high as what is in it. */ fit?: boolean; /** Opened from inside a page that scrolls, so it has to leave that page first. */ over?: boolean; closeLabel?: string }) {
   const l = useLook(), { height } = useWindowDimensions(), safe = useSafeAreaInsets(), H = Math.round(height * high), y = useSharedValue(H + 60), [there, setThere] = useState(open), calm = useReducedMotion();
   useEffect(() => { if (open) { setThere(true); y.value = calm ? 0 : withSpring(0, { damping: 26, stiffness: 240, mass: 0.9 }); } else y.value = withTiming(H + 60, { duration: 220 }, (done) => { if (done) runOnJS(setThere)(false); }); }, [open, H, calm, y]);
   const pull = useMemo(() => Gesture.Pan().activeOffsetY([-12, 12]).onUpdate((e) => { y.value = e.translationY > 0 ? e.translationY : e.translationY * 0.12; }).onEnd((e) => { if (e.translationY > H * 0.28 || e.velocityY > 900) runOnJS(onClose)(); else y.value = withSpring(0, { damping: 26, stiffness: 240 }); }), [H, onClose, y]);
@@ -119,7 +119,7 @@ export function Sheet({ open, onClose, title, children, high = 0.82, fit, closeL
     return () => back.remove();
   }, [open, onClose]);
   if (!there) return null;
-  return (
+  const body = (
     <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: FIXED.shade }, dim]}><Pressable style={{ flex: 1 }} accessibilityLabel={closeLabel} onPress={onClose} /></Animated.View>
       <Animated.View style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, ...(fit ? { maxHeight: H } : { height: H }), paddingBottom: safe.bottom, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: l.dark ? l.card : l.page }, move]}>
@@ -128,6 +128,7 @@ export function Sheet({ open, onClose, title, children, high = 0.82, fit, closeL
       </Animated.View>
     </View>
   );
+  return over ? <Modal visible transparent statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={onClose}><GestureHandlerRootView style={{ flex: 1 }}>{body}</GestureHandlerRootView></Modal> : body;
 }
 
 /** A choice among a few: pills in a row that wrap. The chosen one is filled. */

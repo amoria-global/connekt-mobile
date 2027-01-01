@@ -26,6 +26,10 @@ import {
   type RuleAction,
   type RuleDraft,
 } from './locationRules';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { PlacePrices: (require('@/next/money/fields') as typeof import('@/next/money/fields')).PlacePrices } : null;
 
 export type LocationsStatus = 'loading' | 'ready' | 'error';
 
@@ -126,6 +130,15 @@ export function LocationRulesField({
   const remove = (rule: LocationRule) => onRulesChange(rules.filter((r) => r.key !== rule.key));
 
   const setAction = (action: RuleAction) => draft && onDraftChange({ ...draft, action });
+
+  if (next) {
+    return (
+      <next.PlacePrices
+        expanded={expanded} onToggle={onToggle} rules={rules} draft={draft} setDraft={(d) => { setProblem(null); onDraftChange(d); }} locations={locations} status={locationsStatus} onRetry={onRetryLocations} message={message} ruleErrors={ruleErrors} allowBlock={allowBlock} problem={problem} openNew={openNew} cancel={cancel} add={add} edit={edit} remove={remove} testID={testID}
+        money={(label) => draft && <MoneyInput label={label} value={draft.priceText} onChangeText={(priceText) => onDraftChange({ ...draft, priceText })} currencyId={draft.currencyId ?? ''} onCurrencyChange={(id) => onDraftChange({ ...draft, currencyId: id, currencyCode: currencies.find((c) => c.id === id)?.code })} currencies={currencies} placeholder="0" testID={`${testID}-price`} />}
+      />
+    );
+  }
 
   return (
     <View style={styles.card} testID={testID}>

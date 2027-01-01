@@ -6,6 +6,10 @@ import { CurrencyFlag } from '@/features/currency/CurrencyFlag';
 import { flagCountryFor } from '@/features/currency/flagCountry';
 import { filterCurrencies, sortAtoZ, type PickerCurrency } from '@/features/money/moneyLogic';
 import { fonts, fontSize, fontWeight, makeStyles, radii, spacing, useTheme } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { CurrencySheet: (require('@/next/money/fields') as typeof import('@/next/money/fields')).CurrencySheet } : null;
 
 /** A country's English name from its two-letter code, where the runtime can say it. Used only for searching. */
 function countryNameFor(code: string): string | undefined {
@@ -79,6 +83,8 @@ export function CurrencyPickerSheet({
       </Pressable>
     );
   };
+
+  if (next) return <next.CurrencySheet open={visible} onClose={close} query={query} onQuery={setQuery} first={suggestedList} all={matches} selected={selectedId} onPick={pick} />;
 
   return (
     <Sheet visible={visible} title="Choose currency" onClose={close}>

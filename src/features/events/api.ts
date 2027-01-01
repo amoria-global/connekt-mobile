@@ -63,6 +63,9 @@ function buildEventPayload(input: CreateEventInput): Record<string, unknown> {
   if (typeof input.allowWishInvites === 'boolean') {
     payload.allowWishInvites = input.allowWishInvites;
   }
+  if (typeof input.groupDiscountPercentage === 'number') {
+    payload.groupDiscountPercentage = input.groupDiscountPercentage;
+  }
   if (typeof input.hasLiveStream === 'boolean') {
     payload.hasLiveStream = input.hasLiveStream;
   }
@@ -130,6 +133,7 @@ export function mapEvent(r: RawEvent): EventItem {
     str(r.clientId) ?? str(r.customerId) ?? str(client.id) ?? str(client.customerId);
 
   return {
+    groupDiscountPercentage: num(r.groupDiscountPercentage),
     id: String(r.id ?? r.slug ?? r.eventId ?? ''),
     title: str(r.title) ?? str(r.name) ?? 'Untitled event',
     eventDate: str(r.eventDate) ?? str(r.date) ?? str(r.startDate),

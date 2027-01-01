@@ -280,6 +280,9 @@ function answer(who, m, u, body = '') {
   if (/public\/platform\/config/.test(p)) return ok({ booking: { contractFirst: true } });
   if (/public\/event-types/.test(p)) return ok(['Anniversary', 'Baby Shower', 'Birthday', 'Concert', 'Conference', 'Engagement', 'Graduation', 'Sports', 'Wedding', 'Workshop'].map((name, i) => ({ id: 't' + i, name })));
   if (/events\/book$/.test(p) && m === 'POST') return /offline/.test(body) ? undefined : ok(/\?pay/.test(body) ? { event: { id: 'e1' }, declarationId: 'dec1', paymentAmount: 40000, currencyAbbreviation: 'RWF' } : { event: { id: 'e1' }, payAfterContract: true });
+  if (/events\/categories$/.test(p)) return ok(['Wedding', 'Birthday', 'Graduation', 'Concert', 'Conference', 'Baby Shower', 'Entertainment', 'Sports']);
+  if (/geo\/locations$|geo-pricing\/locations$/.test(p)) return ok({ countries: [['RW', 'Rwanda'], ['UG', 'Uganda'], ['KE', 'Kenya'], ['BE', 'Belgium'], ['FR', 'France'], ['US', 'United States'], ['CA', 'Canada']].map(([code, name]) => ({ code, name, scopeType: 'COUNTRY' })), continents: [['EU', 'Europe'], ['AF', 'Africa'], ['NA', 'North America']].map(([code, name]) => ({ code, name, scopeType: 'CONTINENT' })) });
+  if (/hosted-events\/earnings-preview/.test(p)) { const fee = Number(u.searchParams.get('fee')); return ok({ streamFee: fee, hostPercent: '85', platformPercent: '15', hostEarnsPerTicket: fee * 0.85 }); }
   if (/custom-package-request/.test(p)) return ok({});
   // The directory of photographers: cards, their filters and the free days.
   if (/public\/photographers\/cards\/options/.test(p)) return ok({ categories: ['Wedding', 'Portrait', 'Fashion', 'Graduation'], locations: ['Kigali', 'Musanze', 'rubavu', 'Huye'] });
@@ -1405,6 +1408,7 @@ function answer(who, m, u, body = '') {
       photographerName: n,
       name: n,
       profilePicture: PIC(pic1),
+      avatar: PIC(pic1),
       photographerType: o.studio ? 'STUDIO' : 'FREELANCER',
       rating: o.r ?? 4.8,
       reviewCount: o.rc ?? 31,

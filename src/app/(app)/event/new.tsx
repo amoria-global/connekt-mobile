@@ -75,6 +75,13 @@ import { useCurrency } from '@/store/currency';
 import { useLanguage } from '@/hooks/useLanguage';
 import { translate, type TranslationKey } from '@/i18n/translations';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
+import { NEXT } from '@/next/shell/flag';
+import { useHouseRules } from '@/features/deal/contractFirst';
+import { useMakeWords } from '@/next/words/make';
+import { sortCategories } from '@/features/hosting/hostFlow';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { EventForm: (require('@/next/make/EventForm') as typeof import('@/next/make/EventForm')).default } : null;
 const tr = (k: TranslationKey) => translate(useLanguage.getState().language, k);
 
 /**
@@ -135,6 +142,12 @@ export default function NewEventScreen() {
   const [attendance, setAttendance] = useState<AttendanceChoice | null>(null);
   // An edited event's saved location is one joined string, so venue and city cannot be told apart until it is retyped.
   const [legacyLocation, setLegacyLocation] = useState(false);
+  // Cheaper together: what each of a group saves on the ticket of an organizer's event.
+  const [group, setGroup] = useState('0');
+  const groupSize = useHouseRules(!!next && isCoordinator).streaming?.groupSize ?? 5;
+  const [hasWho, setHasWho] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const words = useMakeWords().event;
   const { scrollRef, onScroll, holder, input, scrollTo } = useScrollToKey<RequiredFieldKey>();
 
   // Optional, non-text controls
@@ -178,7 +191,7 @@ export default function NewEventScreen() {
     reset,
     setValue,
     watch,
-    formState: { isSubmitting },
+    formState: { isSubmitting, isDirty },
   } = useForm<FormValues>({
     defaultValues: {
       title: '',
@@ -257,6 +270,8 @@ export default function NewEventScreen() {
           setSelectedCurrency(ev.currency);
         }
         if (ev.tags?.length) setTags(ev.tags);
+        setGroup(String(ev.groupDiscountPercentage ?? 0));
+        setHasWho(!!ev.photographerId);
         if (ev.eventVisibility === 'PRIVATE' || ev.eventVisibility === 'PUBLIC') {
           setVisibility(ev.eventVisibility);
         }
@@ -498,6 +513,7 @@ export default function NewEventScreen() {
       // The fee is charged in the picked currency (coordinators always, clients on a self-streamed event).
       currency: isCoordinator || visibility === 'PRIVATE' ? selectedCurrency : params.currency,
       streamFeeCurrencyId: feeNum ? currenciesList.find((c) => c.code === selectedCurrency)?.id : undefined,
+      groupDiscountPercentage: next && isCoordinator ? Number(group) || 0 : undefined,
       maxGuests: maxGuestsPayload(values.maxGuests),
       eventVisibility: visibility,
       allowWishInvites: wishInvites === true,
@@ -571,6 +587,27 @@ export default function NewEventScreen() {
 
   const busy = isSubmitting;
   const cats = isCoordinator ? [entertainmentCategory] : (categories.data ?? []);
+
+  if (next) {
+    const edit = <A extends unknown[]>(f: (...a: A) => void) => (...a: A) => { setTouched(true); f(...a); };
+    const close = () => (router.canGoBack() ? router.back() : router.replace('/events' as never));
+    const asksFee = isCoordinator || visibility === 'PRIVATE';
+    return (
+      <>
+        <next.EventForm
+          make={!isEditing} organizer={isCoordinator} v={live} set={(k, v) => { if (k === 'venueName') setLegacyLocation(false); setValue(k, v, { shouldDirty: true }); }}
+          cover={cover?.uri ?? existingCover} pickCover={() => void pickCover()} kinds={isCoordinator ? cats : sortCategories(categories.data)} come={attendance} setCome={edit(setAttendance)} wish={wishInvites} setWish={edit(setWishInvites)} tags={tags} setTags={edit(setTags)} need={rules}
+          fee={asksFee ? <MoneyInput label={words.fee} value={live.price ?? ''} onChangeText={(x) => setValue('price', x, { shouldDirty: true })} currencyId={selectedMoneyId} onCurrencyChange={edit(pickMoneyCurrency)} currencies={moneyCurrencies} placeholder="0" testID="event-price" /> : null}
+          places={geoEnabled ? <LocationRulesField expanded={showGeoPricing} onToggle={() => setShowGeoPricing((v) => !v)} rules={geoRules} onRulesChange={edit(changeGeoRules)} draft={geoDraft} onDraftChange={(d) => { setGeoDraft(d); if (d == null || !hasOpenDraft(d)) setGeoMessage(null); }} locations={geoLocations} locationsStatus={geoLocationsStatus} onRetryLocations={loadGeoLocations} currencies={moneyCurrencies} defaultCurrencyId={selectedMoneyId} message={geoMessage} ruleErrors={geoRuleErrors} testID="event-geo-rules" /> : null}
+          self={showCoverageChoice({ editing: isEditing, visibility }) ? { on: visibility === 'PRIVATE', set: edit((on: boolean) => setVisibility(on ? 'PRIVATE' : 'PUBLIC')) } : undefined}
+          group={group} setGroup={edit(setGroup)} groupSize={groupSize}
+          mayWho={!isBooking && !hasWho && visibility === 'PUBLIC'} who={selPhotog} choose={edit((x: Photographer) => void choosePhotographer(x))} drop={clearAssignment} packs={pkgs} packsWait={pkgLoading} pack={selPackage} setPack={edit(setSelPackage)} escrow={escrow} setEscrow={setEscrow}
+          submit={submit} busy={busy} error={serverError ?? geoMessage} clear={() => setServerError(null)} close={close} dirty={touched || isDirty || !!cover}
+        />
+        <HandoffCheckoutSheet visible={!!payEventId} onClose={() => router.replace(`/event/${payEventId}`)} handoff={payEventId ? { type: 'BOOKING_DECLARATION', eventId: payEventId } : null} title={tr('b3_evnew_booking_payment')} subtitle={tr('b3_evnew_reserve_date')} />
+      </>
+    );
+  }
 
   return (
     <Screen padded={false}>

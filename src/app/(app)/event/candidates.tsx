@@ -33,6 +33,10 @@ import { formatPrice } from '@/utils/format';
 import { fontSize, fontWeight, makeStyles, radii, spacing, useTheme, onFill } from '@/theme';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 import { Sheet } from '@/components/ui/Sheet';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Answers: (require('@/next/people/Answers') as typeof import('@/next/people/Answers')).default } : null;
 
 /** Cards in a band's row before View more. */
 const TIER_ROW = 4;
@@ -215,7 +219,8 @@ export default function EventCandidatesScreen() {
     return choosing?.proposedPrice ?? choosing?.matchedPackagePrice ?? eventBudget ?? null;
   }, [selectedChoosingPkg, selectedPackageChoice, eventBudget, choosing]);
 
-  const agreedCurrency = selectedChoosingPkg?.currency || choosing?.matchedPackageCurrency || 'RWF';
+  // The client's own offer is always in francs, whatever the package of the photographer is priced in.
+  const agreedCurrency = selectedChoosingPkg?.currency || (selectedPackageChoice === 'CLIENT_OFFER' && eventBudget != null ? 'RWF' : choosing?.matchedPackageCurrency) || 'RWF';
   const expectedDeposit =
     agreedPrice != null && Number.isFinite(agreedPrice) && agreedPrice > 0
       ? Math.round((agreedPrice * escrow) / 100)
@@ -277,6 +282,47 @@ export default function EventCandidatesScreen() {
   // Scores are relative to who has accepted so far, so the open sheet follows the latest poll, not the tapped snapshot.
   const detail = detailPick ? candidates.find((c) => c.candidateId === detailPick.candidateId) ?? detailPick : null;
   const budget = budgetLabel(data?.minBudget, data?.maxBudget);
+
+  const windows = (
+    <>
+      {repostOpen && data ? (
+        <BookingModeSelector
+          visible={repostOpen}
+          onClose={() => { setRepostOpen(false); load(); }}
+          existingEvent={{ id: eventId, title: data.eventTitle, eventDate: data.eventDate, startTime: data.startTime, endTime: data.endTime, city: data.city, venue: data.venue }}
+        />
+      ) : null}
+      {payHandoff ? (
+        <HandoffCheckoutSheet
+          visible={checkoutOpen}
+          onClose={() => setCheckoutOpen(false)}
+          handoff={{ type: 'BOOKING_DECLARATION', declarationId: payHandoff.declarationId }}
+          title={t('b3_cand_first_payment')}
+          subtitle={payHandoff.name}
+          amountLabel={typeof payHandoff.depositAmount === 'number' && Number.isFinite(payHandoff.depositAmount) ? formatPrice(payHandoff.depositAmount, payHandoff.currency) : undefined}
+          onSettled={() => {
+            setCheckoutOpen(false);
+            Alert.alert(t('b3_cand_booked_alert_title'), t('b3_cand_booked_alert_msg', { name: payHandoff.name }), [
+              { text: t('b3_cand_view_event'), onPress: () => router.replace(`/event/${eventId}` as never) },
+            ]);
+          }}
+        />
+      ) : null}
+    </>
+  );
+  if (next) {
+    const theirs = choosing?.deliveryPolicy === 'PHOTOGRAPHER_PACKAGE' && choosing.pricingMode !== 'CLIENT_OFFER';
+    return (
+      <>
+        <next.Answers s={{
+          data, loading, booked: !!data && isMatchBooked(data), active, error, again: load, budget: eventBudget, detail, setDetail, choosing, choose: (c) => { setDetail(null); openChoosingModal(c); }, stop: () => setChoosing(null),
+          packages: choosingPackages, waiting: packagesLoading, offerAccepted: !theirs, suggestedId: theirs ? choosing?.matchedPackageId || '__suggested_pkg__' : null, nearestId: nearestChoosingPkgId ?? null, pick: selectedPackageChoice, setPick: setSelectedPackageChoice, agreed: agreedPrice, currency: agreedCurrency, firsts: escrowOptions, first: escrow, setFirst: setEscrow, confirm: () => void confirmChoice(), busy: submitting,
+          pay: payHandoff?.declarationId ? () => setCheckoutOpen(true) : undefined, openEvent: () => router.replace(`/event/${eventId}` as never), repost: data?.canRepost ? () => setRepostOpen(true) : undefined, direct: data?.canConvertToDirect ? () => void switchToDirect() : undefined, switching: converting,
+        }} />
+        {windows}
+      </>
+    );
+  }
 
   let content: React.ReactNode;
   if (loading && !data) {

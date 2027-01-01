@@ -87,7 +87,7 @@ export function smartTierOf(c: { smartTier?: SmartMatchTier; recommendationTier:
   return t;
 }
 
-const TIER_META_I18N: Record<'fr' | 'es', Partial<Record<RecommendationTier, { label: string; hint: string }>>> = {
+export const TIER_META_I18N: Record<'fr' | 'es', Partial<Record<RecommendationTier, { label: string; hint: string }>>> = {
   fr: {
     HIGH: { label: 'Meilleure correspondance', hint: 'Le plus proche de ce que vous avez demandé' },
     MEDIUM: { label: 'Bonne correspondance', hint: 'Correspond à la plupart de vos critères' },

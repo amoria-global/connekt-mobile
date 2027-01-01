@@ -42,6 +42,11 @@ import {
 } from './api';
 import { confirmYear, isFarFuture } from '@/features/events/farFutureDate';
 import { runHostFlow, sortCategories, validateHostForm, type HostFormErrors, type HostProgress } from './hostFlow';
+import { NEXT } from '@/next/shell/flag';
+import { useLiveWords } from '@/next/words/live';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { HostForm: (require('@/next/make/HostForm') as typeof import('@/next/make/HostForm')).default } : null;
 
 const CURRENCY_ORDER = ['RWF', 'USD', 'EUR', 'KES'];
 
@@ -62,6 +67,7 @@ export default function HostEventScreen() {
   const styles = useStyles();
   const { colors } = useTheme();
   const { tr } = useSharedT();
+  const words = useLiveWords().form;
   const router = useRouter();
 
   const eligibility = useAsync(getHostingEligibility);
@@ -233,6 +239,20 @@ export default function HostEventScreen() {
   const priceNow = Number(price);
   const livePreview = paid && preview && preview.fee === priceNow ? preview : null;
   const previewFailed = paid && previewFailedFor === priceNow && priceNow > 0;
+
+  if (next) {
+    return (
+      <next.HostForm
+        title={title} setTitle={setTitle} category={category} categories={categories} setCategory={setCategory} cover={cover?.uri} pickCover={() => void pickCover()} date={date} setDate={setDate} time={startTime} setTime={setStartTime} place={location} setPlace={setLocation} about={description} setAbout={setDescription}
+        paid={paid} setPaid={setPaid} mayPaid={!paidLocked}
+        fee={<MoneyInput label={words.price} value={price} onChangeText={setPrice} currencyId={currencies.data?.find((c) => c.code === currencyCode)?.id ?? ''} onCurrencyChange={(id) => { const c = currencies.data?.find((x) => x.id === id); if (c) setCurrencyCode(c.code); }} currencies={currencies.data ?? []} placeholder="5,000" disabled={busy} error={errors.price ? tr(errors.price) : undefined} testID="host-price" />}
+        keep={livePreview && livePreview.hostPercent ? { host: livePreview.hostPercent, platform: livePreview.platformPercent, each: `${currencyCode} ${Math.round(livePreview.hostEarnsPerTicket).toLocaleString('en-US')}` } : null}
+        wish={wishInvites} setWish={setWishInvites}
+        places={<LocationRulesField expanded={geo.expanded} onToggle={geo.toggle} rules={geo.rules} onRulesChange={geo.setRules} draft={geo.draft} onDraftChange={geo.onDraftChange} locations={geo.locations} locationsStatus={geo.status} onRetryLocations={geo.retry} currencies={currencies.data ?? []} defaultCurrencyId={currencies.data?.find((c) => c.code === currencyCode)?.id} message={geo.message} ruleErrors={geo.ruleErrors} testID="host-geo-rules" />}
+        errors={errors} busy={busy} failure={failure} saved={saved} submit={(live) => void submit(live)} close={() => (router.canGoBack() ? router.back() : router.replace('/host' as Href))}
+      />
+    );
+  }
 
   return (
     <Screen edges={[]}>
