@@ -1,0 +1,24 @@
+import { useLanguage } from '@/store/language';
+
+/** What only the phone says about money, beside the words of the website in words/money.ts. */
+const en = {
+  views: 'What to look at', now: 'Now', months: 'In figures', all: 'Everything', accounts: 'Where your money goes', book: 'Every transaction', paid: 'What you paid', report: 'Payroll report', hide: 'Cover the sums', show: 'Show the sums', covered: 'covered',
+  old: 'This could not be refreshed. What you see is the last we received.', latest: 'The {latest}', seeAll: 'See all', none: 'Nothing has happened yet.', more: 'Show older', olderBad: 'The older ones could not be loaded. Try again.', find: 'Find', pay: 'Pay now', retry: 'Pay again', due: (d: string) => `Until ${d}`, rest: 'The rest is open', failed: 'The last try did not go through', nothing: 'You owe nobody anything.',
+  bookings: 'Bookings', tickets: 'Tickets', gifts: 'Gifts', several: 'In several currencies', left: (n: number) => (n === 1 ? '1 payment has no sum and is not counted.' : `${n} payments have no sum and are not counted.`), latestOnly: (n: number) => `Counted from your latest ${n} payments.`, keep: 'Pay in time, and your bookings stay safe.',
+  state: { paid: 'Paid', pending: 'Open', failed: 'Not gone through', unfinished: 'Not finished' }, nobody: 'Somebody', share: 'Share the receipt', shareOpen: 'Share the statement', method: 'Paid with', unknown: 'No sum', webNote: 'You pay here in the app. We keep the money safe until the work is done.', unsure: 'The balance is not sure', unsureLine: 'We could not find what is still open on this payment. Pull down to refresh, then try again.', bad: 'This could not be opened. Try again.',
+};
+type Words = typeof en;
+const fr: Words = {
+  views: 'Que regarder', now: 'Maintenant', months: 'En chiffres', all: 'Tout', accounts: 'Où va votre argent', book: 'Chaque transaction', paid: 'Ce que vous avez payé', report: 'Relevé de paie', hide: 'Cacher les sommes', show: 'Montrer les sommes', covered: 'caché',
+  old: 'Impossible d’actualiser. Vous voyez les dernières sommes reçues.', latest: 'Les {dernières}', seeAll: 'Tout voir', none: 'Il ne s’est encore rien passé.', more: 'Montrer les plus anciennes', olderBad: 'Les plus anciennes n’ont pas pu être chargées. Réessayez.', find: 'Trouver', pay: 'Payer', retry: 'Payer à nouveau', due: (d) => `Jusqu’au ${d}`, rest: 'Il reste une somme', failed: 'Le dernier essai n’a pas abouti', nothing: 'Vous ne devez rien à personne.',
+  bookings: 'Réservations', tickets: 'Billets', gifts: 'Cadeaux', several: 'En plusieurs monnaies', left: (n) => (n === 1 ? '1 paiement sans somme n’est pas compté.' : `${n} paiements sans somme ne sont pas comptés.`), latestOnly: (n) => `Compté sur vos ${n} derniers paiements.`, keep: 'Payez à temps, et vos réservations restent sûres.',
+  state: { paid: 'Payé', pending: 'Ouvert', failed: 'Pas abouti', unfinished: 'Pas terminé' }, nobody: 'Quelqu’un', share: 'Partager le reçu', shareOpen: 'Partager le relevé', method: 'Payé avec', unknown: 'Aucune somme', webNote: 'Vous payez ici, dans l’application. Nous gardons l’argent en sécurité jusqu’à la fin du travail.', unsure: 'Le solde n’est pas sûr', unsureLine: 'Nous n’avons pas trouvé ce qui reste à payer. Tirez vers le bas pour actualiser, puis réessayez.', bad: 'Impossible de l’ouvrir. Réessayez.',
+};
+const es: Words = {
+  views: 'Qué mirar', now: 'Ahora', months: 'En cifras', all: 'Todo', accounts: 'Adónde va tu dinero', book: 'Cada transacción', paid: 'Lo que pagaste', report: 'Informe de pagos', hide: 'Tapar las sumas', show: 'Mostrar las sumas', covered: 'tapado',
+  old: 'No se pudo actualizar. Ves lo último que recibimos.', latest: 'Lo {último}', seeAll: 'Ver todo', none: 'Aún no ha pasado nada.', more: 'Mostrar lo anterior', olderBad: 'No se pudo cargar lo anterior. Inténtalo de nuevo.', find: 'Buscar', pay: 'Pagar', retry: 'Pagar otra vez', due: (d) => `Hasta el ${d}`, rest: 'Falta una parte', failed: 'El último intento no se completó', nothing: 'No le debes nada a nadie.',
+  bookings: 'Reservas', tickets: 'Entradas', gifts: 'Regalos', several: 'En varias monedas', left: (n) => (n === 1 ? '1 pago sin importe no se cuenta.' : `${n} pagos sin importe no se cuentan.`), latestOnly: (n) => `Contado de tus últimos ${n} pagos.`, keep: 'Paga a tiempo y tus reservas siguen seguras.',
+  state: { paid: 'Pagado', pending: 'Pendiente', failed: 'No completado', unfinished: 'Sin terminar' }, nobody: 'Alguien', share: 'Compartir el recibo', shareOpen: 'Compartir el informe', method: 'Pagado con', unknown: 'Sin importe', webNote: 'Pagas aquí, en la aplicación. Guardamos el dinero a salvo hasta que termine el trabajo.', unsure: 'El saldo no es seguro', unsureLine: 'No encontramos lo que falta por pagar. Desliza hacia abajo para actualizar e inténtalo de nuevo.', bad: 'No se pudo abrir. Inténtalo de nuevo.',
+};
+export const CASH = { en, fr, es };
+export const useCash = () => CASH[useLanguage((s) => s.language)];

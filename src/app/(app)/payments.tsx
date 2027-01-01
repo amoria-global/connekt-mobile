@@ -50,6 +50,10 @@ import { paymentBucket } from '@/features/payments/statusBucket';
 import { summarizePayments, totalsByCurrency } from '@/features/payments/summary';
 import { useStackClearance } from '@/hooks/useScrollClearance';
 import { useSharedT } from '@/i18n/sharedStrings';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Paid: (require('@/next/money/Paid') as typeof import('@/next/money/Paid')).default, useCash: (require('@/next/money/words') as typeof import('@/next/money/words')).useCash } : null;
 
 type Filter = 'all' | 'paid' | 'pending' | 'failed';
 type Section = 'events' | 'streaming' | 'gifts';
@@ -91,6 +95,7 @@ function PaymentsContent() {
   const clearance = useStackClearance();
   const router = useRouter();
   const { role, isCoordinator } = useRole();
+  const cash = next?.useCash();
 
   const [section, setSection] = useState<Section>('events');
   const [filter, setFilter] = useState<Filter>('all');
@@ -196,16 +201,36 @@ function PaymentsContent() {
       if (found) {
         setPaySheetPayment(found);
       } else {
-        Alert.alert('Could not confirm the balance', 'We could not confirm what is still owed on this payment. Pull down to refresh, or open it from Payments due in your wallet.');
+        Alert.alert(cash?.unsure ?? 'Could not confirm the balance', cash?.unsureLine ?? 'We could not confirm what is still owed on this payment. Pull down to refresh, or open it from Payments due in your wallet.');
       }
     } catch (e) {
-      Alert.alert('Could not open payment', isApiError(e) ? e.message : 'Please try again.');
+      Alert.alert(cash?.bad ?? 'Could not open payment', isApiError(e) ? e.message : cash ? undefined : 'Please try again.');
     } finally {
       setPayChecking(false);
     }
   };
 
   const retryCurrent = () => onRefresh();
+  const payWindow = (
+    <PayNowSheet
+      payment={paySheetPayment}
+      visible={!!paySheetPayment}
+      onClose={() => setPaySheetPayment(null)}
+      onSuccess={() => {
+        setPaySheetPayment(null);
+        onRefresh();
+      }}
+    />
+  );
+  if (next) return (
+    <>
+      <next.Paid s={{
+        organizer: isCoordinator, part: section, setPart: setSection, loading: currentLoading, bad: !!currentError, again: () => (section === 'events' ? refreshPayments() : section === 'streaming' ? refreshStreaming() : refreshGifts()), list: paymentsData ? filteredPayments : null, total: payments.length, kindOf: bucketOf, owed: (p) => isOwedObligation(p.paymentType), kind: filter, setKind: setFilter, counts,
+        sums: summary, partial, pay: (p) => void onOpenPayNow(p), asking: payChecking, tickets: streamingPayments, ticketSum: formatPrice(totalStreamingRevenue, 'RWF'), gifts: giftPayments, giftSum: giftRevenueLabel, out: () => router.push('/withdraw' as Href),
+      }} />
+      {payWindow}
+    </>
+  );
 
   const header = (
     <View>
@@ -529,16 +554,7 @@ function PaymentsContent() {
         />
       )}
 
-      {/* Instant Pay Now Bottom Sheet */}
-      <PayNowSheet
-        payment={paySheetPayment}
-        visible={!!paySheetPayment}
-        onClose={() => setPaySheetPayment(null)}
-        onSuccess={() => {
-          setPaySheetPayment(null);
-          onRefresh();
-        }}
-      />
+      {payWindow}
     </Screen>
   );
 }

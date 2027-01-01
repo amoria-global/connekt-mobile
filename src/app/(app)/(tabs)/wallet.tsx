@@ -52,7 +52,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { useLoadingDots, useWalletSync } from '@/features/wallet/useLiveWallet';
 import { LiveAmount } from '@/features/wallet/LiveAmount';
 import { spacing, radii, fonts, makeStyles, useTheme, onFill } from '@/theme';
-import { formatPrice } from '@/utils/format';
+import { formatDate, formatPrice } from '@/utils/format';
 import { useCurrency } from '@/store/currency';
 import { useLanguage } from '@/store/language';
 import { canUsePaymentsScreen } from '@/features/payments/access';
@@ -68,6 +68,10 @@ import { selectIsShared, useWorkspace } from '@/store/workspace';
 import { useTabBarClearance } from '@/hooks/useScrollClearance';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 import { glassTile } from '@/components/ui/GlassCard';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Wallet: (require('@/next/money/Wallet') as typeof import('@/next/money/Wallet')).default, useCash: (require('@/next/money/words') as typeof import('@/next/money/words')).useCash } : null;
 
 type Link = { label: string; icon: keyof typeof Ionicons.glyphMap; href: Href };
 
@@ -75,6 +79,7 @@ export default function WalletScreen() {
   // Re-render when the display currency changes (formatPrice reads the store).
   useCurrency((s) => s.currency);
   const { language } = useLanguage();
+  const cash = next?.useCash();
   const { colors } = useTheme();
   const styles = useStyles();
   const clearance = useTabBarClearance();
@@ -198,6 +203,22 @@ export default function WalletScreen() {
   const showOverview = !tabbed || walletTab === 'overview';
   const showAnalytics = tabbed && walletTab === 'analytics';
   const showActivity = !tabbed || walletTab === 'activity';
+
+  if (next && cash) {
+    const held = data?.wallet && (data.wallet.status === 'SUSPENDED' || data.wallet.suspensionReason), here = new Set(pages.items.map((m) => formatWalletMovement(m, dashboardRole)?.tag));
+    return (
+      <>
+        <next.Wallet due={isClient ? <ClientPaymentsDue hidden={balanceHidden} version={data} /> : undefined} s={{
+          who: isPhotographer ? 'photographer' : isCoordinator ? 'organizer' : 'client', stats, currency: data?.wallet?.currency || 'USD', loading, stale: !!error && !!data, again: refresh, stopped: held ? { why: data.wallet.suspensionReason?.replace(/_/g, ' '), since: data.wallet.suspendedAt ? formatDate(data.wallet.suspendedAt) : undefined } : undefined, shared: isShared, out: canWithdraw ? () => router.push('/withdraw' as Href) : undefined, seen: !balanceHidden, setSeen: (on) => setBalanceHidden(!on),
+          view: walletTab === 'analytics' ? 'figures' : walletTab === 'activity' ? 'all' : 'now', setView: (v) => setWalletTab(v === 'figures' ? 'analytics' : v === 'all' ? 'activity' : 'overview'),
+          figures: isPhotographer ? <WalletAnalytics wallet={data?.wallet ?? null} syncing={syncing} /> : isCoordinator ? <CoordinatorWalletAnalytics wallet={data?.wallet ?? null} syncing={syncing} /> : <ClientWalletAnalytics wallet={data?.wallet ?? null} syncing={syncing} />,
+          items: filteredActivityItems, recent: recentItems, itemsBad: !!data?.movementsFailed, kinds: filterTags.filter((f) => f === 'All' || f === activeFilter || here.has(f)), kind: activeFilter, setKind: setActiveFilter, q: activitySearch, setQ: setActivitySearch, older: pages.hasMore ? () => void pages.loadMore() : undefined, olderBusy: pages.loadingMore, olderBad: !!pages.moreError,
+          ways: links.map((l) => [l.label === 'Transactions' ? cash.book : l.label === 'Payments' ? cash.paid : l.label === 'Payment accounts' ? cash.accounts : cash.report, l.icon, String(l.href)]),
+        }} />
+        {canWithdraw ? <WithdrawMethodPrompt role={role} /> : null}
+      </>
+    );
+  }
 
   return (
     <Screen padded={false} edges={[]}>

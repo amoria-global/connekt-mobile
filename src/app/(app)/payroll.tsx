@@ -10,6 +10,10 @@ import { spacing, radii, fontSize, fontWeight, makeStyles, useTheme } from '@/th
 import { formatDate, formatPrice } from '@/utils/format';
 import { useCurrency } from '@/store/currency';
 import { useLanguage } from '@/store/language';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Payroll: (require('@/next/money/Paid') as typeof import('@/next/money/Paid')).Payroll } : null;
 
 export default function PayrollScreen() {
   // Re-render when the display currency changes (formatPrice reads the store).
@@ -18,6 +22,11 @@ export default function PayrollScreen() {
   const { t } = useLanguage();
   const styles = useStyles();
   const { data, loading, error, refresh } = useAsync(useCallback(() => getPayrollReport(), []));
+
+  if (next) {
+    const v = data ? payrollView(data) : null;
+    return <next.Payroll s={{ loading: loading && !data, bad: !data || !!v?.unavailable, again: refresh, currency: data?.currency, figures: v?.stats ?? [], list: !data || v?.listUnavailable ? null : (data.entries ?? []).map((e) => ({ ...e, tone: e.status ? statusTone(e.status) : undefined })) }} />;
+  }
 
   const refreshControl = <RefreshControl refreshing={loading} onRefresh={refresh} tintColor={colors.primary} />;
 

@@ -23,6 +23,10 @@ import {
   type DashboardRole,
   type DirectionFilter,
 } from '@/features/wallet/moneyView';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Moves: (require('@/next/money/Paid') as typeof import('@/next/money/Paid')).Moves } : null;
 
 const PAGE_SIZE = 8;
 
@@ -69,6 +73,11 @@ export default function TransactionsScreen() {
     const start = (safePage - 1) * PAGE_SIZE;
     return filtered.slice(start, start + PAGE_SIZE);
   }, [filtered, safePage]);
+
+  if (next) return <next.Moves s={{
+    list: data ? filtered : null, nameOf: (m) => movementTitle(cleanTransactionTitle(m.description || m.category || 'Transaction')), loading, again: refresh, q: search, setQ: setSearch, kind: directionFilter, setKind: (k) => setDirectionFilter(k as DirectionFilter),
+    kinds: directionFilters.map((d) => [d.value, d.value === 'all' ? t('allTransactions') : d.value === 'in' ? (role === 'photographer' ? t('earnings') : t('moneyIn')) : d.value === 'out' ? t('moneyOut') : t('withdrawals')]), older: pages.hasMore ? () => void pages.loadMore() : undefined, olderBusy: pages.loadingMore, olderBad: !!pages.moreError,
+  }} />;
 
   const headerExtra = (
     <View style={styles.headerFilters}>

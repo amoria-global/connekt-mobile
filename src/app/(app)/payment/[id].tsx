@@ -15,6 +15,10 @@ import { spacing, radii, fontSize, fontWeight, makeStyles, useTheme } from '@/th
 import { formatDate, formatPrice } from '@/utils/format';
 import { useCurrency } from '@/store/currency';
 import { useLanguage } from '@/store/language';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Receipt: (require('@/next/money/Paid') as typeof import('@/next/money/Paid')).Receipt } : null;
 
 export default function PaymentDetailScreen() {
   // Re-render when the display currency changes (formatPrice reads the store).
@@ -33,6 +37,42 @@ export default function PaymentDetailScreen() {
   // server refuses every other declaration type. Digital ones stay view-only.
   const payable =
     /pending|partial/i.test(data?.status ?? '') && canPayDeclarationHere(data?.paymentType);
+
+  const checkout = (
+    <>
+      <HandoffCheckoutSheet
+        visible={paying}
+        onClose={() => setPaying(false)}
+        onSettled={() => void refresh()}
+        handoff={{ type: 'BOOKING_DECLARATION', declarationId: data?.declarationId || id }}
+        title={data?.title ?? t('b2_payDetailFallbackTitle')}
+        subtitle={data?.photographerName}
+        amountLabel={data?.amount != null ? formatPrice(data.amount, data.currency) : undefined}
+      />
+    </>
+  );
+  const share = () => {
+    if (!data) return;
+    void Share.share({
+                  message: statementText({
+                    title: data.title,
+                    paymentType: data.paymentType,
+                    method: data.method,
+                    photographerName: data.photographerName,
+                    dateText: data.createdAt ? formatDate(data.createdAt) : undefined,
+                    reference: data.reference,
+                    status: data.status,
+                    amount: data.amount,
+                    currency: data.currency,
+                  }),
+                }).catch(() => {});
+  };
+  if (next) return (
+    <>
+      <next.Receipt s={{ loading, again: refresh, p: data ? { title: data.title, type: data.paymentType, method: data.method, who: data.photographerName, day: data.createdAt, number: data.reference, sum: data.amount != null ? formatPrice(data.amount, data.currency) : undefined, note: data.description } : null, paid: isSettledStatus(data?.status), pay: payable ? () => setPaying(true) : undefined, share }} />
+      {checkout}
+    </>
+  );
 
   if (loading && !data) {
     return (
@@ -91,21 +131,7 @@ export default function PaymentDetailScreen() {
             <Button
               title={isSettledStatus(data.status) ? 'Share receipt' : 'Share statement'}
               variant="ghost"
-              onPress={() => {
-                void Share.share({
-                  message: statementText({
-                    title: data.title,
-                    paymentType: data.paymentType,
-                    method: data.method,
-                    photographerName: data.photographerName,
-                    dateText: data.createdAt ? formatDate(data.createdAt) : undefined,
-                    reference: data.reference,
-                    status: data.status,
-                    amount: data.amount,
-                    currency: data.currency,
-                  }),
-                }).catch(() => {});
-              }}
+              onPress={share}
             />
           </View>
         ) : null}
@@ -119,15 +145,7 @@ export default function PaymentDetailScreen() {
           </View>
         ) : null}
       </ScrollView>
-      <HandoffCheckoutSheet
-        visible={paying}
-        onClose={() => setPaying(false)}
-        onSettled={() => void refresh()}
-        handoff={{ type: 'BOOKING_DECLARATION', declarationId: data?.declarationId || id }}
-        title={data?.title ?? t('b2_payDetailFallbackTitle')}
-        subtitle={data?.photographerName}
-        amountLabel={data?.amount != null ? formatPrice(data.amount, data.currency) : undefined}
-      />
+      {checkout}
     </Screen>
   );
 }

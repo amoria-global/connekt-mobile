@@ -15,6 +15,10 @@ import { moneyText } from '@/features/photographer/money';
 import { useAsync } from '@/hooks/useAsync';
 import { useSharedT } from '@/i18n/sharedStrings';
 import { makeStyles, spacing } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { StillToPay: (require('@/next/money/Wallet') as typeof import('@/next/money/Wallet')).StillToPay } : null;
 
 export function ClientPaymentsDue({ hidden, version }: { hidden: boolean; version?: unknown }) {
   const styles = useStyles();
@@ -32,6 +36,20 @@ export function ClientPaymentsDue({ hidden, version }: { hidden: boolean; versio
     seen.current = version;
     void refreshQuietly();
   }, [version, refreshQuietly]);
+
+  if (next) return (
+    <>
+      <next.StillToPay list={dues} loading={pending.loading && !pending.data} bad={!!pending.error && !pending.data} again={() => void pending.refresh()} pay={setPaying} seen={!hidden} />
+      <PayNowSheet
+        payment={paying}
+        visible={!!paying}
+        onClose={() => setPaying(null)}
+        onSuccess={() => {
+          void pending.refresh();
+        }}
+      />
+    </>
+  );
 
   return (
     <View>
