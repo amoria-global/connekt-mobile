@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'expo-router';
 
 import { useLanguage } from '@/hooks/useLanguage';
+import { NEXT } from '@/next/shell/flag';
 
 /**
  * Onboarding splash route.
@@ -13,7 +14,7 @@ export default function SplashScreen() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/welcome');
+    router.replace(NEXT ? '/login' : '/welcome');
   }, [router]);
 
   return null;

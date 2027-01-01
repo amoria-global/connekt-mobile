@@ -6,11 +6,9 @@ import { MODE_META } from '@/features/hybrid/hybridUi';
 import { pendingPostEvent } from '@/features/hybrid/postEventIntent';
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import {
-  isNeedsPasswordChange,
-  isNeedsTotp,
-  isNeedsVerification,
-} from "@/features/auth/api";
+import { isIdentifier, useSignIn } from "@/features/auth/hooks/useSignIn";
+import { NEXT } from "@/next/shell/flag";
+import Door from "@/next/door/Door";
 import { AppleButton } from "@/features/auth/AppleButton";
 import { AuthGlassLayout } from "@/features/auth/AuthGlassLayout";
 import { ChooseRoleBottomSheet } from "@/features/auth/ChooseRoleBottomSheet";
@@ -18,9 +16,6 @@ import { GoogleButton } from "@/features/auth/GoogleButton";
 import { stageWords } from "@/features/auth/stage/words";
 import { useCodeSignInOffered } from "@/features/auth/codeSignIn";
 import type { CustomerType } from "@/features/auth/types";
-import { parsePhone } from "@/lib/phoneKit";
-import { challengeParams } from "@/features/auth/twoFactor";
-import { isApiError, useAuth } from "@/store/auth";
 import { useLanguage } from "@/store/language";
 import {
   fontSize,
@@ -71,22 +66,20 @@ const schema = z.object({
   email: z
     .string()
     .min(1, "Email is required")
-    .refine(
-      (v) =>
-        /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()) ||
-        /^[+\d][\d\s-]{5,}$/.test(v.trim()),
-      "Enter a valid email address",
-    ),
+    .refine(isIdentifier, "Enter a valid email address"),
   password: z.string().min(1, "Password is required"),
 });
 
 type FormValues = z.infer<typeof schema>;
 
 export default function LoginScreen() {
+  return NEXT ? <Door /> : <MidnightLogin />;
+}
+
+function MidnightLogin() {
   const styles = useStyles();
   const { colors } = useTheme();
-  const login = useAuth((s) => s.login);
-  const applySession = useAuth((s) => s.applySession);
+  const signIn = useSignIn();
   const codeSignInOffered = useCodeSignInOffered();
   const router = useRouter();
   const params = useLocalSearchParams<{
@@ -205,55 +198,7 @@ export default function LoginScreen() {
 
   const onSubmit = async (values: FormValues) => {
     setServerError(null);
-    // Phone-like identifiers ("0788…", "+254 712…") are normalized to full
-    // international digits ("250788123456") so phone logins match the stored
-    // wire format for every country, not just Rwanda. Emails pass through
-    // untouched.
-    const raw = values.email.trim();
-    let identifier = raw;
-    if (/^[+0-9][0-9\s-]{5,}$/.test(raw)) {
-      const parsed = parsePhone(raw, "RW");
-      if (parsed.country && parsed.nsn)
-        identifier = `${parsed.country.dial}${parsed.nsn}`;
-    }
-    try {
-      await login({ email: identifier, password: values.password });
-    } catch (err) {
-      if (isNeedsPasswordChange(err)) {
-        const token =
-          typeof err === "object" &&
-          err !== null &&
-          "token" in err &&
-          typeof err.token === "string"
-            ? err.token
-            : "";
-        const email = typeof err.email === "string" ? err.email : "";
-        router.push({
-          pathname: "/change-password",
-          params: { email, token },
-        });
-        return;
-      }
-      if (isNeedsTotp(err)) {
-        router.push({
-          pathname: "/verify-totp",
-          params: challengeParams(err.challenge),
-        });
-        return;
-      }
-      if (isNeedsVerification(err)) {
-        router.push({
-          pathname: "/verify-otp",
-          params: { customerId: err.customerId, email: values.email },
-        });
-        return;
-      }
-      setServerError(
-        isApiError(err)
-          ? err.message
-          : "Something went wrong. Please try again.",
-      );
-    }
+    setServerError(await signIn(values.email, values.password));
   };
 
   // Guest paths sit on the photo itself, so they are visible on arrival

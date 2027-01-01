@@ -8,6 +8,7 @@
  * in load()/complete().
  */
 import { create } from 'zustand';
+import { NEXT } from '@/next/shell/flag';
 import { storage, StorageKeys } from '@/services/storage';
 
 type OnboardingState = {
@@ -35,7 +36,8 @@ export const useOnboarding = create<OnboardingState>((set) => ({
   // storage. T&C, however, is read from storage so it only shows once.
   load: async () => {
     const accepted = await storage.get(StorageKeys.termsAccepted).catch(() => null);
-    set({ seen: false, termsAccepted: accepted === '1' });
+    // In the new look the lens and the door stand in place of the three slides (src/next/door).
+    set({ seen: NEXT, termsAccepted: accepted === '1' });
   },
 
   // Session-only: lets the current run continue to /login without re-triggering

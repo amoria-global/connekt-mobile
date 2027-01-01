@@ -1,5 +1,5 @@
 /** The shared parts of the overhaul: type, the pen, buttons, brackets, prints and the sheet that follows a finger. */
-import { createContext, useContext, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useMemo, useState, type ReactNode, type Ref } from 'react';
 import { ActivityIndicator, BackHandler, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -59,13 +59,13 @@ export function Pen({ text, k = 'h1', plain, center }: { text: string; k?: 'h1' 
   );
 }
 
-export function Btn({ title, icon, onPress, tone = 'pink', wide, small, style }: { title: string; icon?: Icon; onPress?: () => void; tone?: 'pink' | 'navy' | 'line' | 'glass' | 'text'; wide?: boolean; small?: boolean; style?: StyleProp<ViewStyle> }) {
+export function Btn({ title, icon, onPress, tone = 'pink', wide, small, busy, style }: { title: string; icon?: Icon; onPress?: () => void; tone?: 'pink' | 'navy' | 'line' | 'glass' | 'text'; wide?: boolean; small?: boolean; /** The answer is on its way: it cannot be pressed twice. */ busy?: boolean; style?: StyleProp<ViewStyle> }) {
   const l = useLook(), ink = tone === 'pink' || tone === 'navy' ? FIXED.white : tone === 'glass' ? FIXED.onDark : l.navy;
   return (
-    <Pressable accessibilityRole="button" onPress={() => { feel(tone === 'pink' ? 'press' : 'tick'); onPress?.(); }} hitSlop={small ? 6 : 2}
+    <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ busy: !!busy, disabled: !!busy }} disabled={busy} onPress={() => { feel(tone === 'pink' ? 'press' : 'tick'); onPress?.(); }} hitSlop={small ? 6 : 2}
       style={({ pressed }) => [{ minHeight: small ? 38 : 48, paddingHorizontal: tone === 'text' ? 4 : small ? 15 : 21, borderRadius: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, alignSelf: wide ? 'stretch' : 'flex-start',
         backgroundColor: tone === 'pink' ? l.pink : tone === 'navy' ? l.fill : tone === 'glass' ? FIXED.glass : undefined, borderWidth: tone === 'line' ? 1.5 : tone === 'glass' ? 1 : 0, borderColor: tone === 'glass' ? FIXED.line : l.navy, transform: [{ scale: pressed ? 0.97 : 1 }] }, style]}>
-      {icon && <Ionicons name={icon} size={small ? 17 : 20} color={ink} />}<Text maxFontSizeMultiplier={BIG} style={{ fontFamily: F.bold, fontSize: small ? 16 : 18, color: ink, textDecorationLine: tone === 'text' ? 'underline' : 'none' }}>{title}</Text>
+      {busy ? <ActivityIndicator color={ink} /> : icon && <Ionicons name={icon} size={small ? 17 : 20} color={ink} />}<Text maxFontSizeMultiplier={BIG} style={{ fontFamily: F.bold, fontSize: small ? 16 : 18, color: ink, textDecorationLine: tone === 'text' ? 'underline' : 'none' }}>{title}</Text>
     </Pressable>
   );
 }
@@ -145,15 +145,15 @@ export function Choice<V extends string>({ value, onChange, options, label }: { 
 }
 
 /** One line to write on, with its name above it. */
-export function Field({ label, value, onChange, hint, wrong, icon, ...p }: { label: string; value: string; onChange: (v: string) => void; /** Stands in the field while it is empty. */ hint?: string; wrong?: string; icon?: Icon } & Pick<React.ComponentProps<typeof TextInput>, 'autoFocus' | 'autoComplete' | 'keyboardType' | 'secureTextEntry' | 'returnKeyType' | 'onSubmitEditing' | 'autoCapitalize' | 'maxLength'>) {
-  const l = useLook(), [on, setOn] = useState(false);
+export function Field({ label, value, onChange, hint, wrong, icon, inputRef, eye, end, ...p }: { label: string; value: string; onChange: (v: string) => void; /** Stands in the field while it is empty. */ hint?: string; wrong?: string; icon?: Icon; inputRef?: Ref<TextInput>; /** What the eye of a password says: show, hide. */ eye?: [string, string]; /** Stands at the end of the line. */ end?: ReactNode } & Pick<React.ComponentProps<typeof TextInput>, 'autoFocus' | 'autoComplete' | 'keyboardType' | 'secureTextEntry' | 'returnKeyType' | 'onSubmitEditing' | 'autoCapitalize' | 'maxLength'>) {
+  const l = useLook(), [on, setOn] = useState(false), [seen, setSeen] = useState(false);
   return (
     <View style={{ gap: 6 }}>
       {!!label && <T k="label">{label}</T>}
       <View style={{ minHeight: 50, borderRadius: 25, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: l.card, borderWidth: on || wrong ? 2 : 1.5, borderColor: wrong ? l.red : on ? l.navy : l.edge }}>
         {icon && <Ionicons name={icon} size={20} color={l.soft} />}
-        <TextInput {...p} value={value} onChangeText={onChange} onFocus={() => setOn(true)} onBlur={() => setOn(false)} accessibilityLabel={label || hint} placeholder={hint} placeholderTextColor={l.mute} maxFontSizeMultiplier={BIG} style={{ flex: 1, minWidth: 0, paddingVertical: 11, fontFamily: F.text, fontSize: 18, color: l.ink, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}) }} />
-        {!!value && <Pressable accessibilityRole="button" accessibilityLabel="×" hitSlop={10} onPress={() => onChange('')}><Ionicons name="close-circle" size={20} color={l.mute} /></Pressable>}
+        <TextInput {...p} ref={inputRef} secureTextEntry={p.secureTextEntry && !seen} value={value} onChangeText={onChange} onFocus={() => setOn(true)} onBlur={() => setOn(false)} accessibilityLabel={label || hint} placeholder={hint} placeholderTextColor={l.mute} maxFontSizeMultiplier={BIG} style={{ flex: 1, minWidth: 0, paddingVertical: 11, fontFamily: F.text, fontSize: 18, color: l.ink, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}) }} />
+        {eye ? <Pressable accessibilityRole="button" accessibilityLabel={eye[seen ? 1 : 0]} hitSlop={12} onPress={() => setSeen(!seen)}><Ionicons name={seen ? 'eye-outline' : 'eye-off-outline'} size={22} color={l.mute} /></Pressable> : end ? end : !!value && <Pressable accessibilityRole="button" accessibilityLabel="×" hitSlop={10} onPress={() => onChange('')}><Ionicons name="close-circle" size={20} color={l.mute} /></Pressable>}
       </View>
       {!!wrong && <T k="fine" c={l.red} accessibilityRole="alert">{wrong}</T>}
     </View>

@@ -23,6 +23,8 @@ import {
   type Gradients,
   type Palette,
 } from './palettes';
+import { NEXT } from '@/next/shell/flag';
+import { nextGradients, nextPalettes } from './next';
 
 export type ThemePreference = ColorSchemeName | 'system';
 
@@ -95,13 +97,13 @@ export function ThemeProvider({
   const value = useMemo<ThemeContextValue>(() => {
     const scheme: ColorSchemeName =
       preference === 'system' ? (systemScheme === 'dark' ? 'dark' : 'light') : preference;
-    const colors = palettes[scheme];
+    const colors = (NEXT ? nextPalettes : palettes)[scheme];
 
     return {
       scheme,
       isDark: scheme === 'dark',
       colors,
-      gradients: gradientsFor(scheme),
+      gradients: NEXT ? nextGradients(scheme) : gradientsFor(scheme),
       elevation: makeElevation(scheme, colors),
       preference,
       setPreference,

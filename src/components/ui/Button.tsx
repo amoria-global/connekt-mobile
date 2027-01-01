@@ -8,6 +8,7 @@
  *
  * The raised magenta is darker in the middle than `accent`: white on #EE0E8F is 4.1:1, under AA.
  */
+import { createContext, useContext } from 'react';
 import { ActivityIndicator, Pressable, Text, View, type PressableProps, type StyleProp, type TextStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRole } from '@/features/auth/role';
@@ -24,6 +25,7 @@ import {
   spacing,
   useTheme,
 } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
 import { useSharedT } from '@/i18n/sharedStrings';
 
 type Variant = 'primary' | 'accent' | 'ghost' | 'outline' | 'danger';
@@ -39,13 +41,18 @@ type Props = Omit<PressableProps, 'children'> & {
   icon?: React.ReactNode;
 };
 
-export function Button({ title, variant = 'primary', raised = false, loading, disabled, style, textStyle, icon, ...rest }: Props) {
+/** Pages with one thing to do (signing in, codes, passwords) give their main button the pink of the new look. */
+export const PinkMain = createContext(false);
+
+export function Button({ title, variant: asked = 'primary', raised = false, loading, disabled, style, textStyle, icon, ...rest }: Props) {
+  const pink = useContext(PinkMain);
+  const variant = pink && asked === 'primary' ? 'accent' : asked;
   const variantStyles = useVariantStyles();
   const styles = useStyles();
   const { colors, gradients, isDark } = useTheme();
   const { tr } = useSharedT();
   // Photographer screens use the prototype's squarer 48dp buttons; other roles keep the pill.
-  const flat = useRole().isPhotographer;
+  const flat = useRole().isPhotographer && !NEXT;
   const isDisabled = disabled || loading;
   const isOutlined = variant === 'ghost' || variant === 'outline';
   const fill = raised && !isDisabled ? (variant === 'accent' ? gradients.raisedAccent : variant === 'primary' ? gradients.raisedPrimary : null) : null;
@@ -68,7 +75,7 @@ export function Button({ title, variant = 'primary', raised = false, loading, di
         variant === 'accent' && { backgroundColor: gradients.raisedAccent[1] },
         variant === 'ghost' && styles.secondary,
         variant === 'outline' && styles.tertiary,
-        fill && { boxShadow: shadows.raised(variant === 'accent' ? glowRgb.accent : glowRgb.primary) },
+        fill && !NEXT && { boxShadow: shadows.raised(variant === 'accent' ? glowRgb.accent : glowRgb.primary) },
         isDisabled && styles.disabled,
         state.pressed && !isDisabled && styles.pressed,
         typeof style === 'function' ? style(state) : style,
@@ -115,7 +122,7 @@ export function GhostButton(props: KitProps) {
 const useStyles = makeStyles(() => ({
   // minHeight, not height: at large text sizes a long label must grow the button, never be cut off.
   base: {
-    minHeight: density.button.primary,
+    minHeight: NEXT ? 48 : density.button.primary,
     paddingVertical: spacing.xs,
     alignItems: 'center',
     justifyContent: 'center',

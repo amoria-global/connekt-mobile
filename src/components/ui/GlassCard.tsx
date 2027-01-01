@@ -52,6 +52,7 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { darkPalette, radii, shadows, spacing, useTheme, type Palette } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
 
 export type GlassStrength = 'thin' | 'regular' | 'thick';
 
@@ -79,6 +80,7 @@ export function useGlassEdge(): ViewStyle {
  * card there would read as a sticker; this lets the frost carry through.
  */
 export function glassTile(c: Palette): { backgroundColor: string; borderColor: string } {
+  if (NEXT) return { backgroundColor: c.card, borderColor: c.border };
   return c === darkPalette
     ? { backgroundColor: 'rgba(255,255,255,0.045)', borderColor: 'rgba(255,255,255,0.09)' }
     : { backgroundColor: 'rgba(255,255,255,0.58)', borderColor: 'rgba(15,18,23,0.08)' };
@@ -123,12 +125,14 @@ type GlassSceneProps = {
 export function GlassScene({ children, image, bleedTop = true, padded = false, style }: GlassSceneProps) {
   const target = useRef<View>(null);
   const insets = useSafeAreaInsets();
-  const { isDark } = useTheme();
+  const { isDark, colors } = useTheme();
   const bleed = {
     top: bleedTop ? -insets.top : 0,
     left: padded ? -spacing.xl : 0,
     right: padded ? -spacing.xl : 0,
   };
+  // The new look has no glass: a page is a page, and what lies on it is paper.
+  if (NEXT) return <View style={[styles.scene, padded && styles.scenePadded, { backgroundColor: colors.background }, style]}>{children}</View>;
   return (
     <View style={[styles.scene, padded && styles.scenePadded, style]}>
       {image ? (
@@ -180,6 +184,7 @@ export function GlassSurface({
   const blurTarget = detached ? undefined : (explicitTarget ?? sceneTarget);
   const realBlur = Platform.OS !== 'android' || !!blurTarget;
   const sheen = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.55)';
+  if (NEXT) return <View style={[StyleSheet.absoluteFill, styles.clip, style, { backgroundColor: colors.card }]} pointerEvents="none" />;
 
   return (
     <View style={[StyleSheet.absoluteFill, styles.clip, style]} pointerEvents="none">

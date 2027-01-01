@@ -43,6 +43,7 @@ import {
   validateNsn,
 } from '@/lib/phoneKit';
 import { spacing, radii, fontSize, fontWeight, makeStyles, useTheme , type Palette as ThemePalette, onFill, darkPalette } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
 import { useSharedT } from '@/i18n/sharedStrings';
 import { glassTile } from './GlassCard';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
@@ -425,8 +426,8 @@ const useStyles = makeStyles((c) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1.5,
-    borderRadius: radii.md,
+    borderWidth: NEXT ? 1 : 1.5,
+    borderRadius: NEXT ? radii.full : radii.md,
     minHeight: 52,
   },
   countryBtn: {

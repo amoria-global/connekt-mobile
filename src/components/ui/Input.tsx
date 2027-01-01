@@ -11,6 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { darkPalette, fonts, shadows, spacing, radii, fontSize, fontWeight, makeStyles, useTheme } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
 import { useSharedT } from '@/i18n/sharedStrings';
 
 type Props = TextInputProps & {
@@ -110,7 +111,7 @@ const useStyles = makeStyles((c) => ({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: c.stroke,
-    borderRadius: radii.md,
+    borderRadius: NEXT ? radii.full : radii.md,
     backgroundColor: c.well,
     boxShadow: c === darkPalette ? shadows.inset : shadows.insetLight,
   },

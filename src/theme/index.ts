@@ -3,6 +3,7 @@
  * Brand blue #083A85, accent pink #F20C8F, blue→pink gradients.
  */
 
+import { NEXT } from '@/next/shell/flag';
 import { lightPalette, type Palette } from './palettes';
 
 /**
@@ -77,7 +78,7 @@ export const fontWeight = {
  * `bold` is Space Grotesk because nearly every existing `fonts.bold` is a heading, a number
  * or a button label; a bold UI label that should stay Inter uses `fonts.semibold`.
  */
-export const fonts = {
+const midnightFonts = {
   regular: 'Inter_400Regular',
   medium: 'Inter_500Medium',
   semibold: 'Inter_600SemiBold',
@@ -85,6 +86,10 @@ export const fonts = {
   display: 'SpaceGrotesk_700Bold',
   displayMedium: 'SpaceGrotesk_600SemiBold',
 } as const;
+/** Behind the switch of the new look the website's letters stand in for both families (theme/next.ts). */
+export const fonts: Record<keyof typeof midnightFonts, string> = NEXT
+  ? { regular: 'PragatiNarrow_400Regular', medium: 'PragatiNarrow_700Bold', semibold: 'PragatiNarrow_700Bold', bold: 'PragatiNarrow_700Bold', display: 'PragatiNarrow_700Bold', displayMedium: 'PragatiNarrow_700Bold' }
+  : midnightFonts;
 
 /** Display tracking from the brief (-0.02em to -0.035em), as points for a given size. */
 export const tracking = (size: number, em = -0.025) => size * em;

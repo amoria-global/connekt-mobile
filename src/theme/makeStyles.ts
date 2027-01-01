@@ -37,6 +37,8 @@ import type { ColorSchemeName, Palette } from './palettes';
 import type { ElevationFn } from './elevation';
 import { useTheme } from './ThemeProvider';
 import { shadows } from './shadows';
+import { NEXT } from '@/next/shell/flag';
+import { nextStyles } from './next';
 
 /**
  * Mirrors React Native's own `StyleSheet.NamedStyles`. Using the real style
@@ -138,6 +140,11 @@ export function makeStyles<T extends NamedStyles<T> | NamedStyles<Record<string,
       const cached = cache.get(scheme);
       if (cached) return cached;
 
+      if (NEXT) {
+        const next = StyleSheet.create(nextStyles(factory(colors, elevation), options.compact !== false, colors) as T) as T;
+        cache.set(scheme, next);
+        return next;
+      }
       const glass = midnightStyles(factory(colors, elevation), colors, scheme === 'dark');
       const created = StyleSheet.create((options.compact === false ? glass : compactStyles(glass)) as T) as T;
       cache.set(scheme, created);
@@ -151,5 +158,5 @@ export function makeStyles<T extends NamedStyles<T> | NamedStyles<Record<string,
  * density as `makeStyles` (type, padding, gaps and corners), without the colour theming.
  */
 export function compactSheet<T extends NamedStyles<T> | NamedStyles<Record<string, unknown>>>(styles: T): T {
-  return StyleSheet.create(compactStyles(styles as Record<string, unknown>) as T) as T;
+  return StyleSheet.create((NEXT ? nextStyles(styles as Record<string, unknown>, true) : compactStyles(styles as Record<string, unknown>)) as T) as T;
 }

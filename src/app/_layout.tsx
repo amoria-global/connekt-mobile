@@ -56,6 +56,7 @@ import { UploadSourceHost } from '@/components/ui/UploadSourceHost';
 import { StudioHost } from '@/features/studio/StudioHost';
 import { restoreClassicIconWhenFestiveEnds } from '@/utils/seasonalIcon';
 import { startMetaAppEvents } from '@/features/analytics/meta';
+import Lens from '@/next/door/Lens';
 import { NEXT } from '@/next/shell/flag';
 
 // Keep native splash screen visible while fonts and auth bootstrap resolve
@@ -435,10 +436,11 @@ export default function RootLayout() {
           {!alone && !NEXT && <FestiveOverlay />}
           {!preloaderDone && !alone ? (
             <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-              <AppPreloader
-                fontsLoaded={fontsLoaded}
-                onFinish={() => setPreloaderDone(true)}
-              />
+              {NEXT ? (
+                <Lens ready={fontsLoaded} onFinish={() => setPreloaderDone(true)} />
+              ) : (
+                <AppPreloader fontsLoaded={fontsLoaded} onFinish={() => setPreloaderDone(true)} />
+              )}
             </View>
           ) : null}
           {/* Help: on every screen, bottom right. Waits for the intro video; steps aside where it would cover a control. */}

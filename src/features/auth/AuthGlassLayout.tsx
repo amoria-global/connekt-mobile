@@ -44,6 +44,8 @@ import { useLanguage } from '@/store/language';
 import { fonts, fontSize, fontWeight, makeStyles, radii, spacing, onFill, useTheme } from '@/theme';
 
 import { Pen } from '@/features/onboarding/studio/parts';
+import Frame from '@/next/door/Frame';
+import { NEXT } from '@/next/shell/flag';
 import { AUTH_BACKDROP } from './backdrop';
 import Stage, { type Making } from './stage/Stage';
 
@@ -80,7 +82,11 @@ type Props = {
   scrollRef?: Ref<ScrollView>;
 };
 
-export function AuthGlassLayout({
+export function AuthGlassLayout(props: Props) {
+  return NEXT ? <Frame {...props} /> : <MidnightLayout {...props} />;
+}
+
+function MidnightLayout({
   make,
   say = '',
   title,
