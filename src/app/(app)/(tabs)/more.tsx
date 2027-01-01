@@ -11,8 +11,15 @@ import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
 import { useLanguage } from '@/hooks/useLanguage';
+import { NEXT } from '@/next/shell/flag';
+import You from '@/next/shell/You';
 
+/** In the new look this is the room of the person (src/next/shell/You.tsx). */
 export default function MoreScreen() {
+  return NEXT ? <You /> : <HomeInstead />;
+}
+
+function HomeInstead() {
   const { t } = useLanguage();
   const router = useRouter();
 

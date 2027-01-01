@@ -23,7 +23,7 @@ export async function be(who: Person | null): Promise<void> {
 export const showNext = (path = 'all') => router.replace(`/next/${path}` as Href);
 
 export function addPeople(): void {
-  if (Platform.OS === 'web') { Object.assign(globalThis, { be, showNext }); return; }
+  if (Platform.OS === 'web') { Object.assign(globalThis, { be, showNext, openPath: (path: string) => router.navigate(path as Href) }); return; }
   try {
     const { registerDevMenuItems } = require('expo-dev-menu') as { registerDevMenuItems: (items: { name: string; callback: () => void; shouldCollapse?: boolean }[]) => Promise<void> };
     void registerDevMenuItems([{ name: 'The new design', shouldCollapse: true, callback: () => showNext() }, ...PEOPLE.map(([who, name]) => ({ name, shouldCollapse: true, callback: () => void be(who) })), { name: 'Sign out', shouldCollapse: true, callback: () => void be(null) }]).catch(() => undefined);

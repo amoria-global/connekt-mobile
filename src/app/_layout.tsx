@@ -56,6 +56,7 @@ import { UploadSourceHost } from '@/components/ui/UploadSourceHost';
 import { StudioHost } from '@/features/studio/StudioHost';
 import { restoreClassicIconWhenFestiveEnds } from '@/utils/seasonalIcon';
 import { startMetaAppEvents } from '@/features/analytics/meta';
+import { NEXT } from '@/next/shell/flag';
 
 // Keep native splash screen visible while fonts and auth bootstrap resolve
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -381,6 +382,7 @@ export default function RootLayout() {
     SpaceGrotesk_700Bold,
     PragatiNarrow_400Regular,
     PragatiNarrow_700Bold,
+    ...(NEXT ? { AlexBrush: require('../../assets/fonts/AlexBrush-Regular.ttf') } : {}),
   });
 
   const [preloaderDone, setPreloaderDone] = useState(false);
@@ -430,7 +432,7 @@ export default function RootLayout() {
             <Stack.Screen name="(app)" />
           </Stack>
           {/* Festive season look (1 December to 5 January): snow, Santa hats and bells. Never takes a touch. */}
-          {!alone && <FestiveOverlay />}
+          {!alone && !NEXT && <FestiveOverlay />}
           {!preloaderDone && !alone ? (
             <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
               <AppPreloader
@@ -440,7 +442,8 @@ export default function RootLayout() {
             </View>
           ) : null}
           {/* Help: on every screen, bottom right. Waits for the intro video; steps aside where it would cover a control. */}
-          {!alone && <GlobalHelpButton ready={preloaderDone} />}
+          {/* In the new look help has its place in the room of the person, and nothing floats over the dial. */}
+          {!alone && !NEXT && <GlobalHelpButton ready={preloaderDone} />}
           {/* Mandatory OTA update prompt (blocking, one action) */}
           <UpdatePromptModal />
           {/* Toasts and decision sheets raised by showError() from any screen. */}

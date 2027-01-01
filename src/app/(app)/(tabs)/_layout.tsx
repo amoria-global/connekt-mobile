@@ -3,6 +3,8 @@ import { Tabs } from 'expo-router';
 import { PersistentBottomBar } from '@/components/PersistentBottomBar';
 import { useLanguage } from '@/store/language';
 import { useRole } from '@/features/auth/role';
+import { NEXT } from '@/next/shell/flag';
+import Shell from '@/next/shell/Shell';
 
 export default function AppTabsLayout() {
   const { language, t } = useLanguage();
@@ -26,9 +28,10 @@ export default function AppTabsLayout() {
         <Tabs.Screen name="inbox" options={{ title: t('tabInbox') }} />
         <Tabs.Screen name="profile" options={{ title: t('tabProfile'), href: null }} />
         <Tabs.Screen name="more" options={{ title: t('tabMore') }} />
+        <Tabs.Screen name="photos" options={{ title: t('menuGallery'), href: NEXT ? undefined : null }} />
       </Tabs>
 
-      <PersistentBottomBar />
+      {NEXT ? <Shell /> : <PersistentBottomBar />}
     </View>
   );
 }
