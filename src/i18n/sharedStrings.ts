@@ -1,4 +1,5 @@
 import { useLanguage } from '@/contexts/LanguageContext';
+import { signInString } from './signInStrings';
 
 export const SHARED_STRINGS: Record<string, { fr: string; es: string }> = {
   // Common UI & Actions
@@ -1688,6 +1689,8 @@ export function translateShared(text: string | undefined, language: 'en' | 'fr' 
   if (language === 'en') return text;
   const entry = SHARED_STRINGS[text] ?? SHARED_STRINGS[text.trim()];
   if (entry) return entry[language];
+  const signIn = signInString(text.trim(), language);
+  if (signIn) return signIn;
 
   // Dynamic pattern fallbacks for countdowns, counts, and recurring periods
   const trimmed = text.trim();

@@ -23,6 +23,7 @@ import { pendingPostEvent } from '@/features/hybrid/postEventIntent';
 import { InviteNotice } from '@/features/workspace/InviteNotice';
 import { InvitePaste } from '@/features/workspace/InvitePaste';
 import { useInvitePlan } from '@/features/workspace/useInvitePlan';
+import { translateShared } from '@/i18n/sharedStrings';
 import { useLanguage } from '@/store/language';
 import { useTheme } from '@/theme';
 import { Btn, feel, Field, FIXED, LookProvider, Pen, Print, Round, Sheet, T, useLook, type Icon } from '../kit';
@@ -70,7 +71,7 @@ function Inside() {
     if (!isIdentifier(mail)) { setAsked(false); setWrong(w.wrongMail); return; }
     if (!key) { setBadKey(w.noPassword); return; }
     setBusy(true); setBad(''); setBadKey('');
-    try { setBad((await signIn(mail, key)) ?? ''); } finally { setBusy(false); }
+    try { setBad(translateShared((await signIn(mail, key)) ?? '', code).replace(/^Invalid credentials$/, 'The email or the password is not right.')); } finally { setBusy(false); }
   };
   const shut = useCallback(() => setAround(false), []), away = (then: () => void) => { setAround(false); setTimeout(then, 240); };
   const signInToPost = () => { setPosting(true); setTimeout(() => mailRef.current?.focus(), 250); };

@@ -11,4 +11,4 @@ All are free for commercial use. The same list as on the website and the dashboa
 | rooms/studio-night.webp | Pexels 7383644, cut for a phone | Pexels licence |
 | rooms/studio-day.webp | Pexels 6989087, colours warmed, cut for a phone | Pexels licence |
 | cloth.webp, table-day.webp, table-night.webp | Poly Haven: rough_linen, oak_veneer_01, wood_table_worn | CC0 |
-| crowd.webp | The website, public/events/crowd.webp | as listed there |
+| crowd.webp | The website, public/events/crowd.webp. Its source is not written down there | To be confirmed or replaced before 3.0.0 |

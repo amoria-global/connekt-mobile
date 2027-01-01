@@ -9,13 +9,13 @@ import { Input } from '@/components/ui/Input';
 import { exchangeRecoveryCode, setNewPassword } from '@/features/auth/api';
 import { storage, StorageKeys } from '@/services/storage';
 import { isApiError } from '@/store/auth';
-import { useLanguage } from '@/store/language';
+import { useSharedT } from '@/i18n/sharedStrings';
 import { fontSize, makeStyles } from '@/theme';
 
 export default function ResetPasswordScreen() {
   const links = useAuthLinkStyles();
   const router = useRouter();
-  const { t, language } = useLanguage(), styles = useStyles();
+  const { t, tr, language } = useSharedT(), styles = useStyles();
   const params = useLocalSearchParams<{ email?: string; code?: string }>();
   
   const [email, setEmail] = useState(params.email ?? '');
@@ -133,7 +133,7 @@ export default function ResetPasswordScreen() {
       />
 
       <Rules value={password} />
-      {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
+      {error ? <Text style={styles.error} accessibilityRole="alert">{tr(error)}</Text> : null}
 
       <Button title={t('saveAndContinue')} onPress={onSubmit} loading={submitting} disabled={!goodPassword(password)} />
 

@@ -51,10 +51,10 @@ export function Ink({ word, size, plain }: { word: string; size: number; /** One
 
 /** A heading where {braces} are written by hand. Words wrap as in running text. */
 export function Pen({ text, k = 'h1', plain, center }: { text: string; k?: 'h1' | 'h2' | 'h3'; plain?: string; center?: boolean }) {
-  const size = SIZE[k][0], parts = text.split(/(\{[^}]+\}\S*)/).flatMap((x) => (x.startsWith('{') ? [x] : x.split(/\s+/))).filter(Boolean);
+  const size = SIZE[k][0], parts = text.split(/(\{[^}]+\}(?:\s[?!:;])?\S*)/).flatMap((x) => (x.startsWith('{') ? [x] : x.split(/\s+/))).filter(Boolean);
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={text.replace(/[{}]/g, '')} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: center ? 'center' : 'flex-start', columnGap: size * 0.24, rowGap: 2 }}>
-      {parts.map((x, i) => { const m = /^\{([^}]+)\}(\S*)$/.exec(x); return m ? <View key={i} style={{ flexDirection: 'row' }}><Ink word={m[1]} size={size} plain={plain} />{!!m[2] && <T part k={k} c={plain}>{m[2]}</T>}</View> : <T part key={i} k={k} c={plain}>{x}</T>; })}
+      {parts.map((x, i) => { const m = /^\{([^}]+)\}(\s?\S*)$/.exec(x); return m ? <View key={i} style={{ flexDirection: 'row' }}><Ink word={m[1]} size={size} plain={plain} />{!!m[2] && <T part k={k} c={plain}>{m[2].replace(/^\s/, '\u00a0')}</T>}</View> : <T part key={i} k={k} c={plain}>{x}</T>; })}
     </View>
   );
 }

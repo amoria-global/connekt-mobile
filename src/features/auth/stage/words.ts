@@ -13,14 +13,14 @@ const en = {
 };
 export type StageWords = typeof en;
 const fr: StageWords = {
-  back: 'Content de vous *revoir*', who: 'Qu’est-ce qui vous *amène* ?', whoLine: 'Prenez celui qui vous va. On ne choisit qu’une fois.',
+  back: 'Content de vous *revoir*', who: 'Qu’est-ce qui vous *amène*\u00a0?', whoLine: 'Prenez celui qui vous va. On ne choisit qu’une fois.',
   roles: { Photographer: ['Je prends des photos', 'Montrez votre travail, soyez réservé et payé.'], Client: ['Je veux des photos', 'Réservez un photographe, achetez vos photos et suivez les événements en direct.'], Coordinator: ['J’organise des événements', 'Préparez des événements, vendez des billets et menez votre équipe.'] },
-  name: ['Quel est votre *nom* ?', { Client: 'Il va sous votre bande de photos.', Coordinator: 'Il va sur votre badge.', Photographer: 'Il va sous votre premier tirage.' }],
-  reach: ['Où vous *joindre* ?', 'Un code arrive bientôt par e-mail.'], key: ['Un mot de passe rien qu’à *vous*', 'La photo devient nette quand votre mot de passe devient solide.'], step: (n, of) => `Question ${n} sur ${of}`,
-  say: { Client: ['Prêt ?', 'Ne bougez plus', 'Restez net', 'Souriez !'], Coordinator: ['Qui dirige ?', 'Restez proche', 'Les clés, merci', 'On ouvre'], Photographer: ['Papier neuf', 'À la lumière', 'Faites le point', 'Vous voilà'] },
-  almost: 'Vous y êtes presque', sayKey: 'De retour bientôt', sayFace: 'C’est vous ?', sayBack: 'Quel plaisir', code: 'Tapez votre *code*', spam: 'Rien reçu ? Regardez aussi dans les indésirables.',
+  name: ['Quel est votre *nom*\u00a0?', { Client: 'Il va sous votre bande de photos.', Coordinator: 'Il va sur votre badge.', Photographer: 'Il va sous votre premier tirage.' }],
+  reach: ['Où vous *joindre*\u00a0?', 'Un code arrive bientôt par e-mail.'], key: ['Un mot de passe rien qu’à *vous*', 'La photo devient nette quand votre mot de passe devient solide.'], step: (n, of) => `Question ${n} sur ${of}`,
+  say: { Client: ['Prêt\u00a0?', 'Ne bougez plus', 'Restez net', 'Souriez\u00a0!'], Coordinator: ['Qui dirige\u00a0?', 'Restez proche', 'Les clés, merci', 'On ouvre'], Photographer: ['Papier neuf', 'À la lumière', 'Faites le point', 'Vous voilà'] },
+  almost: 'Vous y êtes presque', sayKey: 'De retour bientôt', sayFace: 'C’est vous\u00a0?', sayBack: 'Quel plaisir', code: 'Tapez votre *code*', spam: 'Rien reçu ? Regardez aussi dans les indésirables.',
   on: { booth: 'Cabine Connekyt', crew: 'Équipe', all: 'Accès partout', role: 'Organisation', you: 'Votre nom' },
-  taken: 'Cet e-mail a déjà un compte.', takenGo: 'Se connecter avec', rules: ['8 caractères', 'une lettre', 'un chiffre', 'un signe comme @ ou !', '12 caractères, ou minuscules et majuscules'], close: 'Fermer', byHand: 'ou remplissez', seen: 'Nom pour les clients (si vous voulez)', seenNote: 'Laissez vide et les clients voient votre propre nom.',
+  taken: 'Cet e-mail a déjà un compte.', takenGo: 'Se connecter avec', rules: ['8 caractères', 'une lettre', 'un chiffre', 'un signe comme @ ou\u00a0!', '12 caractères, ou minuscules et majuscules'], close: 'Fermer', byHand: 'ou remplissez', seen: 'Nom pour les clients (si vous voulez)', seenNote: 'Laissez vide et les clients voient votre propre nom.',
 };
 const es: StageWords = {
   back: 'Qué bueno *verte*', who: '¿Qué te *trae* aquí?', whoLine: 'Toma lo que te va. Se elige una sola vez.',

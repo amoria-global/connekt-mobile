@@ -17,7 +17,7 @@ import { AuthGlassLayout } from '@/features/auth/AuthGlassLayout';
 import { Input } from '@/components/ui/Input';
 import { usernameProblem } from '@/utils/publicName';
 import { PhoneInput, type PhoneValue } from '@/components/ui/PhoneInput';
-import { useLanguage } from '@/store/language';
+import { useSharedT } from '@/i18n/sharedStrings';
 import { CUSTOMER_TYPES, isEmailRegistered, signup } from '@/features/auth/api';
 import { goodPassword, Rules, sharpness } from '@/features/auth/stage/Rules';
 import { kindOf, stageWords } from '@/features/auth/stage/words';
@@ -54,7 +54,7 @@ type FormValues = z.infer<typeof schema>;
 export default function SignupScreen() {
   const styles = useStyles();
   const router = useRouter();
-  const { language, t } = useLanguage();
+  const { language, t, tr } = useSharedT();
   const params = useLocalSearchParams<{
     role?: string;
     email?: string;
@@ -397,7 +397,7 @@ export default function SignupScreen() {
       </Text>
       </View>
 
-      {serverError ? <Text style={styles.serverError} accessibilityRole="alert" accessibilityLiveRegion="polite">{serverError}</Text> : null}
+      {serverError ? <Text style={styles.serverError} accessibilityRole="alert" accessibilityLiveRegion="polite">{tr(serverError)}</Text> : null}
 
       {step < TOTAL_STEPS ? (
         <Button title={t('continueText')} onPress={goNext} loading={checking} />

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Text, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import Animated, { interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { Brackets, F, feel, FIXED, OUT } from '../kit';
@@ -30,10 +31,11 @@ export default function Lens({ ready, onFinish }: { /** The letters are there an
       <StatusBar style="light" />
       <Image source={FACE} style={full} contentFit="cover" />
       <Animated.View style={[full, soft]}><Image source={SOFT} style={full} contentFit="cover" blurRadius={8} /></Animated.View>
+      <LinearGradient colors={[FIXED.veil, FIXED.deep]} locations={[0, 0.8]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: H * 0.42 }} />
       <View style={{ position: 'absolute', left: W * 0.24, top: H * 0.38, width: W * 0.56, height: W * 0.46 }}><Brackets on={locked} arm={28} thick={3} color={FIXED.white} style={{ flex: 1 }} /></View>
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 74, alignItems: 'center', gap: 8 }}>
         <Image source={LOGO} style={{ width: 62, height: 62 }} contentFit="contain" />
-        <Text maxFontSizeMultiplier={1.6} style={{ fontFamily: ready ? F.bold : undefined, fontSize: 40, color: FIXED.white, textShadowColor: FIXED.deep, textShadowRadius: 14 }}>Connekyt</Text>
+        <Text maxFontSizeMultiplier={1.6} style={{ fontFamily: ready ? F.bold : undefined, opacity: ready ? 1 : 0, fontSize: 40, color: FIXED.white, textShadowColor: FIXED.deep, textShadowRadius: 14 }}>Connekyt</Text>
       </View>
     </Animated.View>
   );

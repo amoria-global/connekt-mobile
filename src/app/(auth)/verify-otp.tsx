@@ -155,7 +155,7 @@ export default function VerifyOtpScreen() {
       />
 
       {channelKind === 'email' && !info && !shownError ? <Text style={styles.spam}>{w.spam}</Text> : null}
-      {info ? <Text style={styles.info}>{info}</Text> : null}
+      {info ? <Text style={styles.info}>{tr(info)}</Text> : null}
 
       <Button
         title={t('verifyBtn')}

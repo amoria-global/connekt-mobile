@@ -49,7 +49,7 @@ exports.answer = (who, m, p, u, body) => {
     if (/signup/.test(p)) return { action: 1, message: 'A code is on its way', customerId: 'u-new' };
     if (/verify-otp/.test(p)) return /000000/.test(body) ? { action: 0, message: 'That code is not right.' } : session('newclient');
     if (/check-email/.test(p)) return ok({ exists: true });
-    if (/login|google|apple|verify/.test(p)) return /wrong/.test(body) ? { action: 0, message: 'The email or the password is not right.' } : session(personIn(body));
+    if (/login|google|apple|verify/.test(p)) return /wrong/.test(body) ? { action: 0, message: 'Invalid credentials' } : session(personIn(body));
     return { action: 1, message: 'OK', data: {} };
   }
   if (p === '/public/time') return ok({ timezone: 'Africa/Kigali', now: new Date().toISOString() });

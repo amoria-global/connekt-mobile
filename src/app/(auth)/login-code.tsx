@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { OtpInput, OTP_LENGTH } from '@/components/ui/OtpInput';
 import { stageWords } from '@/features/auth/stage/words';
-import { useLanguage } from '@/store/language';
+import { useSharedT } from '@/i18n/sharedStrings';
 import { AuthGlassLayout } from '@/features/auth/AuthGlassLayout';
 import { isNeedsTotp, sendLoginCode, verifyLoginCode } from '@/features/auth/api';
 import { challengeParams, formatCountdown, isCodeError } from '@/features/auth/twoFactor';
@@ -20,7 +20,7 @@ import { fontSize, fontWeight, makeStyles, spacing } from '@/theme';
  * one, still follows on the ordinary sign-in code screen.
  */
 export default function LoginCodeScreen() {
-  const styles = useStyles(), w = stageWords(useLanguage().language);
+  const styles = useStyles(), { tr, language } = useSharedT(), w = stageWords(language);
   const router = useRouter();
   const params = useLocalSearchParams<{ email?: string }>();
   const applySession = useAuth((s) => s.applySession);
@@ -83,7 +83,7 @@ export default function LoginCodeScreen() {
 
   if (step === 'email') {
     return (
-      <AuthGlassLayout make={{ kind: 'face' }} say={w.sayFace} title="Sign in with an email code" subtitle="For invited team members. We will send a six-digit code to your email. It expires in 5 minutes.">
+      <AuthGlassLayout make={{ kind: 'face' }} say={w.sayFace} title={tr('Sign in with an email code')} subtitle={tr('For invited team members. We will send a six-digit code to your email. It expires in 5 minutes.')}>
         <Input
           glass
           label="Email"
@@ -98,25 +98,25 @@ export default function LoginCodeScreen() {
           onSubmitEditing={send}
           returnKeyType="send"
         />
-        <Button title="Send code" onPress={send} loading={busy} disabled={busy || !email.trim()} />
-        <Text style={styles.note}>This is only for invited team members. If you forgot your password, reset it instead.</Text>
+        <Button title={tr('Send code')} onPress={send} loading={busy} disabled={busy || !email.trim()} />
+        <Text style={styles.note}>{tr('This is only for invited team members. If you forgot your password, reset it instead.')}</Text>
         <Pressable
           onPress={() => router.replace({ pathname: '/forgot-password', params: { email: email.trim() } } as never)}
           hitSlop={12}
           accessibilityRole="link"
           style={styles.link}
         >
-          <Text style={styles.linkText}>Forgot your password?</Text>
+          <Text style={styles.linkText}>{tr('Forgot your password?')}</Text>
         </Pressable>
         <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="link" style={styles.link}>
-          <Text style={styles.linkText}>Use my password instead</Text>
+          <Text style={styles.linkText}>{tr('Use my password instead')}</Text>
         </Pressable>
       </AuthGlassLayout>
     );
   }
 
   return (
-    <AuthGlassLayout make={{ kind: 'face', done: done ? 4 : 0, sharp: done ? 1 : otp.length / OTP_LENGTH, shake: shakeKey }} say={w.sayFace} title={w.code} subtitle={`If ${email.trim()} can sign in with a code, we sent one. Check your inbox.`}>
+    <AuthGlassLayout make={{ kind: 'face', done: done ? 4 : 0, sharp: done ? 1 : otp.length / OTP_LENGTH, shake: shakeKey }} say={w.sayFace} title={w.code} subtitle={tr(`If ${email.trim()} can sign in with a code, we sent one. Check your inbox.`)}>
       <OtpInput
         glass
         label="Six-digit code"
@@ -129,11 +129,11 @@ export default function LoginCodeScreen() {
         success={done}
         shakeKey={shakeKey}
       />
-      <Button title="Sign in" onPress={() => verify(otp)} loading={busy} disabled={busy || otp.length !== OTP_LENGTH} />
+      <Button title={tr('Sign in')} onPress={() => verify(otp)} loading={busy} disabled={busy || otp.length !== OTP_LENGTH} />
       <Pressable onPress={send} disabled={resendSeconds > 0 || busy} hitSlop={12} accessibilityRole="button"
         accessibilityState={{ disabled: resendSeconds > 0 || busy }} style={styles.link}>
         <Text style={[styles.linkText, resendSeconds > 0 && styles.off]}>
-          {resendSeconds > 0 ? `Send a new code in ${formatCountdown(resendSeconds)}` : 'Send a new code'}
+          {tr(resendSeconds > 0 ? `Send a new code in ${formatCountdown(resendSeconds)}` : 'Send a new code')}
         </Text>
       </Pressable>
     </AuthGlassLayout>
