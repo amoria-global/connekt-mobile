@@ -19,8 +19,10 @@ import { Alert } from '@/components/ui/dialog';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRole } from '@/features/auth/role';
 import {
+  editMessage,
   listMessages,
   markConversationRead,
+  removeMessage,
   sendMessage,
   type Message,
 } from '@/features/inbox/api';
@@ -33,6 +35,10 @@ import { useModeration } from '@/features/moderation/useModeration';
 import { isApiError, useAuth } from '@/store/auth';
 import { useLanguage } from '@/store/language';
 import { spacing, radii, fontSize, fonts, makeStyles, useTheme } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Talk: (require('@/next/talk/Talk') as typeof import('@/next/talk/Talk')).default, Dots: (require('@/next/page') as typeof import('@/next/page')).Dots, usePhoneTalk: (require('@/next/talk/words') as typeof import('@/next/talk/words')).usePhoneTalk } : null;
 
 // One horizontal gutter and one vertical rhythm for the whole thread.
 const SIDE = 14;
@@ -58,6 +64,7 @@ export default function ConversationScreen() {
   const { colors } = useTheme();
   const styles = useStyles();
   const { t, language } = useLanguage();
+  const phone = next?.usePhoneTalk();
   // `id` is the partner's customerId (UUID) used for chat history and sending
   const { id, name, avatar } = useLocalSearchParams<{ id: string; name?: string; avatar?: string }>();
   const router = useRouter();
@@ -257,6 +264,63 @@ export default function ConversationScreen() {
     router.push(path as Href);
   };
 
+  const change = async (m: Message, text: string) => {
+    try { await editMessage(m.id, text); setMessages((all) => all.map((x) => (x.id === m.id ? { ...x, text } : x))); return true; } catch { return false; }
+  };
+  const remove = async (m: Message) => {
+    try { await removeMessage(m.id); setMessages((all) => all.filter((x) => x.id !== m.id)); return true; } catch { return false; }
+  };
+
+  const windows = (
+    <>
+      {canShareAlbums ? (
+        <>
+          <AttachSheet
+            visible={attachOpen}
+            name={partnerLabel}
+            onClose={() => setAttachOpen(false)}
+            onShareAlbum={() => {
+              setAttachOpen(false);
+              setPickerOpen(true);
+            }}
+          />
+          <AlbumPickerSheet
+            visible={pickerOpen}
+            partnerId={id}
+            name={partnerLabel}
+            onClose={() => setPickerOpen(false)}
+            onSent={() => void fetchMessages(false)}
+          />
+        </>
+      ) : null}
+
+      <ReportSheet
+        visible={reportUserOpen}
+        onClose={() => setReportUserOpen(false)}
+        targetType="USER"
+        subject={partnerLabel}
+        submit={submitUserReport}
+      />
+
+      {/* Report one message (long-press a message from the other person). */}
+      <ReportSheet
+        visible={!!reportMessage}
+        onClose={() => setReportMessage(null)}
+        targetType="DIRECT_MESSAGE"
+        subject={partnerLabel}
+        submit={submitMessageReport}
+      />
+    </>
+  );
+
+  if (next) return (
+    <View style={styles.flex}>
+      <Stack.Screen options={{ title: partnerLabel, headerRight: () => <next.Dots name={partnerLabel} deeds={[{ word: phone!.reportWho, icon: 'flag-outline', go: () => setReportUserOpen(true) }, { word: phone!.block, icon: 'hand-left-outline', bad: true, go: onBlock }]} /> }} />
+      <next.Talk s={{ name: partnerLabel, avatar: avatar || undefined, list: timeline, listRef: flatListRef, loading, error, again: () => void fetchMessages(true), mine: isMine, draft, setDraft, sending, send: () => void onSend(), share: canShareAlbums ? () => setPickerOpen(true) : undefined, profile: viewProfile, typing: keyboardOpen, report: setReportMessage, change, remove }} />
+      {windows}
+    </View>
+  );
+
   const intro = (
     <View style={styles.intro}>
       {avatar ? (
@@ -391,43 +455,7 @@ export default function ConversationScreen() {
       </KeyboardAvoidingView>
       </View>
 
-      {canShareAlbums ? (
-        <>
-          <AttachSheet
-            visible={attachOpen}
-            name={partnerLabel}
-            onClose={() => setAttachOpen(false)}
-            onShareAlbum={() => {
-              setAttachOpen(false);
-              setPickerOpen(true);
-            }}
-          />
-          <AlbumPickerSheet
-            visible={pickerOpen}
-            partnerId={id}
-            name={partnerLabel}
-            onClose={() => setPickerOpen(false)}
-            onSent={() => void fetchMessages(false)}
-          />
-        </>
-      ) : null}
-
-      <ReportSheet
-        visible={reportUserOpen}
-        onClose={() => setReportUserOpen(false)}
-        targetType="USER"
-        subject={partnerLabel}
-        submit={submitUserReport}
-      />
-
-      {/* Report one message (long-press a message from the other person). */}
-      <ReportSheet
-        visible={!!reportMessage}
-        onClose={() => setReportMessage(null)}
-        targetType="DIRECT_MESSAGE"
-        subject={partnerLabel}
-        submit={submitMessageReport}
-      />
+      {windows}
     </View>
   );
 }

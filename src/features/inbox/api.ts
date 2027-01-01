@@ -336,6 +336,17 @@ export async function sendMessage(partnerId: string, text: string): Promise<Raw 
   return res?.data ?? null;
 }
 
+/** Changes a message of one's own, as on the website. */
+export async function editMessage(messageId: string, text: string): Promise<void> {
+  requireOk(await api.put<ApiEnvelope<unknown>>(`/chat/messages/${encodeURIComponent(messageId)}`, { senderId: (await getSelfId()) || getSelfIdSync(), content: text }));
+}
+
+/** Takes a message of one's own away, for both people. */
+export async function removeMessage(messageId: string): Promise<void> {
+  const me = (await getSelfId()) || getSelfIdSync();
+  requireOk(await api.delete<ApiEnvelope<unknown>>(`/chat/messages/${encodeURIComponent(messageId)}?senderId=${encodeURIComponent(me ?? '')}`));
+}
+
 /** Sends up to five of the photographer's own albums as cards (POST /chat/send-albums). */
 export async function sendAlbums(partnerId: string, albumIds: string[], note?: string): Promise<Raw | null> {
   const res = await api.post<{ action?: number; message?: string; data?: Raw }>('/chat/send-albums', {

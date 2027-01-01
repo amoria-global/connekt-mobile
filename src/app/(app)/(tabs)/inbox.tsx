@@ -25,6 +25,10 @@ import { spacing, radii, fontSize, fonts, makeStyles, useTheme } from '@/theme';
 import { SkeletonCard } from '@/features/photographer/kit';
 import { GlassScrim, GlassSheetHost } from '@/components/ui/GlassModal';
 import { glassTile } from '@/components/ui/GlassCard';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Letters: (require('@/next/talk/Letters') as typeof import('@/next/talk/Letters')).default } : null;
 
 type FilterType = 'ALL' | 'CREATORS' | 'UNREAD';
 type SortType = 'recent' | 'unread' | 'name' | 'oldest';
@@ -227,6 +231,14 @@ export default function InboxScreen() {
   const activeSortOption = useMemo(
     () => SORT_OPTIONS.find((s) => s.key === sortKey) ?? SORT_OPTIONS[0],
     [sortKey]
+  );
+
+  if (next) return (
+    <next.Letters s={{
+      all: baseConversations, list: displayConversations, loading, failed: !!error && !data, again: refresh, q: searchQuery, setQ: setSearchQuery, fresh: activeFilter === 'UNREAD', setFresh: (on) => setActiveFilter(on ? 'UNREAD' : 'ALL'), unread: unreadCount, readAll: () => void handleMarkAllRead(),
+      open: (c) => router.push(`/conversation/${c.id}?name=${encodeURIComponent(c.name)}${c.avatar ? `&avatar=${encodeURIComponent(c.avatar)}` : ''}`),
+      writing: showNewMessageModal, setWriting: (on) => { setShowNewMessageModal(on); if (on) void loadContacts(); else setContactSearchQuery(''); }, people: filteredContacts, loadingPeople: isLoadingContacts, who: contactSearchQuery, setWho: setContactSearchQuery, worked: contactScope === 'BOOKED', setWorked: (on) => setContactScope(on ? 'BOOKED' : 'ALL'), write: handleSelectContact,
+    }} />
   );
 
   const renderHeader = () => (

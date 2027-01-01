@@ -53,6 +53,10 @@ import { SkeletonCard } from '@/features/photographer/kit';
 import { formatPrice, formatRelativeTime } from '@/utils/format';
 import { useCurrency } from '@/store/currency';
 import { useLanguage } from '@/store/language';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { News: (require('@/next/talk/News') as typeof import('@/next/talk/News')).default, usePhoneTalk: (require('@/next/talk/words') as typeof import('@/next/talk/words')).usePhoneTalk } : null;
 
 type FilterOption = 'all' | 'unread' | 'booking' | 'payment_group' | 'album' | 'security';
 type DateGroup = 'Today' | 'Yesterday' | 'This Week' | 'Earlier';
@@ -92,6 +96,7 @@ export default function NotificationsScreen() {
   const styles = useStyles();
   const router = useRouter();
   const { role, isPhotographer, isCoordinator } = useRole();
+  const phone = next?.usePhoneTalk();
 
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
@@ -398,6 +403,22 @@ export default function NotificationsScreen() {
       items: map.get(group) ?? [],
     })).filter((g) => g.items.length > 0);
   }, [filteredNotifications]);
+
+  const removeAll = async () => {
+    const backup = [...notifications];
+    setNotifications([]);
+    try { await deleteAllNotifications(role); } catch { setNotifications(backup); if (phone) Alert.alert(phone.removed); }
+  };
+  const tryAlert = async () => {
+    if (!phone) return;
+    try {
+      const state = await checkNotificationDiagnostics();
+      if (!state.permissionGranted || (state.iosDetails && !state.iosDetails.allowsLockScreen)) { Alert.alert(phone.alertsOff, phone.alertsOffLine, [{ text: phone.later, style: 'cancel' }, { text: phone.settings, onPress: () => void Linking.openSettings() }]); return; }
+      await scheduleTestLockScreenNotification(5);
+      Alert.alert(phone.alertsTitle, phone.alertsLine);
+    } catch { Alert.alert(phone.alertsOff, phone.alertsOffLine); }
+  };
+  if (next) return <next.News s={{ all: notifications, list: filteredNotifications, loading, failed: !!loadError, again: () => loadData(true), unread: unreadCount, kinds: filterOptions, kind: activeFilter, setKind: (k) => setActiveFilter(k as FilterOption), open: onTapNotification, seen: onMarkAsRead, readAll: () => void onMarkAllRead(), gone: onDeleteOne, clearRead: () => void onClearRead(), clearAll: () => void removeAll(), tryAlert: () => void tryAlert() }} />;
 
   return (
     <Screen padded={false}>
