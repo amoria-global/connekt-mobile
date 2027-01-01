@@ -36,6 +36,10 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { useRole } from '@/features/auth/role';
 import { makeStyles, radii, spacing, useTheme } from '@/theme';
 import { StatGrid } from '@/components/ui/Compact';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Past: (require('@/next/live/Past') as typeof import('@/next/live/Past')).default } : null;
 
 /** Shown in place of a total that is not known yet. */
 const DASH = '\u2026';
@@ -119,6 +123,12 @@ export default function StreamsScreen() {
         },
       ],
     );
+
+  if (next) return <next.Past s={{
+    rows: streams ? rows.map((x) => { const h = entries[x.id]?.history; return { stream: x, messages: messageTotal(x, counts[x.id]), videos: videoTotal(x, counts[x.id]), fresh: h ? unviewedCount(h.videos.map((v) => v.id), viewed) : 0 }; }) : null, total: streams?.length ?? 0, loading: showSkeleton, bad: failed, old: !!error && !!data, again: onPull, q: query, setQ: setQuery, kinds: types, kind: type, setKind: setType, phase: filter, setPhase: setFilter, phases: phaseCounts, narrowed: narrowing,
+    reset: () => { setQuery(''); setType('all'); setFilter('all'); }, open: (x) => router.push(streamHref(x.id, isCoordinator)), manage: isCoordinator ? (x) => router.push(`/event/${x.id}` as Href) : undefined, drop: async (x) => { await deleteStreamRecord(x, isCoordinator); setRemoved((prev) => new Set(prev).add(x.id)); forget(x.id); }, show: (kind, x) => setSheet({ kind, id: x.id }),
+    sheet: sheet && sheetStream ? { kind: sheet.kind, stream: sheetStream, history: sheetState.history, loading: sheetState.loading, bad: !!sheetState.error, again: sheetState.onRetry } : null, shut: () => setSheet(null), seen: viewed, see: (id) => setViewed((prev) => new Set(prev).add(id)),
+  }} />;
 
   const num = (n: number | undefined) => (n === undefined ? DASH : n.toLocaleString('en-US'));
 

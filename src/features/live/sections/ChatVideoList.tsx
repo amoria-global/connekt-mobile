@@ -8,6 +8,10 @@ import type { Wish } from '@/features/wishes/types';
 import type { FeedState } from './WishesFeed';
 import { PillButton, SectionCard, SkelBlock, StateNote } from './shared';
 import { consentLine } from './consentLine';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { FilmList: (require('@/next/live/Wishes') as typeof import('@/next/live/Wishes')).FilmList } : null;
 
 /**
  * Host: the video messages viewers sent in the live chat, newest first, with whether each sender agreed it may appear on
@@ -15,6 +19,7 @@ import { consentLine } from './consentLine';
  * Same props on web (ChatVideoList in the dashboard).
  */
 export const ChatVideoList = memo(function ChatVideoList({ state, videos, onRetry, onPlay, eventId }: { eventId?: string; state: FeedState; videos: Wish[]; onRetry: () => void; onPlay: (w: Wish) => void }) {
+  if (next) return <next.FilmList state={state} videos={videos} onRetry={onRetry} onPlay={onPlay} save={(w) => (eventId ? <SaveVideo eventId={eventId} wish={w} /> : null)} />;
   const agreed = videos.filter((v) => v.consentAt).length;
   return (
     <SectionCard

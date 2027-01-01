@@ -24,7 +24,11 @@ import { bucketOf, type HostedBucket } from './hostFlow';
 import { NotAvailable } from './HostEventScreen';
 import { EventOverflowMenu } from './EventOverflowMenu';
 import { publishActionFor } from './publishFlow';
-import { ListingChip } from '@/features/events/ListingNotice';
+import { ListingChip, listingState } from '@/features/events/ListingNotice';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Hosted: (require('@/next/live/Hosted') as typeof import('@/next/live/Hosted')).default } : null;
 
 const TABS: { value: HostedBucket; label: string }[] = [
   { value: 'upcoming', label: 'Upcoming' },
@@ -43,6 +47,17 @@ export default function HostedEventsScreen() {
   // One rule for the tab, the badge and the actions: getEventStatus, from the stream and the date-times.
   const now = useNow();
   const shown = useMemo(() => (events.data ?? []).filter((e) => bucketOf(e, now) === tab), [events.data, tab, now]);
+
+  if (next) {
+    const all = events.data, counts = { upcoming: 0, live: 0, ended: 0 };
+    for (const e of all ?? []) counts[bucketOf(e, now)] += 1;
+    return <next.Hosted s={{
+      may: eligibility.data ? eligibility.data.canHostFree : null, why: /ROLE|NOT_A_PHOTOGRAPHER/.test(eligibility.data?.reason ?? '') ? 'role' : 'yet', mayBad: !!eligibility.error && !eligibility.data, askMay: eligibility.refresh, tab, setTab, counts, bad: !!events.error, again: events.refresh, make: () => router.push('/host/new' as Href),
+      rows: all ? shown.map((e) => { const status = getEventStatus(e, now), hidden = e.published === false; return { event: e, live: status === 'LIVE', over: status === 'ENDED', soon: isStartingSoon(e, now), hidden, canGo: status !== 'ENDED' && !hidden, listing: listingState(e) ?? null, action: publishActionFor(e.published, status) }; }) : null,
+      open: (e) => router.push(`/event/${e.id}` as Href), go: (e) => router.push(`/stream/control/${e.id}` as Href), wishes: (e) => router.push(`/event/wishes?id=${encodeURIComponent(e.id)}&title=${encodeURIComponent(e.title)}&category=${encodeURIComponent(e.category ?? '')}` as Href),
+      impact: (e) => getUnpublishImpact(e.id), hide: async (e) => { await unpublishEvent(e.id); await events.refresh(); }, show: async (e) => { await publishEvent(e.id); await events.refresh(); },
+    }} />;
+  }
 
   if (eligibility.loading && !eligibility.data) {
     return (

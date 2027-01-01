@@ -20,6 +20,10 @@ import { wishLink } from '@/features/wishes/wishPage';
 import type { Wish } from '@/features/wishes/types';
 import { V } from '@/features/streams/viewer/viewerTheme';
 import { fonts } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Wishes: (require('@/next/live/Wishes') as typeof import('@/next/live/Wishes')).default, Block: (require('@/next/page') as typeof import('@/next/page')).Block, useAirWords: (require('@/next/live/words') as typeof import('@/next/live/words')).useAirWords } : null;
 
 /** A wedding has wishes, every other event has moments: everything on the screen says it that way. */
 export default function EventWishesScreen() {
@@ -29,6 +33,7 @@ export default function EventWishesScreen() {
 
 function HostWishes({ id, title }: { id: string; title?: string }) {
   const say = useSay();
+  const air = next?.useAirWords();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { toast, show } = useToast();
@@ -46,6 +51,32 @@ function HostWishes({ id, title }: { id: string; title?: string }) {
     }
   };
 
+  const queue = (
+    <ModerationQueue
+      state={hostWishes.state}
+      wishes={hostWishes.wishes}
+      busyId={hostWishes.busyId}
+      onApprove={(w) => hostWishes.approve(w).catch(() => show(air?.badShow ?? 'Could not approve it'))}
+      onHide={(w) => hostWishes.hide(w).catch(() => show(air?.badHide ?? 'Could not hide it'))}
+      onRetry={hostWishes.reload}
+      onPlay={setPlaying}
+      eventId={id}
+    />
+  );
+  if (next) return (
+    <View style={{ flex: 1 }}>
+      <next.Wishes name={name} again={() => { hostWishes.reload(); chatVideos.reload(); }}>
+        {queue}
+        <next.Block title=""><HostWishInvitesRow eventId={id} /></next.Block>
+        <InviteOthers eventId={id} title={name} prominent />
+        <WishClipsCard eventId={id} title={name} />
+        <ChatVideoList state={chatVideos.state} videos={chatVideos.videos} onRetry={chatVideos.reload} onPlay={setPlaying} eventId={id} />
+      </next.Wishes>
+      <WishVideoModal wish={playing} onClose={() => setPlaying(null)} />
+      <Toast message={toast} top={64} />
+    </View>
+  );
+
   return (
     <View style={s.root}>
       <Stack.Screen options={{ headerShown: false }} />
@@ -53,16 +84,7 @@ function HostWishes({ id, title }: { id: string; title?: string }) {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
         <EventHeader title={name} onBack={() => router.back()} onShare={onShare} topInset={insets.top} />
         <View style={[s.pad, s.stack]}>
-          <ModerationQueue
-            state={hostWishes.state}
-            wishes={hostWishes.wishes}
-            busyId={hostWishes.busyId}
-            onApprove={(w) => hostWishes.approve(w).catch(() => show('Could not approve it'))}
-            onHide={(w) => hostWishes.hide(w).catch(() => show('Could not hide it'))}
-            onRetry={hostWishes.reload}
-            onPlay={setPlaying}
-            eventId={id}
-          />
+          {queue}
           <ChatVideoList state={chatVideos.state} videos={chatVideos.videos} onRetry={chatVideos.reload} onPlay={setPlaying} eventId={id} />
           {none ? <Text style={s.hint}>{say('No wishes yet. Share the wish link so guests can send theirs.')}</Text> : null}
           <HostWishInvitesRow eventId={id} />

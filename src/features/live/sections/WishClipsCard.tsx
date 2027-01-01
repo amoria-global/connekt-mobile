@@ -8,6 +8,10 @@ import {
   type Clip, type ClipFormat, type ClipsState, type FormatState,
 } from '@/features/wishes/clips';
 import { PillButton, SectionCard } from './shared';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Clips: (require('@/next/live/Wishes') as typeof import('@/next/live/Wishes')).Clips, useAirWords: (require('@/next/live/words') as typeof import('@/next/live/words')).useAirWords } : null;
 
 const FORMATS: Array<{ id: ClipFormat; label: string; hint: string }> = [
   { id: 'landscape', label: 'Landscape', hint: '16:9, for TV and computers' },
@@ -22,6 +26,7 @@ const POLL_MS = 4000;
  */
 export function WishClipsCard({ eventId, title }: { eventId: string; title: string }) {
   const say = useSay();
+  const air = next?.useAirWords();
   const [state, setState] = useState<ClipsState | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -64,7 +69,7 @@ export function WishClipsCard({ eventId, title }: { eventId: string; title: stri
     try {
       await job();
     } catch (e) {
-      if (live.current) setNote((e as { message?: string })?.message || 'Something went wrong. Please try again.');
+      if (live.current) setNote(air?.bad ?? ((e as { message?: string })?.message || 'Something went wrong. Please try again.'));
     } finally {
       if (live.current) setBusy(null);
     }
@@ -80,13 +85,13 @@ export function WishClipsCard({ eventId, title }: { eventId: string; title: stri
     run(`${clip}-${format}`, async () => {
       const result = await saveClip(eventId, title, clip, format);
       if (!live.current) return;
-      setNote(result === 'photos' ? 'Saved to your photos.' : result === 'shared' ? 'Choose where to keep the clip.' : 'Allow access to photos to save the clip.');
+      setNote(result === 'photos' ? air?.kept ?? 'Saved to your photos.' : result === 'shared' ? air?.where ?? 'Choose where to keep the clip.' : air?.allow ?? 'Allow access to photos to save the clip.');
     });
 
   const share = (clip: number, format: ClipFormat) =>
     run(`${clip}-${format}-share`, async () => {
       const result = await shareClip(eventId, title, clip, format);
-      if (live.current && result === 'unavailable') setNote('Sharing is not available on this phone. Use Download instead.');
+      if (live.current && result === 'unavailable') setNote(air?.noShare ?? 'Sharing is not available on this phone. Use Download instead.');
     });
 
   const pickNew = () =>
@@ -97,6 +102,8 @@ export function WishClipsCard({ eventId, title }: { eventId: string; title: stri
 
   const none = state !== null && state.cardWishes === 0;
   const anyMade = state?.clips.some((c) => c.created) ?? false;
+
+  if (next) return <next.Clips state={state} lost={loadFailed} again={() => void refresh()} busy={busy} waiting={waiting} note={note} make={(c, f) => void make(c, f)} save={(c, f) => void save(c, f)} share={(c, f) => void share(c, f)} shuffle={() => void pickNew()} />;
 
   return (
     <SectionCard title={say('Wish clips')} subtitle={say('Two 90 second slideshows of your card wishes with music, each a different random pick.')}>

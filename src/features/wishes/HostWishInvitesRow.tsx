@@ -9,9 +9,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { getEvent, setWishInvites } from '@/features/events/api';
 import { fontSize, fontWeight, makeStyles, radii, spacing, useTheme } from '@/theme';
 import { invitesOn, wishInvitesStatus } from './wishInvites';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { useLiveWords: (require('@/next/words/live') as typeof import('@/next/words/live')).useLiveWords } : null;
 
 export function HostWishInvitesRow({ eventId, initial, asCoordinator = false }: { eventId: string; initial?: boolean; asCoordinator?: boolean }) {
   const say = useSay();
+  const mine = next?.useLiveWords().mine;
   const { colors } = useTheme();
   const styles = useStyles();
   const [value, setValue] = useState<boolean | undefined>(initial);
@@ -55,7 +60,7 @@ export function HostWishInvitesRow({ eventId, initial, asCoordinator = false }: 
       <View style={styles.row}>
         <Ionicons name={on ? 'people' : 'people-outline'} size={16} color={on ? colors.active : colors.textMuted} />
         <Text style={styles.text} accessibilityLiveRegion="polite">
-          {say(wishInvitesStatus(value))}
+          {say(mine ? (on ? mine.guestsMay : mine.guestsNot) : wishInvitesStatus(value))}
         </Text>
         <Pressable
           onPress={toggle}
@@ -65,7 +70,7 @@ export function HostWishInvitesRow({ eventId, initial, asCoordinator = false }: 
           accessibilityRole="button"
           accessibilityLabel={on ? say('Turn off wish invites') : say('Turn on wish invites')}
         >
-          <Text style={styles.btnText}>{on ? 'Turn off' : 'Turn on'}</Text>
+          <Text style={styles.btnText}>{mine ? say(on ? mine.wishesOn : mine.wishesOff) : on ? 'Turn off' : 'Turn on'}</Text>
         </Pressable>
       </View>
       {error ? (

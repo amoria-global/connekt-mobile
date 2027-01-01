@@ -4,6 +4,8 @@
  * Midnight Glass dark palette rather than their own hexes. Colour keeps its meaning here too:
  * broadcast red is live, magenta the call to go live, blue an action, amber a warning.
  */
+import { NEXT } from '@/next/shell/flag';
+import { NIGHT as n, FIXED } from './look';
 import { darkPalette as d } from './palettes';
 
 /** The creator studio, over the camera feed. */
@@ -24,6 +26,7 @@ export const studioTokens = {
   sheetBg: d.surface,
   sheetRow: d.card,
   sheetLine: d.stroke,
+  ...(NEXT ? { line: FIXED.line, live: FIXED.live, go: n.pink, brand: n.fill, warn: n.wait, ok: n.good, sheetBg: n.card, sheetRow: n.hollow, sheetLine: n.rule } : null),
 } as const;
 
 /** The live viewer: always dark, video first. */
@@ -42,4 +45,5 @@ export const viewerTokens = {
   primary: d.primary,
   warning: d.pending,
   hit: 44,
+  ...(NEXT ? { bg: n.page, surface: n.card, surfaceRaised: n.hollow, border: n.rule, text: n.ink, textSoft: n.soft, textMuted: n.mute, live: FIXED.live, accent: n.pink, primary: n.fill, warning: n.wait } : null),
 } as const;

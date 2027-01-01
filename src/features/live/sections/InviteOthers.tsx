@@ -7,6 +7,10 @@ import { wishLink } from '@/features/wishes/qrPng';
 import { saveQrToPhotos } from '@/features/wishes/saveQr';
 import { V } from '@/features/streams/viewer/viewerTheme';
 import { PillButton, SectionCard } from './shared';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Invite: (require('@/next/live/Wishes') as typeof import('@/next/live/Wishes')).Invite } : null;
 
 /**
  * Section 6: share the wish link, and save its QR as a PNG. The link opens the event on its wishes tab. Same props on web.
@@ -37,6 +41,8 @@ export const InviteOthers = memo(function InviteOthers({ eventId, title, promine
       setSaving(false);
     }
   };
+
+  if (next) return <next.Invite onShare={() => void onShare()} onSave={() => void onSave()} saving={saving} note={!note ? null : note.startsWith('QR saved') ? 'kept' : note.startsWith('Allow') ? 'denied' : 'bad'} code={<BrandedQr value={link} eventId={eventId} size="100%" />} />;
 
   return (
     <SectionCard title="Invite others" subtitle={prominent ? say('Share the link so guests can send you wishes.') : 'Share the link or the QR code.'}>

@@ -9,6 +9,10 @@ import type { Wish } from '@/features/wishes/types';
 import type { FeedState } from './WishesFeed';
 import { PillButton, SectionCard, SkelBlock, StateNote } from './shared';
 import { consentLine } from './consentLine';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { WishList: (require('@/next/live/Wishes') as typeof import('@/next/live/Wishes')).WishList } : null;
 
 const statusText = (w: Wish) =>
   w.visibility === 'private' ? 'Private, only you see it' : w.status === 'approved' ? 'Approved, shown in the feed' : w.status === 'hidden' ? 'Hidden' : 'Waiting for your decision';
@@ -38,6 +42,7 @@ export const ModerationQueue = memo(function ModerationQueue({
   onPlay: (w: Wish) => void;
 }) {
   const say = useSay();
+  if (next) return <next.WishList state={state} wishes={wishes} busyId={busyId} onApprove={onApprove} onHide={onHide} onRetry={onRetry} onPlay={onPlay} save={(w) => (eventId ? <SaveVideo eventId={eventId} wish={w} /> : null)} />;
   const waiting = wishes.filter((w) => w.visibility === 'public' && w.status === 'pending').length;
   return (
     <SectionCard title={say('Wishes')} subtitle={state === 'ready' && waiting > 0 ? `${waiting} waiting for your decision` : say('Approve public wishes to show them in the feed')}>

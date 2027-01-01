@@ -5,6 +5,10 @@ import { V } from '@/features/streams/viewer/viewerTheme';
 import { saveVideo } from '@/features/wishes/saveVideo';
 import type { Wish } from '@/features/wishes/types';
 import { PillButton } from './shared';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Btn: (require('@/next/kit') as typeof import('@/next/kit')).Btn, T: (require('@/next/kit') as typeof import('@/next/kit')).T, useAirWords: (require('@/next/live/words') as typeof import('@/next/live/words')).useAirWords } : null;
 
 /** Download, beside Watch: the host keeps the video of a guest. What became of it stands below the button. */
 export function SaveVideo({ eventId, wish }: { eventId: string; wish: Wish }) {
@@ -24,6 +28,13 @@ export function SaveVideo({ eventId, wish }: { eventId: string; wish: Wish }) {
       if (live.current) setBusy(false);
     }
   };
+  const air = next?.useAirWords();
+  if (next && air) return (
+    <>
+      <next.Btn title={air.keep} icon="download-outline" tone="line" small busy={busy} onPress={() => void save()} />
+      {note ? <next.T accessibilityLiveRegion="polite" style={{ flexBasis: '100%' }}>{note.startsWith('The video is') ? air.kept : note.startsWith('Allow') ? air.allow : air.bad}</next.T> : null}
+    </>
+  );
   return (
     <>
       <PillButton label="Download" icon="download-outline" onPress={() => void save()} busy={busy} accessibilityLabel={`Download the video from ${wish.authorName}`} />
