@@ -22,6 +22,9 @@ export type PublishStatus = 'idle' | 'starting' | 'publishing' | 'error';
 type Props = {
   whipUrl: string;
   publish: boolean;
+  /** The parent draws the controls and the errors, as on a phone. */
+  nativeUi?: boolean;
+  fill?: boolean;
   onStatusChange?: (status: PublishStatus) => void;
   style?: any;
 };
@@ -39,7 +42,7 @@ function waitIce(pc: RTCPeerConnection, timeout: number): Promise<void> {
   });
 }
 
-export function CameraPublisher({ whipUrl, publish, onStatusChange, style }: Props) {
+export function CameraPublisher({ whipUrl, publish, onStatusChange, style, nativeUi, fill }: Props) {
   const styles = useStyles();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const pcRef = useRef<RTCPeerConnection | null>(null);
@@ -177,15 +180,15 @@ export function CameraPublisher({ whipUrl, publish, onStatusChange, style }: Pro
 
   const VideoTag = 'video' as any;
   return (
-    <View style={[styles.wrap, style]}>
+    <View style={[fill ? { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 } : styles.wrap, style]}>
       <VideoTag ref={videoRef} style={styles.video as any} playsInline autoPlay muted />
-      {error ? (
+      {error && !nativeUi ? (
         <View style={styles.errorOverlay}>
           <Ionicons name="alert-circle" size={26} color={onFill} />
           <Text style={styles.errorText}>{error}</Text>
         </View>
       ) : null}
-      {publish && !error ? (
+      {publish && !error && !nativeUi ? (
         <View style={styles.controls}>
           <Pressable style={styles.ctrlBtn} onPress={toggleMic}>
             <Ionicons name={micOff ? 'mic-off' : 'mic'} size={18} color={onFill} />

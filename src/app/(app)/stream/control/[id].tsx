@@ -55,6 +55,10 @@ import { useAuth, isApiError } from '@/store/auth';
 import { getDeviceId } from '@/utils/deviceId';
 
 import { viewerTokens } from '@/theme';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Wait: (require('@/next/hall/One') as typeof import('@/next/hall/One')).HallWait, Dark: (require('@/next/live/Room') as typeof import('@/next/live/Room')).Dark } : null;
 export default function StreamControlScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -441,6 +445,7 @@ export default function StreamControlScreen() {
   const eventTitle = event?.title || t('b2_streamCtrlLiveBroadcast');
 
   // ── Render ───────────────────────────────────────────────────────────────
+  if (next && !whipUrl && (bootLoading || error)) return <><Stack.Screen options={{ headerShown: false }} /><StatusBar style="light" /><next.Dark><next.Wait lost={bootLoading ? false : 'offline'} again={() => setBootNonce((n) => n + 1)} back={onExit} /></next.Dark></>;
   if (bootLoading && !whipUrl) {
     return (
       <View style={{ flex: 1, backgroundColor: viewerTokens.bg }}>

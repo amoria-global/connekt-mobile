@@ -84,7 +84,7 @@ export function FrontRow({ says, onLove }: { says: Say[]; onLove: () => void }) 
 }
 
 export type TalkView = {
-  says: Say[]; love: () => void; open: boolean; toggle: () => void; emojis: string[]; react: (e: string) => void; floats?: ReactNode; draft: string; setDraft: (v: string) => void; send: () => void; sending: boolean; film?: () => void; filming?: boolean; may: boolean; bad?: string | null; bottom: number;
+  says: Say[]; /** Without it there is no front row: the host sees the messages alone. */ love?: () => void; open: boolean; toggle?: () => void; emojis: string[]; react: (e: string) => void; floats?: ReactNode; draft: string; setDraft: (v: string) => void; send: () => void; sending: boolean; film?: () => void; filming?: boolean; may: boolean; bad?: string | null; bottom: number;
   gifts?: { on: boolean; toggle: () => void }; reply?: { name: string; stop: () => void } | null; /** What the messages come through: nothing is said while it is well. */ line?: 'ok' | 'back' | 'gone'; again?: () => void; input?: Ref<TextInput>;
 };
 /** The messages, the front row, and the field one writes in. */
@@ -96,7 +96,7 @@ function TalkIn({ s }: { s: TalkView }) {
   useEffect(() => { if (!stuck.current) return undefined; const t = setTimeout(() => roll.current?.scrollToEnd({ animated: true }), 60); return () => clearTimeout(t); }, [last, s.open]);
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 16, borderBottomWidth: 1, borderColor: FIXED.line }}><FrontRow says={s.says} onLove={s.love} /><View style={{ flexDirection: 'row' }}>{s.gifts && s.open && <Round icon={s.gifts.on ? 'gift' : 'gift-outline'} label={w.gifts} onPress={s.gifts.toggle} />}<Round icon={s.open ? 'chevron-down' : 'chevron-up'} label={s.open ? w.hide : w.show} onPress={s.toggle} /></View></View>
+      {!!s.love && !!s.toggle && <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 16, borderBottomWidth: 1, borderColor: FIXED.line }}><FrontRow says={s.says} onLove={s.love} /><View style={{ flexDirection: 'row' }}>{s.gifts && s.open && <Round icon={s.gifts.on ? 'gift' : 'gift-outline'} label={w.gifts} onPress={s.gifts.toggle} />}<Round icon={s.open ? 'chevron-down' : 'chevron-up'} label={s.open ? w.hide : w.show} onPress={s.toggle} /></View></View>}
       {s.open ? <View style={{ flex: 1 }}>
         {s.floats}
         <ScrollView ref={roll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end', paddingHorizontal: 16, paddingVertical: 8 }} scrollEventThrottle={100}

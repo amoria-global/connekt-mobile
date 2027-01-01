@@ -7,7 +7,7 @@
  * in the preview frame, and flip, mic, camera, source, settings, info, OBS, pause, resume, end and chat all still work.
  * StreamerLiveScreen (the immersive layout) is kept.
  */
-import { Naming } from '@/features/wishes/Say';
+import { Naming, useSay } from '@/features/wishes/Say';
 import { useCallback, useEffect, useState } from 'react';
 import { BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -35,6 +35,10 @@ import { StreamSettingsSheet } from './StreamSettingsSheet';
 import type { StreamerLiveScreenProps } from './StreamerLiveScreen';
 import { Toast, useToast } from './Toast';
 import { CONNECTION_COPY, formatCount, formatDuration } from './viewModel';
+import { NEXT } from '@/next/shell/flag';
+
+/** The new look, loaded only behind the switch. */
+const next = NEXT ? { Studio: (require('@/next/live/Studio') as typeof import('@/next/live/Studio')).default, useAirWords: (require('@/next/words/air') as typeof import('@/next/words/air')).useAirWords } : null;
 
 type Sheet = null | 'settings' | 'comments' | 'info' | 'obs' | 'source';
 
@@ -89,22 +93,22 @@ function HostEvent({ cameraRef, ...p }: HostEventProps) {
   }, [confirmEnd, sheet, vm.isEnded, onBackPress]);
 
   const toggleMic = useCallback(() => {
-    show(p.device.micOff ? 'Microphone On' : 'Microphone Off');
+    if (!next) show(p.device.micOff ? 'Microphone On' : 'Microphone Off');
     cameraRef.current?.toggleMic();
   }, [cameraRef, p.device.micOff, show]);
   const toggleCam = useCallback(() => {
-    show(p.device.camOff ? 'Video On' : 'Video Off');
+    if (!next) show(p.device.camOff ? 'Video On' : 'Video Off');
     cameraRef.current?.toggleCam();
   }, [cameraRef, p.device.camOff, show]);
   const flip = useCallback(() => {
-    show('Camera switched');
+    if (!next) show('Camera switched');
     cameraRef.current?.flip();
   }, [cameraRef, show]);
   const changeMode = useCallback(
     (m: 'browser' | 'obs') => {
       if (m !== p.mode) {
         p.onModeChange(m);
-        show(m === 'browser' ? 'Source: this phone' : 'Source: external / OBS');
+        if (!next) show(m === 'browser' ? 'Source: this phone' : 'Source: external / OBS');
       }
     },
     [p, show],
@@ -113,6 +117,19 @@ function HostEvent({ cameraRef, ...p }: HostEventProps) {
     await p.onEnd();
     setConfirmEnd(false);
   }, [p]);
+
+  const say = useSay(), air = next?.useAirWords();
+  if (next) return (
+    <>
+      <StatusBar style="light" />
+      <next.Studio s={{ ...p, onAir, back: onBackPress, ending: confirmEnd, setEnding: setConfirmEnd, end: endNow, mic: toggleMic, cam: toggleCam, flip, source: changeMode, waiting: pending, wishWord: say('Wishes'),
+        camera: phone ? p.whipUrl && p.publishing ? <CameraPublisher key={p.cameraNonce} ref={cameraRef} whipUrl={p.whipUrl} publish={p.publishing} nativeUi fill onStatusChange={p.onPublishStatus} onDeviceState={p.onDeviceState} onCameraError={p.onCameraError} /> : null : vm.isLive && p.previewHls ? <HlsPlayer own url={p.previewHls} style={FILL} /> : null,
+        queue: <ModerationQueue state={hostWishes.state} wishes={hostWishes.wishes} busyId={hostWishes.busyId} onApprove={(x) => hostWishes.approve(x).catch(() => show(air!.failed))} onHide={(x) => hostWishes.hide(x).catch(() => show(air!.failed))} onRetry={hostWishes.reload} onPlay={setPlaying} eventId={p.eventId} />,
+        invite: <><HostWishInvitesRow eventId={p.eventId} /><InviteOthers eventId={p.eventId} title={p.eventTitle} prominent /></> }} />
+      <Toast message={toast} top={insets.top + 64} />
+      <WishVideoModal wish={playing} onClose={() => setPlaying(null)} />
+    </>
+  );
 
   if (vm.isEnded) {
     return (
