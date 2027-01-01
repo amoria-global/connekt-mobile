@@ -42,6 +42,9 @@ export type GalleryItem = {
   /** The original behind `coverPhoto` when that is a thumbnail, to fall back to. */
   coverFull?: string;
   photoCount?: number;
+  /** Some of its pictures, the cover first, for a pile of prints. */
+  previews?: string[];
+  eventId?: string;
   locked?: boolean;
   /**
    * True when this album is a content-library album (carries a
@@ -106,6 +109,12 @@ type Raw = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
 const num = (v: unknown) => (typeof v === 'number' && !Number.isNaN(v) ? v : undefined);
 
+/** A thumbnail where there is one: an original may need a session, and is heavy. */
+function previewsOf(r: Raw, cover?: string): string[] {
+  const rest = (Array.isArray(r.images) ? (r.images as (Raw | string)[]) : []).slice(0, 6).map((i) => (typeof i === 'string' ? i : str(i.thumbUrl) ?? str(i.fileUrl)));
+  return [cover, ...rest.map((u) => normalizeImageUrl(u))].filter((u, i, all): u is string => !!u && all.indexOf(u) === i).slice(0, 4);
+}
+
 function mapGallery(r: Raw): GalleryItem {
   const isContent = !!str(r.contentApprovalStatus);
   const rawCover =
@@ -124,6 +133,8 @@ function mapGallery(r: Raw): GalleryItem {
     coverFull: coverThumb ? cover : undefined,
     // The album list sends `imageCount` (GalleryResponseDTO). Reading only photoCount made every album say "0 photos".
     photoCount: num(r.imageCount) ?? num(r.photoCount) ?? num(r.photosCount),
+    previews: previewsOf(r, coverThumb ?? cover),
+    eventId: str(r.eventId),
     locked: r.isLocked === true || r.locked === true,
     isContent,
     kind: isContent ? 'Content' : str(r.albumType) ?? str(r.kind),

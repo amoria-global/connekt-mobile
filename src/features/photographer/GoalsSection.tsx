@@ -124,7 +124,7 @@ function GoalCard({ plan, rating, hidden, onEdit }: { plan: Plan; rating: number
   );
 }
 
-function GoalForm({ plan, onClose, onSaved }: { plan: Plan | null; onClose: () => void; onSaved: () => Promise<void> }) {
+export function GoalForm({ plan, onClose, onSaved }: { plan: Plan | null; onClose: () => void; onSaved: () => Promise<void> }) {
   const styles = useStyles();
   const { colors } = useTheme();
   const { tr } = useSharedT();

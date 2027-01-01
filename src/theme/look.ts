@@ -23,5 +23,5 @@ export const FIXED = {
   film: '#0a0c11', hole: '#e9ecf2', shade: 'rgba(5, 8, 16, 0.62)', veil: 'rgba(5, 8, 16, 0)', deep: 'rgba(5, 8, 16, 0.9)', glass: 'rgba(18, 26, 42, 0.62)', line: 'rgba(255, 255, 255, 0.24)', darkroom: '#7c1010',
   silver: ['#aab4c0', '#e9edf2', '#c3cbd5', '#f7f9fb', '#b4bdc9'] as const, gold: ['#c9942e', '#f6dc8f', '#dcae4c', '#fff1c2', '#d1a03c'] as const, diamond: ['#9fd4f2', '#e8e2ff', '#ffd9ee', '#d9f6ff', '#bcb4f5'] as const, metalInk: '#14181f',
   /** The card of the wallet, the brown edge of a film, and its picture that was never taken. */
-  steel: ['#06306f', '#1a5bb5', '#083A85', '#12509f'] as const, celluloid: '#1a130d', frame: '#2b211a', scratch: '#6b5a4c', amber: '#f3b562',
+  steel: ['#06306f', '#1a5bb5', '#083A85', '#12509f'] as const, celluloid: '#1a130d', frame: '#2b211a', scratch: '#6b5a4c', amber: '#f3b562', wood: ['#8a5f3c', '#5a3820', '#3a2414'] as const,
 };

@@ -19,6 +19,10 @@
  * Photographer / Viewer fall back to the original quick-action layout
  * because their dashboards live on different pages.
  */
+import Client from '@/next/home/Client';
+import Organizer from '@/next/home/Organizer';
+import Studio from '@/next/home/Studio';
+import { NEXT } from '@/next/shell/flag';
 import { pic } from '@/utils/pic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
@@ -432,9 +436,9 @@ export default function HomeScreen() {
   // ── Render ────────────────────────────────────────────────────────────
   // The `User`, `Client`, `Photographer`, and `Coordinator` roles have specialized,
   // role-tailored homes rather than the generic business analytics dashboard.
-  if (isClient) return <ClientHome />;
-  if (isPhotographer) return <PhotographerHome />;
-  if (isCoordinator) return <CoordinatorHome />;
+  if (isClient) return NEXT ? <Client /> : <ClientHome />;
+  if (isPhotographer) return NEXT ? <Studio /> : <PhotographerHome />;
+  if (isCoordinator) return NEXT ? <Organizer /> : <CoordinatorHome />;
 
   return (
     <Screen padded={false} edges={[]}>
